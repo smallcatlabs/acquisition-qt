@@ -12,7 +12,7 @@ namespace {
 
     // Path of Exile 1 sends the damage of every element as the values of one
     // property; Path of Exile 2 sends a property for each element (#645).
-    bool IsElementalDamage(const QString &name)
+    bool isElementalDamage(const QString &name)
     {
         return name == "Elemental Damage" || name == "Fire Damage" || name == "Cold Damage"
                || name == "Lightning Damage";
@@ -20,7 +20,7 @@ namespace {
 
     // The name a property's value is kept under: Path of Exile 1's, where
     // Path of Exile 2 has another for the same thing (#645).
-    QString PropertyKey(const QString &name)
+    QString propertyKey(const QString &name)
     {
         if (name == "Critical Hit Chance") {
             return QStringLiteral("Critical Strike Chance");
@@ -39,7 +39,7 @@ namespace {
 
     // The game spells stat requirements both ways ("Int" and
     // "Intelligence"); they are looked up by the short form.
-    QString RequirementKey(const QString &name)
+    QString requirementKey(const QString &name)
     {
         if (name == "Strength") {
             return QStringLiteral("Str");
@@ -53,7 +53,7 @@ namespace {
         return name;
     }
 
-    double AverageDamage(const QString &s)
+    double averageDamage(const QString &s)
     {
         const QStringList parts = s.split("-");
         if (parts.size() < 2) {
@@ -63,9 +63,9 @@ namespace {
         }
     }
 
-    void ReadRequirement(PropertyLine &line)
+    void readRequirement(PropertyLine &line)
     {
-        line.key = RequirementKey(line.shown.name);
+        line.key = requirementKey(line.shown.name);
         line.text = line.shown.values.front().str;
         // A requirement whose value is a text is shown and is not a number:
         // Forbidden Flame's class, sent as "Class:" and "Witch" (#914).
@@ -76,20 +76,20 @@ namespace {
         }
     }
 
-    void ReadProperty(PropertyLine &line)
+    void readProperty(PropertyLine &line)
     {
         const QString &name = line.shown.name;
-        if (IsElementalDamage(name)) {
+        if (isElementalDamage(name)) {
             line.elemental = true;
             for (const ItemPropertyValue &value : line.shown.values) {
-                line.damage += AverageDamage(value.str);
+                line.damage += averageDamage(value.str);
             }
             return;
         }
         if (line.shown.values.empty()) {
             return;
         }
-        line.key = PropertyKey(name);
+        line.key = propertyKey(name);
         QString text = line.shown.values.front().str;
         if (line.key == "Quality") {
             // Quality is sent like "+23%" but we want to use "23".
@@ -109,7 +109,7 @@ namespace {
             }
         }
         line.text = text;
-        line.damage = AverageDamage(text);
+        line.damage = averageDamage(text);
 
         // The filters need numbers, but values arrive in display form:
         // "8.00%", "+20%". The number is of a value that is a single one.
@@ -127,15 +127,15 @@ namespace {
         }
     }
 
-    PropertyLine ReadLine(PropertyKind kind, ItemProperty shown)
+    PropertyLine readLine(PropertyKind kind, ItemProperty shown)
     {
         PropertyLine line{.kind = kind, .shown = std::move(shown)};
         switch (kind) {
         case PropertyKind::Property:
-            ReadProperty(line);
+            readProperty(line);
             break;
         case PropertyKind::Requirement:
-            ReadRequirement(line);
+            readRequirement(line);
             break;
         case PropertyKind::StackSize:
             line.key = line.shown.name;
@@ -165,7 +165,7 @@ const PropertyLine *PropertyTable::lineOf(PropertyKind kind, ItemProperty shown)
     if (const auto found = m_lines.find(Asked{kind, shown}); found != m_lines.end()) {
         return &*found;
     }
-    return &*m_lines.insert(ReadLine(kind, std::move(shown))).first;
+    return &*m_lines.insert(readLine(kind, std::move(shown))).first;
 }
 
 size_t PropertyTable::lineCount() const

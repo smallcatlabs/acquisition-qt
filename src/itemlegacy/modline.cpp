@@ -7,7 +7,7 @@
 
 #include <algorithm>
 
-ModLine ModLine::Read(QStringView text)
+ModLine ModLine::read(QStringView text)
 {
     // A range with the sign before it, "+(30-40)" or "-(20-10)", whose ends
     // can be under zero, "(-25-50)"; or one number with its sign.
@@ -64,7 +64,7 @@ ModLine ModLine::Read(QStringView text)
     return line;
 }
 
-bool ModLine::FitsWithin(const ModLine &range) const
+bool ModLine::fitsWithin(const ModLine &range) const
 {
     // The game shows a roll to two places at most.
     constexpr double slack = 1e-6;

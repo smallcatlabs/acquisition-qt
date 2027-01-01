@@ -151,7 +151,7 @@ QNetworkReply *NetworkManager::createRequest(QNetworkAccessManager::Operation op
     // request (#500).
     if (!bearer.isEmpty()) {
         connect(reply, &QNetworkReply::finished, this, [this, reply, bearer]() {
-            if (RateLimit::ParseStatus(reply) == 401) {
+            if (RateLimit::parseStatus(reply) == 401) {
                 emit bearerRejected(bearer);
             }
         });
@@ -175,17 +175,17 @@ QNetworkReply *NetworkManager::send(QNetworkAccessManager::Operation op,
 
 void NetworkManager::logOAuthTokenRateLimits(QNetworkReply *reply)
 {
-    const int status = RateLimit::ParseStatus(reply);
+    const int status = RateLimit::parseStatus(reply);
     if (status == 429) {
-        const auto retry_after = RateLimit::ParseRetryAfter(reply);
+        const auto retry_after = RateLimit::parseRetryAfter(reply);
         const QString wait = retry_after ? QString("%1s").arg(*retry_after)
                                          : QString("absent or invalid");
         spdlog::error("OAuth token endpoint returned 429 (policy '{}'): Retry-After {}",
-                      RateLimit::ParseRateLimitPolicy(reply),
+                      RateLimit::parseRateLimitPolicy(reply),
                       wait);
         return;
     }
-    const auto policy = RateLimitPolicy::Parse(reply);
+    const auto policy = RateLimitPolicy::parse(reply);
     if (!policy) {
         // No usable rate-limit headers — e.g. a Cloudflare-mitigated reply
         // (N28) or a non-HTTP transport failure.
@@ -199,7 +199,7 @@ void NetworkManager::logOAuthTokenRateLimits(QNetworkReply *reply)
         spdlog::warn("OAuth token endpoint rate limit '{}' is {}:\n{}",
                      policy->name(),
                      policy->status(),
-                     policy->GetPolicyReport());
+                     policy->getPolicyReport());
     }
 }
 

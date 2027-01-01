@@ -37,43 +37,43 @@ public:
                          GlobalStore &global_store);
     ~LoginDialog();
 
-    // The answers to LoginRequested (#295). Accepted, the identity is saved
+    // The answers to loginRequested (#295). Accepted, the identity is saved
     // for "remember me" and the next launch (the session does not read it
     // back from the settings), and a browser login still waiting is ended.
     // Refused, nothing is saved or ended: `reason` is shown as the error of
     // this attempt, and Login is offered again.
-    void AcceptLogin(const SessionIdentity &identity);
-    void RefuseLogin(const QString &reason);
+    void acceptLogin(const SessionIdentity &identity);
+    void refuseLogin(const QString &reason);
     // The leagues of the realm chosen, as its league box offers them; none
     // while there is no list.
-    QStringList Leagues() const;
+    QStringList leagues() const;
 signals:
-    void ChangeTheme(const QString &theme);
+    void changeTheme(const QString &theme);
     // Login was pressed with a complete identity (#299): a session as
     // `identity` is asked for. The receiver answers before the emit returns,
-    // with AcceptLogin or RefuseLogin; until it accepts, nothing is saved
+    // with acceptLogin or refuseLogin; until it accepts, nothing is saved
     // and a waiting browser login goes on (#295).
-    void LoginRequested(const SessionIdentity &identity);
+    void loginRequested(const SessionIdentity &identity);
 
 private: // reactions to signals
-    void OnAuthenticateButtonClicked();
-    void OnLoginTabChanged(int index);
+    void onAuthenticateButtonClicked();
+    void onLoginTabChanged(int index);
 
 private slots: // called by name: the login bench uses QMetaObject::invokeMethod
-    void OnLoginButtonClicked();
+    void onLoginButtonClicked();
 
 private: // reactions to signals
-    void OnRealmChanged(const QString &realm);
-    void OnRealmActivated(int index);
-    void OnLeagueChanged(const QString &league);
-    void OnAdvancedCheckBoxChanged(Qt::CheckState state);
-    void OnProxyCheckBoxChanged(Qt::CheckState state);
-    void OnRememberMeCheckBoxChanged(Qt::CheckState state);
-    void OnReportCrashesCheckBoxChanged(Qt::CheckState state);
-    void OnLoggingLevelChanged(int index);
-    void OnThemeChanged(const QString &theme);
-    void OnOAuthAccessGranted();
-    void OnOAuthLoginFailed(const QString &reason);
+    void onRealmChanged(const QString &realm);
+    void onRealmActivated(int index);
+    void onLeagueChanged(const QString &league);
+    void onAdvancedCheckBoxChanged(Qt::CheckState state);
+    void onProxyCheckBoxChanged(Qt::CheckState state);
+    void onRememberMeCheckBoxChanged(Qt::CheckState state);
+    void onReportCrashesCheckBoxChanged(Qt::CheckState state);
+    void onLoggingLevelChanged(int index);
+    void onThemeChanged(const QString &theme);
+    void onOAuthAccessGranted();
+    void onOAuthLoginFailed(const QString &reason);
 
 protected:
     bool event(QEvent *e) override;
@@ -110,37 +110,37 @@ private:
     // The leagues in a reply, or why there are none, for the user.
     using LeagueReader = std::expected<QStringList, QString> (*)(const QByteArray &reply);
 
-    void LoadSettings();
+    void loadSettings();
     // Asks for the leagues of the realm chosen, if that is due.
-    void ChooseRealm();
-    void RequestLeagues();
+    void chooseRealm();
+    void requestLeagues();
     // Brings the characters' leagues in line with the login held, and asks
     // for them if the realm chosen needs them.
-    void FollowLogin();
-    void RequestCharacterLeagues();
-    void LoginWithOAuth();
-    void SendLeagueRequest(LeagueList &list, const QNetworkRequest &request, LeagueReader read);
-    LeagueList LeaguesAnswered(const LeagueList &list, QNetworkReply *reply, LeagueReader read);
+    void followLogin();
+    void requestCharacterLeagues();
+    void loginWithOAuth();
+    void sendLeagueRequest(LeagueList &list, const QNetworkRequest &request, LeagueReader read);
+    LeagueList leaguesAnswered(const LeagueList &list, QNetworkReply *reply, LeagueReader read);
     // Forbids to ask for the characters for `wait`, over a restart too.
     // `reason` is why, for the user; it may be empty.
-    Waiting WaitForCharacters(std::chrono::milliseconds wait, const QString &reason);
-    void RestoreWaitForCharacters();
+    Waiting waitForCharacters(std::chrono::milliseconds wait, const QString &reason);
+    void restoreWaitForCharacters();
     // The one place a league list's state changes.
-    void EnterLeagueList(LeagueList &list, LeagueList next);
-    bool RealmHasLeagueList() const;
+    void enterLeagueList(LeagueList &list, LeagueList next);
+    bool realmHasLeagueList() const;
     // The list the realm chosen uses.
-    const LeagueList &ShownLeagueList() const;
-    void ShowLeagueList();
+    const LeagueList &shownLeagueList() const;
+    void showLeagueList();
     // Why there is no list; empty if there is one, or none was asked for.
-    static QString LeagueListError(const LeagueList &list);
-    void DisplayError(const QString &error);
-    void DisplayAuthenticationError(const QString &error);
-    void ClearError();
-    void EndLoginAttempt();
-    void ShowLogin();
-    void ShowAuthentication();
-    void ShowErrors();
-    void UpdateLoginButton();
+    static QString leagueListError(const LeagueList &list);
+    void displayError(const QString &error);
+    void displayAuthenticationError(const QString &error);
+    void clearError();
+    void endLoginAttempt();
+    void showLogin();
+    void showAuthentication();
+    void showErrors();
+    void updateLoginButton();
 
     AppSettings &m_settings;
     NetworkManager &m_network_manager;

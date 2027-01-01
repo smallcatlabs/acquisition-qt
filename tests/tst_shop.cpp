@@ -273,10 +273,10 @@ namespace {
     constexpr const char *kThread = "3445874";
 
     // A Shop ready to submit: threads set and a POESESSID present, the two
-    // preconditions SubmitShopToForum checks before it indexes anything.
+    // preconditions submitShopToForum checks before it indexes anything.
     void armForSubmission(ShopFixture &fixture)
     {
-        fixture.shop->SetThread({kThread});
+        fixture.shop->setThread({kThread});
         fixture.settings->setValue("session_id", "fake-poesessid");
         fixture.settings->setValue("account", "someone");
         fixture.settings->setValue("realm", "pc");
@@ -298,8 +298,8 @@ namespace {
         auto item = std::make_shared<Item>(makeTestItem(id));
         const Items items{item};
         const std::vector<ItemLocation> tabs{item->location()};
-        fixture.itemsManager->OnItemsRefreshed(items, tabs, false);
-        fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(chaos));
+        fixture.itemsManager->onItemsRefreshed(items, tabs, false);
+        fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(chaos));
         return item;
     }
 
@@ -430,7 +430,7 @@ namespace {
                                                               200,
                                                               QNetworkReply::NoError,
                                                               editThreadPage());
-        fixture.scheduler.AdvanceBy(kEditToPostPause);
+        fixture.scheduler.advanceBy(kEditToPostPause);
         QCOMPARE(fixture.networkManager->count(), get_index + 2);
         QCOMPARE(fixture.networkManager->sent(get_index + 1).op,
                  QNetworkAccessManager::PostOperation);
@@ -451,7 +451,7 @@ namespace {
     QStringList copiedPages(ShopFixture &fixture, const char *index_json, size_t request)
     {
         QApplication::clipboard()->clear();
-        fixture.shop->CopyToClipboard();
+        fixture.shop->copyToClipboard();
         fixture.rateLimiter->resolve(request, index_json);
         drainEvents();
         const QString text = QApplication::clipboard()->text();
@@ -501,7 +501,7 @@ namespace {
 
     void armStoreBackedShop(ShopFixture &fixture, StoreBackedShop &backed)
     {
-        backed.shop.SetThread({kThread});
+        backed.shop.setThread({kThread});
         fixture.settings->setValue("session_id", "fake-poesessid");
         fixture.settings->setValue("account", "someone");
         fixture.settings->setValue("realm", "pc");
@@ -543,7 +543,7 @@ namespace {
 // F45: an empty "shop" key must load as no threads, not as one empty
 // thread. Before the fix, QString("").split(";") produced {""}, so
 // m_threads.empty() was never true and the no-threads warning in
-// SubmitShopToForum was unreachable.
+// submitShopToForum was unreachable.
 void ShopTest::freshDatastoreHasNoThreads()
 {
     ShopFixture fixture;
@@ -554,10 +554,10 @@ void ShopTest::settingAndClearingThreads()
 {
     ShopFixture fixture;
 
-    fixture.shop->SetThread({"123", "456"});
+    fixture.shop->setThread({"123", "456"});
     QCOMPARE(fixture.shop->threads(), QStringList({"123", "456"}));
 
-    fixture.shop->SetThread({});
+    fixture.shop->setThread({});
     QVERIFY(fixture.shop->threads().isEmpty());
 }
 
@@ -565,12 +565,12 @@ void ShopTest::threadsRoundTripThroughDatastore()
 {
     ShopFixture fixture;
 
-    fixture.shop->SetThread({"123", "456"});
+    fixture.shop->setThread({"123", "456"});
     const auto saved = fixture.buyoutFixture.openSettings();
     const auto reloaded = fixture.makeShop(saved.get());
     QCOMPARE(reloaded->threads(), QStringList({"123", "456"}));
 
-    fixture.shop->SetThread({});
+    fixture.shop->setThread({});
     const auto saved_empty = fixture.buyoutFixture.openSettings();
     const auto cleared = fixture.makeShop(saved_empty.get());
     QVERIFY(cleared->threads().isEmpty());
@@ -586,7 +586,7 @@ void ShopTest::stashIndexFailureReleasesTheSubmitLock()
     ShopFixture fixture;
     armForSubmission(fixture);
 
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
     QCOMPARE(fixture.rateLimiter->pendingFuture(0).endpoint,
              QString("https://www.pathofexile.com/character-window/get-stash-items"));
@@ -598,7 +598,7 @@ void ShopTest::stashIndexFailureReleasesTheSubmitLock()
     QCOMPARE(fixture.networkManager->count(), 0);
 
     // The lock is released: a second submission starts a new index request.
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(2));
 }
 
@@ -613,7 +613,7 @@ void ShopTest::stashIndexUsesTheSessionIdentity()
     fixture.settings->setValue("realm", "xbox");
     fixture.settings->setValue("league", "Not The Session League");
 
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
     const QUrlQuery query(fixture.rateLimiter->pendingFuture(0).request.url());
     QCOMPARE(query.queryItemValue("accountName"), QString("someone"));
@@ -628,17 +628,17 @@ void ShopTest::stashIndex403RejectsPoeSession()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
-    QSignalSpy rejected(fixture.shop.get(), &Shop::PoeSessionRejected);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    fixture.shop->setAutoUpdate(true);
+    QSignalSpy rejected(fixture.shop.get(), &Shop::poeSessionRejected);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     fixture.rateLimiter->reject(0, RateLimit::FetchError::Kind::Http, "HTTP status 403", 403);
     drainEvents();
 
     QCOMPARE(rejected.count(), 1);
     QCOMPARE(warnings.count(), 1);
-    QVERIFY(!fixture.shop->auto_update());
+    QVERIFY(!fixture.shop->autoUpdate());
     QCOMPARE(fixture.networkManager->count(), 0);
 }
 
@@ -652,7 +652,7 @@ void ShopTest::stashIndexSuccessProceedsToShopSubmission()
     ShopFixture fixture;
     armForSubmission(fixture);
 
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
     QCOMPARE(fixture.networkManager->count(), 0);
 
@@ -667,7 +667,7 @@ void ShopTest::stashIndexSuccessProceedsToShopSubmission()
              QString("https://www.pathofexile.com/forum/edit-thread/") + kThread);
 
     // And the lock is still held while that submission is in flight.
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
 }
 
@@ -676,9 +676,9 @@ void ShopTest::unreadableItemInTheStashIndexDoesNotStopTheShop()
     ShopFixture fixture;
     armForSubmission(fixture);
     publishPricedItem(fixture, "item-a", 1);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     fixture.rateLimiter->resolve(0, stashIndexWithUnreadableItem());
     drainEvents();
     QVERIFY2(warnings.isEmpty(), qPrintable(warnings.value(0).value(0).toString()));
@@ -704,12 +704,12 @@ void ShopTest::truncatedStashIndexStopsTheShop()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
     QByteArray reply(kStashIndexJson);
     reply.chop(1);
     reply += R"(,"items":[{"id":"cut)";
 
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, reply);
     drainEvents();
     QCOMPARE(fixture.networkManager->count(), 0);
@@ -722,10 +722,10 @@ void ShopTest::editPage403RejectsPoeSession()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
-    QSignalSpy rejected(fixture.shop.get(), &Shop::PoeSessionRejected);
+    fixture.shop->setAutoUpdate(true);
+    QSignalSpy rejected(fixture.shop.get(), &Shop::poeSessionRejected);
 
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     QCOMPARE(fixture.networkManager->count(), 1);
@@ -737,7 +737,7 @@ void ShopTest::editPage403RejectsPoeSession()
     drainEvents();
 
     QCOMPARE(rejected.count(), 1);
-    QVERIFY(!fixture.shop->auto_update());
+    QVERIFY(!fixture.shop->autoUpdate());
     QCOMPARE(fixture.networkManager->count(), 1);
 }
 
@@ -745,14 +745,14 @@ void ShopTest::shopPost403RejectsPoeSession()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
-    QSignalSpy rejected(fixture.shop.get(), &Shop::PoeSessionRejected);
+    fixture.shop->setAutoUpdate(true);
+    QSignalSpy rejected(fixture.shop.get(), &Shop::poeSessionRejected);
 
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 2);
 
     fixture.networkManager->sent(1).reply->finish({},
@@ -762,7 +762,7 @@ void ShopTest::shopPost403RejectsPoeSession()
     drainEvents();
 
     QCOMPARE(rejected.count(), 1);
-    QVERIFY(!fixture.shop->auto_update());
+    QVERIFY(!fixture.shop->autoUpdate());
 }
 
 void ShopTest::continuationDoesNotRunAfterShopDestruction()
@@ -774,7 +774,7 @@ void ShopTest::continuationDoesNotRunAfterShopDestruction()
     ShopFixture fixture;
     armForSubmission(fixture);
 
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
 
     fixture.shop.reset();
@@ -802,12 +802,12 @@ void ShopTest::activeJobUnaffectedByLocalEdits()
     const auto item = publishPricedItem(fixture, "item-a", 1);
 
     // The job captures the 1-chaos buyout at request time.
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
 
     // A local edit while the job is active: reprice and drop, the
     // MainWindow buyout-edit path.
-    fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(2));
-    fixture.shop->DropWaitingCapture();
+    fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(2));
+    fixture.shop->dropWaitingCapture();
 
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
@@ -823,7 +823,7 @@ void ShopTest::activeJobUnaffectedByLocalEdits()
 // update N is requested, the stash-index future is held, N+1 streams a delta
 // that empties the published state — and the generated shop still reflects N's
 // captured input. (Value capture also makes the rebase hazard moot: no shared
-// Item object is retained, so a later FinishUpdate rebasing locations in place
+// Item object is retained, so a later finishUpdate rebasing locations in place
 // cannot reach the capture.)
 void ShopTest::shopSubmissionUsesCapturedSnapshot()
 {
@@ -832,12 +832,12 @@ void ShopTest::shopSubmissionUsesCapturedSnapshot()
     const auto item = publishPricedItem(fixture, "item-a", 1);
 
     // Request submission for N: the capture happens now, the index is held.
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
 
     // N+1 streams a delta emptying item-a's fetch source: the published
     // state no longer holds any postable item.
-    fixture.itemsManager->OnTabRefreshed(item->location(), {});
+    fixture.itemsManager->onTabRefreshed(item->location(), {});
     QVERIFY(fixture.itemsManager->items().empty());
 
     // The index arrives; the job renders its capture, not the published
@@ -859,7 +859,7 @@ void ShopTest::manualSubmissionRendersCapturedPublishedState()
     armForSubmission(fixture);
     const auto item_a = publishPricedItem(fixture, "item-a", 1);
 
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     QString posted;
@@ -868,12 +868,12 @@ void ShopTest::manualSubmissionRendersCapturedPublishedState()
 
     // A streamed delta replaces the published item with a repriced one.
     auto item_b = std::make_shared<Item>(makeTestItem("item-b"));
-    fixture.itemsManager->OnTabRefreshed(item_a->location(), {item_b});
-    fixture.buyoutFixture.manager->Set(*item_b, makeChaosBuyout(2));
+    fixture.itemsManager->onTabRefreshed(item_a->location(), {item_b});
+    fixture.buyoutFixture.manager->set(*item_b, makeChaosBuyout(2));
 
     // A forced manual submission renders its own capture of the current
     // published state.
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(2));
     fixture.rateLimiter->resolve(1, kStashIndexJson);
     drainEvents();
@@ -900,20 +900,20 @@ void ShopTest::guardianItemsAreNotInTheShop()
 
     const auto stash_item = std::make_shared<Item>(makeTestItem("item-a"));
     Items items{stash_item};
-    AppendWireItems(emptyGameData(), *character, location, items);
-    fixture.itemsManager->OnItemsRefreshed(items, {stash_item->location(), location}, false);
-    QVERIFY(manager.Set(*stash_item, makeChaosBuyout(1)));
-    QVERIFY(manager.SetTab(location, makeChaosBuyout(3)));
+    appendWireItems(emptyGameData(), *character, location, items);
+    fixture.itemsManager->onItemsRefreshed(items, {stash_item->location(), location}, false);
+    QVERIFY(manager.set(*stash_item, makeChaosBuyout(1)));
+    QVERIFY(manager.setTab(location, makeChaosBuyout(3)));
     int on_guardian = 0;
     for (const auto &item : items) {
-        if (!item->location().CanBeListed()) {
-            QVERIFY(manager.Set(*item, makeChaosBuyout(5)));
+        if (!item->location().canBeListed()) {
+            QVERIFY(manager.set(*item, makeChaosBuyout(5)));
             ++on_guardian;
         }
     }
     QCOMPARE(on_guardian, int(character->guardian->size()));
 
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     QString pages;
@@ -927,8 +927,8 @@ void ShopTest::guardianItemsAreNotInTheShop()
         // it, which link to the same slot.
         qsizetype own = 0;
         for (const auto &listed : items) {
-            if (listed->location().CanBeListed()
-                && listed->location().GetForumCode("pc", "league", 0).contains(slot)) {
+            if (listed->location().canBeListed()
+                && listed->location().getForumCode("pc", "league", 0).contains(slot)) {
                 ++own;
             }
         }
@@ -946,12 +946,12 @@ void ShopTest::shopSubmitsOnlyOnCleanCompletion()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
 
     // A failed refresh never auto-posts.
     RateLimit::FetchError network_error;
     network_error.kind = RateLimit::FetchError::Kind::Network;
-    fixture.shop->OnRefreshFinished(RefreshOutcome{FailedRefresh{network_error}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{FailedRefresh{network_error}});
     drainEvents();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(0));
 
@@ -962,20 +962,20 @@ void ShopTest::shopSubmitsOnlyOnCleanCompletion()
     CompletedRefresh with_skips;
     with_skips.skipped.push_back(
         SkippedSource{FetchSourceKey{ItemLocationType::STASH, "stash00001"}, parse_error});
-    fixture.shop->OnRefreshFinished(RefreshOutcome{with_skips});
+    fixture.shop->onRefreshFinished(RefreshOutcome{with_skips});
     drainEvents();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(0));
 
     // Auto-update off: even a clean completion submits nothing.
-    fixture.shop->SetAutoUpdate(false);
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->setAutoUpdate(false);
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     drainEvents();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(0));
 
     // A clean completion with auto-update on submits: the stash-index
     // fetch goes out.
-    fixture.shop->SetAutoUpdate(true);
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->setAutoUpdate(true);
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     drainEvents();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
     QCOMPARE(fixture.rateLimiter->pendingFuture(0).endpoint,
@@ -989,18 +989,18 @@ void ShopTest::newestCleanSnapshotSubmitsAfterActive()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
     const auto item = publishPricedItem(fixture, "item-a", 1);
 
     // Clean refresh 1: the automatic job goes active (index fetch out).
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
 
     // The published state changes; clean refresh 2 completes while the job
     // is active: captured NOW, held as the waiting capture — no second
     // index fetch yet.
-    fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(2));
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(2));
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
 
     // The active job runs to a successful completion on its own capture.
@@ -1027,18 +1027,18 @@ void ShopTest::automaticSubmissionCoalescesLatestEligible()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
     const auto item = publishPricedItem(fixture, "item-a", 1);
 
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
 
     // Two more clean refreshes while the job is active: the second replaces
     // the first as the single waiting capture.
-    fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(2));
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
-    fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(3));
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(2));
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(3));
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
 
     fixture.rateLimiter->resolve(0, kStashIndexJson);
@@ -1064,12 +1064,12 @@ void ShopTest::failedSubmissionDoesNotDrainPendingAutomatic()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
     const auto item = publishPricedItem(fixture, "item-a", 1);
 
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
-    fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(2));
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(2));
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
 
     // The active job fails at its index fetch: no drain, nothing sent to
@@ -1081,7 +1081,7 @@ void ShopTest::failedSubmissionDoesNotDrainPendingAutomatic()
 
     // A manual request afterwards starts fresh — it recaptures the latest
     // published state rather than draining a stale snapshot.
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(2));
     fixture.rateLimiter->resolve(1, kStashIndexJson);
     drainEvents();
@@ -1097,15 +1097,15 @@ void ShopTest::disablingAutoUpdateDropsWaitingCapture()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
     const auto item = publishPricedItem(fixture, "item-a", 1);
 
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
-    fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(2));
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(2));
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
 
-    fixture.shop->SetAutoUpdate(false);
+    fixture.shop->setAutoUpdate(false);
 
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
@@ -1120,12 +1120,12 @@ void ShopTest::skippedRefreshDoesNotInvalidateWaitingCapture()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
     const auto item = publishPricedItem(fixture, "item-a", 1);
 
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
-    fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(2));
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(2));
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
 
     // A completed-with-skips refresh arrives, then a failed one. Neither
@@ -1135,10 +1135,10 @@ void ShopTest::skippedRefreshDoesNotInvalidateWaitingCapture()
     CompletedRefresh with_skips;
     with_skips.skipped.push_back(
         SkippedSource{FetchSourceKey{ItemLocationType::STASH, "stash00001"}, parse_error});
-    fixture.shop->OnRefreshFinished(RefreshOutcome{with_skips});
+    fixture.shop->onRefreshFinished(RefreshOutcome{with_skips});
     RateLimit::FetchError network_error;
     network_error.kind = RateLimit::FetchError::Kind::Network;
-    fixture.shop->OnRefreshFinished(RefreshOutcome{FailedRefresh{network_error}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{FailedRefresh{network_error}});
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
 
     // The active job succeeds: the kept capture drains.
@@ -1153,24 +1153,24 @@ void ShopTest::skippedRefreshDoesNotInvalidateWaitingCapture()
     QVERIFY2(posted.contains(" 2 chaos"), qPrintable(posted));
 }
 
-// D8: an output-affecting local edit (DropWaitingCapture) drops the waiting
+// D8: an output-affecting local edit (dropWaitingCapture) drops the waiting
 // automatic capture; the active job's immutable capture is deliberately
 // unaffected and posts as captured.
 void ShopTest::expireDropsWaitingCapture()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
     const auto item = publishPricedItem(fixture, "item-a", 1);
 
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
-    fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(2));
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(2));
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
 
     // The user edits an output-affecting input: the waiting capture is
     // dropped — draining it after the edit would post pre-edit data.
-    fixture.shop->DropWaitingCapture();
+    fixture.shop->dropWaitingCapture();
 
     // The active job is unaffected: it renders and posts its own capture.
     fixture.rateLimiter->resolve(0, kStashIndexJson);
@@ -1201,16 +1201,16 @@ namespace {
         json_b.replace("page-a", "page-b").replace(R"("x": 0)", R"("x": 1)");
         const auto item_a = std::make_shared<Item>(makeTestItem(json_a.constData(), tab));
         const auto item_b = std::make_shared<Item>(makeTestItem(json_b.constData(), tab));
-        fixture.itemsManager->OnItemsRefreshed({item_a, item_b}, {tab}, false);
-        fixture.buyoutFixture.manager->Set(*item_a, makeChaosBuyout(1));
-        fixture.buyoutFixture.manager->Set(*item_b, makeChaosBuyout(1));
+        fixture.itemsManager->onItemsRefreshed({item_a, item_b}, {tab}, false);
+        fixture.buyoutFixture.manager->set(*item_a, makeChaosBuyout(1));
+        fixture.buyoutFixture.manager->set(*item_b, makeChaosBuyout(1));
 
-        const qsizetype item_length = tab.GetForumCode("pc", "Standard", 0).size();
+        const qsizetype item_length = tab.getForumCode("pc", "Standard", 0).size();
         const qsizetype header_length = QStringLiteral(R"([spoiler=" ~b/o 1 chaos"])").size();
         const qsizetype overhead = 19 + QStringLiteral("[/spoiler]").size();
         const qsizetype padding = 50000 - overhead - header_length - item_length - item_length / 2
                                   - QStringLiteral("[items]").size();
-        fixture.shop->SetShopTemplate("[items]" + QString(padding, 'x'));
+        fixture.shop->setShopTemplate("[items]" + QString(padding, 'x'));
     }
 
 } // namespace
@@ -1228,15 +1228,15 @@ void ShopTest::morePagesThanThreadsWarnsWithoutReposting()
     const QStringList pages = copiedPages(fixture, kStashIndexJson, 0);
     QCOMPARE(pages.size(), 2);
 
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
-    fixture.shop->SubmitShopToForum();
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
+    fixture.shop->submitShopToForum();
     fixture.rateLimiter->resolve(1, kStashIndexJson);
     drainEvents();
 
     // The one thread receives page one. Read the POST body before its reply
     // finishes and is released.
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 2);
     QCOMPARE(fixture.networkManager->sent(1).request.url().toString(),
              QString("https://www.pathofexile.com/forum/edit-thread/") + kThread);
@@ -1249,11 +1249,11 @@ void ShopTest::morePagesThanThreadsWarnsWithoutReposting()
     QCOMPARE(fixture.networkManager->count(), 2);
     QCOMPARE(warnings.count(), 1);
     QVERIFY(warnings.first().first().toString().contains("1 more"));
-    QVERIFY(fixture.buyoutFixture.data->Get("shop_hash") != QString("previous-hash"));
+    QVERIFY(fixture.buyoutFixture.data->get("shop_hash") != QString("previous-hash"));
 
     // A second manual submission of the same shop posts nothing, but the
     // shortfall is still there, so the user is told again.
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     fixture.rateLimiter->resolve(2, kStashIndexJson);
     drainEvents();
     QCOMPARE(fixture.networkManager->count(), 2);
@@ -1266,14 +1266,14 @@ void ShopTest::automaticShortfallWarnsOncePerSession()
 {
     ShopFixture fixture;
     armTwoPageShop(fixture);
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
 
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 2);
     fixture.networkManager->sent(1).reply->finish({}, 200, QNetworkReply::NoError, afterEditPage());
     drainEvents();
@@ -1281,7 +1281,7 @@ void ShopTest::automaticShortfallWarnsOncePerSession()
 
     // Later clean refreshes with the same shop post nothing and stay quiet.
     for (size_t i = 1; i < 3; ++i) {
-        fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
         drainEvents();
         fixture.rateLimiter->resolve(i, kStashIndexJson);
         drainEvents();
@@ -1302,17 +1302,17 @@ void ShopTest::unloadedBuyoutsBlockSubmission()
     createStoreWithoutItemBuyouts(QDir(dir.path()));
 
     StoreBackedShop backed(fixture, QDir(dir.path()));
-    QVERIFY(!backed.buyouts.BuyoutsLoaded());
+    QVERIFY(!backed.buyouts.buyoutsLoaded());
 
     armStoreBackedShop(fixture, backed);
-    backed.shop.SetAutoUpdate(true);
+    backed.shop.setAutoUpdate(true);
     QVERIFY(fixture.buyoutFixture.leagueSettings->setShopHash("previous-hash"));
     const auto item = std::make_shared<Item>(makeTestItem("item-250"));
-    backed.items.OnItemsRefreshed({item}, {item->location()}, false);
+    backed.items.onItemsRefreshed({item}, {item->location()}, false);
 
-    QSignalSpy warnings(&backed.shop, &Shop::UserWarning);
+    QSignalSpy warnings(&backed.shop, &Shop::userWarning);
     for (int i = 0; i < 2; ++i) {
-        backed.shop.OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        backed.shop.onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
         drainEvents();
         if (fixture.rateLimiter->futureCount() > size_t(i)) {
             fixture.rateLimiter->resolve(i, kStashIndexJson);
@@ -1324,13 +1324,13 @@ void ShopTest::unloadedBuyoutsBlockSubmission()
     QCOMPARE(warnings.count(), 1);
     QVERIFY(warnings.first().first().toString().contains("not updated"));
 
-    backed.shop.SubmitShopToForum(true);
-    backed.shop.SubmitShopToForum(true);
+    backed.shop.submitShopToForum(true);
+    backed.shop.submitShopToForum(true);
     drainEvents();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(0));
     QCOMPARE(fixture.networkManager->count(), 0);
     QCOMPARE(warnings.count(), 3);
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString("previous-hash"));
+    QCOMPARE(fixture.buyoutFixture.data->get("shop_hash"), QString("previous-hash"));
 }
 
 // A healthy store with no prices is loaded, and an empty shop still posts
@@ -1342,18 +1342,18 @@ void ShopTest::healthyEmptyStoreStillPostsEmpty()
     QVERIFY(dir.isValid());
 
     StoreBackedShop backed(fixture, QDir(dir.path()));
-    QVERIFY(backed.buyouts.BuyoutsLoaded());
+    QVERIFY(backed.buyouts.buyoutsLoaded());
 
     armStoreBackedShop(fixture, backed);
-    QSignalSpy warnings(&backed.shop, &Shop::UserWarning);
-    backed.shop.SubmitShopToForum();
+    QSignalSpy warnings(&backed.shop, &Shop::userWarning);
+    backed.shop.submitShopToForum();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
 
     QCOMPARE(fixture.networkManager->count(), 1);
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 2);
     QCOMPARE(postedForm(fixture.networkManager->sent(1)).value("content"), QString("Empty"));
     QCOMPARE(warnings.count(), 0);
@@ -1384,11 +1384,11 @@ void ShopTest::forumErrorReplyIsNotLogged()
     armForSubmission(fixture);
     LogCapture log;
 
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 2);
     fixture.networkManager->sent(1).reply->finish({}, 200, QNetworkReply::NoError, reply);
     drainEvents();
@@ -1407,9 +1407,9 @@ void ShopTest::formValuesArePercentEncoded()
     ShopFixture fixture;
     armForSubmission(fixture);
     publishPricedItem(fixture, "item-a", 1);
-    fixture.shop->SetShopTemplate("é [items] ñ [items] +1 & 50% %41 é");
+    fixture.shop->setShopTemplate("é [items] ñ [items] +1 & 50% %41 é");
 
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     QByteArray edit_page = editThreadPage();
@@ -1417,7 +1417,7 @@ void ShopTest::formValuesArePercentEncoded()
     edit_page.replace(kEditPageTitleAttribute,
                       "value=\"WTS&#x20;é&#x20;+1&#x20;gems&#x20;&amp;&#x20;50%&#x20;off\"");
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, edit_page);
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 2);
 
     const auto form = postedForm(fixture.networkManager->sent(1));
@@ -1452,29 +1452,29 @@ void ShopTest::automaticRefusalWarnsOncePerReason()
 {
     ShopFixture fixture;
     fixture.settings->setValue("session_id", "fake-poesessid");
-    fixture.shop->SetAutoUpdate(true);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    fixture.shop->setAutoUpdate(true);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
     // No threads.
     for (int i = 0; i < 2; ++i) {
-        fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
         drainEvents();
     }
     QCOMPARE(warnings.count(), 1);
     QVERIFY(warnings.last().first().toString().contains("No forum threads"));
 
     // Threads, but no POESESSID: a different reason, reported once.
-    fixture.shop->SetThread({kThread});
+    fixture.shop->setThread({kThread});
     fixture.settings->remove("session_id");
     for (int i = 0; i < 2; ++i) {
-        fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
         drainEvents();
     }
     QCOMPARE(warnings.count(), 2);
     QVERIFY(warnings.last().first().toString().contains("POESESSID"));
 
     // The user asked: told again.
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     QCOMPARE(warnings.count(), 3);
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(0));
 }
@@ -1483,15 +1483,15 @@ void ShopTest::manualRequestWhileUpdatingTellsTheUser()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
     QCOMPARE(warnings.count(), 0);
 
     // A second request while the first is still running is refused, and
     // the user hears why.
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
     QCOMPARE(warnings.count(), 1);
     QVERIFY(warnings.first().first().toString().contains("already"));
@@ -1500,15 +1500,15 @@ void ShopTest::manualRequestWhileUpdatingTellsTheUser()
 void ShopTest::templateWithoutItemsWarnsWhenSet()
 {
     ShopFixture fixture;
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
-    fixture.shop->SetShopTemplate("WTS, message me in game");
+    fixture.shop->setShopTemplate("WTS, message me in game");
     QCOMPARE(warnings.count(), 1);
     QVERIFY(warnings.last().first().toString().contains("[items]"));
     // The template is the user's and is kept as typed.
-    QCOMPARE(fixture.shop->shop_template(), QString("WTS, message me in game"));
+    QCOMPARE(fixture.shop->shopTemplate(), QString("WTS, message me in game"));
 
-    fixture.shop->SetShopTemplate("WTS [items] message me in game");
+    fixture.shop->setShopTemplate("WTS [items] message me in game");
     QCOMPARE(warnings.count(), 1);
 }
 
@@ -1517,12 +1517,12 @@ void ShopTest::templateWithoutItemsWarnsWhenPosted()
     ShopFixture fixture;
     armForSubmission(fixture);
     publishPricedItem(fixture, "item-a", 1);
-    fixture.shop->SetShopTemplate("WTS, message me in game");
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    fixture.shop->setShopTemplate("WTS, message me in game");
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
     // The user asks: told, and the post goes out as the template says.
     QString posted;
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     QCOMPARE(warnings.count(), 1);
     QVERIFY(warnings.last().first().toString().contains("[items]"));
     fixture.rateLimiter->resolve(0, kStashIndexJson);
@@ -1531,16 +1531,16 @@ void ShopTest::templateWithoutItemsWarnsWhenPosted()
     QCOMPARE(posted, QString("WTS, message me in game"));
 
     // Two automatic updates: told once.
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
     for (int i = 0; i < 2; ++i) {
-        fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
         fixture.rateLimiter->resolve(1 + i, kStashIndexJson);
         drainEvents();
     }
     QCOMPARE(warnings.count(), 2);
 
     // The user asks again: told again.
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     QCOMPARE(warnings.count(), 3);
 }
 
@@ -1548,16 +1548,16 @@ void ShopTest::rejectedSessionReportsAutoUpdateOff()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    QSignalSpy changes(fixture.shop.get(), &Shop::AutoUpdateChanged);
-    fixture.shop->SetAutoUpdate(true);
+    QSignalSpy changes(fixture.shop.get(), &Shop::autoUpdateChanged);
+    fixture.shop->setAutoUpdate(true);
     QCOMPARE(changes.count(), 1);
     QCOMPARE(changes.last().first().toBool(), true);
 
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     fixture.rateLimiter->reject(0, RateLimit::FetchError::Kind::Http, "HTTP status 403", 403);
     drainEvents();
 
-    QVERIFY(!fixture.shop->auto_update());
+    QVERIFY(!fixture.shop->autoUpdate());
     QCOMPARE(changes.count(), 2);
     QCOMPARE(changes.last().first().toBool(), false);
 }
@@ -1582,12 +1582,12 @@ void ShopTest::autoUpdateMenuFollowsTheSetting()
 
         action->trigger();
         QVERIFY(action->isChecked());
-        QVERIFY(fixture.shop->auto_update());
+        QVERIFY(fixture.shop->autoUpdate());
 
-        fixture.shop->SetAutoUpdate(false);
+        fixture.shop->setAutoUpdate(false);
         QVERIFY(!action->isChecked());
 
-        fixture.shop->SetAutoUpdate(true);
+        fixture.shop->setAutoUpdate(true);
         QVERIFY(action->isChecked());
     }
 }
@@ -1639,9 +1639,9 @@ namespace {
         for (const auto &[item, buyout] : priced) {
             items.push_back(item);
         }
-        fixture.itemsManager->OnItemsRefreshed(items, tabs, false);
+        fixture.itemsManager->onItemsRefreshed(items, tabs, false);
         for (const auto &[item, buyout] : priced) {
-            fixture.buyoutFixture.manager->Set(*item, buyout);
+            fixture.buyoutFixture.manager->set(*item, buyout);
         }
         return copiedPages(fixture, kGoldenIndexJson, 0);
     }
@@ -1685,14 +1685,14 @@ void ShopTest::tabsAfterAFolderAreLinkedByTheWebsitesNumbers()
 
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.itemsManager->OnItemsRefreshed(items,
+    fixture.itemsManager->onItemsRefreshed(items,
                                            {before, ItemLocation(folder), after, last},
                                            false);
     for (const auto &item : items) {
-        fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(1));
+        fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(1));
     }
 
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     fixture.rateLimiter->resolve(0, scene);
     drainEvents();
     QString posted;
@@ -1723,7 +1723,7 @@ void ShopTest::renderTwoPagesAtThePostLimit()
     armTwoPageShop(fixture);
     const QStringList pages = copiedPages(fixture, kStashIndexJson, 0);
 
-    const QString padding = fixture.shop->shop_template().mid(QStringLiteral("[items]").size());
+    const QString padding = fixture.shop->shopTemplate().mid(QStringLiteral("[items]").size());
     const QString head = R"([spoiler][spoiler=" ~b/o 1 chaos"])";
     // Every page closes its price spoiler, the one cut at the limit and the
     // last one alike.
@@ -1861,12 +1861,12 @@ void ShopTest::titleFromTheEditPageIsPostedDecoded()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     QVERIFY(editThreadPage().contains(kEditPageTitleAttribute));
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 2);
 
     const auto form = postedForm(fixture.networkManager->sent(1));
@@ -1894,17 +1894,17 @@ void ShopTest::captureNeverTakesANoteOrTabNamePrice()
     const auto in_named = makeShopItem("in-named", named, 0);
     const auto own_in_named = makeShopItem("own-in-named", named, 1);
     const auto in_manual_tab = makeShopItem("in-manual-tab", manual_tab, 0);
-    QVERIFY(fixture.buyoutFixture.manager->SetTab(manual_tab,
+    QVERIFY(fixture.buyoutFixture.manager->setTab(manual_tab,
                                                   makeBuyout(4, Buyout::BUYOUT_TYPE_BUYOUT)));
     const Items items{noted, manual, in_named, own_in_named, in_manual_tab};
-    fixture.itemsManager->OnItemsRefreshed(items, {plain, named, manual_tab}, false);
-    QVERIFY(fixture.buyoutFixture.manager->Set(*manual, makeBuyout(1, Buyout::BUYOUT_TYPE_BUYOUT)));
-    QVERIFY(fixture.buyoutFixture.manager->Set(*own_in_named,
+    fixture.itemsManager->onItemsRefreshed(items, {plain, named, manual_tab}, false);
+    QVERIFY(fixture.buyoutFixture.manager->set(*manual, makeBuyout(1, Buyout::BUYOUT_TYPE_BUYOUT)));
+    QVERIFY(fixture.buyoutFixture.manager->set(*own_in_named,
                                                makeBuyout(2, Buyout::BUYOUT_TYPE_BUYOUT)));
 
     std::map<QString, double> captured;
     for (const auto &[item, buyout] :
-         fixture.buyoutFixture.manager->PostablePrices(fixture.itemsManager->items())) {
+         fixture.buyoutFixture.manager->postablePrices(fixture.itemsManager->items())) {
         captured[item->id()] = buyout.value;
     }
     const std::map<QString, double> expected{{"manual", 1.0},
@@ -1913,7 +1913,7 @@ void ShopTest::captureNeverTakesANoteOrTabNamePrice()
     QCOMPARE(captured, expected);
 
     // And what reaches the forum.
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kGoldenIndexJson);
     drainEvents();
     QString pages;
@@ -1940,23 +1940,23 @@ void ShopTest::renderShopNeverPostsAGamePrice()
     input.realm = "pc";
     input.league = "Standard";
     input.tab_index = {{"stash00001", 0}};
-    input.items = {{game->PrettyName(),
+    input.items = {{game->prettyName(),
                     game->location(),
                     makeBuyout(5,
                                Buyout::BUYOUT_TYPE_FIXED,
                                CurrencyType::CURRENCY_DIVINE_ORB,
                                Buyout::BUYOUT_SOURCE_GAME),
                     game->id()},
-                   {manual->PrettyName(),
+                   {manual->prettyName(),
                     manual->location(),
                     makeBuyout(1, Buyout::BUYOUT_TYPE_BUYOUT),
                     manual->id()},
-                   {lost->PrettyName(),
+                   {lost->prettyName(),
                     lost->location(),
                     makeBuyout(1, Buyout::BUYOUT_TYPE_BUYOUT),
                     lost->id()}};
 
-    const RenderedShop shop = RenderShop(input);
+    const RenderedShop shop = renderShop(input);
     QCOMPARE(shop.pages,
              QStringList{R"([spoiler][spoiler=" ~b/o 1 chaos"])" + stashLink(1, 0)
                          + "[/spoiler][/spoiler]"});
@@ -1966,7 +1966,7 @@ void ShopTest::renderShopNeverPostsAGamePrice()
 
     // A game price alone renders nothing at all.
     input.items.erase(input.items.begin() + 1, input.items.end());
-    QVERIFY(RenderShop(input).pages.isEmpty());
+    QVERIFY(renderShop(input).pages.isEmpty());
 }
 
 // M2 D6: the published copy's order mid-refresh is unspecified and must
@@ -1983,7 +1983,7 @@ void ShopTest::renderShopIgnoresInputOrder()
                              makeShopItem("b", tab, 0),
                              makeShopItem("c", other, 1),
                              makeShopItem("d", tab, 1)}) {
-        items.push_back({item->PrettyName(), item->location(), one, item->id()});
+        items.push_back({item->prettyName(), item->location(), one, item->id()});
     }
 
     ShopRenderInput input;
@@ -1992,9 +1992,9 @@ void ShopTest::renderShopIgnoresInputOrder()
     input.league = "Standard";
     input.tab_index = {{"stash00001", 0}, {"stash00002", 1}};
     input.items = items;
-    const RenderedShop forward = RenderShop(input);
+    const RenderedShop forward = renderShop(input);
     std::ranges::reverse(input.items);
-    const RenderedShop reversed = RenderShop(input);
+    const RenderedShop reversed = renderShop(input);
 
     QCOMPARE(reversed.pages, forward.pages);
     QCOMPARE(reversed.hash, forward.hash);
@@ -2013,7 +2013,7 @@ namespace {
                           const QByteArray &body)
     {
         armForSubmission(fixture);
-        fixture.shop->SubmitShopToForum(true);
+        fixture.shop->submitShopToForum(true);
         if (at == FailAt::StashIndex) {
             fixture.rateLimiter->reject(0, RateLimit::FetchError::Kind::Network, "network error");
             drainEvents();
@@ -2035,7 +2035,7 @@ namespace {
                                                       200,
                                                       QNetworkReply::NoError,
                                                       editThreadPage());
-        fixture.scheduler.AdvanceBy(kEditToPostPause);
+        fixture.scheduler.advanceBy(kEditToPostPause);
         QCOMPARE(fixture.networkManager->count(), 2);
         fixture.networkManager->sent(1).reply->finish({}, status, error, body);
         drainEvents();
@@ -2101,19 +2101,19 @@ void ShopTest::everyFailureEndsInAStatusAndANotice()
     QFETCH(QByteArray, body);
 
     ShopFixture fixture;
-    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy statuses(fixture.shop.get(), &Shop::statusUpdate);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
     failSubmissionAt(fixture, at, status, error, body);
 
     QVERIFY2(!lastStatus(statuses).isEmpty(), "no status after the failure");
     QVERIFY2(!lastStatus(statuses).startsWith("Sending"), qPrintable(lastStatus(statuses)));
     QCOMPARE(warnings.count(), 1);
     // Nothing was posted, so the next update posts again.
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString());
+    QCOMPARE(fixture.buyoutFixture.data->get("shop_hash"), QString());
 
     // The job is released: a new request starts a new stash index fetch.
     const size_t before = fixture.rateLimiter->futureCount();
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     QCOMPARE(fixture.rateLimiter->futureCount(), before + 1);
 }
 
@@ -2122,8 +2122,8 @@ void ShopTest::everyFailureEndsInAStatusAndANotice()
 void ShopTest::editPageTransportFailureDoesNotBlameTheThread()
 {
     ShopFixture fixture;
-    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy statuses(fixture.shop.get(), &Shop::statusUpdate);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
     failSubmissionAt(fixture,
                      FailAt::EditPage,
                      0,
@@ -2138,7 +2138,7 @@ void ShopTest::editPageTransportFailureDoesNotBlameTheThread()
 
     // Nor does a server error: the site failed, not the thread number.
     ShopFixture server_error;
-    QSignalSpy server_warnings(server_error.shop.get(), &Shop::UserWarning);
+    QSignalSpy server_warnings(server_error.shop.get(), &Shop::userWarning);
     failSubmissionAt(server_error,
                      FailAt::EditPage,
                      503,
@@ -2157,15 +2157,15 @@ void ShopTest::postWaitsHalfASecondAfterTheEditPage()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
     drainEvents();
 
-    fixture.scheduler.AdvanceBy(499ms);
+    fixture.scheduler.advanceBy(499ms);
     QCOMPARE(fixture.networkManager->count(), 1);
-    fixture.scheduler.AdvanceBy(1ms);
+    fixture.scheduler.advanceBy(1ms);
     QCOMPARE(fixture.networkManager->count(), 2);
     QCOMPARE(fixture.networkManager->sent(1).op, QNetworkAccessManager::PostOperation);
 }
@@ -2176,10 +2176,10 @@ void ShopTest::postWaitsHalfASecondAfterTheEditPage()
 void ShopTest::rateLimitRetriesAreBounded()
 {
     ShopFixture fixture;
-    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy statuses(fixture.shop.get(), &Shop::statusUpdate);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
     armForSubmission(fixture);
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
 
@@ -2197,8 +2197,8 @@ void ShopTest::rateLimitRetriesAreBounded()
                                                                               : limited);
             drainEvents();
             ++answered;
-        } else if (fixture.scheduler.PendingCount() > 0) {
-            fixture.scheduler.AdvanceBy(2s);
+        } else if (fixture.scheduler.pendingCount() > 0) {
+            fixture.scheduler.advanceBy(2s);
         } else {
             break;
         }
@@ -2229,13 +2229,13 @@ void ShopTest::rateLimitedPostRefetchesTheEditPage()
 {
     QFETCH(QByteArray, message);
     ShopFixture fixture;
-    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
+    QSignalSpy statuses(fixture.shop.get(), &Shop::statusUpdate);
     armForSubmission(fixture);
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 2);
     fixture.networkManager->sent(1).reply->finish({},
                                                   200,
@@ -2243,14 +2243,14 @@ void ShopTest::rateLimitedPostRefetchesTheEditPage()
                                                   formReplyWith(message));
     drainEvents();
     // The forum's second, plus one: nothing is sent before it has passed.
-    fixture.scheduler.AdvanceBy(1999ms);
+    fixture.scheduler.advanceBy(1999ms);
     QCOMPARE(fixture.networkManager->count(), 2);
-    fixture.scheduler.AdvanceBy(1ms);
+    fixture.scheduler.advanceBy(1ms);
     QCOMPARE(fixture.networkManager->count(), 3);
     QCOMPARE(fixture.networkManager->sent(2).op, QNetworkAccessManager::GetOperation);
 
     fixture.networkManager->sent(2).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 4);
     fixture.networkManager->sent(3).reply->finish({}, 200, QNetworkReply::NoError, afterEditPage());
     drainEvents();
@@ -2274,13 +2274,13 @@ void ShopTest::pausesDieWithTheShop()
     QFETCH(bool, rate_limited);
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
     drainEvents();
     if (rate_limited) {
-        fixture.scheduler.AdvanceBy(kEditToPostPause);
+        fixture.scheduler.advanceBy(kEditToPostPause);
         QCOMPARE(fixture.networkManager->count(), 2);
         fixture.networkManager->sent(1)
             .reply->finish({},
@@ -2290,12 +2290,12 @@ void ShopTest::pausesDieWithTheShop()
         drainEvents();
     }
     const int sent = fixture.networkManager->count();
-    QCOMPARE(fixture.scheduler.PendingCount(), 1);
+    QCOMPARE(fixture.scheduler.pendingCount(), 1);
 
     fixture.shop.reset();
     drainEvents();
-    fixture.scheduler.AdvanceBy(2s);
-    QCOMPARE(fixture.scheduler.PendingCount(), 0);
+    fixture.scheduler.advanceBy(2s);
+    QCOMPARE(fixture.scheduler.pendingCount(), 0);
     QCOMPARE(fixture.networkManager->count(), sent);
 }
 
@@ -2304,7 +2304,7 @@ void ShopTest::pausesDieWithTheShop()
 void ShopTest::longRateLimitFailsWithTheWait()
 {
     ShopFixture fixture;
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
     failSubmissionAt(fixture,
                      FailAt::Post,
                      200,
@@ -2314,7 +2314,7 @@ void ShopTest::longRateLimitFailsWithTheWait()
     QCOMPARE(warnings.count(), 1);
     QVERIFY2(warnings.first().first().toString().contains("120 seconds"),
              qPrintable(warnings.first().first().toString()));
-    QCOMPARE(fixture.scheduler.PendingCount(), 0);
+    QCOMPARE(fixture.scheduler.pendingCount(), 0);
     QCOMPARE(fixture.networkManager->count(), 2);
 }
 
@@ -2324,19 +2324,19 @@ void ShopTest::automaticFailureWarnsOncePerSession()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
-    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    fixture.shop->setAutoUpdate(true);
+    QSignalSpy statuses(fixture.shop.get(), &Shop::statusUpdate);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
     for (size_t i = 0; i < 2; ++i) {
-        fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
         QCOMPARE(fixture.rateLimiter->futureCount(), i + 1);
         fixture.rateLimiter->reject(i, RateLimit::FetchError::Kind::Network, "network error");
         drainEvents();
     }
     QCOMPARE(warnings.count(), 1);
     QCOMPARE(statuses.count(), 2);
-    QVERIFY(fixture.shop->auto_update());
+    QVERIFY(fixture.shop->autoUpdate());
 }
 
 void ShopTest::phraseInPostTextIsNotARejectedSession_data()
@@ -2360,10 +2360,10 @@ void ShopTest::phraseInPostTextIsNotARejectedSession()
 
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
-    QSignalSpy rejected(fixture.shop.get(), &Shop::PoeSessionRejected);
-    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->setAutoUpdate(true);
+    QSignalSpy rejected(fixture.shop.get(), &Shop::poeSessionRejected);
+    QSignalSpy statuses(fixture.shop.get(), &Shop::statusUpdate);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
 
@@ -2374,7 +2374,7 @@ void ShopTest::phraseInPostTextIsNotARejectedSession()
         edit_page.replace(textarea_end, " " + phrase + textarea_end);
     }
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, edit_page);
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 2);
 
     QByteArray after_edit = afterEditPage();
@@ -2388,7 +2388,7 @@ void ShopTest::phraseInPostTextIsNotARejectedSession()
     drainEvents();
 
     QCOMPARE(rejected.count(), 0);
-    QVERIFY(fixture.shop->auto_update());
+    QVERIFY(fixture.shop->autoUpdate());
     QCOMPARE(lastStatus(statuses), QString("Shop threads updated"));
 }
 
@@ -2398,9 +2398,9 @@ void ShopTest::loggedOutPageIsARejectedSession()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
-    QSignalSpy rejected(fixture.shop.get(), &Shop::PoeSessionRejected);
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->setAutoUpdate(true);
+    QSignalSpy rejected(fixture.shop.get(), &Shop::poeSessionRejected);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
 
@@ -2411,7 +2411,7 @@ void ShopTest::loggedOutPageIsARejectedSession()
     drainEvents();
 
     QCOMPARE(rejected.count(), 1);
-    QVERIFY(!fixture.shop->auto_update());
+    QVERIFY(!fixture.shop->autoUpdate());
     QCOMPARE(fixture.networkManager->count(), 1);
 }
 
@@ -2423,10 +2423,10 @@ void ShopTest::anotherAccountsThreadIsNotARejectedSession()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
-    QSignalSpy rejected(fixture.shop.get(), &Shop::PoeSessionRejected);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->setAutoUpdate(true);
+    QSignalSpy rejected(fixture.shop.get(), &Shop::poeSessionRejected);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
 
@@ -2437,7 +2437,7 @@ void ShopTest::anotherAccountsThreadIsNotARejectedSession()
     drainEvents();
 
     QCOMPARE(rejected.count(), 0);
-    QVERIFY(fixture.shop->auto_update());
+    QVERIFY(fixture.shop->autoUpdate());
     QCOMPARE(fixture.networkManager->count(), 1);
     QCOMPARE(warnings.count(), 1);
     const QString notice = warnings.first().first().toString();
@@ -2466,13 +2466,13 @@ void ShopTest::forumMessageIsShownInItsOwnWords()
     QFETCH(QString, message);
 
     ShopFixture fixture;
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
     failSubmissionAt(fixture, FailAt::Post, 200, QNetworkReply::NoError, reply);
 
     QCOMPARE(warnings.count(), 1);
     QVERIFY2(warnings.first().first().toString().contains(message),
              qPrintable(warnings.first().first().toString()));
-    QCOMPARE(fixture.scheduler.PendingCount(), 0);
+    QCOMPARE(fixture.scheduler.pendingCount(), 0);
     QCOMPARE(fixture.networkManager->count(), 2);
 }
 
@@ -2482,19 +2482,19 @@ void ShopTest::automaticFailuresWarnOncePerKind()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
     size_t requests = 0;
 
     // The user asks, and the stash index cannot be read: told.
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->reject(requests++, RateLimit::FetchError::Kind::Network, "network error");
     drainEvents();
     QCOMPARE(warnings.count(), 1);
 
     // The same failure on two automatic submissions: told once.
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
     for (int i = 0; i < 2; ++i) {
-        fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
         fixture.rateLimiter->reject(requests++,
                                     RateLimit::FetchError::Kind::Network,
                                     "network error");
@@ -2504,7 +2504,7 @@ void ShopTest::automaticFailuresWarnOncePerKind()
 
     // A different failure on two automatic submissions: told once more.
     for (int i = 0; i < 2; ++i) {
-        fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
         fixture.rateLimiter->resolve(requests++, kStashIndexJson);
         drainEvents();
         fixture.networkManager->sent(fixture.networkManager->count() - 1)
@@ -2521,8 +2521,8 @@ void ShopTest::automaticFailuresWarnOncePerKind()
 void ShopTest::unrecognisedErrorShowsNoPageText()
 {
     ShopFixture fixture;
-    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy statuses(fixture.shop.get(), &Shop::statusUpdate);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
     QByteArray reply = editThreadPage();
     const QByteArray form_end = "</form>";
     QVERIFY(reply.contains(form_end));
@@ -2543,15 +2543,15 @@ void ShopTest::copyWithoutThreadsCopiesEveryPageJoined()
 {
     ShopFixture fixture;
     armTwoPageShop(fixture);
-    fixture.shop->SetThread({});
+    fixture.shop->setThread({});
     // Setting threads forgets the posted hash; this one stands for a shop
     // posted earlier.
     QVERIFY(fixture.buyoutFixture.leagueSettings->setShopHash("previous-hash"));
     QApplication::clipboard()->setText("before");
-    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy statuses(fixture.shop.get(), &Shop::statusUpdate);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
-    fixture.shop->CopyToClipboard();
+    fixture.shop->copyToClipboard();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(1));
     QCOMPARE(fixture.rateLimiter->pendingFuture(0).endpoint,
              QString("https://www.pathofexile.com/character-window/get-stash-items"));
@@ -2562,14 +2562,14 @@ void ShopTest::copyWithoutThreadsCopiesEveryPageJoined()
     QCOMPARE(warnings.count(), 0);
     QVERIFY2(lastStatus(statuses).contains("2 pages"), qPrintable(lastStatus(statuses)));
     QCOMPARE(fixture.networkManager->count(), 0);
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString("previous-hash"));
+    QCOMPARE(fixture.buyoutFixture.data->get("shop_hash"), QString("previous-hash"));
 
     // Two pages, each what a submission posts to its thread.
     const QStringList pages = copied.split(kCopyPageSeparator);
     QCOMPARE(pages.size(), 2);
     const QString second_thread = "1234567";
-    fixture.shop->SetThread({kThread, second_thread});
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->setThread({kThread, second_thread});
+    fixture.shop->submitShopToForum();
     fixture.rateLimiter->resolve(1, kStashIndexJson);
     drainEvents();
     QString posted;
@@ -2577,7 +2577,7 @@ void ShopTest::copyWithoutThreadsCopiesEveryPageJoined()
     QCOMPARE(posted, pages.at(0));
     // The second thread: the forum's reply to a post links to that thread.
     fixture.networkManager->sent(2).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 4);
     QCOMPARE(fixture.networkManager->sent(3).request.url().toString(),
              QString("https://www.pathofexile.com/forum/edit-thread/") + second_thread);
@@ -2599,9 +2599,9 @@ void ShopTest::copyWithoutPoesessidCopiesNothingAndSaysWhy()
     armTwoPageShop(fixture);
     fixture.settings->remove("session_id");
     QApplication::clipboard()->setText("before");
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
-    fixture.shop->CopyToClipboard();
+    fixture.shop->copyToClipboard();
     drainEvents();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(0));
     QCOMPARE(QApplication::clipboard()->text(), QString("before"));
@@ -2615,9 +2615,9 @@ void ShopTest::copyWithNothingPricedCopiesNothing()
     ShopFixture fixture;
     armForSubmission(fixture);
     QApplication::clipboard()->setText("before");
-    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
+    QSignalSpy statuses(fixture.shop.get(), &Shop::statusUpdate);
 
-    fixture.shop->CopyToClipboard();
+    fixture.shop->copyToClipboard();
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     QCOMPARE(QApplication::clipboard()->text(), QString("before"));
@@ -2631,9 +2631,9 @@ void ShopTest::copyIndexFailureCopiesNothingAndSaysWhy()
     ShopFixture fixture;
     armTwoPageShop(fixture);
     QApplication::clipboard()->setText("before");
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
-    fixture.shop->CopyToClipboard();
+    fixture.shop->copyToClipboard();
     fixture.rateLimiter->reject(0, RateLimit::FetchError::Kind::Http, "HTTP status 503");
     drainEvents();
     QCOMPARE(QApplication::clipboard()->text(), QString("before"));
@@ -2649,18 +2649,18 @@ void ShopTest::copyRejectedPoesessidIsTreatedAsForASubmission()
 {
     ShopFixture fixture;
     armTwoPageShop(fixture);
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
     QApplication::clipboard()->setText("before");
-    QSignalSpy rejected(fixture.shop.get(), &Shop::PoeSessionRejected);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy rejected(fixture.shop.get(), &Shop::poeSessionRejected);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
     LogCapture log;
 
-    fixture.shop->CopyToClipboard();
+    fixture.shop->copyToClipboard();
     fixture.rateLimiter->reject(0, RateLimit::FetchError::Kind::Http, "HTTP status 403", 403);
     drainEvents();
     QCOMPARE(rejected.count(), 1);
     QCOMPARE(warnings.count(), 1);
-    QVERIFY(!fixture.shop->auto_update());
+    QVERIFY(!fixture.shop->autoUpdate());
     QCOMPARE(QApplication::clipboard()->text(), QString("before"));
     // Logged as a submission logs it, without the POESESSID itself.
     QVERIFY2(log.text().contains("rejecting POESESSID"), qPrintable(log.text()));
@@ -2674,30 +2674,30 @@ void ShopTest::copyLeavesTheNextUpdateToPost()
     ShopFixture fixture;
     armForSubmission(fixture);
     const auto item = publishPricedItem(fixture, "copy-then-post", 1);
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     completeForumSubmission(fixture, 0);
-    const QString posted_hash = fixture.buyoutFixture.data->Get("shop_hash");
+    const QString posted_hash = fixture.buyoutFixture.data->get("shop_hash");
     QVERIFY(!posted_hash.isEmpty());
 
     // The price changes, and the shop is copied before it is posted again.
-    fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(2));
-    fixture.shop->CopyToClipboard();
+    fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(2));
+    fixture.shop->copyToClipboard();
     fixture.rateLimiter->resolve(1, kStashIndexJson);
     drainEvents();
     const QString copied = QApplication::clipboard()->text();
     QVERIFY2(copied.contains(" 2 chaos"), qPrintable(copied));
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), posted_hash);
+    QCOMPARE(fixture.buyoutFixture.data->get("shop_hash"), posted_hash);
     QCOMPARE(fixture.networkManager->count(), 2);
 
     // The next update, not forced, posts what was copied.
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     fixture.rateLimiter->resolve(2, kStashIndexJson);
     drainEvents();
     QCOMPARE(fixture.networkManager->count(), 3);
     fixture.networkManager->sent(2).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 4);
     QCOMPARE(postedForm(fixture.networkManager->sent(3)).value("content"), copied);
     fixture.networkManager->sent(3).reply->finish({}, 200, QNetworkReply::NoError, afterEditPage());
@@ -2711,12 +2711,12 @@ void ShopTest::copyAndSubmissionDoNotBlockEachOther()
     ShopFixture fixture;
     armForSubmission(fixture);
     publishPricedItem(fixture, "copy-overlap", 1);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
     // A copy while a submission waits for its tab numbers.
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     QApplication::clipboard()->setText("before");
-    fixture.shop->CopyToClipboard();
+    fixture.shop->copyToClipboard();
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(2));
     fixture.rateLimiter->resolve(1, kStashIndexJson);
     drainEvents();
@@ -2731,9 +2731,9 @@ void ShopTest::copyAndSubmissionDoNotBlockEachOther()
 
     // A submission while a copy waits: not refused as busy.
     QApplication::clipboard()->setText("before");
-    fixture.shop->CopyToClipboard();
+    fixture.shop->copyToClipboard();
     completeForumSubmission(fixture, 0);
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(4));
     fixture.rateLimiter->resolve(2, kStashIndexJson);
     drainEvents();
@@ -2763,12 +2763,12 @@ void ShopTest::copyCountsItemsLeftOut()
     json_a.replace("\"ID\"", "\"linked\"");
     const auto linked = std::make_shared<Item>(makeTestItem(json_a.constData(), listed));
     const auto left_out = std::make_shared<Item>(makeTestItem(json_b.constData(), unlisted));
-    fixture.itemsManager->OnItemsRefreshed({linked, left_out}, {listed, unlisted}, false);
-    fixture.buyoutFixture.manager->Set(*linked, makeChaosBuyout(1));
-    fixture.buyoutFixture.manager->Set(*left_out, makeChaosBuyout(2));
-    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
+    fixture.itemsManager->onItemsRefreshed({linked, left_out}, {listed, unlisted}, false);
+    fixture.buyoutFixture.manager->set(*linked, makeChaosBuyout(1));
+    fixture.buyoutFixture.manager->set(*left_out, makeChaosBuyout(2));
+    QSignalSpy statuses(fixture.shop.get(), &Shop::statusUpdate);
 
-    fixture.shop->CopyToClipboard();
+    fixture.shop->copyToClipboard();
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     const QString copied = QApplication::clipboard()->text();
@@ -2810,13 +2810,13 @@ void ShopTest::renderWritesNoEmptyPriceGroup()
 void ShopTest::storedShopSettingsAreUnchanged()
 {
     ShopFixture fixture;
-    fixture.shop->SetThread({"123", "456"});
-    fixture.shop->SetShopTemplate("My shop: [items] ñ");
+    fixture.shop->setThread({"123", "456"});
+    fixture.shop->setShopTemplate("My shop: [items] ñ");
     QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath(),
                                 fixture.buyoutFixture.identity),
              (QStringList{"shop='123;456'", "shop_hash=''", "shop_template='My shop: [items] ñ'"}));
 
-    fixture.shop->SetThread({});
+    fixture.shop->setThread({});
     QCOMPARE(dumpStoredSettings(fixture.buyoutFixture.settingsPath(),
                                 fixture.buyoutFixture.identity),
              (QStringList{"shop=NULL", "shop_hash=''", "shop_template='My shop: [items] ñ'"}));
@@ -2836,14 +2836,14 @@ namespace {
 void ShopTest::failedSaveOfTheTemplateIsSaidAndNotKept()
 {
     ShopFixture fixture;
-    fixture.shop->SetShopTemplate("Before: [items]");
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    fixture.shop->setShopTemplate("Before: [items]");
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
     QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(), {kBlockSettings}));
 
-    fixture.shop->SetShopTemplate("After: [items]");
+    fixture.shop->setShopTemplate("After: [items]");
 
-    QCOMPARE(fixture.shop->shop_template(), QString("Before: [items]"));
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_template"), QString("Before: [items]"));
+    QCOMPARE(fixture.shop->shopTemplate(), QString("Before: [items]"));
+    QCOMPARE(fixture.buyoutFixture.data->get("shop_template"), QString("Before: [items]"));
     QCOMPARE(warnings.count(), 1);
     QVERIFY2(warnings.first().first().toString().contains("could not be saved"),
              qPrintable(warnings.first().first().toString()));
@@ -2854,14 +2854,14 @@ void ShopTest::failedSaveOfTheTemplateIsSaidAndNotKept()
 void ShopTest::failedSaveOfTheThreadsIsSaidAndNotKept()
 {
     ShopFixture fixture;
-    fixture.shop->SetThread({"123"});
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    fixture.shop->setThread({"123"});
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
     QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(), {kBlockSettings}));
 
-    fixture.shop->SetThread({"999"});
+    fixture.shop->setThread({"999"});
 
     QCOMPARE(fixture.shop->threads(), QStringList{"123"});
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop"), QString("123"));
+    QCOMPARE(fixture.buyoutFixture.data->get("shop"), QString("123"));
     QCOMPARE(warnings.count(), 1);
     QVERIFY2(warnings.first().first().toString().contains("could not be saved"),
              qPrintable(warnings.first().first().toString()));
@@ -2874,17 +2874,17 @@ void ShopTest::failedSaveOfTheThreadsIsSaidAndNotKept()
 void ShopTest::threadsAndTheirHashAreSavedTogether()
 {
     ShopFixture fixture;
-    fixture.shop->SetThread({"123"});
+    fixture.shop->setThread({"123"});
     QVERIFY(fixture.buyoutFixture.leagueSettings->setShopHash("previous-hash"));
     QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
                             {"CREATE TRIGGER block_hash BEFORE INSERT ON league_settings "
                              "WHEN NEW.key = 'shop_hash' "
                              "BEGIN SELECT RAISE(FAIL, 'test: write blocked'); END"}));
 
-    fixture.shop->SetThread({"999"});
+    fixture.shop->setThread({"999"});
 
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop"), QString("123"));
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString("previous-hash"));
+    QCOMPARE(fixture.buyoutFixture.data->get("shop"), QString("123"));
+    QCOMPARE(fixture.buyoutFixture.data->get("shop_hash"), QString("previous-hash"));
     QCOMPARE(fixture.shop->threads(), QStringList{"123"});
 }
 
@@ -2899,9 +2899,9 @@ namespace {
         for (const auto &[id, chaos] : priced) {
             items.push_back(std::make_shared<Item>(makeTestItem(id)));
         }
-        fixture.itemsManager->OnItemsRefreshed(items, {makeTestStashLocation()}, false);
+        fixture.itemsManager->onItemsRefreshed(items, {makeTestStashLocation()}, false);
         for (size_t i = 0; i < items.size(); ++i) {
-            fixture.buyoutFixture.manager->Set(*items[i], makeChaosBuyout(priced[i].second));
+            fixture.buyoutFixture.manager->set(*items[i], makeChaosBuyout(priced[i].second));
         }
     }
 
@@ -2910,7 +2910,7 @@ namespace {
     void postByHand(ShopFixture &fixture, size_t request)
     {
         const int sent = fixture.networkManager->count();
-        fixture.shop->SubmitShopToForum(true);
+        fixture.shop->submitShopToForum(true);
         fixture.rateLimiter->resolve(request, kStashIndexJson);
         drainEvents();
         completeForumSubmission(fixture, sent);
@@ -2919,7 +2919,7 @@ namespace {
     // The items of the remembered last post, by id, or why there are none.
     QStringList rememberedIds(const LeagueSettings &settings)
     {
-        const RememberedShopPost remembered = ReadShopPost(settings.shopLastPost());
+        const RememberedShopPost remembered = readShopPost(settings.shopLastPost());
         if (std::holds_alternative<NoShopPost>(remembered)) {
             return {"(none)"};
         }
@@ -2958,7 +2958,7 @@ void ShopTest::postIsRecordedAndRememberedWithItsHash()
     ShopFixture fixture;
     armForSubmission(fixture);
     publishPricedItems(fixture, {{"item-a", 7}, {"item-b", 3}});
-    QSignalSpy recorded(fixture.shop.get(), &Shop::UpdateRecorded);
+    QSignalSpy recorded(fixture.shop.get(), &Shop::updateRecorded);
     QCOMPARE(fixture.shop->earlierSessionPost().kind, EarlierPost::Kind::None);
 
     postByHand(fixture, 0);
@@ -2968,7 +2968,7 @@ void ShopTest::postIsRecordedAndRememberedWithItsHash()
     QCOMPARE(first.outcome, ShopUpdate::Outcome::Posted);
     QCOMPARE(first.trigger, ShopUpdate::Trigger::ByHand);
     QCOMPARE(first.listed, 2);
-    QCOMPARE(ShopUpdateSummary(first),
+    QCOMPARE(shopUpdateSummary(first),
              QString("Shop update (by hand): 2 items posted to 1 thread; no earlier post recorded "
                      "to compare with."));
     const LeagueSettings &settings = *fixture.buyoutFixture.leagueSettings;
@@ -2981,10 +2981,10 @@ void ShopTest::postIsRecordedAndRememberedWithItsHash()
     postByHand(fixture, 1);
     QCOMPARE(fixture.shop->updates().size(), size_t(2));
     const ShopUpdate &second = fixture.shop->updates().back();
-    QCOMPARE(ShopUpdateSummary(second),
+    QCOMPARE(shopUpdateSummary(second),
              QString("Shop update (by hand): 2 items posted to 1 thread; 1 added, 1 removed, 1 "
                      "repriced since the last post (2 items)."));
-    const QStringList lines = ShopUpdateChangeLines(second);
+    const QStringList lines = shopUpdateChangeLines(second);
     QCOMPARE(lines.size(), 3);
     QVERIFY2(lines[0].startsWith("added \"")
                  && lines[0].endsWith(R"(, b/o 1 chaos, tab "Test Tab")"),
@@ -3015,7 +3015,7 @@ void ShopTest::rememberedPostIsComparedAfterARestart()
 
     publishPricedItems(fixture, {{"item-a", 7}});
     postByHand(fixture, 1);
-    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+    QCOMPARE(shopUpdateSummary(fixture.shop->updates().back()),
              QString("Shop update (by hand): 1 item posted to 1 thread; 0 added, 1 removed, 0 "
                      "repriced since the last post (2 items)."));
 }
@@ -3035,33 +3035,33 @@ void ShopTest::refusedAndFailedUpdatesLeaveTheRememberedPost()
 
     // Refused: no POESESSID.
     fixture.settings->setValue("session_id", "");
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     drainEvents();
     QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Refused);
-    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+    QCOMPARE(shopUpdateSummary(fixture.shop->updates().back()),
              QString("Shop update (by hand) refused: no POESESSID is set. Nothing was posted."));
 
     // Failed: the stash index could not be read.
     fixture.settings->setValue("session_id", "fake-poesessid");
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->reject(1, RateLimit::FetchError::Kind::Http, "HTTP status 503");
     drainEvents();
     QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Failed);
-    QVERIFY2(ShopUpdateSummary(fixture.shop->updates().back())
+    QVERIFY2(shopUpdateSummary(fixture.shop->updates().back())
                  .startsWith("Shop update (by hand) failed: Acquisition could not read your "
                              "stash tab list from pathofexile.com"),
-             qPrintable(ShopUpdateSummary(fixture.shop->updates().back())));
+             qPrintable(shopUpdateSummary(fixture.shop->updates().back())));
 
     // Failed: the forum did not take the post.
     const int sent = fixture.networkManager->count();
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(2, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(sent).reply->finish({},
                                                      200,
                                                      QNetworkReply::NoError,
                                                      editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), sent + 2);
     fixture.networkManager->sent(sent + 1).reply->finish({},
                                                          500,
@@ -3069,12 +3069,12 @@ void ShopTest::refusedAndFailedUpdatesLeaveTheRememberedPost()
                                                          {});
     drainEvents();
     QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Failed);
-    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+    QCOMPARE(shopUpdateSummary(fixture.shop->updates().back()),
              QString("Shop update (by hand) failed: pathofexile.com answered the post with an "
                      "error (HTTP 500). 0 of 1 thread was confirmed updated; the post to thread "
                      "3445874 may have been saved, so update the shop again later; "
                      "the last post recorded stays as it was."));
-    QVERIFY(ShopUpdateChangeLines(fixture.shop->updates().back()).isEmpty());
+    QVERIFY(shopUpdateChangeLines(fixture.shop->updates().back()).isEmpty());
 
     QCOMPARE(fixture.shop->updates().size(), size_t(4));
     QCOMPARE(rememberedIds(settings), remembered);
@@ -3096,8 +3096,8 @@ void ShopTest::failedWriteRemembersNeitherPostNorHash()
 
     postByHand(fixture, 0);
     QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Posted);
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), QString(""));
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_last_post"), QString(""));
+    QCOMPARE(fixture.buyoutFixture.data->get("shop_hash"), QString(""));
+    QCOMPARE(fixture.buyoutFixture.data->get("shop_last_post"), QString(""));
     QCOMPARE(fixture.buyoutFixture.leagueSettings->shopHash(), QString(""));
 
     // The session compares with the post the forum confirmed (#521 review).
@@ -3113,16 +3113,16 @@ void ShopTest::unchangedAutomaticUpdateIsRecorded()
     armForSubmission(fixture);
     publishPricedItems(fixture, {{"item-a", 7}});
     postByHand(fixture, 0);
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
     const int sent = fixture.networkManager->count();
 
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     fixture.rateLimiter->resolve(1, kStashIndexJson);
     drainEvents();
     QCOMPARE(fixture.networkManager->count(), sent);
     QCOMPARE(fixture.shop->updates().size(), size_t(2));
     QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Unchanged);
-    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+    QCOMPARE(shopUpdateSummary(fixture.shop->updates().back()),
              QString("Shop update (automatic): nothing posted, the shop is unchanged since the "
                      "last post (1 item)."));
 }
@@ -3141,15 +3141,15 @@ void ShopTest::unchangedShopIsRememberedWhenNoPostIs()
     const auto reopened = fixture.buyoutFixture.openSettings();
     fixture.shop = fixture.makeShop(reopened.get());
     QCOMPARE(fixture.shop->earlierSessionPost().kind, EarlierPost::Kind::None);
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
     const int sent = fixture.networkManager->count();
 
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     fixture.rateLimiter->resolve(1, kStashIndexJson);
     drainEvents();
     QCOMPARE(fixture.networkManager->count(), sent);
     QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Unchanged);
-    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+    QCOMPARE(shopUpdateSummary(fixture.shop->updates().back()),
              QString("Shop update (automatic): nothing posted, the shop matches the hash of the "
                      "last post; no record of that post's items was kept, so the 1 item listed "
                      "now is taken as the last post, posted at a time that is not known."));
@@ -3157,7 +3157,7 @@ void ShopTest::unchangedShopIsRememberedWhenNoPostIs()
 
     // When the threads were last posted is not known (#521 review): the
     // remembered post has no time, and is said to have none.
-    const RememberedShopPost remembered = ReadShopPost(reopened->shopLastPost());
+    const RememberedShopPost remembered = readShopPost(reopened->shopLastPost());
     QCOMPARE(std::get<ShopPost>(remembered).posted_at, std::optional<qint64>());
     {
         const auto later = fixture.buyoutFixture.openSettings();
@@ -3177,7 +3177,7 @@ void ShopTest::unchangedShopIsRememberedWhenNoPostIs()
 
     publishPricedItems(fixture, {});
     postByHand(fixture, 2);
-    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+    QCOMPARE(shopUpdateSummary(fixture.shop->updates().back()),
              QString("Shop update (by hand): 0 items posted to 1 thread; 0 added, 1 removed, 0 "
                      "repriced since the last post (1 item; when it was posted is not known)."));
 }
@@ -3195,37 +3195,37 @@ void ShopTest::swapAtTheSameSlotIsNotAChange()
     publishPricedItems(fixture, {{"item-a", 7}});
     postByHand(fixture, 0);
     const LeagueSettings &settings = *fixture.buyoutFixture.leagueSettings;
-    const auto posted_at = std::get<ShopPost>(ReadShopPost(settings.shopLastPost())).posted_at;
+    const auto posted_at = std::get<ShopPost>(readShopPost(settings.shopLastPost())).posted_at;
     const QString hash = settings.shopHash();
     const QString stored = settings.shopLastPost();
     QVERIFY(posted_at.has_value());
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
     const int sent = fixture.networkManager->count();
 
     publishPricedItems(fixture, {{"item-b", 7}});
     for (size_t check = 1; check <= 3; ++check) {
-        fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
         fixture.rateLimiter->resolve(check, kStashIndexJson);
         drainEvents();
         const ShopUpdate &update = fixture.shop->updates().back();
         QCOMPARE(update.outcome, ShopUpdate::Outcome::Unchanged);
-        QCOMPARE(ShopUpdateChangeLines(update), QStringList());
+        QCOMPARE(shopUpdateChangeLines(update), QStringList());
     }
     QCOMPARE(fixture.networkManager->count(), sent);
     QCOMPARE(settings.shopLastPost(), stored);
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_last_post"), stored);
+    QCOMPARE(fixture.buyoutFixture.data->get("shop_last_post"), stored);
     QCOMPARE(rememberedIds(settings), QStringList{"item-a b/o 7 chaos"});
-    QCOMPARE(std::get<ShopPost>(ReadShopPost(settings.shopLastPost())).posted_at, posted_at);
+    QCOMPARE(std::get<ShopPost>(readShopPost(settings.shopLastPost())).posted_at, posted_at);
     QCOMPARE(settings.shopHash(), hash);
 
     publishPricedItems(fixture, {{"item-b", 9}});
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     fixture.rateLimiter->resolve(4, kStashIndexJson);
     drainEvents();
     completeForumSubmission(fixture, sent);
     const ShopUpdate &changed = fixture.shop->updates().back();
     QCOMPARE(changed.outcome, ShopUpdate::Outcome::Posted);
-    QCOMPARE(ShopUpdateSummary(changed),
+    QCOMPARE(shopUpdateSummary(changed),
              QString("Shop update (automatic): 1 item posted to 1 thread; 1 added, 1 removed, 0 "
                      "repriced since the last post (1 item)."));
 }
@@ -3239,8 +3239,8 @@ void ShopTest::confirmedPostIsTheBaselineWhenItCannotBeSaved()
     armForSubmission(fixture);
     publishPricedItems(fixture, {{"item-a", 7}});
     postByHand(fixture, 0);
-    const QString stored_hash = fixture.buyoutFixture.data->Get("shop_hash");
-    fixture.shop->SetAutoUpdate(true);
+    const QString stored_hash = fixture.buyoutFixture.data->get("shop_hash");
+    fixture.shop->setAutoUpdate(true);
     QVERIFY(runOnSqliteFile(fixture.buyoutFixture.settingsPath(),
                             {"CREATE TRIGGER block_post BEFORE INSERT ON league_settings "
                              "WHEN NEW.key = 'shop_last_post' "
@@ -3248,13 +3248,13 @@ void ShopTest::confirmedPostIsTheBaselineWhenItCannotBeSaved()
     size_t request = 1;
     const auto automatic = [&] {
         const int sent = fixture.networkManager->count();
-        fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
         fixture.rateLimiter->resolve(request++, kStashIndexJson);
         drainEvents();
         if (fixture.networkManager->count() > sent) {
             completeForumSubmission(fixture, sent);
         }
-        return ShopUpdateSummary(fixture.shop->updates().back());
+        return shopUpdateSummary(fixture.shop->updates().back());
     };
 
     publishPricedItems(fixture, {{"item-a", 9}});
@@ -3263,7 +3263,7 @@ void ShopTest::confirmedPostIsTheBaselineWhenItCannotBeSaved()
                      "repriced since the last post (1 item). It could not be saved as the last "
                      "post, so the next update posts it again; until then, this session compares "
                      "with it."));
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), stored_hash);
+    QCOMPARE(fixture.buyoutFixture.data->get("shop_hash"), stored_hash);
 
     // The same items: posted again, with nothing changed from the confirmed
     // post.
@@ -3281,7 +3281,7 @@ void ShopTest::confirmedPostIsTheBaselineWhenItCannotBeSaved()
                      "repriced since the last post (1 item). It could not be saved as the last "
                      "post, so the next update posts it again; until then, this session compares "
                      "with it."));
-    QCOMPARE(ShopUpdateChangeLines(fixture.shop->updates().back()).join('\n'),
+    QCOMPARE(shopUpdateChangeLines(fixture.shop->updates().back()).join('\n'),
              QString(R"(repriced "Test Item", b/o 9 chaos to b/o 7 chaos, tab "Test Tab")"));
 }
 
@@ -3438,13 +3438,13 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed()
     ShopFixture fixture;
     armForSubmission(fixture);
     publishPricedItems(fixture, {{"item-a", 7}});
-    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
-    fixture.shop->SubmitShopToForum(true);
+    QSignalSpy statuses(fixture.shop.get(), &Shop::statusUpdate);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(0).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 2);
     fixture.networkManager->sent(1).reply->finish({},
                                                   status,
@@ -3452,7 +3452,7 @@ void ShopTest::failedPostIsWordedByWhatWasConfirmed()
                                                   body);
     drainEvents();
     QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Failed);
-    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()), expected);
+    QCOMPARE(shopUpdateSummary(fixture.shop->updates().back()), expected);
     QVERIFY(!statuses.isEmpty());
     QCOMPARE(statuses.last().at(1).toString(), notice);
     QVERIFY(!warnings.isEmpty());
@@ -3470,31 +3470,31 @@ void ShopTest::unconfirmedPostIsPostedAgain()
     armForSubmission(fixture);
     publishPricedItems(fixture, {{"item-a", 7}});
     postByHand(fixture, 0);
-    const QString stored_hash = fixture.buyoutFixture.data->Get("shop_hash");
-    fixture.shop->SetAutoUpdate(true);
+    const QString stored_hash = fixture.buyoutFixture.data->get("shop_hash");
+    fixture.shop->setAutoUpdate(true);
 
     // 9 is posted, and the post answers 502: the forum may hold the 9.
     publishPricedItems(fixture, {{"item-a", 9}});
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     fixture.rateLimiter->resolve(1, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(2).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 4);
     fixture.networkManager->sent(3).reply->finish({}, 502, QNetworkReply::InternalServerError, {});
     drainEvents();
     QCOMPARE(fixture.shop->updates().back().unconfirmed_thread, QString(kThread));
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), stored_hash);
+    QCOMPARE(fixture.buyoutFixture.data->get("shop_hash"), stored_hash);
 
     // Back to the confirmed post's price: posted, not skipped as unchanged.
     publishPricedItems(fixture, {{"item-a", 7}});
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     fixture.rateLimiter->resolve(2, kStashIndexJson);
     drainEvents();
     QCOMPARE(fixture.networkManager->count(), 5);
     completeForumSubmission(fixture, 4);
     QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Posted);
-    QCOMPARE(fixture.buyoutFixture.data->Get("shop_hash"), stored_hash);
+    QCOMPARE(fixture.buyoutFixture.data->get("shop_hash"), stored_hash);
 }
 
 // An automatic update tells of a post that may have been saved even when a
@@ -3504,11 +3504,11 @@ void ShopTest::unconfirmedPostWarnsApartFromASiteError()
     ShopFixture fixture;
     armForSubmission(fixture);
     publishPricedItems(fixture, {{"item-a", 7}});
-    fixture.shop->SetAutoUpdate(true);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    fixture.shop->setAutoUpdate(true);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
     // The edit page answers 502: nothing was posted.
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(0).reply->finish({}, 502, QNetworkReply::InternalServerError, {});
@@ -3517,11 +3517,11 @@ void ShopTest::unconfirmedPostWarnsApartFromASiteError()
     QVERIFY(warnings.last().first().toString().startsWith("Your forum shop was not updated."));
 
     // The post answers 502: it may have been saved.
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     fixture.rateLimiter->resolve(1, kStashIndexJson);
     drainEvents();
     fixture.networkManager->sent(1).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 3);
     fixture.networkManager->sent(2).reply->finish({}, 502, QNetworkReply::InternalServerError, {});
     drainEvents();
@@ -3535,22 +3535,22 @@ void ShopTest::failedPostCountsTheThreadsConfirmed()
 {
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetThread({kThread, "1234567"});
+    fixture.shop->setThread({kThread, "1234567"});
     publishPricedItems(fixture, {{"item-a", 7}});
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     completeForumSubmission(fixture, 0);
     fixture.networkManager->sent(2).reply->finish({}, 200, QNetworkReply::NoError, editThreadPage());
-    fixture.scheduler.AdvanceBy(kEditToPostPause);
+    fixture.scheduler.advanceBy(kEditToPostPause);
     QCOMPARE(fixture.networkManager->count(), 4);
     fixture.networkManager->sent(3).reply->finish({}, 0, QNetworkReply::TimeoutError, {});
     drainEvents();
-    QVERIFY2(ShopUpdateSummary(fixture.shop->updates().back())
+    QVERIFY2(shopUpdateSummary(fixture.shop->updates().back())
                  .endsWith("1 of 2 threads was confirmed updated; the post to thread 1234567 may "
                            "have been saved, so update the shop again later; the last post "
                            "recorded stays as it was."),
-             qPrintable(ShopUpdateSummary(fixture.shop->updates().back())));
+             qPrintable(shopUpdateSummary(fixture.shop->updates().back())));
 }
 
 // #526: each thread is given a page, so a thread listed twice would be
@@ -3559,10 +3559,10 @@ void ShopTest::failedPostCountsTheThreadsConfirmed()
 void ShopTest::repeatedThreadIsNotSet()
 {
     ShopFixture fixture;
-    fixture.shop->SetThread({"123", "456"});
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    fixture.shop->setThread({"123", "456"});
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
-    fixture.shop->SetThread({"123", "456", "123"});
+    fixture.shop->setThread({"123", "456", "123"});
 
     QCOMPARE(fixture.shop->threads(), QStringList({"123", "456"}));
     QCOMPARE(fixture.buyoutFixture.leagueSettings->shopThreads(), QString("123;456"));
@@ -3580,15 +3580,15 @@ void ShopTest::storedRepeatedThreadRefusesTheUpdate()
     QVERIFY(fixture.buyoutFixture.leagueSettings->setShopThreads(QString("%1;%1").arg(kThread)));
     fixture.shop = fixture.makeShop();
     publishPricedItems(fixture, {{"item-a", 7}});
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
-    fixture.shop->SubmitShopToForum(true);
+    fixture.shop->submitShopToForum(true);
     drainEvents();
 
     QCOMPARE(fixture.rateLimiter->futureCount(), size_t(0));
     QCOMPARE(fixture.networkManager->count(), 0);
     QCOMPARE(warnings.count(), 1);
-    QCOMPARE(ShopUpdateSummary(fixture.shop->updates().back()),
+    QCOMPARE(shopUpdateSummary(fixture.shop->updates().back()),
              QString("Shop update (by hand) refused: thread %1 is listed more than once. "
                      "Nothing was posted.")
                  .arg(kThread));
@@ -3607,15 +3607,15 @@ void ShopTest::itemsWithoutATabNumberAreCountedAndWarnedOnce()
         Item(emptyGameData(),
              makeTestWireItemWithId("item-unlisted"),
              makeTestStashLocation("stash00002", "New Tab", 3)));
-    fixture.itemsManager->OnItemsRefreshed({listed, unlisted},
+    fixture.itemsManager->onItemsRefreshed({listed, unlisted},
                                            {listed->location(), unlisted->location()},
                                            false);
-    fixture.buyoutFixture.manager->Set(*listed, makeChaosBuyout(1));
-    fixture.buyoutFixture.manager->Set(*unlisted, makeChaosBuyout(2));
-    fixture.shop->SetAutoUpdate(true);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    fixture.buyoutFixture.manager->set(*listed, makeChaosBuyout(1));
+    fixture.buyoutFixture.manager->set(*unlisted, makeChaosBuyout(2));
+    fixture.shop->setAutoUpdate(true);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
 
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     fixture.rateLimiter->resolve(0, kStashIndexJson);
     drainEvents();
     completeForumSubmission(fixture, 0);
@@ -3623,7 +3623,7 @@ void ShopTest::itemsWithoutATabNumberAreCountedAndWarnedOnce()
     QCOMPARE(first.outcome, ShopUpdate::Outcome::Posted);
     QCOMPARE(first.listed, 1);
     QCOMPARE(first.left_out_unlinked, 1);
-    QCOMPARE(ShopUpdateSummary(first),
+    QCOMPARE(shopUpdateSummary(first),
              QString("Shop update (automatic): 1 item posted to 1 thread; no earlier post recorded "
                      "to compare with. 1 item was left out because their tab is not in "
                      "pathofexile.com's list of your tabs."));
@@ -3633,7 +3633,7 @@ void ShopTest::itemsWithoutATabNumberAreCountedAndWarnedOnce()
 
     // The next automatic update leaves it out again, and does not say so
     // again; one by hand does.
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     fixture.rateLimiter->resolve(1, kStashIndexJson);
     drainEvents();
     QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Unchanged);
@@ -3668,10 +3668,10 @@ namespace {
     {
         const auto moved = itemIn("moved", dumpTab());
         const auto staying = itemIn("staying", dumpTab());
-        fixture.itemsManager->OnItemsRefreshed({moved, staying}, {dumpTab(), shelfTab()}, false);
-        fixture.buyoutFixture.manager->Set(*moved, makeChaosBuyout(7));
-        fixture.buyoutFixture.manager->Set(*staying, makeChaosBuyout(3));
-        fixture.itemsManager->OnTabRefreshed(shelfTab(), {itemIn("moved", shelfTab())});
+        fixture.itemsManager->onItemsRefreshed({moved, staying}, {dumpTab(), shelfTab()}, false);
+        fixture.buyoutFixture.manager->set(*moved, makeChaosBuyout(7));
+        fixture.buyoutFixture.manager->set(*staying, makeChaosBuyout(3));
+        fixture.itemsManager->onTabRefreshed(shelfTab(), {itemIn("moved", shelfTab())});
     }
 
 } // namespace
@@ -3687,12 +3687,12 @@ void ShopTest::itemInTwoTabsIsHeldBackAndSaidSo()
                               "names the tabs to refresh.";
     ShopFixture fixture;
     armForSubmission(fixture);
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setAutoUpdate(true);
     publishMovedItem(fixture);
-    QSignalSpy warnings(fixture.shop.get(), &Shop::UserWarning);
+    QSignalSpy warnings(fixture.shop.get(), &Shop::userWarning);
     LogCapture log(spdlog::level::warn);
 
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(logLines(log.text(), prefix), QStringList());
     fixture.rateLimiter->resolve(0, kTwoTabsIndexJson);
     drainEvents();
@@ -3704,34 +3704,34 @@ void ShopTest::itemInTwoTabsIsHeldBackAndSaidSo()
     QCOMPARE(lines.size(), 1);
     QVERIFY2(lines.first().contains(R"(tab #1, "Dump"; tab #2, "Shelf")"),
              qPrintable(lines.first()));
-    QVERIFY2(lines.first().contains(fixture.itemsManager->items().front()->PrettyName()),
+    QVERIFY2(lines.first().contains(fixture.itemsManager->items().front()->prettyName()),
              qPrintable(lines.first()));
-    QVERIFY2(ShopUpdateSummary(fixture.shop->updates().back()).endsWith(held_back),
-             qPrintable(ShopUpdateSummary(fixture.shop->updates().back())));
+    QVERIFY2(shopUpdateSummary(fixture.shop->updates().back()).endsWith(held_back),
+             qPrintable(shopUpdateSummary(fixture.shop->updates().back())));
     QCOMPARE(warnings.count(), 0);
 
     // Automatic again, nothing changed: counted, not logged a second time.
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     fixture.rateLimiter->resolve(1, kTwoTabsIndexJson);
     drainEvents();
     QCOMPARE(fixture.shop->updates().back().outcome, ShopUpdate::Outcome::Unchanged);
-    QVERIFY(ShopUpdateSummary(fixture.shop->updates().back()).endsWith(held_back));
+    QVERIFY(shopUpdateSummary(fixture.shop->updates().back()).endsWith(held_back));
     QCOMPARE(logLines(log.text(), prefix).size(), 1);
 
     // By hand: said again.
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     fixture.rateLimiter->resolve(2, kTwoTabsIndexJson);
     drainEvents();
     QCOMPARE(logLines(log.text(), prefix).size(), 2);
 
     // The old tab is refreshed: the item is posted from its new place.
-    fixture.itemsManager->OnTabRefreshed(dumpTab(), {itemIn("staying", dumpTab())});
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.itemsManager->onTabRefreshed(dumpTab(), {itemIn("staying", dumpTab())});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     fixture.rateLimiter->resolve(3, kTwoTabsIndexJson);
     drainEvents();
     completeForumSubmission(fixture, 2, &posted);
     QVERIFY2(posted.contains("7 chaos") && posted.contains("Stash2"), qPrintable(posted));
-    QVERIFY(!ShopUpdateSummary(fixture.shop->updates().back()).contains("left out"));
+    QVERIFY(!shopUpdateSummary(fixture.shop->updates().back()).contains("left out"));
     QCOMPARE(logLines(log.text(), prefix).size(), 2);
 }
 
@@ -3740,7 +3740,7 @@ void ShopTest::copyLeavesOutAnItemInTwoTabs()
     ShopFixture fixture;
     armForSubmission(fixture);
     publishMovedItem(fixture);
-    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
+    QSignalSpy statuses(fixture.shop.get(), &Shop::statusUpdate);
     LogCapture log(spdlog::level::warn);
 
     const QString copied = copiedPages(fixture, kTwoTabsIndexJson, 0).join("");
@@ -3779,8 +3779,8 @@ void ShopTest::heldBackWarningTellsTheTabsApart()
     ShopFixture fixture;
     armForSubmission(fixture);
     const auto item = itemIn("moved", one);
-    fixture.itemsManager->OnItemsRefreshed({item, itemIn("moved", other)}, {one, other}, false);
-    fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(7));
+    fixture.itemsManager->onItemsRefreshed({item, itemIn("moved", other)}, {one, other}, false);
+    fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(7));
     LogCapture log(spdlog::level::warn);
 
     copiedPages(fixture, kTwoTabsIndexJson, 0);
@@ -3800,28 +3800,28 @@ void ShopTest::itemMarkedDoNotIndexIsLeftOutAndCounted()
     };
     const auto priced = marked("marked-priced");
     const auto listed = itemIn("listed", dumpTab());
-    fixture.itemsManager->OnItemsRefreshed({priced, marked("marked-unpriced"), listed},
+    fixture.itemsManager->onItemsRefreshed({priced, marked("marked-unpriced"), listed},
                                            {dumpTab()},
                                            false);
-    fixture.buyoutFixture.manager->Set(*priced, makeChaosBuyout(7));
-    fixture.buyoutFixture.manager->Set(*listed, makeChaosBuyout(3));
+    fixture.buyoutFixture.manager->set(*priced, makeChaosBuyout(7));
+    fixture.buyoutFixture.manager->set(*listed, makeChaosBuyout(3));
 
-    fixture.shop->SubmitShopToForum();
+    fixture.shop->submitShopToForum();
     fixture.rateLimiter->resolve(0, kTwoTabsIndexJson);
     drainEvents();
     QString posted;
     completeForumSubmission(fixture, 0, &posted);
     QVERIFY2(posted.contains("3 chaos"), qPrintable(posted));
     QVERIFY2(!posted.contains("7 chaos"), qPrintable(posted));
-    const QString summary = ShopUpdateSummary(fixture.shop->updates().back());
+    const QString summary = shopUpdateSummary(fixture.shop->updates().back());
     QVERIFY2(summary.endsWith(
                  " 1 priced item was left out because it is marked \"Do not index\" in "
                  "the game."),
              qPrintable(summary));
 
     // A copy whose every priced item is marked says why it is empty.
-    QVERIFY(fixture.buyoutFixture.manager->Set(*listed, Buyout()));
-    QSignalSpy statuses(fixture.shop.get(), &Shop::StatusUpdate);
+    QVERIFY(fixture.buyoutFixture.manager->set(*listed, Buyout()));
+    QSignalSpy statuses(fixture.shop.get(), &Shop::statusUpdate);
     QCOMPARE(copiedPages(fixture, kTwoTabsIndexJson, 1), QStringList());
     QCOMPARE(lastStatus(statuses),
              QString("Shop not copied; 1 priced item(s) left out, marked \"Do not index\" in the "

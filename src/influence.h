@@ -10,6 +10,6 @@
 
 // The resource path of an influence's symbol, as drawn by the tooltip and
 // the Inf column; empty for NONE.
-QString InfluenceSymbolPath(Item::INFLUENCE_TYPES influence);
+QString influenceSymbolPath(Item::INFLUENCE_TYPES influence);
 
 QIcon combineInflunceIcons(const QIcon &leftIcon, const QIcon &rightIcon);

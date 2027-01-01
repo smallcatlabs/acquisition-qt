@@ -29,9 +29,9 @@ ControlServer::ControlServer(AppSettings &settings,
                              QObject *parent)
     : QObject(parent)
     , m_settings(settings)
-    , m_name(ControlSocketName(data_dir))
-    , m_protocol(ControlServerInfo(),
-                 ControlToolList(),
+    , m_name(controlSocketName(data_dir))
+    , m_protocol(controlServerInfo(),
+                 controlToolList(),
                  [this, call = std::move(call)](const mcp::Tool &tool,
                                                 const QJsonObject &arguments,
                                                 mcp::Protocol::Answer answer) {
@@ -79,7 +79,7 @@ void ControlServer::listen()
     m_problem.clear();
 #ifndef Q_OS_WIN
     // The socket's directory is the control's own, and its owner's alone
-    // (ControlSocketName has the rule and its reason).
+    // (controlSocketName has the rule and its reason).
     const QString directory = QFileInfo(m_name).absolutePath();
     if (!QDir().mkpath(directory)) {
         m_problem = QString("cannot make the directory %1").arg(directory);
@@ -130,7 +130,7 @@ void ControlServer::read(QLocalSocket &socket)
         // then nobody's, and is dropped.
         m_protocol.message(line, [client = QPointer(&socket)](const QJsonObject &answer) {
             if (client && (client->state() == QLocalSocket::ConnectedState)) {
-                client->write(mcp::Line(answer));
+                client->write(mcp::line(answer));
             }
         });
     }

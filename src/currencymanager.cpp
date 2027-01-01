@@ -43,7 +43,7 @@ CurrencyManager::CurrencyManager(AppSettings &settings,
     , m_league_settings(league_settings)
     , m_items_manager(items_manager)
 {
-    for (const CurrencyInfo &row : CurrencyTable::Default().rows()) {
+    for (const CurrencyInfo &row : CurrencyTable::defaultTable().rows()) {
         if (row.wisdom > 0) {
             m_wisdom.push_back(WisdomCount{.name = row.name, .wisdom = row.wisdom, .count = 0});
         }
@@ -52,14 +52,14 @@ CurrencyManager::CurrencyManager(AppSettings &settings,
     // convert them, and left as they are: a version from before #38 still
     // reads them, and would fail on an entry with a field it does not know.
     if (!m_league_settings.currencyItems().isEmpty()) {
-        InitCurrency(m_league_settings.currencyItems());
+        initCurrency(m_league_settings.currencyItems());
     } else if (!m_league_settings.exaltedCurrencyItems().isEmpty()) {
-        ConvertExaltedRatios(m_league_settings.exaltedCurrencyItems());
+        convertExaltedRatios(m_league_settings.exaltedCurrencyItems());
     } else {
-        FirstInitCurrency();
+        firstInitCurrency();
         const QString base = m_league_settings.currencyBase();
         if (!base.isEmpty()) {
-            MigrateCurrency(base);
+            migrateCurrency(base);
             spdlog::warn("Found old currency values, migrated them to the new system");
         }
     }
@@ -67,27 +67,27 @@ CurrencyManager::CurrencyManager(AppSettings &settings,
 
 CurrencyManager::~CurrencyManager()
 {
-    Save();
+    save();
 }
 
-void CurrencyManager::Save()
+void CurrencyManager::save()
 {
-    SaveCurrencyItems();
-    SaveCurrencyValue();
+    saveCurrencyItems();
+    saveCurrencyValue();
 }
 
-void CurrencyManager::Update()
+void CurrencyManager::update()
 {
-    ClearCurrency();
+    clearCurrency();
     for (auto &item : m_items_manager.items()) {
-        ParseSingleItem(*item);
+        parseSingleItem(*item);
     }
-    SaveCurrencyValue();
-    emit Updated();
+    saveCurrencyValue();
+    emit updated();
 }
 
 const double EPS = 1e-6;
-double CurrencyManager::TotalDivineValue()
+double CurrencyManager::totalDivineValue()
 {
     double out = 0;
     for (const auto &currency : m_currencies) {
@@ -98,7 +98,7 @@ double CurrencyManager::TotalDivineValue()
     return out;
 }
 
-double CurrencyManager::TotalChaosValue()
+double CurrencyManager::totalChaosValue()
 {
     double out = 0;
     for (const auto &currency : m_currencies) {
@@ -109,7 +109,7 @@ double CurrencyManager::TotalChaosValue()
     return out;
 }
 
-int CurrencyManager::TotalWisdomValue()
+int CurrencyManager::totalWisdomValue()
 {
     int out = 0;
     for (const WisdomCount &row : m_wisdom) {
@@ -118,7 +118,7 @@ int CurrencyManager::TotalWisdomValue()
     return out;
 }
 
-void CurrencyManager::ClearCurrency()
+void CurrencyManager::clearCurrency()
 {
     for (auto &currency : m_currencies) {
         currency->count = 0;
@@ -128,32 +128,32 @@ void CurrencyManager::ClearCurrency()
     }
 }
 
-void CurrencyManager::MakeCurrencyItems()
+void CurrencyManager::makeCurrencyItems()
 {
-    const auto &table = CurrencyTable::Default();
+    const auto &table = CurrencyTable::defaultTable();
     m_currencies.clear();
     for (size_t row = 0; row < table.size(); ++row) {
-        if (table.at(row).InCurrencyDialog()) {
-            m_currencies.push_back(std::make_shared<CurrencyItem>(0, Currency::AtRow(row), 1, 1));
+        if (table.at(row).inCurrencyDialog()) {
+            m_currencies.push_back(std::make_shared<CurrencyItem>(0, Currency::atRow(row), 1, 1));
         }
     }
 }
 
-void CurrencyManager::InitCurrency(const QString &currency_items)
+void CurrencyManager::initCurrency(const QString &currency_items)
 {
-    MakeCurrencyItems();
-    Deserialize(currency_items, m_currencies);
+    makeCurrencyItems();
+    deserialize(currency_items, m_currencies);
 }
 
-void CurrencyManager::FirstInitCurrency()
+void CurrencyManager::firstInitCurrency()
 {
-    MakeCurrencyItems();
+    makeCurrencyItems();
     // A placeholder last value: the total, then a count per currency.
     QString value = "0";
     for (size_t row = 0; row < m_currencies.size(); ++row) {
         value += ";0";
     }
-    SaveCurrencyItems();
+    saveCurrencyItems();
     if (!m_league_settings.setCurrencyLastValue(value)) {
         spdlog::warn("CurrencyManager: the first currency value could not be saved");
     }
@@ -161,7 +161,7 @@ void CurrencyManager::FirstInitCurrency()
     m_settings.showDivine.set(true);
 }
 
-void CurrencyManager::MigrateCurrency(const QString &currency_base)
+void CurrencyManager::migrateCurrency(const QString &currency_base)
 {
     // The old list is positional over the old currency enum, whose first
     // entry was "no currency": entry i is table row i - 1.
@@ -173,22 +173,22 @@ void CurrencyManager::MigrateCurrency(const QString &currency_base)
         m_currencies[static_cast<size_t>(i - 1)]->divine.value1 = list[i].toDouble();
     }
     // The old list is against the Exalted Orb too.
-    if (!RestateAgainstDivine()) {
+    if (!restateAgainstDivine()) {
         spdlog::warn("The old currency values give no rate between the Exalted Orb and the "
                      "Divine Orb, so the Divine ratios start at their defaults");
     }
     // The old list is emptied with the save, so it is converted once.
-    if (!m_league_settings.setCurrencyItemsFromBase(Serialize(m_currencies))) {
+    if (!m_league_settings.setCurrencyItemsFromBase(serialize(m_currencies))) {
         spdlog::warn("CurrencyManager: the converted currency ratios could not be saved");
     }
 }
 
-QString CurrencyManager::Serialize(const std::vector<std::shared_ptr<CurrencyItem>> &currencies)
+QString CurrencyManager::serialize(const std::vector<std::shared_ptr<CurrencyItem>> &currencies)
 {
     std::vector<SerializedCurrency> output;
     output.reserve(currencies.size());
     for (const auto &currency : currencies) {
-        SerializedCurrency c{.currency = currency->currency.AsTag(),
+        SerializedCurrency c{.currency = currency->currency.asTag(),
                              .count = currency->count,
                              .chaos_ratio = currency->chaos.value1,
                              .divine_ratio = currency->divine.value1};
@@ -204,7 +204,7 @@ QString CurrencyManager::Serialize(const std::vector<std::shared_ptr<CurrencyIte
     return QString::fromStdString(*result);
 }
 
-void CurrencyManager::Deserialize(const QString &string_data,
+void CurrencyManager::deserialize(const QString &string_data,
                                   std::vector<std::shared_ptr<CurrencyItem>> &currencies)
 {
     // Maybe clear something would be good
@@ -222,7 +222,7 @@ void CurrencyManager::Deserialize(const QString &string_data,
     }
 
     for (const auto &obj : *result) {
-        Currency curr = Currency::FromTag(obj.currency);
+        Currency curr = Currency::fromTag(obj.currency);
         for (auto &item : currencies) {
             if (curr == item->currency) {
                 item = std::make_shared<CurrencyItem>(obj.count,
@@ -235,9 +235,9 @@ void CurrencyManager::Deserialize(const QString &string_data,
     }
 }
 
-void CurrencyManager::ConvertExaltedRatios(const QString &currency_items)
+void CurrencyManager::convertExaltedRatios(const QString &currency_items)
 {
-    MakeCurrencyItems();
+    makeCurrencyItems();
     const auto bytes = currency_items.toUtf8();
     const std::string_view sv{bytes.constData(), size_t(bytes.size())};
     const auto result = glz::read_json<std::vector<ExaltedCurrency>>(sv);
@@ -248,7 +248,7 @@ void CurrencyManager::ConvertExaltedRatios(const QString &currency_items)
         spdlog::error("Error deserializing currency: {}", msg);
     } else {
         for (const auto &obj : *result) {
-            const Currency curr = Currency::FromTag(obj.currency);
+            const Currency curr = Currency::fromTag(obj.currency);
             for (auto &item : m_currencies) {
                 if (curr == item->currency) {
                     item = std::make_shared<CurrencyItem>(obj.count,
@@ -259,7 +259,7 @@ void CurrencyManager::ConvertExaltedRatios(const QString &currency_items)
                 }
             }
         }
-        if (RestateAgainstDivine()) {
+        if (restateAgainstDivine()) {
             spdlog::info("The currency ratios against the Exalted Orb were restated against the "
                          "Divine Orb");
         } else {
@@ -267,14 +267,14 @@ void CurrencyManager::ConvertExaltedRatios(const QString &currency_items)
                          "and the Divine Orb, so the Divine ratios start at their defaults");
         }
     }
-    SaveCurrencyItems();
+    saveCurrencyItems();
     // The check box follows the one it replaces.
     if (!m_settings.showDivine.isStored() && m_settings.showExalt.isStored()) {
         m_settings.showDivine.set(m_settings.showExalt.get());
     }
 }
 
-bool CurrencyManager::RestateAgainstDivine()
+bool CurrencyManager::restateAgainstDivine()
 {
     // What one Exalted Orb buys in Divine Orbs.
     double rate = 0;
@@ -293,19 +293,19 @@ bool CurrencyManager::RestateAgainstDivine()
     return known;
 }
 
-void CurrencyManager::SaveCurrencyItems()
+void CurrencyManager::saveCurrencyItems()
 {
-    if (!m_league_settings.setCurrencyItems(Serialize(m_currencies))) {
+    if (!m_league_settings.setCurrencyItems(serialize(m_currencies))) {
         spdlog::warn("CurrencyManager: the currency ratios could not be saved");
     }
 }
 
-void CurrencyManager::SaveCurrencyValue()
+void CurrencyManager::saveCurrencyValue()
 {
     QString value = "";
     // Useless to save if every count is 0.
     bool empty = true;
-    value = QString::number(TotalDivineValue());
+    value = QString::number(totalDivineValue());
     for (auto &currency : m_currencies) {
         value += ";" + QString::number(currency->count);
         if (currency->count != 0) {
@@ -325,14 +325,14 @@ void CurrencyManager::SaveCurrencyValue()
     }
 }
 
-std::expected<void, QString> CurrencyManager::ExportCurrency(const QString &file_name)
+std::expected<void, QString> CurrencyManager::exportCurrency(const QString &file_name)
 {
     if (file_name.isEmpty()) {
         return {};
     }
     QString header_csv = "Date,Total value";
     for (const auto &item : m_currencies) {
-        header_csv += "," + item->currency.AsString();
+        header_csv += "," + item->currency.asString();
     }
     // A history that cannot be read is not an empty one: no file is
     // written (#295).
@@ -345,7 +345,7 @@ std::expected<void, QString> CurrencyManager::ExportCurrency(const QString &file
     // the new one is complete (#295).
     QSaveFile file(QDir::toNativeSeparators(file_name));
     const auto failed = [&file, &file_name] {
-        spdlog::warn("CurrencyManager::ExportCurrency: cannot write {}: {}",
+        spdlog::warn("CurrencyManager::exportCurrency: cannot write {}: {}",
                      file_name,
                      file.errorString());
         return std::unexpected(QString("The currency history could not be exported to %1: %2")
@@ -372,15 +372,15 @@ std::expected<void, QString> CurrencyManager::ExportCurrency(const QString &file
     return {};
 }
 
-void CurrencyManager::ParseSingleItem(const Item &item)
+void CurrencyManager::parseSingleItem(const Item &item)
 {
     for (auto &currency : m_currencies) {
-        if (item.PrettyName() == currency->name) {
+        if (item.prettyName() == currency->name) {
             currency->count += item.count();
         }
     }
     for (WisdomCount &row : m_wisdom) {
-        if (item.PrettyName() == row.name) {
+        if (item.prettyName() == row.name) {
             row.count += item.count();
         }
     }

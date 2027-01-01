@@ -56,11 +56,11 @@ struct RateLimitedRequest
 
     // The caller's outcome. Started at construction so the future exists
     // before the entry is queued, and finished exactly once by
-    // CompleteRequest() — every promise reaches a final state (D2), so
+    // completeRequest() — every promise reaches a final state (D2), so
     // awaiting is unconditionally safe.
     QPromise<RateLimit::FetchOutcome> promise;
 
-    // Set by CompleteRequest(): a completed entry is never completed again.
+    // Set by completeRequest(): a completed entry is never completed again.
     bool completed = false;
 
 private:
@@ -72,10 +72,10 @@ private:
 // makes the drain's scoped completion guard safe: it can unconditionally
 // complete an abandoned entry without knowing whether the entry's own path
 // already did.
-void CompleteRequest(RateLimitedRequest &entry, RateLimit::FetchOutcome outcome);
+void completeRequest(RateLimitedRequest &entry, RateLimit::FetchOutcome outcome);
 
 // Complete an entry with a FetchError of the given kind, filling in the
 // endpoint and URL from the entry itself.
-void CompleteRequest(RateLimitedRequest &entry,
+void completeRequest(RateLimitedRequest &entry,
                      RateLimit::FetchError::Kind kind,
                      const QString &message);

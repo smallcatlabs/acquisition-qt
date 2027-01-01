@@ -17,7 +17,7 @@
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
 // The total-parse suite (network-redesign spec, D8 and "Testing plan"
-// item 3): RateLimitPolicy::Parse either yields a policy whose every
+// item 3): RateLimitPolicy::parse either yields a policy whose every
 // triplet is three in-range integers, or a description of the first
 // grammar failure. The malformed vectors below include the previous
 // parser's UB inputs (missing per-rule headers parsed to a [""] list and
@@ -99,11 +99,11 @@ void RateLimitPolicyTest::parsesSingleRulePolicy()
         {"X-Rate-Limit-Ip", "30:60:120"},
         {"X-Rate-Limit-Ip-State", "0:60:0"},
     });
-    const auto policy = RateLimitPolicy::Parse(&reply);
+    const auto policy = RateLimitPolicy::parse(&reply);
     QVERIFY(policy.has_value());
     QCOMPARE(policy->name(), QString("test-policy"));
     QCOMPARE(policy->status(), RateLimit::Status::OK);
-    QCOMPARE(policy->maximum_hits(), 30);
+    QCOMPARE(policy->maximumHits(), 30);
     QCOMPARE(policy->rules().size(), size_t(1));
     QCOMPARE(policy->rules()[0].name(), QString("Ip"));
     QCOMPARE(policy->rules()[0].items().size(), size_t(1));
@@ -126,11 +126,11 @@ void RateLimitPolicyTest::parsesMultiRuleMultiItemPolicy()
         {"X-Rate-Limit-Ip", "9:4:10,180:60:300"},
         {"X-Rate-Limit-Ip-State", "2:4:0,18:60:0"},
     });
-    const auto policy = RateLimitPolicy::Parse(&reply);
+    const auto policy = RateLimitPolicy::parse(&reply);
     QVERIFY(policy.has_value());
     QCOMPARE(policy->rules().size(), size_t(2));
     QCOMPARE(policy->rules()[1].items().size(), size_t(2));
-    QCOMPARE(policy->maximum_hits(), 180);
+    QCOMPARE(policy->maximumHits(), 180);
     QCOMPARE(policy->status(), RateLimit::Status::OK);
 }
 
@@ -155,7 +155,7 @@ void RateLimitPolicyTest::statusReflectsWorstItem()
         {"X-Rate-Limit-Ip", "30:60:120"},
         {"X-Rate-Limit-Ip-State", state},
     });
-    const auto policy = RateLimitPolicy::Parse(&reply);
+    const auto policy = RateLimitPolicy::parse(&reply);
     QVERIFY(policy.has_value());
     QCOMPARE(policy->status(), expected);
 }
@@ -165,10 +165,10 @@ void RateLimitPolicyTest::statusReflectsWorstItem()
 void RateLimitPolicyTest::everyStatusHasItsName()
 {
     using enum RateLimit::Status;
-    QCOMPARE(RateLimit::StatusName(OK), QString("OK"));
-    QCOMPARE(RateLimit::StatusName(BORDERLINE), QString("BORDERLINE"));
-    QCOMPARE(RateLimit::StatusName(VIOLATION), QString("VIOLATION"));
-    QCOMPARE(RateLimit::StatusName(INVALID), QString("INVALID"));
+    QCOMPARE(RateLimit::statusName(OK), QString("OK"));
+    QCOMPARE(RateLimit::statusName(BORDERLINE), QString("BORDERLINE"));
+    QCOMPARE(RateLimit::statusName(VIOLATION), QString("VIOLATION"));
+    QCOMPARE(RateLimit::statusName(INVALID), QString("INVALID"));
     QCOMPARE(fmt::format("{}", VIOLATION), std::string("VIOLATION"));
 }
 
@@ -280,7 +280,7 @@ void RateLimitPolicyTest::malformedHeadersFailToParse()
     QFETCH(QList<QNetworkReply::RawHeaderPair>, headers);
 
     auto reply = headerReply(headers);
-    const auto policy = RateLimitPolicy::Parse(&reply);
+    const auto policy = RateLimitPolicy::parse(&reply);
     QVERIFY(!policy.has_value());
     QVERIFY(!policy.error().isEmpty());
 }
@@ -316,12 +316,12 @@ void RateLimitPolicyTest::fullLimitIsWaitedOutFromTheLastReply()
     QFETCH(int, expected_wait_secs);
 
     auto reply = accountReply(limit, state);
-    auto policy = RateLimitPolicy::Parse(&reply);
+    auto policy = RateLimitPolicy::parse(&reply);
     QVERIFY(policy.has_value());
 
     // A few seconds old, so that a wait counted from now is told apart.
     const QDateTime last = QDateTime::currentDateTime().addSecs(-3);
-    const QDateTime next = policy->GetNextSafeSend(last, historyOf(last, ages), 0);
+    const QDateTime next = policy->getNextSafeSend(last, historyOf(last, ages), 0);
     QCOMPARE(last.msecsTo(next), qint64(expected_wait_secs) * 1000);
 }
 
@@ -336,11 +336,11 @@ void RateLimitPolicyTest::longestFullLimitOfAnyRuleDecides()
         {"X-Rate-Limit-Ip", "45:60:120,180:1800:600"},
         {"X-Rate-Limit-Ip-State", "30:60:0,180:1800:0"},
     });
-    auto policy = RateLimitPolicy::Parse(&reply);
+    auto policy = RateLimitPolicy::parse(&reply);
     QVERIFY(policy.has_value());
 
     const QDateTime last = QDateTime::currentDateTime();
-    const QDateTime next = policy->GetNextSafeSend(last, historyOf(last, Ages{0}), 0);
+    const QDateTime next = policy->getNextSafeSend(last, historyOf(last, Ages{0}), 0);
     QCOMPARE(last.msecsTo(next), qint64(1801) * 1000);
 }
 
@@ -350,11 +350,11 @@ void RateLimitPolicyTest::clockSetBackDoesNotLengthenTheWait()
     // time is ahead of the clock. No request of ours is needed for it: a HEAD
     // can report a full limit too.
     auto reply = accountReply("30:60:300", "30:60:0");
-    auto policy = RateLimitPolicy::Parse(&reply);
+    auto policy = RateLimitPolicy::parse(&reply);
     QVERIFY(policy.has_value());
 
     const QDateTime before = QDateTime::currentDateTime();
-    const QDateTime next = policy->GetNextSafeSend(before.addSecs(3600), {}, 0);
+    const QDateTime next = policy->getNextSafeSend(before.addSecs(3600), {}, 0);
     const QDateTime after = QDateTime::currentDateTime();
     QCOMPARE_GE(next, before.addSecs(61));
     QCOMPARE_LE(next, after.addSecs(61));
@@ -390,13 +390,13 @@ void RateLimitPolicyTest::unreportedRequestsCountAgainstTheLimits()
     QFETCH(int, expected_wait_secs);
 
     auto reply = accountReply("2:10:60,5:300:300", state);
-    auto policy = RateLimitPolicy::Parse(&reply);
+    auto policy = RateLimitPolicy::parse(&reply);
     QVERIFY(policy.has_value());
 
     // Qt warns when a line of the report has no place for its value.
     QTest::failOnWarning();
     const QDateTime before = QDateTime::currentDateTime();
-    const QDateTime next = policy->GetNextSafeSend(before.addSecs(-reported_secs_ago),
+    const QDateTime next = policy->getNextSafeSend(before.addSecs(-reported_secs_ago),
                                                    historyOf(before, ages),
                                                    ages.size());
     const QDateTime after = QDateTime::currentDateTime();

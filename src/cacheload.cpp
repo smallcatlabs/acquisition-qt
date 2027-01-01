@@ -22,14 +22,14 @@ namespace {
 
     // The children of a unique or map stash are not tabs of their own: their
     // items display under the parent.
-    bool IsSpecialChild(const poe::StashTab &stash)
+    bool isSpecialChild(const poe::StashTab &stash)
     {
         return stash.parent && ((stash.type == "UniqueStash") || (stash.type == "MapStash"));
     }
 
 } // namespace
 
-bool DiscardFolderItems(const poe::StashTab &stash)
+bool discardFolderItems(const poe::StashTab &stash)
 {
     if ((stash.type != "Folder") || !stash.items || stash.items->empty()) {
         return false;
@@ -42,7 +42,7 @@ bool DiscardFolderItems(const poe::StashTab &stash)
     return true;
 }
 
-CachedItems LoadCachedItems(const GameData &game_data,
+CachedItems loadCachedItems(const GameData &game_data,
                             const QDir &data_dir,
                             const SessionIdentity &identity,
                             std::stop_token stop,
@@ -70,7 +70,7 @@ CachedItems LoadCachedItems(const GameData &game_data,
     // that opened it. It is read-only (UserStoreReader).
     // A failed read is not an empty cache (#295).
     const auto unreadable = [](const QString &error) {
-        spdlog::error("LoadCachedItems: could not read the cached items: {}", error);
+        spdlog::error("loadCachedItems: could not read the cached items: {}", error);
         return CachedItems{.status = CachedItems::Status::Unreadable};
     };
     // The session opened the store before it began, so this second
@@ -107,7 +107,7 @@ CachedItems LoadCachedItems(const GameData &game_data,
 
     result.tabs.reserve(stashes.size() + characters.size());
     for (const auto &stash : stashes) {
-        if (!IsSpecialChild(stash)) {
+        if (!isSpecialChild(stash)) {
             result.tabs.push_back(ItemLocation(stash, realm));
         }
     }
@@ -141,7 +141,7 @@ CachedItems LoadCachedItems(const GameData &game_data,
             QString("Parsing items from stash %1/%2: %3 '%4'")
                 .arg(QString::number(i), QString::number(stashes.size()), stash->id, stash->name));
         ItemLocation location;
-        if (!IsSpecialChild(*stash)) {
+        if (!isSpecialChild(*stash)) {
             location = ItemLocation{*stash, realm};
         } else {
             // A special child's items display under its parent's location.
@@ -151,26 +151,26 @@ CachedItems LoadCachedItems(const GameData &game_data,
                     break;
                 }
             }
-            if (!location.IsValid()) {
-                spdlog::error("LoadCachedItems: could not find stash parent");
+            if (!location.isValid()) {
+                spdlog::error("loadCachedItems: could not find stash parent");
                 continue;
             }
             // The items display under the parent, but they were fetched from
             // (and are keyed for replacement by) this child stash.
             location.setFetchId(stash->id);
         }
-        if (!stash->items || DiscardFolderItems(*stash)) {
+        if (!stash->items || discardFolderItems(*stash)) {
             continue;
         }
-        spdlog::debug("LoadCachedItems: loading {} items from stash # {}: {} ({})",
+        spdlog::debug("loadCachedItems: loading {} items from stash # {}: {} ({})",
                       stash->items->size(),
                       stash->index.value_or(-1),
                       stash->id,
                       stash->name);
         result.items.reserve(result.items.size() + stash->items->size());
-        AppendWireItems(game_data, *stash, location, result.items);
+        appendWireItems(game_data, *stash, location, result.items);
         if (const auto fetched = stash_times->find(stash->id); fetched != stash_times->end()) {
-            result.fetched_at.emplace(FetchSourceKey::ForLocation(location), fetched->second);
+            result.fetched_at.emplace(FetchSourceKey::forLocation(location), fetched->second);
         }
     }
 
@@ -200,15 +200,15 @@ CachedItems LoadCachedItems(const GameData &game_data,
         const ItemLocation location(characters[i], realm);
         if (const auto fetched = character_times->find(character->id);
             fetched != character_times->end()) {
-            result.fetched_at.emplace(FetchSourceKey::ForLocation(location), fetched->second);
+            result.fetched_at.emplace(FetchSourceKey::forLocation(location), fetched->second);
         }
-        AppendWireItems(game_data,
+        appendWireItems(game_data,
                         *character,
                         location,
                         result.items,
                         [&](const char *container, size_t count) {
                             result.items.reserve(result.items.size() + count);
-                            spdlog::debug("LoadCachedItems: loading {} items from character {} "
+                            spdlog::debug("loadCachedItems: loading {} items from character {} "
                                           "{} ({})",
                                           count,
                                           container,
@@ -219,7 +219,7 @@ CachedItems LoadCachedItems(const GameData &game_data,
     return result;
 }
 
-std::jthread StartCacheLoad(RefreshWorker &worker,
+std::jthread startCacheLoad(RefreshWorker &worker,
                             std::shared_ptr<const GameData> game_data,
                             const QDir &data_dir,
                             const SessionIdentity &identity)
@@ -229,8 +229,8 @@ std::jthread StartCacheLoad(RefreshWorker &worker,
         // Progress lines go out as the worker's own status signal; its
         // receivers live on the main thread, so they arrive queued.
         CachedItems result
-            = LoadCachedItems(*game_data, data_dir, identity, stop, [&worker](const QString &s) {
-                  emit worker.StatusUpdate(ProgramState::Initializing, s);
+            = loadCachedItems(*game_data, data_dir, identity, stop, [&worker](const QString &s) {
+                  emit worker.statusUpdate(ProgramState::Initializing, s);
               });
         if (stop.stop_requested()) {
             return;
@@ -238,7 +238,7 @@ std::jthread StartCacheLoad(RefreshWorker &worker,
         QMetaObject::invokeMethod(
             &worker,
             [&worker, game_data = std::move(game_data), result = std::move(result)]() mutable {
-                worker.Seed(std::move(game_data), std::move(result));
+                worker.seed(std::move(game_data), std::move(result));
             },
             Qt::QueuedConnection);
     });

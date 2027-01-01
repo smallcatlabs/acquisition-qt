@@ -17,7 +17,7 @@
 // Deterministic scheduler for the primitive tests (network-redesign spec,
 // "Testing plan" item 4): time only moves when the test advances it, so the
 // tests never sleep and no coarse-timer slack ever applies. Callbacks are
-// delivered only from inside AdvanceTo/AdvanceBy — never from CallAt — in
+// delivered only from inside advanceTo/advanceBy — never from callAt — in
 // (deadline, scheduling order); a callback scheduled by a firing callback
 // fires in the same advance if it is due. Note that delivering a callback is
 // not the same as resuming a coroutine: resumptions still ride the real
@@ -25,9 +25,9 @@
 class FakeScheduler : public RateLimit::Scheduler
 {
 public:
-    std::chrono::milliseconds Now() const override { return m_now; }
+    std::chrono::milliseconds now() const override { return m_now; }
 
-    void CallAt(std::chrono::milliseconds when,
+    void callAt(std::chrono::milliseconds when,
                 QObject *context,
                 std::function<void()> callback) override
     {
@@ -38,12 +38,12 @@ public:
                                     std::move(callback)});
     }
 
-    void AdvanceBy(std::chrono::milliseconds delta) { AdvanceTo(m_now + delta); }
+    void advanceBy(std::chrono::milliseconds delta) { advanceTo(m_now + delta); }
 
-    void AdvanceTo(std::chrono::milliseconds t)
+    void advanceTo(std::chrono::milliseconds t)
     {
         // Now() is a monotonic clock (Scheduler contract): time never moves
-        // backward, and a negative AdvanceBy() is a test bug. Unconditional
+        // backward, and a negative advanceBy() is a test bug. Unconditional
         // on purpose — Q_ASSERT compiles out under QT_NO_DEBUG, and CI
         // builds Release, which is precisely where an unnoticed backward
         // clock would silently weaken these timing tests.
@@ -82,7 +82,7 @@ public:
         m_now = t;
     }
 
-    int PendingCount() const { return static_cast<int>(m_pending.size()); }
+    int pendingCount() const { return static_cast<int>(m_pending.size()); }
 
 private:
     struct Pending

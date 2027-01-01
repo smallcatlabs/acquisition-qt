@@ -50,21 +50,21 @@ public:
     // The threads and the template are saved at once (#295). When the save
     // fails, the user is told, and the shop keeps what is saved. A list
     // that holds a thread twice is refused the same way (#526).
-    void SetThread(const QStringList &threads);
-    void SetAutoUpdate(bool update);
-    void SetShopTemplate(const QString &shop_template);
-    void CopyToClipboard();
+    void setThread(const QStringList &threads);
+    void setAutoUpdate(bool update);
+    void setShopTemplate(const QString &shop_template);
+    void copyToClipboard();
     // An output-affecting LOCAL edit (buyout, template, threads): drops any
     // waiting automatic capture (D8), because draining a pre-edit capture after
     // the user's edit would post data older than their intent. The active job
     // is deliberately unaffected: its capture is immutable and posts as
     // captured.
-    void DropWaitingCapture();
-    void SubmitShopToForum(bool force = false);
-    bool auto_update() const { return m_auto_update; }
+    void dropWaitingCapture();
+    void submitShopToForum(bool force = false);
+    bool autoUpdate() const { return m_auto_update; }
 
     QStringList threads() const { return m_threads; }
-    QString shop_template() const { return m_shop_template; }
+    QString shopTemplate() const { return m_shop_template; }
 
     // This session's updates, oldest first (#521): kept in memory for the
     // update history; the log is the lasting record.
@@ -101,17 +101,17 @@ public:
     // completed refresh. A completed-with-skips outcome must never auto-post —
     // the skipped tabs' stale contents would reach the forum as if fresh — and
     // a failed refresh posts nothing.
-    void OnRefreshFinished(const RefreshOutcome &outcome);
+    void onRefreshFinished(const RefreshOutcome &outcome);
 
 signals:
-    void StatusUpdate(ProgramState state, const QString &status);
-    void UserWarning(const QString &message);
-    void PoeSessionRejected();
+    void statusUpdate(ProgramState state, const QString &status);
+    void userWarning(const QString &message);
+    void poeSessionRejected();
     // Emitted when the automatic-update setting changes, whoever changed
     // it, so the menu item can follow it.
-    void AutoUpdateChanged(bool enabled);
+    void autoUpdateChanged(bool enabled);
     // An update was recorded: it is the last of updates().
-    void UpdateRecorded(const ShopUpdate &update);
+    void updateRecorded(const ShopUpdate &update);
 
 private:
     // The items with a price that a capture left out, for a reason the user
@@ -131,7 +131,7 @@ private:
     // transport state (stash index, rendered data and hash, request counter),
     // so nothing it reads can be mutated by streamed deltas, local edits, or a
     // later job. Value capture, not retained shared_ptrs: a successful
-    // FinishUpdate rebases the shared Item objects in place, so a pointer
+    // finishUpdate rebases the shared Item objects in place, so a pointer
     // capture would mutate under the submission.
     struct ShopJob
     {
@@ -159,17 +159,17 @@ private:
 
     // The postable items and every other render input but the stash index,
     // captured by value from the published state.
-    ShopRenderInput CaptureInput(HeldBack &held_back) const;
-    std::unique_ptr<ShopJob> CaptureJob(bool force) const;
+    ShopRenderInput captureInput(HeldBack &held_back) const;
+    std::unique_ptr<ShopJob> captureJob(bool force) const;
     // Logs a warning for each item in two tabs. An automatic update leaves
     // out those the last evaluation of the shop had too.
-    void LogInTwoTabs(const QStringList &in_two_tabs, bool automatic);
+    void logInTwoTabs(const QStringList &in_two_tabs, bool automatic);
 
     // Automatic admission (D8): captures BEFORE applying the busy policy — when
     // a job is active, the capture becomes (or replaces) the single waiting
     // automatic capture instead of being refused. Manual admission
-    // (SubmitShopToForum) still refuses while a job is active.
-    void SubmitAutomaticShop();
+    // (submitShopToForum) still refuses while a job is active.
+    void submitAutomaticShop();
 
     // What the user is told about. A manual request hears every notice and
     // never uses one up; an automatic submission hears each notice (and,
@@ -192,53 +192,53 @@ private:
         TemplateWithoutItems,
         ItemsWithoutTabNumber
     };
-    void Warn(Notice notice, bool automatic, const QString &message, int detail = 0);
+    void warn(Notice notice, bool automatic, const QString &message, int detail = 0);
 
     // A template without "[items]" posts no items (#485). The user is told,
     // by Warn's rule, and the template is posted as they wrote it.
-    void WarnIfTemplateHasNoItems(bool automatic);
+    void warnIfTemplateHasNoItems(bool automatic);
 
     // The admission gate both submission paths ask first: the buyouts
     // loaded (fail-closed, #250), threads set and none listed twice (#526),
     // and a POESESSID present. False after telling the user why, by Warn's
     // rule, and recording the refusal.
-    bool ReadyToPost(bool automatic);
+    bool readyToPost(bool automatic);
 
     // Records an update (#521): one line at info, its changes at debug, the
     // items of `posted` at trace; kept in updates() and announced.
-    void Record(ShopUpdate update, const ShopPost *posted = nullptr);
-    void RecordRefusal(bool automatic, const QString &reason);
+    void record(ShopUpdate update, const ShopPost *posted = nullptr);
+    void recordRefusal(bool automatic, const QString &reason);
     // The post is now the last post: remembered with its hash, together,
     // so the next update, in this session or a later one, is compared
     // with it.
     // False when it could not be saved.
-    bool Remember(const ShopJob &job);
+    bool remember(const ShopJob &job);
 
     // The two terminal exits every submission converges on (D8). Success —
     // including the unchanged-hash no-post — releases the job and drains the
     // newest waiting automatic capture; failure releases the job, drains
     // nothing, and discards the waiting capture, whatever kind of failure it
     // is, so the next clean automatic or manual request recaptures the latest
-    // published state. FailActiveJob is the only failure exit: it always sets
+    // published state. failActiveJob is the only failure exit: it always sets
     // the status line, tells the user by Warn's rule, and for a rejected
     // session also turns automatic updates off and asks for the POESESSID to be
     // cleared.
-    void CompleteActiveJob();
-    void FailActiveJob(const Failure &failure);
+    void completeActiveJob();
+    void failActiveJob(const Failure &failure);
 
-    void UpdateStashIndex();
-    void OnStashIndexReceived(
+    void updateStashIndex();
+    void onStashIndexReceived(
         const std::expected<poe::WebStashListWrapper, RateLimit::FetchError> &result);
-    void OnStashIndexUpdated();
+    void onStashIndexUpdated();
 
     // A rejected POESESSID, wherever it was rejected: logged with the
     // reason (which reply rejected it), automatic updates off, the session
     // cleared, and the user told.
-    void RejectPoeSession(const QString &reason);
+    void rejectPoeSession(const QString &reason);
 
     // The copy's own path (#278): render once the stash index arrives, then
     // copy every page, or say why nothing was copied.
-    void OnCopyIndexReceived(
+    void onCopyIndexReceived(
         const std::expected<poe::WebStashListWrapper, RateLimit::FetchError> &result,
         ShopRenderInput input,
         const HeldBack &held_back);
@@ -247,10 +247,10 @@ private:
     // POST the page there, and either move to the next thread or, when the
     // forum asks for a retry, start this thread again from the GET (fresh
     // token and title), at most kMaxAttemptsPerThread POSTs per thread.
-    void SubmitSingleShop();
-    void OnEditPageFinished(QNetworkReply *reply);
-    void SubmitNextShop(const QString &title, const QString &hash);
-    void OnShopSubmitted(QNetworkReply *reply);
+    void submitSingleShop();
+    void onEditPageFinished(QNetworkReply *reply);
+    void submitNextShop(const QString &title, const QString &hash);
+    void onShopSubmitted(QNetworkReply *reply);
 
     AppSettings &m_settings;
     // Who the shop indexes and posts as, decided at login (#299).
@@ -269,7 +269,7 @@ private:
     QString m_shop_template;
     bool m_auto_update;
     std::set<std::pair<Notice, int>> m_warned;
-    // The lines the last evaluation of the shop gave LogInTwoTabs.
+    // The lines the last evaluation of the shop gave logInTwoTabs.
     QStringList m_in_two_tabs;
 
     // The submission desired state (D8): at most one active job and at most one

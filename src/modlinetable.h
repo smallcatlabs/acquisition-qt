@@ -30,7 +30,7 @@ enum class UnnamedLine; // modlist.h
 //
 // The table is a memo: what a line is follows from the game data and the
 // line alone, so it is worked out when an item first has the line, and every
-// thread gets the same answer. The game data owns one (GameData::mod_lines),
+// thread gets the same answer. The game data owns one (GameData::modLines),
 // and so does every item built from it, so no item outlives the lines it
 // points at, whichever goes first.
 //
@@ -56,9 +56,9 @@ public:
     using LineId = std::uint32_t;
     using NameId = std::uint32_t;
 
-    // A name with one of the sources (StatSources) or with none, as one
+    // A name with one of the sources (statSources) or with none, as one
     // number: what a key of a table of an item's mods is as text. Two keys
-    // are equal exactly when their texts (SourcedName) are one name whatever
+    // are equal exactly when their texts (sourcedName) are one name whatever
     // the case, also where a name begins with the word of a source itself
     // ("Implicit Modifiers Cannot Be Changed").
     using ModKey = std::uint32_t;
@@ -97,7 +97,7 @@ public:
     //
     // It is a line as an item files it: one that the game data does not
     // know has two records, for the items that file it under its own text
-    // and for those that do not (Item::unnamed_lines). So what a line adds
+    // and for those that do not (Item::unnamedLines). So what a line adds
     // to is a matter of its id, and no reader asks what item it is on.
     LineId idOf(const GameData &game_data, const QString &line, UnnamedLine unnamed);
 
@@ -145,7 +145,7 @@ public:
                 if (adds_to.count == 0) {
                     continue;
                 }
-                const double mean = MeanOf(
+                const double mean = meanOf(
                     std::span(m_table.m_numbers).subspan(reading.first_number, reading.numbers));
                 for (size_t n = adds_to.first; n < adds_to.first + adds_to.count; ++n) {
                     const Addend &addend = m_table.m_addends[n];
@@ -171,14 +171,14 @@ public:
     Reader read() const { return Reader(*this); }
 
     // The key of a name under a source, by the source's place in
-    // StatSources().
+    // statSources().
     static ModKey keyOf(NameId name, size_t source)
     {
         return name * kKeysOfAName + 1 + static_cast<ModKey>(source);
     }
 
 private:
-    // One for no source, and one for each of StatSources().
+    // One for no source, and one for each of statSources().
     static constexpr ModKey kKeysOfAName = 6;
 
     // What the words of a line add to: some of m_addends, one after another.

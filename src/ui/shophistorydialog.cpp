@@ -18,19 +18,19 @@ namespace {
     // The row of the last post from before the session.
     constexpr int kEarlierPost = -1;
 
-    QString Time(const QDateTime &time)
+    QString time(const QDateTime &time)
     {
         return time.toString("yyyy-MM-dd HH:mm:ss");
     }
 
     // When the last post before the session was made, if that is known.
-    QString PostTime(const EarlierPost &earlier)
+    QString postTime(const EarlierPost &earlier)
     {
-        return earlier.posted_at ? Time(QDateTime::fromSecsSinceEpoch(*earlier.posted_at))
+        return earlier.posted_at ? time(QDateTime::fromSecsSinceEpoch(*earlier.posted_at))
                                  : QString("unknown");
     }
 
-    QString Outcome(const ShopUpdate &update)
+    QString outcome(const ShopUpdate &update)
     {
         switch (update.outcome) {
         case ShopUpdate::Outcome::Posted:
@@ -47,7 +47,7 @@ namespace {
         return {};
     }
 
-    QStringList Row(const ShopUpdate &update)
+    QStringList row(const ShopUpdate &update)
     {
         const bool listed = (update.outcome == ShopUpdate::Outcome::Posted)
                             || (update.outcome == ShopUpdate::Outcome::Unchanged);
@@ -55,9 +55,9 @@ namespace {
         const auto count = [compared](size_t n) {
             return compared ? QString::number(n) : QString();
         };
-        return {Time(update.time),
+        return {time(update.time),
                 update.trigger == ShopUpdate::Trigger::Automatic ? "automatic" : "by hand",
-                Outcome(update),
+                outcome(update),
                 listed ? QString::number(update.listed) : QString(),
                 count(update.changes.added.size()),
                 count(update.changes.removed.size()),
@@ -91,23 +91,23 @@ ShopHistoryDialog::ShopHistoryDialog(const Shop &shop, QWidget *parent)
     auto *layout = new QVBoxLayout(this);
     layout->addWidget(splitter);
 
-    connect(m_rows, &QTreeWidget::currentItemChanged, this, &ShopHistoryDialog::ShowSelected);
-    Fill();
-    connect(&m_shop, &Shop::UpdateRecorded, this, &ShopHistoryDialog::Prepend);
+    connect(m_rows, &QTreeWidget::currentItemChanged, this, &ShopHistoryDialog::showSelected);
+    fill();
+    connect(&m_shop, &Shop::updateRecorded, this, &ShopHistoryDialog::prepend);
 }
 
-void ShopHistoryDialog::Fill()
+void ShopHistoryDialog::fill()
 {
     const auto &updates = m_shop.updates();
     for (int i = int(updates.size()) - 1; i >= 0; --i) {
-        auto *row = new QTreeWidgetItem(m_rows, Row(updates[size_t(i)]));
+        auto *row = new QTreeWidgetItem(m_rows, ::row(updates[size_t(i)]));
         row->setData(0, Qt::UserRole, i);
     }
     const EarlierPost &earlier = m_shop.earlierSessionPost();
     if (earlier.kind != EarlierPost::Kind::None) {
         const bool known = (earlier.kind == EarlierPost::Kind::Known);
         auto *row = new QTreeWidgetItem(m_rows,
-                                        QStringList{known ? PostTime(earlier) : QString(),
+                                        QStringList{known ? postTime(earlier) : QString(),
                                                     "before this session",
                                                     known ? "last post" : "last post unreadable",
                                                     known ? QString::number(earlier.items)
@@ -120,11 +120,11 @@ void ShopHistoryDialog::Fill()
     m_rows->setCurrentItem(m_rows->topLevelItem(0));
 }
 
-void ShopHistoryDialog::Prepend(const ShopUpdate &update)
+void ShopHistoryDialog::prepend(const ShopUpdate &update)
 {
     // The rows listed stay as they are, and so does the selection: only
     // the new update's row is made.
-    auto *row = new QTreeWidgetItem(Row(update));
+    auto *row = new QTreeWidgetItem(::row(update));
     row->setData(0, Qt::UserRole, int(m_shop.updates().size()) - 1);
     m_rows->insertTopLevelItem(0, row);
     if (!m_rows->currentItem()) {
@@ -132,7 +132,7 @@ void ShopHistoryDialog::Prepend(const ShopUpdate &update)
     }
 }
 
-void ShopHistoryDialog::ShowSelected()
+void ShopHistoryDialog::showSelected()
 {
     const QTreeWidgetItem *current = m_rows->currentItem();
     if (!current) {
@@ -147,15 +147,15 @@ void ShopHistoryDialog::ShowSelected()
                 ? QString("The last post before this session listed %1 %2%3.")
                       .arg(earlier.items)
                       .arg(earlier.items == 1 ? "item" : "items")
-                      .arg(earlier.posted_at ? ", at " + PostTime(earlier)
+                      .arg(earlier.posted_at ? ", at " + postTime(earlier)
                                              : QString("; when it was posted is not known"))
                 : QString("The record of the last post before this session could not be read, "
                           "so the first update of this session was not compared with it."));
         return;
     }
     const ShopUpdate &update = m_shop.updates().at(size_t(index));
-    QString text = ShopUpdateSummary(update);
-    const QStringList changes = ShopUpdateChangeLines(update);
+    QString text = shopUpdateSummary(update);
+    const QStringList changes = shopUpdateChangeLines(update);
     if (!changes.isEmpty()) {
         text += "\n\n" + changes.join('\n');
     }

@@ -24,7 +24,7 @@ namespace RateLimit {
         QPromise<bool> promise;
         std::atomic_flag settled;
 
-        bool TrySettle(bool granted)
+        bool trySettle(bool granted)
         {
             if (settled.test_and_set()) {
                 return false;
@@ -34,7 +34,7 @@ namespace RateLimit {
             return true;
         }
 
-        bool IsSettled() const { return settled.test(); }
+        bool isSettled() const { return settled.test(); }
     };
 
     Gate::Gate(Scheduler &scheduler, QObject *parent)
@@ -58,7 +58,7 @@ namespace RateLimit {
     Gate::Permit &Gate::Permit::operator=(Permit &&other) noexcept
     {
         if (this != &other) {
-            Release();
+            release();
             m_gate = std::move(other.m_gate);
             m_head = other.m_head;
             m_held = std::exchange(other.m_held, false);
@@ -69,42 +69,42 @@ namespace RateLimit {
 
     Gate::Permit::~Permit()
     {
-        Release();
+        release();
     }
 
-    void Gate::Permit::MarkDispatched()
+    void Gate::Permit::markDispatched()
     {
         if (!m_held || m_dispatched) {
             return;
         }
         m_dispatched = true;
         if (m_gate) {
-            m_gate->RecordDispatch();
+            m_gate->recordDispatch();
         }
     }
 
-    void Gate::Permit::Release()
+    void Gate::Permit::release()
     {
         if (!m_held) {
             return;
         }
         m_held = false;
         if (m_gate) {
-            m_gate->ReleasePermit(m_head, m_dispatched);
+            m_gate->releasePermit(m_head, m_dispatched);
         }
     }
 
-    QCoro::Task<Gate::Permit> Gate::Acquire(std::stop_token token)
+    QCoro::Task<Gate::Permit> Gate::acquire(std::stop_token token)
     {
-        return AcquireImpl(false, std::move(token));
+        return acquireImpl(false, std::move(token));
     }
 
-    QCoro::Task<Gate::Permit> Gate::AcquireHead(std::stop_token token)
+    QCoro::Task<Gate::Permit> Gate::acquireHead(std::stop_token token)
     {
-        return AcquireImpl(true, std::move(token));
+        return acquireImpl(true, std::move(token));
     }
 
-    QCoro::Task<Gate::Permit> Gate::AcquireImpl(bool head, std::stop_token token)
+    QCoro::Task<Gate::Permit> Gate::acquireImpl(bool head, std::stop_token token)
     {
         // D2 checkpoint shape: a pre-stopped wait never enqueues.
         if (token.stop_requested()) {
@@ -118,9 +118,9 @@ namespace RateLimit {
 
         // Fast path: this may settle the promise synchronously, in which
         // case the await below never suspends.
-        GrantPass();
+        grantPass();
 
-        // Wake-on-stop, as in SleepUntil: settling the promise is safe on the
+        // Wake-on-stop, as in sleepUntil: settling the promise is safe on the
         // request_stop() stack because the only consumer is the QFuture awaiter
         // below, which resumes through the event loop, so request_stop()
         // returns before the waiter resumes (D2). The pruning pass is deferred
@@ -128,8 +128,8 @@ namespace RateLimit {
         // at once settles them all before any grant decision is re-made.
         QPointer<Gate> guard(this);
         std::stop_callback wake(token, [state, guard] {
-            if (state->TrySettle(false) && guard) {
-                guard->ScheduleGrantPass(guard->m_scheduler.Now());
+            if (state->trySettle(false) && guard) {
+                guard->scheduleGrantPass(guard->m_scheduler.now());
             }
         });
 
@@ -137,10 +137,10 @@ namespace RateLimit {
         co_return granted ? Permit(this, head) : Permit();
     }
 
-    void Gate::GrantPass()
+    void Gate::grantPass()
     {
         const auto settled = [](const std::shared_ptr<WaiterState> &waiter) {
-            return waiter->IsSettled();
+            return waiter->isSettled();
         };
         while (true) {
             // Stopped waiters hold no queue position: they must not block
@@ -150,7 +150,7 @@ namespace RateLimit {
 
             // The previous winner has not stamped its dispatch yet, so
             // there is no timestamp to space the next grant from. Its
-            // MarkDispatched() — or a release without ever dispatching —
+            // markDispatched() — or a release without ever dispatching —
             // re-runs this pass (a granted waiter always resumes in a live
             // session — even one whose token stopped after the grant).
             if (m_grant_pending) {
@@ -181,23 +181,23 @@ namespace RateLimit {
             // grant could still dispatch back-to-back with it when the
             // winner's queued resume is delayed by a busy main thread;
             // dispatch stamps are what the floor actually spaces.
-            const auto now = m_scheduler.Now();
+            const auto now = m_scheduler.now();
             if (m_last_send) {
                 const auto earliest = *m_last_send + MIN_SEND_SPACING;
                 if (now < earliest) {
-                    ScheduleGrantPass(earliest);
+                    scheduleGrantPass(earliest);
                     return;
                 }
             }
 
             (head ? m_heads : m_ordinary).pop_front();
-            if (!next->TrySettle(true)) {
+            if (!next->trySettle(true)) {
                 continue; // lost to a stop that landed mid-pass
             }
             // Counted at grant time, not at resumption: the cap must bound
             // in-flight permits even while the winner's resume is still
             // queued. The send stamp arrives when the holder calls
-            // MarkDispatched() at its send site; until then (or a no-send
+            // markDispatched() at its send site; until then (or a no-send
             // release) m_grant_pending holds further grants.
             if (head) {
                 m_head_active = true;
@@ -208,29 +208,29 @@ namespace RateLimit {
         }
     }
 
-    void Gate::RecordDispatch()
+    void Gate::recordDispatch()
     {
         m_grant_pending = false;
-        m_last_send = m_scheduler.Now();
-        GrantPass();
+        m_last_send = m_scheduler.now();
+        grantPass();
     }
 
-    void Gate::ScheduleGrantPass(std::chrono::milliseconds when)
+    void Gate::scheduleGrantPass(std::chrono::milliseconds when)
     {
         // A pass already scheduled at or before `when` covers this request.
         if (m_scheduled_pass && *m_scheduled_pass <= when) {
             return;
         }
         m_scheduled_pass = when;
-        m_scheduler.CallAt(when, this, [this, when] {
+        m_scheduler.callAt(when, this, [this, when] {
             if (m_scheduled_pass && *m_scheduled_pass == when) {
                 m_scheduled_pass.reset();
             }
-            GrantPass();
+            grantPass();
         });
     }
 
-    void Gate::ReleasePermit(bool head, bool dispatched)
+    void Gate::releasePermit(bool head, bool dispatched)
     {
         // A permit released without ever dispatching (stopped after
         // acquire) leaves no send to space from: un-defer grants without
@@ -243,7 +243,7 @@ namespace RateLimit {
         } else {
             --m_active;
         }
-        GrantPass();
+        grantPass();
     }
 
 } // namespace RateLimit

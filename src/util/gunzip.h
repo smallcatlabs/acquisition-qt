@@ -14,9 +14,9 @@ namespace Util {
     // in a trade site link, which is a few hundred bytes: more than 64 KiB in,
     // or 32 KiB out, is refused. What is made of a search, such as the list of
     // what was not imported, is small because the search is.
-    std::optional<QByteArray> Gunzip(const QByteArray &gzip);
+    std::optional<QByteArray> gunzip(const QByteArray &gzip);
 
     // The bytes, of which there is at least one, as a gzip file.
-    QByteArray Gzip(const QByteArray &bytes);
+    QByteArray gzip(const QByteArray &bytes);
 
 } // namespace Util

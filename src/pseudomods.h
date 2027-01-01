@@ -41,8 +41,8 @@ using PseudoModMap = std::unordered_map<QString, PseudoMod>;
 using PseudoModLookup = std::unordered_map<QString, std::vector<std::pair<QString, double>>>;
 
 // `name` with the word "pseudo" before it, unless it begins with it: the kind
-// of stat a pseudo-mod is, as a source is of a mod (SourcedName).
-QString WithPseudo(const QString &name);
+// of stat a pseudo-mod is, as a source is of a mod (sourcedName).
+QString withPseudo(const QString &name);
 
-const PseudoModMap &PseudoMods();
-const PseudoModLookup &PseudoModsBySummedMod();
+const PseudoModMap &pseudoMods();
+const PseudoModLookup &pseudoModsBySummedMod();

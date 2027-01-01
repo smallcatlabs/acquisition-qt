@@ -35,7 +35,7 @@
 // The coroutine pump against a fake sender, with the injected FakeScheduler and
 // the gate, so every timing assertion is exact on the fake clock — no
 // coarse-timer slack, no real sleeping. Pacing deadlines are still derived from
-// the wall clock (GetNextSafeSend is policy arithmetic), so bounds that involve
+// the wall clock (getNextSafeSend is policy arithmetic), so bounds that involve
 // a wall-to-fake conversion allow a small slop in the harmless direction.
 //
 // What is pinned:
@@ -44,7 +44,7 @@
 //  - Sends are spaced by the gate's MIN_SEND_SPACING floor (F58).
 //  - A Full reply naming a different policy leaves the installed policy
 //    byte-for-byte un-updated (D8).
-//  - Update() starts the drain for entries held before a policy was
+//  - update() starts the drain for entries held before a policy was
 //    installed.
 //  - This boundary is QFuture<FetchOutcome>, so no reply object is handed
 //    out: the pump releases every reply it creates, final ones included
@@ -152,7 +152,7 @@ namespace {
     }
 
     // Install a policy the way the hub's HEAD setup does: parse it out of a
-    // finished (HEAD-style) reply and hand it to Update().
+    // finished (HEAD-style) reply and hand it to update().
     void installPolicy(PolicyPump &pump, const QByteArray &limit, const QByteArray &state)
     {
         FakeNetworkReply head(QNetworkRequest(QUrl("https://api.example.test/head")),
@@ -161,7 +161,7 @@ namespace {
                               nullptr,
                               policyHeaders(limit, state),
                               200);
-        pump.Update(&head);
+        pump.update(&head);
     }
 
     // A caller awaiting a QFuture<FetchOutcome> (D1), plus the observations the
@@ -207,8 +207,8 @@ namespace {
         {
             return error ? std::optional(error->kind) : std::nullopt;
         }
-        int last_status() const { return error ? error->http_status : (succeeded ? 200 : 0); }
-        QNetworkReply::NetworkError last_error() const
+        int lastStatus() const { return error ? error->http_status : (succeeded ? 200 : 0); }
+        QNetworkReply::NetworkError lastError() const
         {
             return error ? error->network_error : QNetworkReply::NoError;
         }
@@ -238,14 +238,14 @@ namespace {
     {
         for (int i = 0; i < 10; ++i) {
             drainEvents();
-            scheduler.AdvanceBy(0ms);
+            scheduler.advanceBy(0ms);
         }
         drainEvents();
     }
 
     void advanceAndSettle(FakeScheduler &scheduler, std::chrono::milliseconds delta)
     {
-        scheduler.AdvanceBy(delta);
+        scheduler.advanceBy(delta);
         settle(scheduler);
     }
 
@@ -269,8 +269,8 @@ namespace {
 
     QCoro::Task<> takeHead(GateBlocker &blocker, RateLimit::Gate &gate)
     {
-        blocker.permit = co_await gate.AcquireHead(std::stop_token{});
-        blocker.permit.MarkDispatched();
+        blocker.permit = co_await gate.acquireHead(std::stop_token{});
+        blocker.permit.markDispatched();
         blocker.done = true;
     }
 
@@ -281,7 +281,7 @@ void PolicyPumpTest::updateInstallsPolicyFromHeadReply()
     Rig rig;
 
     int policy_updates = 0;
-    connect(&rig.pump, &PolicyPump::PolicyUpdated, &rig.pump, [&](const RateLimitPolicy &) {
+    connect(&rig.pump, &PolicyPump::policyUpdated, &rig.pump, [&](const RateLimitPolicy &) {
         ++policy_updates;
     });
 
@@ -290,7 +290,7 @@ void PolicyPumpTest::updateInstallsPolicyFromHeadReply()
     QCOMPARE(policy_updates, 1);
     QCOMPARE(rig.pump.policy()->name(), QString(kPolicyName));
     QCOMPARE(rig.pump.policy()->status(), RateLimit::Status::OK);
-    QCOMPARE(rig.pump.policy()->maximum_hits(), 30);
+    QCOMPARE(rig.pump.policy()->maximumHits(), 30);
     // Installing a policy alone never sends anything.
     QCOMPARE(rig.sender.count(), 0);
 }
@@ -300,7 +300,7 @@ void PolicyPumpTest::updateAdoptsChangedPolicyDefinition()
     Rig rig;
 
     int policy_updates = 0;
-    connect(&rig.pump, &PolicyPump::PolicyUpdated, &rig.pump, [&](const RateLimitPolicy &) {
+    connect(&rig.pump, &PolicyPump::policyUpdated, &rig.pump, [&](const RateLimitPolicy &) {
         ++policy_updates;
     });
 
@@ -311,7 +311,7 @@ void PolicyPumpTest::updateAdoptsChangedPolicyDefinition()
     installPolicy(rig.pump, "5:60:60", "0:60:0");
 
     QCOMPARE(policy_updates, 2);
-    QCOMPARE(rig.pump.policy()->maximum_hits(), 5);
+    QCOMPARE(rig.pump.policy()->maximumHits(), 5);
 }
 
 void PolicyPumpTest::policyShapeChangeClearsHistory()
@@ -320,7 +320,7 @@ void PolicyPumpTest::policyShapeChangeClearsHistory()
     installPolicy(rig.pump, "1:60:60", "0:60:0");
 
     Caller first;
-    first.attach(rig.pump.QueueRequest(kEndpoint, request("one"), first.token()));
+    first.attach(rig.pump.queueRequest(kEndpoint, request("one"), first.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
     rig.sender.sent(0).reply->finish(policyHeaders("1:60:60", "1:60:0"), 200);
@@ -335,10 +335,10 @@ void PolicyPumpTest::policyShapeChangeClearsHistory()
                                    nullptr,
                                    accountAndIpPolicyHeaders("1:60:60", "0:60:0"),
                                    200);
-    rig.pump.Update(&authenticated);
+    rig.pump.update(&authenticated);
 
     Caller second;
-    second.attach(rig.pump.QueueRequest(kEndpoint, request("two"), second.token()));
+    second.attach(rig.pump.queueRequest(kEndpoint, request("two"), second.token()));
     advanceAndSettle(rig.scheduler, kGateSpacing);
     QCOMPARE(rig.sender.count(), 2);
 }
@@ -347,17 +347,17 @@ void PolicyPumpTest::nameMismatchLeavesPolicyUntouched()
 {
     // A steady-state reply carrying a DIFFERENT policy name is refused loudly
     // (D8): the request fails as a protocol error, the policy stays
-    // byte-for-byte un-updated and no PolicyUpdated fires.
+    // byte-for-byte un-updated and no policyUpdated fires.
     Rig rig;
     installPolicy(rig.pump, "10:60:60", "0:60:0");
 
     int policy_updates = 0;
-    connect(&rig.pump, &PolicyPump::PolicyUpdated, &rig.pump, [&](const RateLimitPolicy &) {
+    connect(&rig.pump, &PolicyPump::policyUpdated, &rig.pump, [&](const RateLimitPolicy &) {
         ++policy_updates;
     });
 
     Caller c1;
-    c1.attach(rig.pump.QueueRequest(kEndpoint, request("one"), c1.token()));
+    c1.attach(rig.pump.queueRequest(kEndpoint, request("one"), c1.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -366,9 +366,9 @@ void PolicyPumpTest::nameMismatchLeavesPolicyUntouched()
     drainEvents();
     QCOMPARE(c1.completions, 1);
     QCOMPARE(c1.kind(), RateLimit::FetchError::Kind::Protocol);
-    QCOMPARE(c1.last_status(), 200);
+    QCOMPARE(c1.lastStatus(), 200);
     QCOMPARE(rig.pump.policy()->name(), QString(kPolicyName));
-    QCOMPARE(rig.pump.policy()->maximum_hits(), 10);
+    QCOMPARE(rig.pump.policy()->maximumHits(), 10);
     QCOMPARE(policy_updates, 0);
 }
 
@@ -389,14 +389,14 @@ void PolicyPumpTest::policyBeforeInstallIsNotFatal()
 void PolicyPumpTest::queueBeforePolicyInstallDrainsOnInstall()
 {
     // Entries queued before any policy is installed are held (the drain needs
-    // pacing state), and Update() starts the drain for them, without waiting
-    // for the next QueueRequest.
+    // pacing state), and update() starts the drain for them, without waiting
+    // for the next queueRequest.
     Rig rig;
 
     Caller first;
     Caller second;
-    first.attach(rig.pump.QueueRequest(kEndpoint, request("one"), first.token()));
-    second.attach(rig.pump.QueueRequest(kEndpoint, request("two"), second.token()));
+    first.attach(rig.pump.queueRequest(kEndpoint, request("one"), first.token()));
+    second.attach(rig.pump.queueRequest(kEndpoint, request("two"), second.token()));
     QCOMPARE(rig.pump.msecToNextSend(), -1);
     settle(rig.scheduler);
     QCOMPARE(rig.sender.count(), 0);
@@ -429,11 +429,11 @@ void PolicyPumpTest::okPolicySendsAfterNormalBuffer()
     Rig rig;
     installPolicy(rig.pump, "10:60:60", "0:60:0");
 
-    QSignalSpy paused_spy(&rig.pump, &PolicyPump::Paused);
+    QSignalSpy paused_spy(&rig.pump, &PolicyPump::paused);
 
     Caller caller;
     const QDateTime before = QDateTime::currentDateTime();
-    caller.attach(rig.pump.QueueRequest(kEndpoint, request("one"), caller.token()));
+    caller.attach(rig.pump.queueRequest(kEndpoint, request("one"), caller.token()));
 
     // Nothing is sent synchronously: with an OK policy the send is
     // scheduled NORMAL_BUFFER_MSEC out, and the wait is announced.
@@ -454,8 +454,8 @@ void PolicyPumpTest::okPolicySendsAfterNormalBuffer()
     rig.sender.sent(0).reply->finish(policyHeaders("10:60:60", "1:60:0"), 200);
     drainEvents();
     QCOMPARE(caller.completions, 1);
-    QCOMPARE(caller.last_status(), 200);
-    QCOMPARE(caller.last_error(), QNetworkReply::NoError);
+    QCOMPARE(caller.lastStatus(), 200);
+    QCOMPARE(caller.lastError(), QNetworkReply::NoError);
     // No caller-owned object to destroy at this boundary: the promise
     // settled exactly once and the shared state is the single owner of the
     // outcome (F59; see the header note).
@@ -476,7 +476,7 @@ void PolicyPumpTest::okPolicyWaitsTheWholeNormalBuffer()
     int other_waits = 0;
     for (int i = 0; i < 20000; ++i) {
         Caller caller;
-        caller.attach(rig.pump.QueueRequest(kEndpoint, request("one"), caller.token()));
+        caller.attach(rig.pump.queueRequest(kEndpoint, request("one"), caller.token()));
         other_waits += (rig.pump.msecToNextSend() != kNormalBufferMsec) ? 1 : 0;
         // The request is given up, so the pump is idle for the next one.
         caller.abort();
@@ -496,12 +496,12 @@ void PolicyPumpTest::queueDrainsFifoWithGateSpacing()
     Rig rig;
     installPolicy(rig.pump, "10:60:60", "0:60:0");
 
-    QSignalSpy queue_spy(&rig.pump, &PolicyPump::QueueUpdated);
+    QSignalSpy queue_spy(&rig.pump, &PolicyPump::queueUpdated);
 
     Caller c1;
     Caller c2;
-    c1.attach(rig.pump.QueueRequest(kEndpoint, request("one"), c1.token()));
-    c2.attach(rig.pump.QueueRequest(kEndpoint, request("two"), c2.token()));
+    c1.attach(rig.pump.queueRequest(kEndpoint, request("one"), c1.token()));
+    c2.attach(rig.pump.queueRequest(kEndpoint, request("two"), c2.token()));
 
     // The drain picks up the first request immediately (0 left waiting);
     // the second joins the queue behind it (1 waiting).
@@ -557,7 +557,7 @@ void PolicyPumpTest::saturatedPolicyWaitsOnePeriodFromTheLastReply()
     installPolicy(rig.pump, limit, ok_state);
 
     Caller c1;
-    c1.attach(rig.pump.QueueRequest(kEndpoint, request("one"), c1.token()));
+    c1.attach(rig.pump.queueRequest(kEndpoint, request("one"), c1.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -570,9 +570,9 @@ void PolicyPumpTest::saturatedPolicyWaitsOnePeriodFromTheLastReply()
     // The saturated policy schedules the next request a full period out,
     // announced via Paused, and sends nothing in the meantime. The deadline is derived from wall-clock history events,
     // so the fake-clock wait allows a small wall-elapsed slop downward.
-    QSignalSpy paused_spy(&rig.pump, &PolicyPump::Paused);
+    QSignalSpy paused_spy(&rig.pump, &PolicyPump::paused);
     Caller c2;
-    c2.attach(rig.pump.QueueRequest(kEndpoint, request("two"), c2.token()));
+    c2.attach(rig.pump.queueRequest(kEndpoint, request("two"), c2.token()));
 
     QCOMPARE(rig.sender.count(), 1);
     const int wait = rig.pump.msecToNextSend();
@@ -598,14 +598,14 @@ void PolicyPumpTest::failureAfterFullStateDoesNotRestartTheWait()
     installPolicy(rig.pump, "2:3:60", "0:3:0");
 
     Caller c1;
-    c1.attach(rig.pump.QueueRequest(kEndpoint, request("one"), c1.token()));
+    c1.attach(rig.pump.queueRequest(kEndpoint, request("one"), c1.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     rig.sender.sent(0).reply->finish(policyHeaders("2:3:60", "2:3:0"), 200);
     drainEvents();
     QCOMPARE(c1.completions, 1);
 
     Caller c2;
-    c2.attach(rig.pump.QueueRequest(kEndpoint, request("two"), c2.token()));
+    c2.attach(rig.pump.queueRequest(kEndpoint, request("two"), c2.token()));
     advanceAndSettle(rig.scheduler, 4s);
     QCOMPARE(rig.sender.count(), 2);
     QTest::qWait(1500);
@@ -614,7 +614,7 @@ void PolicyPumpTest::failureAfterFullStateDoesNotRestartTheWait()
     QCOMPARE(c2.completions, 1);
 
     Caller c3;
-    c3.attach(rig.pump.QueueRequest(kEndpoint, request("three"), c3.token()));
+    c3.attach(rig.pump.queueRequest(kEndpoint, request("three"), c3.token()));
     const int wait = rig.pump.msecToNextSend();
     QVERIFY2(wait > 0, qPrintable(QString::number(wait)));
     QVERIFY2(wait <= 2500, qPrintable(QString::number(wait)));
@@ -628,20 +628,20 @@ void PolicyPumpTest::unansweredRequestCountsAgainstTheLimit()
     installPolicy(rig.pump, "2:60:60", "0:60:0");
 
     Caller c1;
-    c1.attach(rig.pump.QueueRequest(kEndpoint, request("one"), c1.token()));
+    c1.attach(rig.pump.queueRequest(kEndpoint, request("one"), c1.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     rig.sender.sent(0).reply->finish(policyHeaders("2:60:60", "1:60:0"), 200);
     drainEvents();
 
     Caller c2;
-    c2.attach(rig.pump.QueueRequest(kEndpoint, request("two"), c2.token()));
+    c2.attach(rig.pump.queueRequest(kEndpoint, request("two"), c2.token()));
     advanceAndSettle(rig.scheduler, kGateSpacing);
     QCOMPARE(rig.sender.count(), 2);
     rig.sender.sent(1).reply->finish({}, 0, QNetworkReply::OperationCanceledError);
     drainEvents();
 
     Caller c3;
-    c3.attach(rig.pump.QueueRequest(kEndpoint, request("three"), c3.token()));
+    c3.attach(rig.pump.queueRequest(kEndpoint, request("three"), c3.token()));
     const int wait = rig.pump.msecToNextSend();
     QVERIFY2(wait >= 60000, qPrintable(QString::number(wait)));
 }
@@ -654,7 +654,7 @@ void PolicyPumpTest::laterHeadIsWhatTheWaitCountsFrom()
     installPolicy(rig.pump, "2:3:60", "0:3:0");
 
     Caller c1;
-    c1.attach(rig.pump.QueueRequest(kEndpoint, request("one"), c1.token()));
+    c1.attach(rig.pump.queueRequest(kEndpoint, request("one"), c1.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     rig.sender.sent(0).reply->finish(policyHeaders("2:3:60", "1:3:0"), 200);
     drainEvents();
@@ -662,7 +662,7 @@ void PolicyPumpTest::laterHeadIsWhatTheWaitCountsFrom()
     installPolicy(rig.pump, "2:3:60", "2:3:0");
 
     Caller c2;
-    c2.attach(rig.pump.QueueRequest(kEndpoint, request("two"), c2.token()));
+    c2.attach(rig.pump.queueRequest(kEndpoint, request("two"), c2.token()));
     const int wait = rig.pump.msecToNextSend();
     QVERIFY2(wait > 3000, qPrintable(QString::number(wait)));
     QVERIFY2(wait <= 4000, qPrintable(QString::number(wait)));
@@ -673,12 +673,12 @@ void PolicyPumpTest::nonRetryableHttpErrorSurfacesReplyAndAdvances()
     Rig rig;
     installPolicy(rig.pump, "10:60:60", "0:60:0");
 
-    QSignalSpy violation_spy(&rig.pump, &PolicyPump::Violation);
+    QSignalSpy violation_spy(&rig.pump, &PolicyPump::violation);
 
     Caller c1;
     Caller c2;
-    c1.attach(rig.pump.QueueRequest(kEndpoint, request("one"), c1.token()));
-    c2.attach(rig.pump.QueueRequest(kEndpoint, request("two"), c2.token()));
+    c1.attach(rig.pump.queueRequest(kEndpoint, request("one"), c1.token()));
+    c2.attach(rig.pump.queueRequest(kEndpoint, request("two"), c2.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -689,8 +689,8 @@ void PolicyPumpTest::nonRetryableHttpErrorSurfacesReplyAndAdvances()
                                      QNetworkReply::InternalServerError);
     drainEvents();
     QCOMPARE(c1.completions, 1);
-    QCOMPARE(c1.last_status(), 500);
-    QCOMPARE(c1.last_error(), QNetworkReply::InternalServerError);
+    QCOMPARE(c1.lastStatus(), 500);
+    QCOMPARE(c1.lastError(), QNetworkReply::InternalServerError);
     QCOMPARE(c1.kind(), RateLimit::FetchError::Kind::Http);
     QCOMPARE(violation_spy.count(), 0);
 
@@ -708,8 +708,8 @@ void PolicyPumpTest::headerlessNetworkFailureSurfacesReplyAndAdvances()
 
     Caller c1;
     Caller c2;
-    c1.attach(rig.pump.QueueRequest(kEndpoint, request("one"), c1.token()));
-    c2.attach(rig.pump.QueueRequest(kEndpoint, request("two"), c2.token()));
+    c1.attach(rig.pump.queueRequest(kEndpoint, request("one"), c1.token()));
+    c2.attach(rig.pump.queueRequest(kEndpoint, request("two"), c2.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -720,8 +720,8 @@ void PolicyPumpTest::headerlessNetworkFailureSurfacesReplyAndAdvances()
     rig.sender.sent(0).reply->finish({}, 0, QNetworkReply::ConnectionRefusedError);
     drainEvents();
     QCOMPARE(c1.completions, 1);
-    QCOMPARE(c1.last_status(), 0);
-    QCOMPARE(c1.last_error(), QNetworkReply::ConnectionRefusedError);
+    QCOMPARE(c1.lastStatus(), 0);
+    QCOMPARE(c1.lastError(), QNetworkReply::ConnectionRefusedError);
     QCOMPARE(c1.kind(), RateLimit::FetchError::Kind::Network);
     QCOMPARE(rig.pump.policy()->status(), RateLimit::Status::OK);
 
@@ -737,10 +737,10 @@ void PolicyPumpTest::successWithViolationStateEmitsViolation()
     Rig rig;
     installPolicy(rig.pump, "2:60:60", "0:60:0");
 
-    QSignalSpy violation_spy(&rig.pump, &PolicyPump::Violation);
+    QSignalSpy violation_spy(&rig.pump, &PolicyPump::violation);
 
     Caller c1;
-    c1.attach(rig.pump.QueueRequest(kEndpoint, request("one"), c1.token()));
+    c1.attach(rig.pump.queueRequest(kEndpoint, request("one"), c1.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -751,7 +751,7 @@ void PolicyPumpTest::successWithViolationStateEmitsViolation()
     QCOMPARE(violation_spy.count(), 1);
     QCOMPARE(violation_spy.at(0).at(0).toString(), QString(kPolicyName));
     QCOMPARE(c1.completions, 1);
-    QCOMPARE(c1.last_status(), 200);
+    QCOMPARE(c1.lastStatus(), 200);
 }
 
 void PolicyPumpTest::violation429WithoutRetryAfterSurfacesReplyAndPauses()
@@ -759,12 +759,12 @@ void PolicyPumpTest::violation429WithoutRetryAfterSurfacesReplyAndPauses()
     Rig rig;
     installPolicy(rig.pump, "2:60:60", "0:60:0");
 
-    QSignalSpy violation_spy(&rig.pump, &PolicyPump::Violation);
+    QSignalSpy violation_spy(&rig.pump, &PolicyPump::violation);
 
     Caller c1;
     Caller c2;
-    c1.attach(rig.pump.QueueRequest(kEndpoint, request("one"), c1.token()));
-    c2.attach(rig.pump.QueueRequest(kEndpoint, request("two"), c2.token()));
+    c1.attach(rig.pump.queueRequest(kEndpoint, request("one"), c1.token()));
+    c2.attach(rig.pump.queueRequest(kEndpoint, request("two"), c2.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -777,7 +777,7 @@ void PolicyPumpTest::violation429WithoutRetryAfterSurfacesReplyAndPauses()
     drainEvents();
     QCOMPARE(violation_spy.count(), 1);
     QCOMPARE(c1.completions, 1);
-    QCOMPARE(c1.last_status(), 429);
+    QCOMPARE(c1.lastStatus(), 429);
     QCOMPARE(c1.kind(), RateLimit::FetchError::Kind::RateLimited);
     // A terminal 429 with no acceptable Retry-After says so in the value.
     QCOMPARE(c1.error->retry_after_acceptable, false);
@@ -802,10 +802,10 @@ void PolicyPumpTest::retry429CompletesCallerExactlyOnce()
     Rig rig;
     installPolicy(rig.pump, "2:80:60", "0:80:0");
 
-    QSignalSpy violation_spy(&rig.pump, &PolicyPump::Violation);
+    QSignalSpy violation_spy(&rig.pump, &PolicyPump::violation);
 
     Caller victim;
-    victim.attach(rig.pump.QueueRequest(kEndpoint, request("one"), victim.token()));
+    victim.attach(rig.pump.queueRequest(kEndpoint, request("one"), victim.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -820,7 +820,7 @@ void PolicyPumpTest::retry429CompletesCallerExactlyOnce()
     QCOMPARE(violation_spy.count(), 1);
 
     // The retry deadline is max(now + RetryAfter + pad + buffer,
-    // GetNextSafeSend): here the violated policy's 81s dominates the
+    // getNextSafeSend): here the violated policy's 81s dominates the
     // 1+60+1=62s Retry-After formula.
     const int wait = rig.pump.msecToNextSend();
     QVERIFY2(wait >= 80000, qPrintable(QString::number(wait)));
@@ -842,7 +842,7 @@ void PolicyPumpTest::retry429CompletesCallerExactlyOnce()
     rig.sender.sent(1).reply->finish(policyHeaders("2:80:60", "1:80:0"), 200);
     drainEvents();
     QCOMPARE(victim.completions, 1);
-    QCOMPARE(victim.last_status(), 200);
+    QCOMPARE(victim.lastStatus(), 200);
     QVERIFY(victim.succeeded);
     QVERIFY(rig.sender.sent(1).reply.isNull());
 }
@@ -850,13 +850,13 @@ void PolicyPumpTest::retry429CompletesCallerExactlyOnce()
 void PolicyPumpTest::retryAfterPadDominatesWhenLarger()
 {
     // The N19 pad pin: when Retry-After + RETRY_BUCKET_PAD + buffer exceeds
-    // GetNextSafeSend, the retry honors the padded server deadline —
+    // getNextSafeSend, the retry honors the padded server deadline —
     // RA=10 gives 10+60+1=71s against the policy's 61s.
     Rig rig;
     installPolicy(rig.pump, "2:60:60", "0:60:0");
 
     Caller victim;
-    victim.attach(rig.pump.QueueRequest(kEndpoint, request("one"), victim.token()));
+    victim.attach(rig.pump.queueRequest(kEndpoint, request("one"), victim.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -886,7 +886,7 @@ void PolicyPumpTest::retriesExhaustedCompleteImmediately()
     installPolicy(rig.pump, "2:60:60", "0:60:0");
 
     Caller victim;
-    victim.attach(rig.pump.QueueRequest(kEndpoint, request("one"), victim.token()));
+    victim.attach(rig.pump.queueRequest(kEndpoint, request("one"), victim.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
 
     auto retry_headers = policyHeaders("2:60:60", "3:60:60");
@@ -907,7 +907,7 @@ void PolicyPumpTest::retriesExhaustedCompleteImmediately()
     // Terminal, immediately: one completion carrying the final 429, no
     // resend scheduled.
     QCOMPARE(victim.completions, 1);
-    QCOMPARE(victim.last_status(), 429);
+    QCOMPARE(victim.lastStatus(), 429);
     QCOMPARE(victim.kind(), RateLimit::FetchError::Kind::RateLimited);
     // Retries were exhausted, not refused: an acceptable Retry-After was
     // present on every attempt.
@@ -948,7 +948,7 @@ void PolicyPumpTest::stopDuringRetryWaitStillHoldsTheNextRequest()
     installPolicy(rig.pump, kShortWindow, "0:10:0,0:300:0");
 
     Caller stopped;
-    stopped.attach(rig.pump.QueueRequest(kEndpoint, request("one"), stopped.token()));
+    stopped.attach(rig.pump.queueRequest(kEndpoint, request("one"), stopped.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
     finishWithPenalty(rig.sender, 0);
@@ -961,7 +961,7 @@ void PolicyPumpTest::stopDuringRetryWaitStillHoldsTheNextRequest()
     QCOMPARE(rig.pump.msecToNextSend(), -1);
 
     Caller next;
-    next.attach(rig.pump.QueueRequest(kEndpoint, request("two"), next.token()));
+    next.attach(rig.pump.queueRequest(kEndpoint, request("two"), next.token()));
     QCOMPARE(rig.pump.msecToNextSend(), msec(kPenaltyWait - 30s));
     advanceAndSettle(rig.scheduler, kPenaltyWait - 30s - 1ms);
     QCOMPARE(rig.sender.count(), 1);
@@ -975,7 +975,7 @@ void PolicyPumpTest::violationOfAStoppedRequestHoldsTheNextOne()
     installPolicy(rig.pump, kShortWindow, "0:10:0,0:300:0");
 
     Caller stopped;
-    stopped.attach(rig.pump.QueueRequest(kEndpoint, request("one"), stopped.token()));
+    stopped.attach(rig.pump.queueRequest(kEndpoint, request("one"), stopped.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
     stopped.abort();
@@ -984,7 +984,7 @@ void PolicyPumpTest::violationOfAStoppedRequestHoldsTheNextOne()
     QCOMPARE(stopped.kind(), RateLimit::FetchError::Kind::Canceled);
 
     Caller next;
-    next.attach(rig.pump.QueueRequest(kEndpoint, request("two"), next.token()));
+    next.attach(rig.pump.queueRequest(kEndpoint, request("two"), next.token()));
     QCOMPARE(rig.pump.msecToNextSend(), msec(kPenaltyWait));
     advanceAndSettle(rig.scheduler, kPenaltyWait - 1ms);
     QCOMPARE(rig.sender.count(), 1);
@@ -999,8 +999,8 @@ void PolicyPumpTest::exhaustedRetriesHoldTheNextRequest()
 
     Caller refused;
     Caller next;
-    refused.attach(rig.pump.QueueRequest(kEndpoint, request("one"), refused.token()));
-    next.attach(rig.pump.QueueRequest(kEndpoint, request("two"), next.token()));
+    refused.attach(rig.pump.queueRequest(kEndpoint, request("one"), refused.token()));
+    next.attach(rig.pump.queueRequest(kEndpoint, request("two"), next.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     for (int attempt = 0; attempt < 3; ++attempt) {
         QCOMPARE(rig.sender.count(), attempt + 1);
@@ -1028,12 +1028,12 @@ void PolicyPumpTest::violationNeverShortensAHold()
     installPolicy(rig.pump, kShortWindow, "0:10:0,0:300:0");
 
     Caller caller;
-    caller.attach(rig.pump.QueueRequest(kEndpoint, request("one"), caller.token()));
+    caller.attach(rig.pump.queueRequest(kEndpoint, request("one"), caller.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
     // A HEAD that joined this pump was told to wait longer (D4).
-    rig.pump.HoldUntil(rig.scheduler.Now() + 600s);
+    rig.pump.holdUntil(rig.scheduler.now() + 600s);
     finishWithPenalty(rig.sender, 0, "1");
     QCOMPARE(rig.pump.msecToNextSend(), msec(600s));
     advanceAndSettle(rig.scheduler, 600s - 1ms);
@@ -1061,10 +1061,10 @@ void PolicyPumpTest::unacceptableRetryAfterIsTerminal()
     Rig rig;
     installPolicy(rig.pump, "2:60:60", "0:60:0");
 
-    QSignalSpy violation_spy(&rig.pump, &PolicyPump::Violation);
+    QSignalSpy violation_spy(&rig.pump, &PolicyPump::violation);
 
     Caller victim;
-    victim.attach(rig.pump.QueueRequest(kEndpoint, request("one"), victim.token()));
+    victim.attach(rig.pump.queueRequest(kEndpoint, request("one"), victim.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -1074,7 +1074,7 @@ void PolicyPumpTest::unacceptableRetryAfterIsTerminal()
     drainEvents();
 
     QCOMPARE(victim.completions, 1);
-    QCOMPARE(victim.last_status(), 429);
+    QCOMPARE(victim.lastStatus(), 429);
     QCOMPARE(violation_spy.count(), 1);
     QCOMPARE(rig.pump.msecToNextSend(), -1);
     QCOMPARE(rig.sender.count(), 1);
@@ -1089,7 +1089,7 @@ void PolicyPumpTest::drainRestartsAfterQueueEmpties()
     installPolicy(rig.pump, "10:60:60", "0:60:0");
 
     Caller c1;
-    c1.attach(rig.pump.QueueRequest(kEndpoint, request("one"), c1.token()));
+    c1.attach(rig.pump.queueRequest(kEndpoint, request("one"), c1.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
     rig.sender.sent(0).reply->finish(policyHeaders("10:60:60", "1:60:0"), 200);
@@ -1097,7 +1097,7 @@ void PolicyPumpTest::drainRestartsAfterQueueEmpties()
     QCOMPARE(c1.completions, 1);
 
     Caller c2;
-    c2.attach(rig.pump.QueueRequest(kEndpoint, request("two"), c2.token()));
+    c2.attach(rig.pump.queueRequest(kEndpoint, request("two"), c2.token()));
     QVERIFY(rig.pump.msecToNextSend() > 0);
     advanceAndSettle(rig.scheduler, kGateSpacing);
     QCOMPARE(rig.sender.count(), 2);
@@ -1129,16 +1129,16 @@ void PolicyPumpTest::holdInstalledWhileWaitingAtGateIsHonored()
     auto head_task = takeHead(head, gate);
     QVERIFY(head.done && head.permit.valid());
 
-    // The entry paces normally, then parks in Acquire() behind the HEAD.
+    // The entry paces normally, then parks in acquire() behind the HEAD.
     Caller caller;
-    caller.attach(pump.QueueRequest(kEndpoint, request("one"), caller.token()));
+    caller.attach(pump.queueRequest(kEndpoint, request("one"), caller.token()));
     advanceAndSettle(scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(sender.count(), 0);
 
     // The probe 429s and joins this pump: a 180s hold lands while the
     // entry is still suspended at the gate; then the HEAD releases.
-    pump.HoldUntil(scheduler.Now() + 180s);
-    head.permit.Release();
+    pump.holdUntil(scheduler.now() + 180s);
+    head.permit.release();
 
     // The entry is granted at the spacing floor (t=250, from the HEAD's
     // dispatch stamp) but must not send: it gives the permit back
@@ -1153,7 +1153,7 @@ void PolicyPumpTest::holdInstalledWhileWaitingAtGateIsHonored()
     sender.sent(0).reply->finish(policyHeaders("10:60:60", "1:60:0"), 200);
     drainEvents();
     QCOMPARE(caller.completions, 1);
-    QCOMPARE(caller.last_status(), 200);
+    QCOMPARE(caller.lastStatus(), 200);
 
     // The capture recorded the hold as the entry's scheduling decision:
     // 'scheduled' must be the hold deadline, not the stale pre-hold
@@ -1186,8 +1186,8 @@ void PolicyPumpTest::observationUpdatesPolicyOnErrorReplies()
 
     Caller c1;
     Caller c2;
-    c1.attach(rig.pump.QueueRequest(kEndpoint, request("one"), c1.token()));
-    c2.attach(rig.pump.QueueRequest(kEndpoint, request("two"), c2.token()));
+    c1.attach(rig.pump.queueRequest(kEndpoint, request("one"), c1.token()));
+    c2.attach(rig.pump.queueRequest(kEndpoint, request("two"), c2.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -1198,8 +1198,8 @@ void PolicyPumpTest::observationUpdatesPolicyOnErrorReplies()
                                      QNetworkReply::InternalServerError);
     drainEvents();
     QCOMPARE(c1.completions, 1);
-    QCOMPARE(c1.last_status(), 500);
-    QCOMPARE(rig.pump.policy()->maximum_hits(), 20);
+    QCOMPARE(c1.lastStatus(), 500);
+    QCOMPARE(rig.pump.policy()->maximumHits(), 20);
 
     // A 2xx whose transport failed mid-body (Qt reports both a status and
     // an error): completes as a failure, still updates the policy.
@@ -1210,8 +1210,8 @@ void PolicyPumpTest::observationUpdatesPolicyOnErrorReplies()
                                      QNetworkReply::RemoteHostClosedError);
     drainEvents();
     QCOMPARE(c2.completions, 1);
-    QCOMPARE(c2.last_error(), QNetworkReply::RemoteHostClosedError);
-    QCOMPARE(rig.pump.policy()->maximum_hits(), 25);
+    QCOMPARE(c2.lastError(), QNetworkReply::RemoteHostClosedError);
+    QCOMPARE(rig.pump.policy()->maximumHits(), 25);
 }
 
 void PolicyPumpTest::retrySleepIsPermitFree()
@@ -1234,8 +1234,8 @@ void PolicyPumpTest::retrySleepIsPermitFree()
 
     Caller ca;
     Caller cb;
-    ca.attach(pump_a.QueueRequest(kEndpoint, request("a"), ca.token()));
-    cb.attach(pump_b.QueueRequest(kEndpoint, request("b"), cb.token()));
+    ca.attach(pump_a.queueRequest(kEndpoint, request("a"), ca.token()));
+    cb.attach(pump_b.queueRequest(kEndpoint, request("b"), cb.token()));
     advanceAndSettle(scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     advanceAndSettle(scheduler, kGateSpacing);
     QCOMPARE(sender_a.count(), 1);
@@ -1252,7 +1252,7 @@ void PolicyPumpTest::retrySleepIsPermitFree()
 
     // While both sleep, the third pump acquires the gate and sends.
     Caller cc;
-    cc.attach(pump_c.QueueRequest(kEndpoint, request("c"), cc.token()));
+    cc.attach(pump_c.queueRequest(kEndpoint, request("c"), cc.token()));
     advanceAndSettle(scheduler, kGateSpacing);
     QCOMPARE(sender_c.count(), 1);
     QVERIFY(pump_a.msecToNextSend() > 0);
@@ -1276,8 +1276,8 @@ void PolicyPumpTest::senderExceptionFailsPumpTerminally()
 
     Caller victim;
     Caller queued;
-    victim.attach(pump.QueueRequest(kEndpoint, request("one"), victim.token()));
-    queued.attach(pump.QueueRequest(kEndpoint, request("two"), queued.token()));
+    victim.attach(pump.queueRequest(kEndpoint, request("one"), victim.token()));
+    queued.attach(pump.queueRequest(kEndpoint, request("two"), queued.token()));
     advanceAndSettle(scheduler, std::chrono::milliseconds(kNormalBufferMsec));
 
     // The active entry and everything queued behind it are completed
@@ -1294,7 +1294,7 @@ void PolicyPumpTest::senderExceptionFailsPumpTerminally()
     // Internal completion, no send attempt, and nothing scheduled that could
     // complete it a second time later.
     Caller after;
-    after.attach(pump.QueueRequest(kEndpoint, request("after"), after.token()));
+    after.attach(pump.queueRequest(kEndpoint, request("after"), after.token()));
     settle(scheduler);
     QCOMPARE(after.completions, 1);
     QCOMPARE(after.kind(), RateLimit::FetchError::Kind::Internal);
@@ -1325,8 +1325,8 @@ void PolicyPumpTest::pumpFailureIsCaptured()
 
     Caller victim;
     Caller queued;
-    victim.attach(pump.QueueRequest(kEndpoint, request("one"), victim.token()));
-    queued.attach(pump.QueueRequest(kEndpoint, request("two"), queued.token()));
+    victim.attach(pump.queueRequest(kEndpoint, request("one"), victim.token()));
+    queued.attach(pump.queueRequest(kEndpoint, request("two"), queued.token()));
     advanceAndSettle(scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(victim.kind(), RateLimit::FetchError::Kind::Internal);
 
@@ -1344,7 +1344,7 @@ void PolicyPumpTest::pumpFailureIsCaptured()
 
     // Later refusals are not new events: they log, but add no record.
     Caller after;
-    after.attach(pump.QueueRequest(kEndpoint, request("after"), after.token()));
+    after.attach(pump.queueRequest(kEndpoint, request("after"), after.token()));
     settle(scheduler);
     QCOMPARE(after.kind(), RateLimit::FetchError::Kind::Internal);
     capture_file.seek(0);
@@ -1361,7 +1361,7 @@ void PolicyPumpTest::protocolErrorOnUnparseableCleanReply()
     installPolicy(rig.pump, "10:60:60", "0:60:0");
 
     Caller c1;
-    c1.attach(rig.pump.QueueRequest(kEndpoint, request("one"), c1.token()));
+    c1.attach(rig.pump.queueRequest(kEndpoint, request("one"), c1.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -1377,11 +1377,11 @@ void PolicyPumpTest::protocolErrorOnUnparseableCleanReply()
     QCOMPARE(c1.kind(), RateLimit::FetchError::Kind::Protocol);
     // The policy is left exactly as it was — nothing was adopted from the
     // unusable reply.
-    QCOMPARE(rig.pump.policy()->maximum_hits(), 10);
+    QCOMPARE(rig.pump.policy()->maximumHits(), 10);
 
     // Self-healing: the next request goes out and succeeds normally.
     Caller c2;
-    c2.attach(rig.pump.QueueRequest(kEndpoint, request("two"), c2.token()));
+    c2.attach(rig.pump.queueRequest(kEndpoint, request("two"), c2.token()));
     advanceAndSettle(rig.scheduler, 1s);
     QCOMPARE(rig.sender.count(), 2);
     rig.sender.sent(1).reply->finish(policyHeaders("10:60:60", "2:60:0"), 200);
@@ -1400,8 +1400,8 @@ void PolicyPumpTest::cancelBeforeDequeueCompletesCanceled()
 
     Caller first;
     Caller victim;
-    first.attach(rig.pump.QueueRequest(kEndpoint, request("one"), first.token()));
-    victim.attach(rig.pump.QueueRequest(kEndpoint, request("two"), victim.token()));
+    first.attach(rig.pump.queueRequest(kEndpoint, request("one"), first.token()));
+    victim.attach(rig.pump.queueRequest(kEndpoint, request("two"), victim.token()));
 
     // Stop the second entry while the first is still being paced.
     victim.abort();
@@ -1429,7 +1429,7 @@ void PolicyPumpTest::cancelDuringPacingSleepCompletesCanceled()
     installPolicy(rig.pump, "2:60:60", "2:60:0");
 
     Caller victim;
-    victim.attach(rig.pump.QueueRequest(kEndpoint, request("one"), victim.token()));
+    victim.attach(rig.pump.queueRequest(kEndpoint, request("one"), victim.token()));
     settle(rig.scheduler);
     QVERIFY(rig.pump.msecToNextSend() > 1000);
     QCOMPARE(rig.sender.count(), 0);
@@ -1460,7 +1460,7 @@ void PolicyPumpTest::cancelWaitingAtGateCompletesCanceled()
     QVERIFY(blocker.done);
 
     Caller victim;
-    victim.attach(rig.pump.QueueRequest(kEndpoint, request("one"), victim.token()));
+    victim.attach(rig.pump.queueRequest(kEndpoint, request("one"), victim.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     // Paced through, now waiting behind the HEAD.
     QCOMPARE(rig.sender.count(), 0);
@@ -1474,9 +1474,9 @@ void PolicyPumpTest::cancelWaitingAtGateCompletesCanceled()
     QCOMPARE(rig.sender.count(), 0);
 
     // The gate is undamaged: releasing the HEAD lets a fresh request through.
-    blocker.permit.Release();
+    blocker.permit.release();
     Caller after;
-    after.attach(rig.pump.QueueRequest(kEndpoint, request("two"), after.token()));
+    after.attach(rig.pump.queueRequest(kEndpoint, request("two"), after.token()));
     advanceAndSettle(rig.scheduler, 1s);
     QCOMPARE(rig.sender.count(), 1);
 }
@@ -1485,7 +1485,7 @@ void PolicyPumpTest::cancelAfterGateGrantStillPreventsTheSend()
 {
     // The grant-then-stop window, which the gate deliberately allows: it
     // settles a grant, and the winner resumes through the event loop, so a
-    // stop landing in between still yields a VALID permit (GrantPass says
+    // stop landing in between still yields a VALID permit (grantPass says
     // so outright — a granted waiter always resumes). Checking only
     // permit.valid() would let the pump dispatch an already-stopped
     // request, which is the one thing this checkpoint exists to prevent.
@@ -1503,16 +1503,16 @@ void PolicyPumpTest::cancelAfterGateGrantStillPreventsTheSend()
     QVERIFY(blocker.done);
 
     Caller victim;
-    victim.attach(rig.pump.QueueRequest(kEndpoint, request("one"), victim.token()));
+    victim.attach(rig.pump.queueRequest(kEndpoint, request("one"), victim.token()));
     // Past both the pacing deadline and the gate's spacing floor, so the
     // release below grants immediately instead of scheduling a later pass.
     advanceAndSettle(rig.scheduler, kGateSpacing + std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 0);
 
-    // Releasing the HEAD runs GrantPass synchronously, which settles the
+    // Releasing the HEAD runs grantPass synchronously, which settles the
     // waiter's grant true — but its resume is queued. Stop the token in
     // exactly that window, before any events are delivered.
-    blocker.permit.Release();
+    blocker.permit.release();
     victim.abort();
 
     // Now let the granted waiter resume: it holds a VALID permit and a
@@ -1528,7 +1528,7 @@ void PolicyPumpTest::cancelAfterGateGrantStillPreventsTheSend()
     // request goes out on the next pacing deadline rather than waiting out
     // a phantom send interval.
     Caller after;
-    after.attach(rig.pump.QueueRequest(kEndpoint, request("two"), after.token()));
+    after.attach(rig.pump.queueRequest(kEndpoint, request("two"), after.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 }
@@ -1541,10 +1541,10 @@ void PolicyPumpTest::cancelDuringRetrySleepCompletesCanceled()
     Rig rig;
     installPolicy(rig.pump, "2:60:60", "0:60:0");
 
-    QSignalSpy violation_spy(&rig.pump, &PolicyPump::Violation);
+    QSignalSpy violation_spy(&rig.pump, &PolicyPump::violation);
 
     Caller victim;
-    victim.attach(rig.pump.QueueRequest(kEndpoint, request("one"), victim.token()));
+    victim.attach(rig.pump.queueRequest(kEndpoint, request("one"), victim.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -1578,10 +1578,10 @@ void PolicyPumpTest::cancelInFlightLetsReplyLandAndRecordsViolation()
     Rig rig;
     installPolicy(rig.pump, "2:60:60", "0:60:0");
 
-    QSignalSpy violation_spy(&rig.pump, &PolicyPump::Violation);
+    QSignalSpy violation_spy(&rig.pump, &PolicyPump::violation);
 
     Caller victim;
-    victim.attach(rig.pump.QueueRequest(kEndpoint, request("one"), victim.token()));
+    victim.attach(rig.pump.queueRequest(kEndpoint, request("one"), victim.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -1633,7 +1633,7 @@ void PolicyPumpTest::awaitingCoroutineResumesSafelyOnCancel()
     installPolicy(rig.pump, "2:60:60", "2:60:0");
 
     Caller victim;
-    victim.attach(rig.pump.QueueRequest(kEndpoint, request("one"), victim.token()));
+    victim.attach(rig.pump.queueRequest(kEndpoint, request("one"), victim.token()));
 
     bool resumed = false;
     std::optional<RateLimit::FetchError::Kind> kind;
@@ -1666,11 +1666,11 @@ void PolicyPumpTest::siblingResumesCanceledWhenSharedSourceStops()
     // The first fetch is awaited by a plain Caller so its terminal failure is
     // observable and can drive the shared stop.
     Caller first;
-    first.attach(rig.pump.QueueRequest(kEndpoint, request("one"), shared.get_token()));
+    first.attach(rig.pump.queueRequest(kEndpoint, request("one"), shared.get_token()));
 
     // The second shares the source and suspends inside a coroutine, held back
     // by the gate's send spacing behind the first.
-    auto second = rig.pump.QueueRequest(kEndpoint, request("two"), shared.get_token());
+    auto second = rig.pump.queueRequest(kEndpoint, request("two"), shared.get_token());
     bool resumed = false;
     std::optional<RateLimit::FetchError::Kind> kind;
     auto waiter = awaitOutcome(second, kind, resumed);
@@ -1749,7 +1749,7 @@ void PolicyPumpTest::headerlessReplyLogsNoDateError()
     installPolicy(rig.pump, "10:60:60", "0:60:0");
 
     Caller caller;
-    caller.attach(rig.pump.QueueRequest(kEndpoint, request("one"), caller.token()));
+    caller.attach(rig.pump.queueRequest(kEndpoint, request("one"), caller.token()));
     advanceAndSettle(rig.scheduler, std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 1);
 
@@ -1781,7 +1781,7 @@ void PolicyPumpTest::unparseableDateIsStillAnError()
     QStringList errors;
     {
         ErrorLogCapture capture;
-        date = RateLimit::ParseDate(&reply);
+        date = RateLimit::parseDate(&reply);
         errors = capture.lines();
     }
     QVERIFY(!date.isValid());
@@ -1793,7 +1793,7 @@ void PolicyPumpTest::unparseableDateIsStillAnError()
                           nullptr,
                           {{"Date", "Wed, 11 Nov 2026 12:00:00 GMT"}},
                           200);
-    QCOMPARE(RateLimit::ParseDate(&good),
+    QCOMPARE(RateLimit::parseDate(&good),
              QDateTime(QDate(2026, 11, 11), QTime(12, 0), QTimeZone::UTC).toLocalTime());
 }
 

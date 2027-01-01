@@ -21,31 +21,31 @@ namespace {
     constexpr int kStoredVersion = 1;
 
     // "1 item", "3 items".
-    QString Count(qsizetype n, const char *singular, const char *plural)
+    QString count(qsizetype n, const char *singular, const char *plural)
     {
         return QString("%1 %2").arg(n).arg(n == 1 ? singular : plural);
     }
 
-    QString Items(qsizetype n)
+    QString items(qsizetype n)
     {
-        return Count(n, "item", "items");
+        return count(n, "item", "items");
     }
 
-    QString Trigger(ShopUpdate::Trigger trigger)
+    QString trigger(ShopUpdate::Trigger trigger)
     {
         return trigger == ShopUpdate::Trigger::Automatic ? "automatic" : "by hand";
     }
 
     // Ordered by location, then name, then id: what one tab lost reads as
     // one run.
-    bool ByLocation(const PostedItem &a, const PostedItem &b)
+    bool byLocation(const PostedItem &a, const PostedItem &b)
     {
         return std::tie(a.location, a.name, a.id) < std::tie(b.location, b.name, b.id);
     }
 
     // A reason as one sentence: a refusal's reason is a phrase, a failure's
     // the message the user is shown, which may run over lines.
-    QString Sentence(const QString &reason)
+    QString sentence(const QString &reason)
     {
         QString text = reason.simplified();
         if (!text.isEmpty() && !text.endsWith('.') && !text.endsWith('"')) {
@@ -54,15 +54,15 @@ namespace {
         return text;
     }
 
-    bool ById(const PostedItem &a, const PostedItem &b)
+    bool byId(const PostedItem &a, const PostedItem &b)
     {
         return std::tie(a.id, a.location, a.price, a.name)
                < std::tie(b.id, b.location, b.price, b.name);
     }
 
     // One item per id: a post made before #653 can list two copies of an
-    // item that was moved; the comparison takes the first by ById's order.
-    std::map<QString, const PostedItem *> ByIdOnce(const ShopPost &post)
+    // item that was moved; the comparison takes the first by byId's order.
+    std::map<QString, const PostedItem *> byIdOnce(const ShopPost &post)
     {
         std::map<QString, const PostedItem *> items;
         for (const auto &item : post.items) {
@@ -73,7 +73,7 @@ namespace {
 
     // A JSON number that is whole seconds within the range a double holds
     // exactly; nothing for anything else.
-    std::optional<qint64> WholeSeconds(const QJsonValue &value)
+    std::optional<qint64> wholeSeconds(const QJsonValue &value)
     {
         constexpr double kExact = 9007199254740992.0; // 2^53
         const double seconds = value.toDouble(std::nan(""));
@@ -84,19 +84,19 @@ namespace {
     }
 
     // "the last post (212 items)", with a note when its time is not known.
-    QString LastPost(qsizetype items, const EarlierPost &earlier)
+    QString lastPost(qsizetype items, const EarlierPost &earlier)
     {
         const bool untimed = (earlier.kind == EarlierPost::Kind::Known) && !earlier.posted_at;
-        return "the last post (" + Items(items)
+        return "the last post (" + ::items(items)
                + (untimed ? "; when it was posted is not known)" : ")");
     }
 
     // How far a failed update got, by what the forum confirmed.
-    QString ThreadsConfirmed(const ShopUpdate &update)
+    QString threadsConfirmed(const ShopUpdate &update)
     {
         const QString confirmed = QString("%1 of %2 %3 confirmed updated")
                                       .arg(update.threads)
-                                      .arg(Count(update.threads_total, "thread", "threads"))
+                                      .arg(count(update.threads_total, "thread", "threads"))
                                       .arg((update.threads == 1) || (update.threads_total == 1)
                                                ? "was"
                                                : "were");
@@ -113,25 +113,25 @@ namespace {
         return confirmed + (others == 1 ? " and the other was not" : " and the others were not");
     }
 
-    QString Line(const char *what, const PostedItem &item)
+    QString line(const char *what, const PostedItem &item)
     {
         return QString("%1 \"%2\", %3, %4").arg(what, item.name, item.price, item.location);
     }
 
 } // namespace
 
-QString PostedLocation(const ItemLocation &location)
+QString postedLocation(const ItemLocation &location)
 {
     switch (location.type()) {
     case ItemLocationType::STASH:
-        return QString("tab \"%1\"").arg(location.tab_label());
+        return QString("tab \"%1\"").arg(location.tabLabel());
     case ItemLocationType::CHARACTER:
         return QString("character \"%1\"").arg(location.character());
     }
-    return location.GetHeader();
+    return location.getHeader();
 }
 
-ShopPost PostOfRenderedShop(const RenderedShop &rendered,
+ShopPost postOfRenderedShop(const RenderedShop &rendered,
                             qsizetype threads,
                             std::optional<qint64> posted_at)
 {
@@ -140,17 +140,17 @@ ShopPost PostOfRenderedShop(const RenderedShop &rendered,
     for (const auto &[item, page] : rendered.listed) {
         if (page < threads) {
             post.items.push_back(
-                {item.id, item.pretty_name, item.buyout.AsText(), PostedLocation(item.location)});
+                {item.id, item.pretty_name, item.buyout.asText(), postedLocation(item.location)});
         }
     }
-    std::sort(post.items.begin(), post.items.end(), ById);
+    std::sort(post.items.begin(), post.items.end(), byId);
     return post;
 }
 
 // {"version":1,"posted_at":<seconds, when known>,"tabs":[{"location":<name>,
 // "items":[[<id>,<name>,<price>],...]},...]}: each location is written
 // once, so the weight of a post is mostly its items' ids.
-QString WriteShopPost(const ShopPost &post)
+QString writeShopPost(const ShopPost &post)
 {
     std::map<QString, QJsonArray> by_location;
     for (const auto &item : post.items) {
@@ -168,7 +168,7 @@ QString WriteShopPost(const ShopPost &post)
     return QString::fromUtf8(QJsonDocument(stored).toJson(QJsonDocument::Compact));
 }
 
-RememberedShopPost ReadShopPost(const QString &stored)
+RememberedShopPost readShopPost(const QString &stored)
 {
     if (stored.isEmpty()) {
         return NoShopPost{};
@@ -183,7 +183,7 @@ RememberedShopPost ReadShopPost(const QString &stored)
     // Absent, the time is not known; present, it is whole seconds, or the
     // value is not one this build wrote.
     if (object.contains("posted_at")) {
-        const auto seconds = WholeSeconds(object.value("posted_at"));
+        const auto seconds = wholeSeconds(object.value("posted_at"));
         if (!seconds) {
             return UnreadableShopPost{};
         }
@@ -207,14 +207,14 @@ RememberedShopPost ReadShopPost(const QString &stored)
                                   location.toString()});
         }
     }
-    std::sort(post.items.begin(), post.items.end(), ById);
+    std::sort(post.items.begin(), post.items.end(), byId);
     return post;
 }
 
-ShopPostChanges CompareShopPosts(const ShopPost &previous, const ShopPost &current)
+ShopPostChanges compareShopPosts(const ShopPost &previous, const ShopPost &current)
 {
-    const auto before = ByIdOnce(previous);
-    const auto after = ByIdOnce(current);
+    const auto before = byIdOnce(previous);
+    const auto after = byIdOnce(current);
     ShopPostChanges changes;
     for (const auto &[id, item] : after) {
         const auto was = before.find(id);
@@ -229,17 +229,17 @@ ShopPostChanges CompareShopPosts(const ShopPost &previous, const ShopPost &curre
             changes.removed.push_back(*item);
         }
     }
-    std::sort(changes.added.begin(), changes.added.end(), ByLocation);
-    std::sort(changes.removed.begin(), changes.removed.end(), ByLocation);
+    std::sort(changes.added.begin(), changes.added.end(), byLocation);
+    std::sort(changes.removed.begin(), changes.removed.end(), byLocation);
     std::sort(changes.repriced.begin(),
               changes.repriced.end(),
               [](const RepricedItem &a, const RepricedItem &b) {
-                  return ByLocation(a.after, b.after);
+                  return byLocation(a.after, b.after);
               });
     return changes;
 }
 
-EarlierPost DescribeEarlierPost(const RememberedShopPost &remembered)
+EarlierPost describeEarlierPost(const RememberedShopPost &remembered)
 {
     if (std::holds_alternative<UnreadableShopPost>(remembered)) {
         return {EarlierPost::Kind::Unreadable, 0, 0};
@@ -250,20 +250,20 @@ EarlierPost DescribeEarlierPost(const RememberedShopPost &remembered)
     return {};
 }
 
-QString ShopUpdateSummary(const ShopUpdate &update)
+QString shopUpdateSummary(const ShopUpdate &update)
 {
-    const QString head = "Shop update (" + Trigger(update.trigger) + ")";
+    const QString head = "Shop update (" + trigger(update.trigger) + ")";
     QString line;
     switch (update.outcome) {
     case ShopUpdate::Outcome::Refused:
-        return head + " refused: " + Sentence(update.reason) + " Nothing was posted.";
+        return head + " refused: " + sentence(update.reason) + " Nothing was posted.";
     case ShopUpdate::Outcome::Failed:
-        return head + " failed: " + Sentence(update.reason) + " " + ThreadsConfirmed(update)
+        return head + " failed: " + sentence(update.reason) + " " + threadsConfirmed(update)
                + "; the last post recorded stays as it was.";
     case ShopUpdate::Outcome::Unchanged:
         if (update.earlier.kind == EarlierPost::Kind::Known) {
             line = head + ": nothing posted, the shop is unchanged since "
-                   + LastPost(update.listed, update.earlier) + ".";
+                   + lastPost(update.listed, update.earlier) + ".";
             break;
         }
         // The threads hold the shop whose hash was posted last, and nothing
@@ -275,12 +275,12 @@ QString ShopUpdateSummary(const ShopUpdate &update)
                       : "no record of that post's items was kept")
                + QString(", so the %1 listed now %2 taken as the last post, posted at a time "
                          "that is not known.")
-                     .arg(Items(update.listed))
+                     .arg(items(update.listed))
                      .arg(update.listed == 1 ? "is" : "are");
         break;
     case ShopUpdate::Outcome::Posted:
-        line = head + ": " + Items(update.listed) + " posted to "
-               + Count(update.threads, "thread", "threads") + "; ";
+        line = head + ": " + items(update.listed) + " posted to "
+               + count(update.threads, "thread", "threads") + "; ";
         switch (update.earlier.kind) {
         case EarlierPost::Kind::None:
             line += "no earlier post recorded to compare with.";
@@ -294,7 +294,7 @@ QString ShopUpdateSummary(const ShopUpdate &update)
                         .arg(update.changes.added.size())
                         .arg(update.changes.removed.size())
                         .arg(update.changes.repriced.size())
-                        .arg(LastPost(update.earlier.items, update.earlier));
+                        .arg(lastPost(update.earlier.items, update.earlier));
             break;
         }
         if (update.unsaved) {
@@ -306,35 +306,35 @@ QString ShopUpdateSummary(const ShopUpdate &update)
     if (update.left_out_unlinked > 0) {
         line += QString(" %1 left out because their tab is not in pathofexile.com's list of "
                         "your tabs.")
-                    .arg(Count(update.left_out_unlinked, "item was", "items were"));
+                    .arg(count(update.left_out_unlinked, "item was", "items were"));
     }
     if (update.left_out_two_tabs > 0) {
         line += QString(" %1 in more than one tab; the log names the tabs to refresh.")
-                    .arg(Count(update.left_out_two_tabs,
+                    .arg(count(update.left_out_two_tabs,
                                "item was left out because it is",
                                "items were left out because they are"));
     }
     if (update.left_out_do_not_index > 0) {
         line += QString(" %1 marked \"Do not index\" in the game.")
-                    .arg(Count(update.left_out_do_not_index,
+                    .arg(count(update.left_out_do_not_index,
                                "priced item was left out because it is",
                                "priced items were left out because they are"));
     }
     if (update.left_out_no_thread > 0) {
         line += QString(" %1 left out because the shop needs more threads.")
-                    .arg(Count(update.left_out_no_thread, "item was", "items were"));
+                    .arg(count(update.left_out_no_thread, "item was", "items were"));
     }
     return line;
 }
 
-QStringList ShopUpdateChangeLines(const ShopUpdate &update)
+QStringList shopUpdateChangeLines(const ShopUpdate &update)
 {
     QStringList lines;
     for (const auto &item : update.changes.added) {
-        lines << Line("added", item);
+        lines << line("added", item);
     }
     for (const auto &item : update.changes.removed) {
-        lines << Line("removed", item);
+        lines << line("removed", item);
     }
     for (const auto &[before, after] : update.changes.repriced) {
         lines << QString("repriced \"%1\", %2 to %3, %4")
@@ -343,7 +343,7 @@ QStringList ShopUpdateChangeLines(const ShopUpdate &update)
     return lines;
 }
 
-QString PostedItemLine(const PostedItem &item)
+QString postedItemLine(const PostedItem &item)
 {
-    return Line("posted", item);
+    return line("posted", item);
 }

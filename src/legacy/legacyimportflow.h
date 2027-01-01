@@ -29,13 +29,13 @@ struct LegacyImportContext
     QDir data_dir;
     // Called once buyouts were written, before the summary is shown, inside
     // the import's buyout batch: what it changes reaches the window in the
-    // import's one BuyoutsChanged.
+    // import's one buyoutsChanged.
     std::function<void()> imported;
 };
 
 // Plans an import from a data file from before 0.16, then imports the plan
 // or saves it for review.
-void RecoverLegacyBuyouts(const LegacyImportContext &context);
+void recoverLegacyBuyouts(const LegacyImportContext &context);
 
 // Imports a plan saved earlier, edited or not.
-void ImportLegacyBuyoutPlan(const LegacyImportContext &context);
+void importLegacyBuyoutPlan(const LegacyImportContext &context);

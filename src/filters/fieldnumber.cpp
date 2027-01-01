@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <cmath>
 
-std::optional<double> ParseFieldNumber(QStringView text)
+std::optional<double> parseFieldNumber(QStringView text)
 {
     QString number = text.trimmed().toString();
     const qsizetype comma = number.indexOf(u',');
@@ -35,12 +35,12 @@ std::optional<double> ParseFieldNumber(QStringView text)
     return value;
 }
 
-QString FieldNumberText(const std::optional<double> &value)
+QString fieldNumberText(const std::optional<double> &value)
 {
     return value ? QString::number(*value, 'f', QLocale::FloatingPointShortest) : QString();
 }
 
-std::optional<int> ParseFieldInteger(QStringView text)
+std::optional<int> parseFieldInteger(QStringView text)
 {
     bool ok = false;
     const int value = text.trimmed().toInt(&ok);

@@ -16,12 +16,12 @@ Bucket::Bucket(const ItemLocation &location)
     : m_location(location)
 {}
 
-void Bucket::AddItem(const std::shared_ptr<Item> &item)
+void Bucket::addItem(const std::shared_ptr<Item> &item)
 {
     m_items.push_back(item);
 }
 
-void Bucket::AddItems(const Items &items)
+void Bucket::addItems(const Items &items)
 {
     m_items.reserve(m_items.size() + items.size());
     for (const auto &item : items) {
@@ -29,7 +29,7 @@ void Bucket::AddItems(const Items &items)
     }
 }
 
-// While ReplaceSourceRows emits its notification stream, the bucket's row
+// While replaceSourceRows emits its notification stream, the bucket's row
 // queries answer through this window instead of a physically spliced vector.
 // Two phases:
 //
@@ -123,7 +123,7 @@ int Bucket::size() const
     return static_cast<int>(m_items.size());
 }
 
-bool Bucket::has_item(int row) const
+bool Bucket::hasItem(int row) const
 {
     return (row >= 0) && (row < size());
 }
@@ -135,7 +135,7 @@ const std::shared_ptr<Item> &Bucket::item(int row) const
         const QString message
             = QString("Bucket item row out of bounds: %1 item count: %2. Program will abort")
                   .arg(QString::number(row), QString::number(item_count));
-        FatalError(message);
+        fatalError(message);
     }
     if (m_replace_window) {
         return m_replace_window->at(row);
@@ -143,22 +143,22 @@ const std::shared_ptr<Item> &Bucket::item(int row) const
     return m_items[row];
 }
 
-void Bucket::Sort(const Column &column, Qt::SortOrder order)
+void Bucket::sort(const Column &column, Qt::SortOrder order)
 {
     auto &probes = ModelProbes::instance();
     if (probes.enabled) {
         ++probes.bucket_sorts;
-        ++probes.bucket_sorts_by_location[LocationInventory::KeyFor(m_location)];
+        ++probes.bucket_sorts_by_location[LocationInventory::keyFor(m_location)];
     }
 
     column.sort(m_items, order);
     m_sorted = true;
 }
 
-void Bucket::RemoveRows(int first, int count)
+void Bucket::removeRows(int first, int count)
 {
     if ((first < 0) || (count <= 0) || (first + count > static_cast<int>(m_items.size()))) {
-        FatalError(QString("Bucket::RemoveRows out of bounds: first %1 count %2 size %3")
+        fatalError(QString("Bucket::removeRows out of bounds: first %1 count %2 size %3")
                        .arg(QString::number(first),
                             QString::number(count),
                             QString::number(m_items.size())));
@@ -166,16 +166,16 @@ void Bucket::RemoveRows(int first, int count)
     m_items.erase(m_items.begin() + first, m_items.begin() + first + count);
 }
 
-void Bucket::InsertRows(int first, const Items &items)
+void Bucket::insertRows(int first, const Items &items)
 {
     if ((first < 0) || (first > static_cast<int>(m_items.size()))) {
-        FatalError(QString("Bucket::InsertRows out of bounds: first %1 size %2")
+        fatalError(QString("Bucket::insertRows out of bounds: first %1 size %2")
                        .arg(QString::number(first), QString::number(m_items.size())));
     }
     m_items.insert(m_items.begin() + first, items.begin(), items.end());
 }
 
-Items Bucket::ReplaceSourceRows(const std::function<bool(const Item &)> &predicate,
+Items Bucket::replaceSourceRows(const std::function<bool(const Item &)> &predicate,
                                 const Items &arrivals,
                                 const Column *column,
                                 Qt::SortOrder order,
@@ -242,7 +242,7 @@ Items Bucket::ReplaceSourceRows(const std::function<bool(const Item &)> &predica
             // The merge is this bucket's order-refresh event
             // (staleOrderNeverSurvivesDelta).
             ++probes.bucket_sorts;
-            ++probes.bucket_sorts_by_location[LocationInventory::KeyFor(m_location)];
+            ++probes.bucket_sorts_by_location[LocationInventory::keyFor(m_location)];
         }
         sorted_arrivals = arrivals;
         column->sort(sorted_arrivals, order);
@@ -347,7 +347,7 @@ Items Bucket::ReplaceSourceRows(const std::function<bool(const Item &)> &predica
     m_items = std::move(final_items);
     if (!arrivals.empty() && !merge) {
         // Appended arrival-ordered: the order defers to the next sort (D2).
-        InvalidateOrder();
+        invalidateOrder();
     }
     return removed;
 }

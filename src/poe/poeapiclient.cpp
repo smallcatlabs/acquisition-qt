@@ -27,7 +27,7 @@ namespace {
     // the continuation to an object's lifetime and thread affinity, and the
     // facade has neither.
     template<typename T, typename Reader>
-    QFuture<std::expected<T, FetchError>> ParseInto(QFuture<FetchOutcome> fetch,
+    QFuture<std::expected<T, FetchError>> parseInto(QFuture<FetchOutcome> fetch,
                                                     Reader reader,
                                                     QString endpoint,
                                                     QUrl url)
@@ -75,9 +75,9 @@ namespace {
     // finished and holds an Internal error. Nothing is handed to the
     // limiter, so nothing is sent. It is Internal because a caller that asks
     // a realm for what it does not serve has a bug: the table is there to be
-    // asked first (poe::RealmServes).
+    // asked first (poe::realmServes).
     template<typename T>
-    QFuture<std::expected<T, FetchError>> NotServed(const QString &realm, const QString &what)
+    QFuture<std::expected<T, FetchError>> notServed(const QString &realm, const QString &what)
     {
         FetchError error;
         error.kind = FetchError::Kind::Internal;
@@ -90,13 +90,13 @@ namespace {
 
     // Hand a built request to the limiter and chain its parse.
     template<typename T, typename Reader>
-    QFuture<std::expected<T, FetchError>> Fetch(RateLimiter &limiter,
+    QFuture<std::expected<T, FetchError>> fetch(RateLimiter &limiter,
                                                 const poe::LabelledRequest &built,
                                                 Reader reader,
                                                 std::stop_token token)
     {
         const auto &[endpoint, request] = built;
-        return ParseInto<T>(limiter.SubmitFuture(endpoint, request, std::move(token)),
+        return parseInto<T>(limiter.submitFuture(endpoint, request, std::move(token)),
                             reader,
                             endpoint,
                             request.url());
@@ -108,11 +108,11 @@ PoeApiClient::Result<poe::StashListWrapper> PoeApiClient::listStashes(const QStr
                                                                       const QString &league,
                                                                       std::stop_token token)
 {
-    const auto built = poe::MakeStashListRequest(realm, league);
+    const auto built = poe::makeStashListRequest(realm, league);
     if (!built) {
-        return NotServed<poe::StashListWrapper>(realm, "a stash list");
+        return notServed<poe::StashListWrapper>(realm, "a stash list");
     }
-    return Fetch<poe::StashListWrapper>(m_rate_limiter,
+    return fetch<poe::StashListWrapper>(m_rate_limiter,
                                         *built,
                                         &json::readStashListWrapper,
                                         std::move(token));
@@ -124,11 +124,11 @@ PoeApiClient::Result<poe::StashPayload> PoeApiClient::getStash(const QString &re
                                                                const QString &substash_id,
                                                                std::stop_token token)
 {
-    const auto built = poe::MakeStashRequest(realm, league, stash_id, substash_id);
+    const auto built = poe::makeStashRequest(realm, league, stash_id, substash_id);
     if (!built) {
-        return NotServed<poe::StashPayload>(realm, "a stash");
+        return notServed<poe::StashPayload>(realm, "a stash");
     }
-    return Fetch<poe::StashPayload>(m_rate_limiter,
+    return fetch<poe::StashPayload>(m_rate_limiter,
                                     *built,
                                     &json::readStashPayload,
                                     std::move(token));
@@ -137,11 +137,11 @@ PoeApiClient::Result<poe::StashPayload> PoeApiClient::getStash(const QString &re
 PoeApiClient::Result<poe::CharacterListWrapper> PoeApiClient::listCharacters(const QString &realm,
                                                                              std::stop_token token)
 {
-    const auto built = poe::MakeCharacterListRequest(realm);
+    const auto built = poe::makeCharacterListRequest(realm);
     if (!built) {
-        return NotServed<poe::CharacterListWrapper>(realm, "a character list");
+        return notServed<poe::CharacterListWrapper>(realm, "a character list");
     }
-    return Fetch<poe::CharacterListWrapper>(m_rate_limiter,
+    return fetch<poe::CharacterListWrapper>(m_rate_limiter,
                                             *built,
                                             &json::readCharacterListWrapper,
                                             std::move(token));
@@ -151,11 +151,11 @@ PoeApiClient::Result<poe::CharacterPayload> PoeApiClient::getCharacter(const QSt
                                                                        const QString &name,
                                                                        std::stop_token token)
 {
-    const auto built = poe::MakeCharacterRequest(realm, name);
+    const auto built = poe::makeCharacterRequest(realm, name);
     if (!built) {
-        return NotServed<poe::CharacterPayload>(realm, "a character");
+        return notServed<poe::CharacterPayload>(realm, "a character");
     }
-    return Fetch<poe::CharacterPayload>(m_rate_limiter,
+    return fetch<poe::CharacterPayload>(m_rate_limiter,
                                         *built,
                                         &json::readCharacterPayload,
                                         std::move(token));
@@ -167,11 +167,11 @@ PoeApiClient::Result<poe::WebStashListWrapper> PoeApiClient::getLegacyStashIndex
     // The request is built with the transfer timeout, which the hand-rolled
     // request in Shop never had (F60): without it a stalled connection could
     // hold a gate slot forever.
-    const auto built = poe::MakeLegacyStashIndexRequest(account, realm, league);
+    const auto built = poe::makeLegacyStashIndexRequest(account, realm, league);
     if (!built) {
-        return NotServed<poe::WebStashListWrapper>(realm, "the website's stash index");
+        return notServed<poe::WebStashListWrapper>(realm, "the website's stash index");
     }
-    return Fetch<poe::WebStashListWrapper>(m_rate_limiter,
+    return fetch<poe::WebStashListWrapper>(m_rate_limiter,
                                            *built,
                                            &json::readWebStashListWrapper,
                                            std::move(token));

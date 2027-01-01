@@ -14,7 +14,7 @@ class Item;
 
 // The filters a search has in force, with what the mods filter works out for
 // all items at once (ModSum). The search has one for as long as its filters
-// stay as they are (Search::MatchesActiveFilters). The filters and the states
+// stay as they are (Search::matchesActiveFilters). The filters and the states
 // it is given must live as long.
 class ItemMatcher
 {

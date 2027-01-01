@@ -30,7 +30,7 @@ class Shop;
 class StashRepo;
 class UpdateChecker;
 
-MainWindow *CreateMainWindow(AppSettings &settings,
+MainWindow *createMainWindow(AppSettings &settings,
                              const SessionIdentity &identity,
                              NetworkManager &network_manager,
                              RateLimiter &rate_limiter,
@@ -44,7 +44,7 @@ MainWindow *CreateMainWindow(AppSettings &settings,
                              ImageCache &image_cache,
                              const QDir &app_data_dir);
 
-void ConnectMainWindow(Application &application,
+void connectMainWindow(Application &application,
                        MainWindow &main_window,
                        ItemsManager &items_manager,
                        RefreshWorker &items_worker,
@@ -52,22 +52,22 @@ void ConnectMainWindow(Application &application,
                        UpdateChecker &update_checker,
                        ImageCache &image_cache,
                        OAuthManager &oauth_manager);
-// The update checker's half of ConnectMainWindow.
-void ConnectUpdateChecker(MainWindow &main_window, UpdateChecker &update_checker);
+// The update checker's half of connectMainWindow.
+void connectUpdateChecker(MainWindow &main_window, UpdateChecker &update_checker);
 // Hands the window the game data, now if it is loaded, else when it is; and
 // the news that newer data waits for the next start.
-void ConnectGameData(MainWindow &main_window, RePoE &repoe);
+void connectGameData(MainWindow &main_window, RePoE &repoe);
 // Hands the window the artwork its Settings menu downloads and removes.
-void ConnectGameArtwork(MainWindow &main_window, GameArtwork &game_artwork);
+void connectGameArtwork(MainWindow &main_window, GameArtwork &game_artwork);
 // Hands the window the line about a backup this start made, for its status
-// bar (MainWindow::ShowBackupNotice).
-void ShowBackupNotice(MainWindow &main_window, const QString &line);
+// bar (MainWindow::showBackupNotice).
+void showBackupNotice(MainWindow &main_window, const QString &line);
 // Hands the window the leagues the login offered
-// (MainWindow::OfferTradeLeagues).
-void OfferTradeLeagues(MainWindow &main_window, const QStringList &leagues);
+// (MainWindow::offerTradeLeagues).
+void offerTradeLeagues(MainWindow &main_window, const QStringList &leagues);
 
 // The window's menu entry allows the local control, and its status bar says
-// what the control does (MainWindow::ShowLocalControl).
-void ConnectControl(MainWindow &main_window, ControlServer &control);
+// what the control does (MainWindow::showLocalControl).
+void connectControl(MainWindow &main_window, ControlServer &control);
 
-void ShowMainWindow(MainWindow &window);
+void showMainWindow(MainWindow &window);

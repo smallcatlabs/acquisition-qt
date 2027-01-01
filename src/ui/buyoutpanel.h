@@ -32,7 +32,7 @@ class QLineEdit;
 // What the user enters (a type or a currency chosen in its menu, text
 // typed in the value box) is shown in its place, and is all that is sent: a
 // field the user did not enter is no part of the edit, and each row keeps
-// its own (ComposePrice). So nothing one row shows is written to another.
+// its own (composePrice). So nothing one row shows is written to another.
 //
 // What is entered is held until it is sent, to the targets shown when it was
 // entered and to no others. It is sent exactly when: the user presses Enter;
@@ -47,7 +47,7 @@ class QLineEdit;
 // that: an edit that is only a first step is not sent yet, and one that is
 // sent is no longer entered unless the plan leaves a target that more of a
 // price would have it take, one that lacks a field the edit did not supply
-// (PricePlan::LeavesRowsToComplete). Then it stays shown, and goes again, whole, when the
+// (PricePlan::leavesRowsToComplete). Then it stays shown, and goes again, whole, when the
 // user chooses a type or currency or presses Enter, which is what can make
 // that target take it. It does not go again for being shown other targets
 // or for finishEditing(): nothing was entered since it went, and it would
@@ -94,7 +94,7 @@ signals:
     // An edit to write: the fields the user entered, for these targets.
     // `last_used` is the currency last used, which the user did not enter
     // and is no part of the edit: the writer gives it to targets that have
-    // no currency, as they are when it writes (PlanPriceEdit).
+    // no currency, as they are when it writes (planPriceEdit).
     // The panel reads what it shows once the signal has returned.
     void committed(const PriceTargets &targets, const PriceEdit &edit, const Currency &last_used);
     // Something the status line should say: why nothing was sent.
@@ -133,7 +133,7 @@ private:
     void render();
     // Sends what is entered, for the targets, unless it is not an edit
     // (text that is no price) or its plan says there is nothing to send yet
-    // (PricePlan::NothingToSendYet), which the status line then says,
+    // (PricePlan::nothingToSendYet), which the status line then says,
     // except of a first step. What was entered is dropped here unless the
     // plan leaves a target that more of a price would have it take, and
     // otherwise only when showTargets() drops it.

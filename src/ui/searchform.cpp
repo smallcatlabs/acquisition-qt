@@ -34,7 +34,7 @@
 
 constexpr std::array width_strings = {"max#", "Map Tier", "R##"};
 
-int TextWidth(TextWidthId id)
+int textWidth(TextWidthId id)
 {
     static bool calculated = false;
     static std::vector<int> result;
@@ -57,11 +57,11 @@ namespace {
     // label the room the boxes leave, and no less than a label of the top
     // row has. A caption too long for the label is cut short with an
     // ellipsis, as the trade site cuts it, and is then whole in the tool tip.
-    void FitCaption(QLabel &label, const QString &caption, const QLayout &cell, int cellWidth)
+    void fitCaption(QLabel &label, const QString &caption, const QLayout &cell, int cellWidth)
     {
         label.setFixedWidth(0);
         const int width = std::max(cellWidth - cell.minimumSize().width(),
-                                   TextWidth(TextWidthId::WIDTH_LABEL));
+                                   textWidth(TextWidthId::WIDTH_LABEL));
         label.setFixedWidth(width);
         // A theme pads a label, which leaves the text less than the width.
         label.ensurePolished();
@@ -84,7 +84,7 @@ namespace {
             auto *layout = new QHBoxLayout;
             layout->setContentsMargins(0, 0, 0, 0);
             auto *label = new QLabel(caption);
-            label->setFixedWidth(TextWidth(TextWidthId::WIDTH_LABEL));
+            label->setFixedWidth(textWidth(TextWidthId::WIDTH_LABEL));
             label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
             m_textbox = new QLineEdit;
             layout->addWidget(label);
@@ -141,7 +141,7 @@ namespace {
             const QString labelText = m_matchKind == ComboMatchKind::CategoryContains ? "Type"
                                                                                       : caption;
             auto *label = new QLabel(labelText);
-            label->setFixedWidth(TextWidth(TextWidthId::WIDTH_LABEL));
+            label->setFixedWidth(textWidth(TextWidthId::WIDTH_LABEL));
             label->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
 
             switch (m_matchKind) {
@@ -264,9 +264,9 @@ namespace {
             // As wide as the two boxes of a number filter and the space
             // between them, so that the two line up. A style with no one
             // spacing for every widget says -1.
-            m_combobox->setFixedWidth((2 * TextWidth(TextWidthId::WIDTH_MIN_MAX))
+            m_combobox->setFixedWidth((2 * textWidth(TextWidthId::WIDTH_MIN_MAX))
                                       + std::max(0, layout->spacing()));
-            FitCaption(*label, caption, *layout, cellWidth);
+            fitCaption(*label, caption, *layout, cellWidth);
 
             // The user's pick, and not every change of the entry: this one
             // filters at once, and loading a search must not filter by a
@@ -340,11 +340,11 @@ namespace {
             // (FittedComboBox), and a choice the closed box cuts short is
             // whole in its tool tip (#837).
             const int spacing = std::max(0, layout->spacing());
-            const int narrowest = (2 * TextWidth(TextWidthId::WIDTH_MIN_MAX)) + spacing;
-            const int widest = cellWidth - TextWidth(TextWidthId::WIDTH_LABEL) - spacing;
+            const int narrowest = (2 * textWidth(TextWidthId::WIDTH_MIN_MAX)) + spacing;
+            const int widest = cellWidth - textWidth(TextWidthId::WIDTH_LABEL) - spacing;
             m_combobox->setFixedWidth(
                 std::max(narrowest, std::min(m_combobox->sizeHint().width(), widest)));
-            FitCaption(*label, caption, *layout, cellWidth);
+            fitCaption(*label, caption, *layout, cellWidth);
             QObject::connect(m_combobox,
                              &QComboBox::currentTextChanged,
                              m_combobox,
@@ -425,11 +425,11 @@ namespace {
             parent->addWidget(group);
             m_textboxMin->setPlaceholderText("min");
             m_textboxMax->setPlaceholderText("max");
-            MarkWhenNotANumber(*m_textboxMin);
-            MarkWhenNotANumber(*m_textboxMax);
-            m_textboxMin->setFixedWidth(TextWidth(TextWidthId::WIDTH_MIN_MAX));
-            m_textboxMax->setFixedWidth(TextWidth(TextWidthId::WIDTH_MIN_MAX));
-            FitCaption(*label, caption, *layout, cellWidth);
+            markWhenNotANumber(*m_textboxMin);
+            markWhenNotANumber(*m_textboxMax);
+            m_textboxMin->setFixedWidth(textWidth(TextWidthId::WIDTH_MIN_MAX));
+            m_textboxMax->setFixedWidth(textWidth(TextWidthId::WIDTH_MIN_MAX));
+            fitCaption(*label, caption, *layout, cellWidth);
 
             QObject::connect(m_textboxMin,
                              &QLineEdit::textEdited,
@@ -456,8 +456,8 @@ namespace {
             const auto *minMaxState = std::get_if<MinMaxState>(&state);
             Q_ASSERT(minMaxState);
             if (minMaxState) {
-                m_textboxMin->setText(FieldNumberText(minMaxState->min));
-                m_textboxMax->setText(FieldNumberText(minMaxState->max));
+                m_textboxMin->setText(fieldNumberText(minMaxState->min));
+                m_textboxMax->setText(fieldNumberText(minMaxState->max));
             }
         }
 
@@ -471,7 +471,7 @@ namespace {
         // Text that is not a number is no bound (#270), never a bound of 0.
         static std::optional<double> parse(const QLineEdit *textbox)
         {
-            return ParseFieldNumber(textbox->text());
+            return parseFieldNumber(textbox->text());
         }
 
         QLineEdit *m_textboxMin = nullptr;
@@ -506,7 +506,7 @@ namespace {
             const auto addBox = [&](QHBoxLayout *line, const QString &placeholder) {
                 auto *box = new QLineEdit;
                 box->setPlaceholderText(placeholder);
-                box->setFixedWidth(TextWidth(TextWidthId::WIDTH_MIN_MAX));
+                box->setFixedWidth(textWidth(TextWidthId::WIDTH_MIN_MAX));
                 line->addWidget(box);
                 QObject::connect(box,
                                  &QLineEdit::textEdited,
@@ -522,14 +522,14 @@ namespace {
             m_textboxW = addBox(colors, "W");
             // A filled box no longer shows its letter.
             const QString where = scope == SocketsScope::LinkGroup ? " in one link group" : "";
-            MarkWhenNotAWholeNumber(*m_textboxR, "Red sockets, at least" + where);
-            MarkWhenNotAWholeNumber(*m_textboxG, "Green sockets, at least" + where);
-            MarkWhenNotAWholeNumber(*m_textboxB, "Blue sockets, at least" + where);
-            MarkWhenNotAWholeNumber(*m_textboxW, "White sockets, at least" + where);
-            MarkWhenNotANumber(*m_textboxMin);
-            MarkWhenNotANumber(*m_textboxMax);
+            markWhenNotAWholeNumber(*m_textboxR, "Red sockets, at least" + where);
+            markWhenNotAWholeNumber(*m_textboxG, "Green sockets, at least" + where);
+            markWhenNotAWholeNumber(*m_textboxB, "Blue sockets, at least" + where);
+            markWhenNotAWholeNumber(*m_textboxW, "White sockets, at least" + where);
+            markWhenNotANumber(*m_textboxMin);
+            markWhenNotANumber(*m_textboxMax);
             parent->addWidget(group);
-            FitCaption(*label, caption, *bounds, cellWidth);
+            fitCaption(*label, caption, *bounds, cellWidth);
         }
 
         // Text that is not a number is no count and no bound (#270), never 0.
@@ -538,12 +538,12 @@ namespace {
             auto *socketsState = std::get_if<SocketsState>(&state);
             Q_ASSERT(socketsState);
             if (socketsState) {
-                socketsState->r = ParseFieldInteger(m_textboxR->text());
-                socketsState->g = ParseFieldInteger(m_textboxG->text());
-                socketsState->b = ParseFieldInteger(m_textboxB->text());
-                socketsState->w = ParseFieldInteger(m_textboxW->text());
-                socketsState->min = ParseFieldNumber(m_textboxMin->text());
-                socketsState->max = ParseFieldNumber(m_textboxMax->text());
+                socketsState->r = parseFieldInteger(m_textboxR->text());
+                socketsState->g = parseFieldInteger(m_textboxG->text());
+                socketsState->b = parseFieldInteger(m_textboxB->text());
+                socketsState->w = parseFieldInteger(m_textboxW->text());
+                socketsState->min = parseFieldNumber(m_textboxMin->text());
+                socketsState->max = parseFieldNumber(m_textboxMax->text());
             }
         }
 
@@ -561,12 +561,12 @@ namespace {
     private:
         void show(const SocketsState &state)
         {
-            m_textboxR->setText(FieldNumberText(state.r));
-            m_textboxG->setText(FieldNumberText(state.g));
-            m_textboxB->setText(FieldNumberText(state.b));
-            m_textboxW->setText(FieldNumberText(state.w));
-            m_textboxMin->setText(FieldNumberText(state.min));
-            m_textboxMax->setText(FieldNumberText(state.max));
+            m_textboxR->setText(fieldNumberText(state.r));
+            m_textboxG->setText(fieldNumberText(state.g));
+            m_textboxB->setText(fieldNumberText(state.b));
+            m_textboxW->setText(fieldNumberText(state.w));
+            m_textboxMin->setText(fieldNumberText(state.min));
+            m_textboxMax->setText(fieldNumberText(state.max));
         }
 
         QLineEdit *m_textboxR = nullptr;
@@ -812,9 +812,9 @@ void SearchForm::showGroups()
                 // What the form shows, not what a search holds: a heading
                 // can be clicked while an edit still waits to be applied,
                 // and the value just typed must not be hidden.
-                FilterState state = MakeDefaultState(spec);
+                FilterState state = makeDefaultState(spec);
                 m_adapters.at(static_cast<size_t>(index))->saveTo(state);
-                open = IsActive(state);
+                open = isActive(state);
             }
         }
         group.body->setVisible(open);

@@ -151,8 +151,8 @@ class TestLeagueKeys
 {
 public:
     TestLeagueKeys(const QString &store_path, const SessionIdentity &scope);
-    bool Set(const QString &key, const QString &value);
-    QString Get(const QString &key, const QString &default_value = "");
+    bool set(const QString &key, const QString &value);
+    QString get(const QString &key, const QString &default_value = "");
 
 private:
     TestSqliteFile m_file;
@@ -229,7 +229,7 @@ poe::Item makeTestWireItem(const char *json);
 poe::Item makeTestWireItemWithId(const char *id);
 
 // No game data: no categories, no mod names. What the item helpers below
-// build from unless a test passes its own (GameData::Build).
+// build from unless a test passes its own (GameData::build).
 const GameData &emptyGameData();
 
 // The bytes of a scene: a real reply that tests assert on, from

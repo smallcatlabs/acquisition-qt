@@ -13,7 +13,7 @@ static QString lockFilePath(const QDir &dataDir)
     return dataDir.absoluteFilePath("acquisition.lock");
 }
 
-std::unique_ptr<QLockFile> LockDataDirectory(const QDir &dataDir)
+std::unique_ptr<QLockFile> lockDataDirectory(const QDir &dataDir)
 {
     QDir().mkpath(dataDir.absolutePath());
     auto lock = std::make_unique<QLockFile>(lockFilePath(dataDir));
@@ -27,7 +27,7 @@ std::unique_ptr<QLockFile> LockDataDirectory(const QDir &dataDir)
     return lock;
 }
 
-QString DataDirLockRefusal(const QDir &dataDir)
+QString dataDirLockRefusal(const QDir &dataDir)
 {
     const QString lock_path = lockFilePath(dataDir);
     qint64 pid = 0;

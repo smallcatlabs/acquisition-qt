@@ -9,7 +9,7 @@
 // the game. The game says so twice: with the item's scourge tier, and with
 // the mods the scourging gave it. Either is enough; a map has the tier and
 // can have no such mod.
-std::optional<QString> ScourgedLegacy(const LegacySubject &subject)
+std::optional<QString> scourgedLegacy(const LegacySubject &subject)
 {
     if (subject.reply.scourged) {
         return QStringLiteral("is scourged (tier %1)").arg(subject.reply.scourged->tier);

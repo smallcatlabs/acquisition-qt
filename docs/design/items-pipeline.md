@@ -23,7 +23,7 @@ of the architecture they retired.
 - **Correctness (F28).** An update that fails mid-flight leaves stale
   in-flight replies connected to the next update's handlers, and — the more
   load-bearing hole — the update *begins destructively*:
-  `ItemsManagerWorker::Update()` culls the updating tabs' items from
+  `RefreshWorker::update()` culls the updating tabs' items from
   `m_items` up front and re-adds them only as replies land. A terminal
   failure returns to idle without emitting, silently leaving `m_items`
   short; the next successful partial refresh then publishes the short list.
@@ -36,7 +36,7 @@ of the architecture they retired.
   progress must be durable (a blip at hour ten must not discard hour one)
   and should be visible incrementally (the datastore already persists each
   tab as it arrives; memory and UI should too).
-- **Cost.** The snapshot contract makes every `ItemsRefreshed` emit do
+- **Cost.** The snapshot contract makes every `itemsRefreshed` emit do
   whole-collection work at every layer (see the cascade below), ending in a
   full `beginResetModel()` that destroys view state which `MainWindow` then
   labors to restore. The cleanup fixed the worst symptoms (F23, F31, F32)
@@ -44,22 +44,22 @@ of the architecture they retired.
 
 ### The snapshot cascade this plan replaced
 
-One `ItemsManagerWorker::ItemsRefreshed` emit triggered (as of July
+One `RefreshWorker::itemsRefreshed` emit triggered (as of July
 2026, before the milestones below):
 
-1. `ItemsManager::OnItemsRefreshed` (`itemsmanager.cpp`): full item-vector
+1. `ItemsManager::onItemsRefreshed` (`itemsmanager.cpp`): full item-vector
    copy; an O(items) uncategorized-items scan that existed only for debug
    logging (F46); three whole-collection buyout passes
    (`ApplyAutoTabBuyouts`, `ApplyAutoItemBuyouts`, `PropagateTabBuyouts`).
-2. `Application::OnItemsRefreshed` (`application.cpp`): currency snapshot,
+2. `Application::onItemsRefreshed` (`application.cpp`): currency snapshot,
    shop-data expiry, and (when enabled) a forum shop submission.
-3. `MainWindow::OnItemsRefreshed` (`ui/mainwindow.cpp`):
-   `Search::FilterItems()` for **every** search tab — each a full
+3. `MainWindow::onItemsRefreshed` (`ui/mainwindow.cpp`):
+   `Search::filterItems()` for **every** search tab — each a full
    O(items × active filters) scan rebuilding all buckets — then
-   `ModelViewRefresh()` for the current search, whose
+   `modelViewRefresh()` for the current search, whose
    `ItemsModel::beginUpdate()` was literally `beginResetModel()`. The reset
    invalidated expansion, selection, and scroll state, which
-   `RestoreViewExpansion` / `ReselectCurrentItem` / the resize coalescing
+   `restoreViewExpansion` / `reselectCurrentItem` / the resize coalescing
    then reconstructed.
 
 No layer knew *what changed*, so no layer could do less.
@@ -92,7 +92,7 @@ rewrite. This section remains the record of what M1 shipped; read
 network-redesign D6 for the worker's current shape before writing
 anything against it.
 
-Make `ItemsManagerWorker` know and control what changes, and make updates
+Make `RefreshWorker` know and control what changes, and make updates
 non-destructive. Two commits:
 
 **Commit 1 — update generation tag (F28 proper).** The worker keeps an
@@ -116,7 +116,7 @@ re-parallelization.)
   `ParseCachedItems` sets it too (the datastore keys child stashes by
   their own ids), so cached and live items agree. **Amended November 12,
   2026:** the cache load now lives in `src/cacheload.cpp` as
-  `LoadCachedItems` (#294).
+  `loadCachedItems` (#294).
 - Every stash/character reply is an **atomic replace**: erase items whose
   fetch-source id matches the fetched id, parse, append — synchronously,
   in one event-loop slot. Nothing is culled before its replacement is in
@@ -164,7 +164,7 @@ re-parallelization.)
   failure edge, the Map/Unique deferred-completion accounting) is deleted.
   Cost of the revision: a newly created tab waits for a full refresh (or an
   explicit selection) instead of filling in on the next partial refresh.
-- **Failure semantics unchanged at the boundary**: no `ItemsRefreshed`
+- **Failure semantics unchanged at the boundary**: no `itemsRefreshed`
   emit on terminal failure — but now that's safe, because `m_items` is
   never left culled. Emit-on-failure / partial-application policy is a
   deliberate non-goal (below). One nuance: list-reconciliation effects
@@ -173,7 +173,7 @@ re-parallelization.)
   fails terminally — unpublished until the next successful emit. "A
   failed update loses nothing" means nothing *the server still has*.
   Surviving items' embedded locations, by contrast, are rebased onto the
-  fresh tab metadata only in `FinishUpdate`, because the emitted `Items`
+  fresh tab metadata only in `finishUpdate`, because the emitted `Items`
   share `Item` objects with `ItemsManager` and the UI — shared state may
   only be mutated at the moment an emit rebuilds everything downstream.
 
@@ -209,7 +209,7 @@ favor of fetching strictly the selection.
 
 Surface per-tab progress without triggering the snapshot cascade:
 
-- A new delta signal from the worker (working name: `TabRefreshed`),
+- A new delta signal from the worker (working name: `tabRefreshed`),
   emitted after each atomic replace, carrying the complete
   pipeline-native `Items` replacement for one fetch source, keyed by
   (location type, fetch-source id) — a location alone gives
@@ -221,7 +221,7 @@ Surface per-tab progress without triggering the snapshot cascade:
   signal. It must **not** run whole-collection work per delta —
   buyout migration, the whole-collection auto-buyout and propagation
   passes, shop expiry, and shop submission stay on the final
-  `ItemsRefreshed`, whose contract does not change. Whether
+  `itemsRefreshed`, whose contract does not change. Whether
   item-local scoped pricing runs per delta is a spec decision (see
   the buyout-scoping input below).
 - `MainWindow` applies deltas conservatively: coalesced refiltering
@@ -238,13 +238,13 @@ uncoalesced model reset.
 
 A fourth constraint, from the M1 review (July 2026): **the
 rebase-on-success design does not compose with streaming deltas.** M1
-defers `RebaseItemLocations` to the successful `FinishUpdate` path
+defers `rebaseItemLocations` to the successful `finishUpdate` path
 precisely because publication is single-shot — shared `Item` objects may
 only be mutated when an emit immediately rebuilds everything downstream.
-Streaming publication breaks that assumption: once `TabRefreshed`
+Streaming publication breaks that assumption: once `tabRefreshed`
 consumers hold references mid-update, the spec must choose a rebase
 point. Either per-delta consumers tolerate stale embedded tab metadata
-until the final `ItemsRefreshed` (and the M2 UI must not render anything
+until the final `itemsRefreshed` (and the M2 UI must not render anything
 that would expose the mismatch), or the rebase moves earlier and the
 failed-update-mutates-published-state problem M1 solved returns and needs
 a new answer.
@@ -273,7 +273,7 @@ was built and validated (`docs/archive/m1-m2-result.md`).
 
 Follow-up input routed here by M3's D7 (blocks nothing; the one
 open pipeline follow-up): **filter-loop optimization.** With the
-sort retired from the refilter path, the `FilterItems` loop is the
+sort retired from the refilter path, the `filterItems` loop is the
 dominant remaining term of a user-initiated full refilter (~0.4 s at
 the ~1m scale). It is orthogonal to the delta-native model and the
 sort levers, and it needs its own profile-first pass (per-filter

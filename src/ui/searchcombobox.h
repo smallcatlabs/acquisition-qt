@@ -50,9 +50,9 @@ protected:
     void wheelEvent(QWheelEvent *event) override;
 
 private:
-    void OnTextEdited();
-    void OnEditTimeout();
-    void OnCompleterActivated(const QString &text);
+    void onTextEdited();
+    void onEditTimeout();
+    void onCompleterActivated(const QString &text);
 
     SearchComboCompleter m_completer;
     QTimer m_edit_timer;

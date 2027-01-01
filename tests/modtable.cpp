@@ -9,7 +9,7 @@
 
 namespace {
 
-    void AddLine(const ModLineTable::Reader &lines,
+    void addLine(const ModLineTable::Reader &lines,
                  ModLineTable::LineId id,
                  std::uint8_t sources,
                  ModTable &table)
@@ -17,8 +17,8 @@ namespace {
         lines.forEachAddend(id, [&](const ModLineTable::Addend &addend, double value, size_t) {
             table[addend.name] += value;
             for (size_t n = 0; addend.has_sources && (n < kModSourceCount); ++n) {
-                if ((sources & SourceBit(static_cast<ModSource>(n))) != 0) {
-                    table[SourcedName(StatSources()[static_cast<qsizetype>(n)], addend.name)]
+                if ((sources & sourceBit(static_cast<ModSource>(n))) != 0) {
+                    table[sourcedName(statSources()[static_cast<qsizetype>(n)], addend.name)]
                         += value;
                 }
             }
@@ -30,9 +30,9 @@ namespace {
 ModTable modTableOf(const Item &item)
 {
     ModTable table;
-    const auto lines = item.mod_line_table()->read();
-    for (const ItemModLine &line : item.mod_lines()) {
-        AddLine(lines, line.id, line.sources, table);
+    const auto lines = item.modLineTable()->read();
+    for (const ItemModLine &line : item.modLines()) {
+        addLine(lines, line.id, line.sources, table);
     }
     return table;
 }
@@ -40,11 +40,11 @@ ModTable modTableOf(const Item &item)
 ModTable modTableOf(const ModLineTable &lines, ModLineTable::LineId id)
 {
     ModTable table;
-    AddLine(lines.read(), id, 0, table);
+    addLine(lines.read(), id, 0, table);
     return table;
 }
 
-void AddModToTable(const GameData &game_data,
+void addModToTable(const GameData &game_data,
                    const QString &mod,
                    ModTable &output,
                    UnnamedLine unnamed,
@@ -53,13 +53,13 @@ void AddModToTable(const GameData &game_data,
     const auto file = [&output, &sources](const QString &name, double value) {
         output[name] += value;
         for (const QString &source : sources) {
-            output[SourcedName(source, name)] += value;
+            output[sourcedName(source, name)] += value;
         }
     };
     // Pseudo-mods sum the mods they name. They sum every line and have no
     // source.
     const auto add_to_pseudo_mods = [&output](const QString &name, double value) {
-        const PseudoModLookup &lookup = PseudoModsBySummedMod();
+        const PseudoModLookup &lookup = pseudoModsBySummedMod();
         const auto it = lookup.find(name);
         if (it == lookup.end()) {
             return;
@@ -69,17 +69,17 @@ void AddModToTable(const GameData &game_data,
         }
     };
 
-    const ModReading reading = ReadModLine(game_data, mod, unnamed);
+    const ModReading reading = readModLine(game_data, mod, unnamed);
     if (reading.mod) {
         // The same mod can appear in several sections (implicit and explicit,
         // say); the item's value is the sum of its lines (#262).
         const QString &name = reading.mod->name;
-        const double value = MeanOf(reading.mod->numbers);
+        const double value = meanOf(reading.mod->numbers);
         file(name, value);
         if (reading.is_known) {
             // A line that is the negated form of the trade site's stat is that
             // stat as well, below zero, and feeds the pseudo-mods as that (#780).
-            const QString site_name = game_data.NegatedNameOf(name);
+            const QString site_name = game_data.negatedNameOf(name);
             if (site_name.isEmpty()) {
                 add_to_pseudo_mods(name, value);
             } else {
@@ -90,24 +90,24 @@ void AddModToTable(const GameData &game_data,
         }
     }
     if (reading.summed) {
-        add_to_pseudo_mods(reading.summed->name, MeanOf(reading.summed->numbers));
+        add_to_pseudo_mods(reading.summed->name, meanOf(reading.summed->numbers));
     }
 }
 
 ModTable filedLineByLine(const GameData &game_data, const Item &item)
 {
     ModTable table;
-    for (const ItemModLine &line : item.mod_lines()) {
+    for (const ItemModLine &line : item.modLines()) {
         QStringList sources;
-        for (qsizetype n = 0; n < StatSources().size(); ++n) {
-            if ((line.sources & SourceBit(static_cast<ModSource>(n))) != 0) {
-                sources << StatSources()[n];
+        for (qsizetype n = 0; n < statSources().size(); ++n) {
+            if ((line.sources & sourceBit(static_cast<ModSource>(n))) != 0) {
+                sources << statSources()[n];
             }
         }
-        AddModToTable(game_data,
-                      item.mod_line_table()->text(line.id),
+        addModToTable(game_data,
+                      item.modLineTable()->text(line.id),
                       table,
-                      item.unnamed_lines(),
+                      item.unnamedLines(),
                       sources);
     }
     return table;

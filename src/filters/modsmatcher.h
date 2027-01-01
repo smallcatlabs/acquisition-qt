@@ -18,7 +18,7 @@ class Item;
 
 // What items have of one mod: the sum of their lines, by the name a search
 // asks for (#1003). The name can be one line's own text, a
-// total's (PseudoMods), or either kind of name with the word of a source
+// total's (pseudoMods), or either kind of name with the word of a source
 // before it, in any case.
 //
 // The first item asked has the table of all lines read, for what each of
@@ -29,7 +29,7 @@ class Item;
 // D3), not all that the session has seen.
 //
 // It holds eight bytes for each line of the table, twice that for a name
-// with a source, where any line adds to the name (Search::ReleaseMatcher).
+// with a source, where any line adds to the name (Search::releaseMatcher).
 class ModSum
 {
 public:

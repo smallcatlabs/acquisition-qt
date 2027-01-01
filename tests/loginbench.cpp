@@ -510,7 +510,7 @@ private:
                          });
         dialog = std::make_unique<LoginDialog>(*app_settings, network, *oauth, *datastore);
         QObject::connect(dialog.get(),
-                         &LoginDialog::LoginRequested,
+                         &LoginDialog::loginRequested,
                          &context,
                          [this](const SessionIdentity &identity) {
                              session = QString("session %1, %2, %3")
@@ -519,9 +519,9 @@ private:
                                                 identity.league());
                              if (refuse) {
                                  session += ", refused";
-                                 dialog->RefuseLogin("The bench cannot start this session.");
+                                 dialog->refuseLogin("The bench cannot start this session.");
                              } else {
-                                 dialog->AcceptLogin(identity);
+                                 dialog->acceptLogin(identity);
                              }
                          });
     }
@@ -589,7 +589,7 @@ private:
             login.click();
             refuse = false;
         } else if (line == "press login") {
-            QMetaObject::invokeMethod(dialog.get(), "OnLoginButtonClicked", Qt::DirectConnection);
+            QMetaObject::invokeMethod(dialog.get(), "onLoginButtonClicked", Qt::DirectConnection);
         } else if (verb == "league") {
             auto &box = child<QComboBox>("leagueComboBox");
             const int index = (rest == "none") ? -1 : box.findText(rest);

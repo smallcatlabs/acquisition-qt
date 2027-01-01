@@ -383,8 +383,8 @@ void LegacyBuyoutImporterTest::createsEditablePlanWithRevisedMatchingDefaults()
                                                      "0123456789",
                                                      ItemLocationType::STASH));
     // The session starts with these prices stored.
-    destination.buyouts.manager->ReloadBuyouts();
-    QVERIFY(destination.buyouts.manager->BuyoutsLoaded());
+    destination.buyouts.manager->reloadBuyouts();
+    QVERIFY(destination.buyouts.manager->buyoutsLoaded());
 
     LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
@@ -662,7 +662,7 @@ void LegacyBuyoutImporterTest::manualPricesSetAfterPlanningAreProtected()
     // prefill could not have known about it.
     Buyout manual = makeChaosBuyout(99.0);
     manual.source = Buyout::BUYOUT_SOURCE_MANUAL;
-    QVERIFY(destination.buyouts.manager->Set(makeTestItem("item-a"), manual));
+    QVERIFY(destination.buyouts.manager->set(makeTestItem("item-a"), manual));
 
     const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
     QVERIFY2(report.success, qPrintable(report.error));
@@ -670,7 +670,7 @@ void LegacyBuyoutImporterTest::manualPricesSetAfterPlanningAreProtected()
     QCOMPARE(report.imported, 3);
     QCOMPARE(report.errors, 0);
     QCOMPARE(destination.buyouts.repo->loadItemBuyouts().value().at("item-a").value, 99.0);
-    QCOMPARE(destination.buyouts.manager->Get(makeTestItem("item-a")).value, 99.0);
+    QCOMPARE(destination.buyouts.manager->get(makeTestItem("item-a")).value, 99.0);
 
     const PlanRows rows = readPlanRows(plan_path);
     QCOMPARE(findPlanRow(rows, "item_id", "item-a").value("outcome").toString(),
@@ -690,7 +690,7 @@ void LegacyBuyoutImporterTest::manualPricesSetAfterPlanningAreProtected()
     QVERIFY2(second.success, qPrintable(second.error));
     QCOMPARE(second.protected_manual, 0);
     QCOMPARE(destination.buyouts.repo->loadItemBuyouts().value().at("item-a").value, 5.0);
-    QCOMPARE(destination.buyouts.manager->Get(makeTestItem("item-a")).value, 5.0);
+    QCOMPARE(destination.buyouts.manager->get(makeTestItem("item-a")).value, 5.0);
 }
 
 // #293: a copy of a tab's price that an older build stored on an item,
@@ -717,8 +717,8 @@ void LegacyBuyoutImporterTest::inheritedCopyDoesNotBlockTheImport()
                                                      "item-a",
                                                      "0123456789",
                                                      ItemLocationType::STASH));
-    destination.buyouts.manager->ReloadBuyouts();
-    QVERIFY(destination.buyouts.manager->BuyoutsLoaded());
+    destination.buyouts.manager->reloadBuyouts();
+    QVERIFY(destination.buyouts.manager->buyoutsLoaded());
 
     LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
@@ -735,7 +735,7 @@ void LegacyBuyoutImporterTest::inheritedCopyDoesNotBlockTheImport()
     // still protected at write time.
     Buyout manual = makeChaosBuyout(99.0);
     manual.source = Buyout::BUYOUT_SOURCE_MANUAL;
-    QVERIFY(destination.buyouts.manager->Set(makeTestItem("item-b"), manual));
+    QVERIFY(destination.buyouts.manager->set(makeTestItem("item-b"), manual));
 
     const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
     QVERIFY2(report.success, qPrintable(report.error));
@@ -770,8 +770,8 @@ void LegacyBuyoutImporterTest::gamePricesAreNotImported()
                                                      "item-b",
                                                      "0123456789",
                                                      ItemLocationType::STASH));
-    destination.buyouts.manager->ReloadBuyouts();
-    QVERIFY(destination.buyouts.manager->BuyoutsLoaded());
+    destination.buyouts.manager->reloadBuyouts();
+    QVERIFY(destination.buyouts.manager->buyoutsLoaded());
 
     LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
@@ -1000,7 +1000,7 @@ void LegacyBuyoutImporterTest::rollsBackAndReportsDatabaseErrors()
 
     int changes = 0;
     QObject::connect(destination.buyouts.manager.get(),
-                     &BuyoutManager::BuyoutsChanged,
+                     &BuyoutManager::buyoutsChanged,
                      destination.buyouts.manager.get(),
                      [&changes](const BuyoutChangeSet &) { ++changes; });
     const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
@@ -1012,9 +1012,9 @@ void LegacyBuyoutImporterTest::rollsBackAndReportsDatabaseErrors()
     QVERIFY(destination.buyouts.repo->loadLocationBuyouts().value().empty());
     // The manager holds what the tables hold: nothing.
     QCOMPARE(changes, 0);
-    QVERIFY(destination.buyouts.manager->Get(makeTestItem("item-a")).IsNull());
-    QVERIFY(destination.buyouts.manager->Stored().value().items.empty());
-    QVERIFY(destination.buyouts.manager->Stored().value().locations.empty());
+    QVERIFY(destination.buyouts.manager->get(makeTestItem("item-a")).isNull());
+    QVERIFY(destination.buyouts.manager->stored().value().items.empty());
+    QVERIFY(destination.buyouts.manager->stored().value().locations.empty());
 
     const PlanRows rows = readPlanRows(plan_path);
     const auto &rolled_back = findPlanRow(rows, "item_id", "item-a");
@@ -1059,8 +1059,8 @@ void LegacyBuyoutImporterTest::planFailsWhenCurrentBuyoutsCannotBeRead()
     QSqlQuery q(*destination.buyouts.db);
     QVERIFY(q.exec("ALTER TABLE item_buyouts RENAME TO item_buyouts_hidden"));
     // The session's read of the buyouts fails.
-    destination.buyouts.manager->ReloadBuyouts();
-    QVERIFY(!destination.buyouts.manager->BuyoutsLoaded());
+    destination.buyouts.manager->reloadBuyouts();
+    QVERIFY(!destination.buyouts.manager->buyoutsLoaded());
     LegacyBuyoutImporter importer(*destination.buyouts.manager,
                                   *destination.stashes,
                                   *destination.characters,
@@ -1147,9 +1147,9 @@ void LegacyBuyoutImporterTest::importWritesNothingWhileBuyoutsAreNotLoaded()
     // read. The table is back by the time the plan is applied.
     QSqlQuery q(*destination.buyouts.db);
     QVERIFY(q.exec("ALTER TABLE item_buyouts RENAME TO item_buyouts_hidden"));
-    destination.buyouts.manager->ReloadBuyouts();
+    destination.buyouts.manager->reloadBuyouts();
     QVERIFY(q.exec("ALTER TABLE item_buyouts_hidden RENAME TO item_buyouts"));
-    QVERIFY(!destination.buyouts.manager->BuyoutsLoaded());
+    QVERIFY(!destination.buyouts.manager->buyoutsLoaded());
 
     const LegacyBuyoutApplyReport report = importer.applyPlan(plan_path);
     QVERIFY(!report.success);
@@ -1194,7 +1194,7 @@ void LegacyBuyoutImporterTest::importReachesTheManagerInOneBatch()
     BuyoutManager &manager = *destination.buyouts.manager;
     std::vector<BuyoutChangeSet> batches;
     QObject::connect(&manager,
-                     &BuyoutManager::BuyoutsChanged,
+                     &BuyoutManager::buyoutsChanged,
                      &manager,
                      [&batches](const BuyoutChangeSet &changes) { batches.push_back(changes); });
 
@@ -1209,16 +1209,16 @@ void LegacyBuyoutImporterTest::importReachesTheManagerInOneBatch()
     Items items;
     for (const auto &[id, stored] : stored_items) {
         const auto item = std::make_shared<Item>(makeTestItem(qPrintable(id)));
-        QCOMPARE(manager.Get(*item), stored);
-        const EffectivePrice price = manager.Effective(*item);
+        QCOMPARE(manager.get(*item), stored);
+        const EffectivePrice price = manager.effective(*item);
         QCOMPARE(price.source, PriceSource::ManualItem);
         QCOMPARE(price.buyout, stored);
         items.push_back(item);
     }
     for (const auto &[id, stored] : stored_tabs) {
-        QCOMPARE(manager.GetTab(makeTestStashLocation(id)), stored);
+        QCOMPARE(manager.getTab(makeTestStashLocation(id)), stored);
     }
-    QCOMPARE(manager.PostablePrices(items).size(), std::size_t(3));
+    QCOMPARE(manager.postablePrices(items).size(), std::size_t(3));
 
     QCOMPARE(batches.size(), std::size_t(1));
     std::set<QString> item_ids;

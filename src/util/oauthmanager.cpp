@@ -385,7 +385,7 @@ void OAuthManager::receiveAnswer(QNetworkReply *reply)
                                  : QJsonObject();
     const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     const Answer answer{
-        .verdict = classify(status, body, RateLimit::ParseRetryAfter(reply)),
+        .verdict = classify(status, body, RateLimit::parseRetryAfter(reply)),
         .fields = body.toVariantMap(),
         .error = body.value("error").toString(),
         .description = body.value("error_description").toString(),

@@ -24,13 +24,13 @@
 // index from item id to the source holding it, and every way the items change
 // goes through here, where the index changes with them:
 //
-//   ReplaceSource   a reply's items replace their source, and an item
+//   replaceSource   a reply's items replace their source, and an item
 //                   among them that another source still holds leaves that
 //                   source, in one step: the reply that arrived later says
 //                   where it is.
-//   ResetTo         the start, from the stored replies: of two holding one
+//   resetTo         the start, from the stored replies: of two holding one
 //                   item, the one fetched later keeps it.
-//   EraseSourcesIf  a source that is gone lets go of its items.
+//   eraseSourcesIf  a source that is gone lets go of its items.
 //
 // An item without an id is in no index and is never taken from anywhere
 // (#655): the same nothing in two sources is not one item.
@@ -41,7 +41,7 @@ public:
     // row in the store says. A time that is not valid counts as none.
     using FetchTimes = std::map<FetchSourceKey, QDateTime>;
 
-    // What ResetTo left out.
+    // What resetTo left out.
     struct LeftOut
     {
         // Copies of an item that another stored reply, fetched later, holds.
@@ -56,7 +56,7 @@ public:
     // the earlier. Where that decides nothing, the source whose key orders
     // first keeps it, so that every start chooses alike. The items kept stay
     // in the order given.
-    LeftOut ResetTo(Items items, const FetchTimes &fetched_at);
+    LeftOut resetTo(Items items, const FetchTimes &fetched_at);
 
     // A source that lost items to a reply: its key, and the location its
     // items carried, taken before the last of them may have left.
@@ -86,41 +86,41 @@ public:
     //
     // O(what the source held + items + what each source that loses holds);
     // a reply that takes nothing touches no other source.
-    Replacement ReplaceSource(const FetchSourceKey &source, const Items &items);
+    Replacement replaceSource(const FetchSourceKey &source, const Items &items);
 
-    // SourceKeyedItems::EraseSourcesIf: the sources erased let go of their
+    // SourceKeyedItems::eraseSourcesIf: the sources erased let go of their
     // items.
     template<typename Pred>
-    size_t EraseSourcesIf(Pred pred)
+    size_t eraseSourcesIf(Pred pred)
     {
-        return m_items.EraseSourcesIf(
+        return m_items.eraseSourcesIf(
             [this, &pred](const FetchSourceKey &source, const ItemLocation &location) {
                 if (!pred(source, location)) {
                     return false;
                 }
-                Forget(source);
+                forget(source);
                 return true;
             });
     }
 
     // What a source holds now. Empty for a source that holds nothing.
-    Items SourceItems(const FetchSourceKey &source) const;
+    Items sourceItems(const FetchSourceKey &source) const;
 
     // The source holding the item `id`; null for an item nothing holds, and
     // for the empty id.
-    const FetchSourceKey *SourceOf(const QString &id) const;
+    const FetchSourceKey *sourceOf(const QString &id) const;
 
     // How many ids the index holds, and how many buckets it keeps them in:
     // the second changes only when the whole index is laid out again.
-    size_t IndexSize() const { return m_source_of.size(); }
-    size_t IndexBuckets() const { return m_source_of.bucket_count(); }
+    size_t indexSize() const { return m_source_of.size(); }
+    size_t indexBuckets() const { return m_source_of.bucket_count(); }
 
     // As SourceKeyedItems: whole-collection reads, at snapshot boundaries.
-    const Items &Flat() const { return m_items.Flat(); }
+    const Items &flat() const { return m_items.flat(); }
     template<typename Comp>
-    void SortFlat(Comp comp)
+    void sortFlat(Comp comp)
     {
-        m_items.SortFlat(comp);
+        m_items.sortFlat(comp);
     }
     const std::map<FetchSourceKey, Items> &buckets() const { return m_items.buckets(); }
     size_t size() const { return m_items.size(); }
@@ -131,9 +131,9 @@ private:
     // Which of `items` sources other than `source` hold, by the source
     // holding them.
     using Held = std::map<FetchSourceKey, std::unordered_set<QString>>;
-    Held HeldByOthers(const FetchSourceKey &source, const Items &items) const;
+    Held heldByOthers(const FetchSourceKey &source, const Items &items) const;
     // Removes from the index what `source` holds.
-    void Forget(const FetchSourceKey &source);
+    void forget(const FetchSourceKey &source);
 
     SourceKeyedItems m_items;
     // Item id to the source holding it. Non-empty ids only; an id is here

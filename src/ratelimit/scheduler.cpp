@@ -16,17 +16,17 @@ namespace RateLimit {
         m_clock.start();
     }
 
-    std::chrono::milliseconds TimerScheduler::Now() const
+    std::chrono::milliseconds TimerScheduler::now() const
     {
         return std::chrono::milliseconds(m_clock.elapsed());
     }
 
-    void TimerScheduler::CallAt(std::chrono::milliseconds when,
+    void TimerScheduler::callAt(std::chrono::milliseconds when,
                                 QObject *context,
                                 std::function<void()> callback)
     {
         using namespace std::chrono_literals;
-        const auto delay = std::max(when - Now(), 0ms);
+        const auto delay = std::max(when - now(), 0ms);
         if (context) {
             QTimer::singleShot(delay, Qt::PreciseTimer, context, std::move(callback));
         } else {

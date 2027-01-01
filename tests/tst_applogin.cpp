@@ -545,7 +545,7 @@ void AppLoginTest::poe2LoginShowsItsCharacters()
                     return std::nullopt;
                 }
                 // In milliseconds of the application's clock.
-                const qint64 now = clock->Now().count();
+                const qint64 now = clock->now().count();
                 sent.removeIf([&](qint64 t) { return now - t >= 10000; });
                 if (op == QNetworkAccessManager::GetOperation) {
                     sent << now; // a HEAD is not counted
@@ -600,10 +600,10 @@ void AppLoginTest::poe2LoginShowsItsCharacters()
     // refresh is three requests, under a second.
     fixture.select("ExampleCharacter7");
     QAction &refresh_selected = fixture.menuAction("Refresh Selected");
-    const std::chrono::milliseconds asked_at = fixture.clock->Now();
+    const std::chrono::milliseconds asked_at = fixture.clock->now();
     QVERIFY(AppFixture::isClean(fixture.refresh([&] { refresh_selected.trigger(); })));
     QCOMPARE(refused, 0);
-    QVERIFY(fixture.clock->Now() - asked_at > std::chrono::seconds(5));
+    QVERIFY(fixture.clock->now() - asked_at > std::chrono::seconds(5));
     QVERIFY(fixture.row("Splintered Tower Shield").isValid());
     saveTestScreenshot(fixture.window(), "refreshed");
 
@@ -935,7 +935,7 @@ void AppLoginTest::loginRefusedByTheStoreWorksForAnotherRealm()
         return;
     }
 
-    emit fixture.access().login().LoginRequested(
+    emit fixture.access().login().loginRequested(
         makeTestIdentity(AppFixture::kAccount, AppFixture::kPoe2Realm, AppFixture::kPoe2League));
 
     QVERIFY(fixture.access().hasSession());
@@ -1023,7 +1023,7 @@ void AppLoginTest::earlierLeagueSettingsAreCopiedAtLogin()
 
     QVERIFY2(fixture.access().hasSession(), qPrintable(error.text()));
     QCOMPARE(fixture.access().shop().threads(), (QStringList{"123", "456"}));
-    QCOMPARE(fixture.access().shop().shop_template(), QString("Mine: [items]"));
+    QCOMPARE(fixture.access().shop().shopTemplate(), QString("Mine: [items]"));
     const QStringList stored = dumpSqliteContent(userStorePath(fixture));
     QVERIFY2(stored.contains("user_version 6"), qPrintable(stored.join('\n')));
     // What was copied, beside what the session has saved since; the

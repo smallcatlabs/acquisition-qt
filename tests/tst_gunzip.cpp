@@ -9,7 +9,7 @@
 #include "testsuite.h"
 #include "util/gunzip.h"
 
-// Util::Gunzip reads text a user pastes (#766), so what it refuses counts as
+// Util::gunzip reads text a user pastes (#766), so what it refuses counts as
 // much as what it reads. Run this suite under the `asan` preset too.
 class GunzipTest : public QObject
 {
@@ -81,7 +81,7 @@ void GunzipTest::aTradeSitesIdInflatesToItsQuery()
 {
     QFETCH(QByteArray, id);
     QFETCH(QByteArray, query);
-    QCOMPARE(Util::Gunzip(bytesOf(id)), query);
+    QCOMPARE(Util::gunzip(bytesOf(id)), query);
 }
 
 void GunzipTest::everyKindOfBlockAndHeaderIsRead_data()
@@ -100,7 +100,7 @@ void GunzipTest::everyKindOfBlockAndHeaderIsRead_data()
 void GunzipTest::everyKindOfBlockAndHeaderIsRead()
 {
     QFETCH(QByteArray, gzip);
-    QCOMPARE(Util::Gunzip(gzip), QUERY);
+    QCOMPARE(Util::gunzip(gzip), QUERY);
 }
 
 void GunzipTest::whatIsNotOneWholeMemberIsRefused_data()
@@ -136,7 +136,7 @@ void GunzipTest::whatIsNotOneWholeMemberIsRefused_data()
 void GunzipTest::whatIsNotOneWholeMemberIsRefused()
 {
     QFETCH(QByteArray, gzip);
-    QVERIFY(!Util::Gunzip(gzip));
+    QVERIFY(!Util::gunzip(gzip));
 }
 
 void GunzipTest::aTruncatedMemberIsRefusedWhereverItIsCut()
@@ -144,7 +144,7 @@ void GunzipTest::aTruncatedMemberIsRefusedWhereverItIsCut()
     for (const QByteArrayList &search : searches()) {
         const QByteArray gzip = bytesOf(search.at(1));
         for (qsizetype length = 0; length < gzip.size(); ++length) {
-            QVERIFY(!Util::Gunzip(gzip.first(length)));
+            QVERIFY(!Util::gunzip(gzip.first(length)));
         }
     }
 }
@@ -158,7 +158,7 @@ void GunzipTest::aDamagedMemberIsNeverReadAsSomethingElse()
             damaged[bit / 8] = static_cast<char>(damaged[bit / 8] ^ (1 << (bit % 8)));
             // A header's time says nothing about the content, so a change
             // there may still be read.
-            const auto read = Util::Gunzip(damaged);
+            const auto read = Util::gunzip(damaged);
             QVERIFY2(!read || (*read == search.at(2)), search.at(0).constData());
         }
     }
@@ -171,17 +171,17 @@ void GunzipTest::aMemberOverTheBoundsIsRefused()
                              + QByteArray(31, '\0');
     const QByteArray most = start + QByteArray::fromHex("18a6fc1f0100800000");
     const QByteArray more = start + QByteArray::fromHex("68acf6b6ed01800000");
-    const auto read = Util::Gunzip(most);
+    const auto read = Util::gunzip(most);
     QVERIFY(read);
     QCOMPARE(read->size(), qsizetype{32 * 1024});
-    QVERIFY(!Util::Gunzip(more));
+    QVERIFY(!Util::gunzip(more));
 
     // As long as may be, by the length of its name, and one byte longer.
     const QByteArray name(64 * 1024 - HEADER.size() - stored(QUERY).size() - 9, 'n');
     const QByteArray named = QByteArray(HEADER).replace(3, 1, "\x08");
     const QByteArray rest = QByteArray(1, '\0') + stored(QUERY) + TRAILER;
-    QCOMPARE(Util::Gunzip(named + name + rest), QUERY);
-    QVERIFY(!Util::Gunzip(named + name + 'n' + rest));
+    QCOMPARE(Util::gunzip(named + name + rest), QUERY);
+    QVERIFY(!Util::gunzip(named + name + 'n' + rest));
 }
 
 void GunzipTest::whatGzipWritesIsReadBack_data()
@@ -195,7 +195,7 @@ void GunzipTest::whatGzipWritesIsReadBack_data()
 void GunzipTest::whatGzipWritesIsReadBack()
 {
     QFETCH(QByteArray, bytes);
-    QCOMPARE(Util::Gunzip(Util::Gzip(bytes)), bytes);
+    QCOMPARE(Util::gunzip(Util::gzip(bytes)), bytes);
 }
 
 ACQ_TEST_GUILESS_MAIN(GunzipTest)

@@ -28,14 +28,14 @@ namespace {
         }
     }
 
-    QString SpoilerBuyout(const Buyout &bo)
+    QString spoilerBuyout(const Buyout &bo)
     {
         QString out = "";
         // The prefix ends with a space of its own (" ~b/o "), so none is
         // added before the number: T22's title is " ~price 321 divine".
-        out += "[spoiler=\"" + bo.BuyoutTypeAsPrefix();
-        if (bo.IsPriced()) {
-            out += bo.AmountAsText() + " " + bo.CurrencyAsWord();
+        out += "[spoiler=\"" + bo.buyoutTypeAsPrefix();
+        if (bo.isPriced()) {
+            out += bo.amountAsText() + " " + bo.currencyAsWord();
         }
         out += "\"]";
         return out;
@@ -43,7 +43,7 @@ namespace {
 
 } // namespace
 
-RenderedShop RenderShop(const ShopRenderInput &input)
+RenderedShop renderShop(const ShopRenderInput &input)
 {
     RenderedShop shop;
     QString data = "";
@@ -60,15 +60,15 @@ RenderedShop RenderShop(const ShopRenderInput &input)
     std::vector<Postable> postable;
     postable.reserve(input.items.size());
     for (const auto &item : input.items) {
-        if (!item.buyout.IsPostable()) {
+        if (!item.buyout.isPostable()) {
             continue;
         }
         const ItemLocation &loc = item.location;
         if (loc.type() == ItemLocationType::CHARACTER) {
-            postable.push_back({&item, loc.GetForumCode(input.realm, input.league, 0)});
+            postable.push_back({&item, loc.getForumCode(input.realm, input.league, 0)});
         } else if (const auto index = input.tab_index.find(loc.id());
                    index != input.tab_index.end()) {
-            postable.push_back({&item, loc.GetForumCode(input.realm, input.league, index->second)});
+            postable.push_back({&item, loc.getForumCode(input.realm, input.league, index->second)});
         } else {
             shop.unlinked.push_back(item);
         }
@@ -96,21 +96,21 @@ RenderedShop RenderShop(const ShopRenderInput &input)
     std::vector<ListedItem> listed;
     if (!postable.empty()) {
         Buyout current_bo = postable[0].item->buyout;
-        data += SpoilerBuyout(current_bo);
+        data += spoilerBuyout(current_bo);
         for (const auto &[item, item_string] : postable) {
             const Buyout &bo = item->buyout;
             if (bo.type != current_bo.type || bo.currency != current_bo.currency
                 || bo.value != current_bo.value) {
                 current_bo = bo;
                 data += "[/spoiler]";
-                data += SpoilerBuyout(current_bo);
+                data += spoilerBuyout(current_bo);
             }
             const size_t n = data.size() + item_string.size() + input.shop_template.size()
                              + kSpoilerOverhead + QStringLiteral("[/spoiler]").size();
             if (n > kMaxCharactersInPost) {
                 data += "[/spoiler]";
                 shop.pages.push_back(data);
-                data = SpoilerBuyout(current_bo);
+                data = spoilerBuyout(current_bo);
                 data += item_string;
             } else {
                 data += item_string;
@@ -130,6 +130,6 @@ RenderedShop RenderShop(const ShopRenderInput &input)
                    .replace(kShopTemplateItems, "[spoiler]" + page + "[/spoiler]");
     }
 
-    shop.hash = Util::Md5(shop.pages.join(";"));
+    shop.hash = Util::md5(shop.pages.join(";"));
     return shop;
 }

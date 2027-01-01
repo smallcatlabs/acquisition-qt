@@ -73,7 +73,7 @@ private slots:
     // delta.
     void reconciliationDischargesFailSafeDirtiness();
     // The reconciliation's diff is per stable key, not global pointer
-    // membership. ApplyTabDelta can park an item under the delta anchor's
+    // membership. applyTabDelta can park an item under the delta anchor's
     // bucket even when the item's own location keys elsewhere (insertions
     // target the anchor); the reconciliation must move it home, never
     // retain-and-duplicate.
@@ -135,7 +135,7 @@ static std::shared_ptr<Item> makeSearchItem(const QString &id,
 void SearchTest::priceFiltersAreMarked()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     // Only a filter built from the BuyoutManager can read a price, and
     // those are built marked (filterspec.cpp); Priced is the one today.
     const qsizetype pricedIndex = findFilterIndex<BoolPayload>(catalog, "Priced");
@@ -145,15 +145,15 @@ void SearchTest::priceFiltersAreMarked()
     QCOMPARE(catalog.buyoutDependentIndices(), std::vector<qsizetype>{pricedIndex});
 
     Search search(*buyoutFixture.manager, "Marked", catalog);
-    QVERIFY(!search.UsesBuyoutDependentFilter());
+    QVERIFY(!search.usesBuyoutDependentFilter());
     search.setFilterState(corruptedIndex, BoolState{true});
-    QVERIFY(!search.UsesBuyoutDependentFilter());
+    QVERIFY(!search.usesBuyoutDependentFilter());
     search.setFilterState(pricedIndex, BoolState{true});
-    QVERIFY(search.UsesBuyoutDependentFilter());
+    QVERIFY(search.usesBuyoutDependentFilter());
     search.setFilterState(pricedIndex, BoolState{false});
-    QVERIFY(search.UsesBuyoutDependentFilter());
+    QVERIFY(search.usesBuyoutDependentFilter());
     search.setFilterState(pricedIndex, BoolState{});
-    QVERIFY(!search.UsesBuyoutDependentFilter());
+    QVERIFY(!search.usesBuyoutDependentFilter());
 }
 
 void SearchTest::bucketConstruction()
@@ -162,17 +162,17 @@ void SearchTest::bucketConstruction()
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation secondTab = makeTestStashLocation("stash-b", "Beta Tab", 1);
     const ItemLocation emptyTab = makeTestStashLocation("stash-empty", "Empty Tab", 2);
-    buyoutFixture.manager->SetStashTabLocations({firstTab, secondTab, emptyTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab, secondTab, emptyTab});
 
     Items items;
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
     items.push_back(makeSearchItem("beta-item", "Beta Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "All", catalog);
-    search.FilterItems(items);
+    search.filterItems(items);
 
-    QCOMPARE(search.GetCaption(), "All [2]");
+    QCOMPARE(search.getCaption(), "All [2]");
     QCOMPARE(search.buckets().size(), 3);
     QCOMPARE(search.buckets()[0].location().id(), firstTab.id());
     QCOMPARE(search.buckets()[0].items().size(), 1);
@@ -181,7 +181,7 @@ void SearchTest::bucketConstruction()
     QCOMPARE(search.buckets()[2].location().id(), emptyTab.id());
     QCOMPARE(search.buckets()[2].items().size(), 0);
 
-    search.SetViewMode(Search::ViewMode::ByItem);
+    search.setViewMode(Search::ViewMode::ByItem);
     QCOMPARE(search.buckets().size(), 1);
     QCOMPARE(search.buckets()[0].items().size(), 2);
 }
@@ -192,9 +192,9 @@ void SearchTest::nameFilterMembership()
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation secondTab = makeTestStashLocation("stash-b", "Beta Tab", 1);
     const ItemLocation emptyTab = makeTestStashLocation("stash-empty", "Empty Tab", 2);
-    buyoutFixture.manager->SetStashTabLocations({firstTab, secondTab, emptyTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab, secondTab, emptyTab});
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype nameIndex = findFilterIndex<TextPayload>(catalog, "Name");
     QVERIFY(nameIndex >= 0);
     Search search(*buyoutFixture.manager, "Filtered", catalog);
@@ -204,15 +204,15 @@ void SearchTest::nameFilterMembership()
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
     items.push_back(makeSearchItem("beta-item", "Beta Guard", "Copper Shield", secondTab));
 
-    search.FilterItems(items);
+    search.filterItems(items);
 
-    QCOMPARE(search.GetCaption(), "Filtered [1]");
+    QCOMPARE(search.getCaption(), "Filtered [1]");
     QCOMPARE(search.buckets().size(), 1);
     QCOMPARE(search.buckets()[0].location().id(), firstTab.id());
     QCOMPARE(search.buckets()[0].items().size(), 1);
     QCOMPARE(search.buckets()[0].items()[0]->id(), "alpha-item");
 
-    search.SetViewMode(Search::ViewMode::ByItem);
+    search.setViewMode(Search::ViewMode::ByItem);
     QCOMPARE(search.buckets().size(), 1);
     QCOMPARE(search.buckets()[0].items().size(), 1);
     QCOMPARE(search.buckets()[0].items()[0]->id(), "alpha-item");
@@ -223,13 +223,13 @@ void SearchTest::backgroundRefilterUsesOwnState()
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation secondTab = makeTestStashLocation("stash-b", "Beta Tab", 1);
-    buyoutFixture.manager->SetStashTabLocations({firstTab, secondTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab, secondTab});
 
     Items items;
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
     items.push_back(makeSearchItem("beta-item", "Beta Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype nameIndex = findFilterIndex<TextPayload>(catalog, "Name");
     QVERIFY(nameIndex >= 0);
     Search background(*buyoutFixture.manager, "Background", catalog);
@@ -238,10 +238,10 @@ void SearchTest::backgroundRefilterUsesOwnState()
     // design that made the name filter inactive for every search, so the
     // background search's own query was skipped and it kept both items.
     Search current(*buyoutFixture.manager, "Current", catalog);
-    background.FilterItems(items);
+    background.filterItems(items);
 
     // F33: a background search uses its own saved activity and query.
-    QCOMPARE(background.GetCaption(), "Background [1]");
+    QCOMPARE(background.getCaption(), "Background [1]");
     QCOMPARE(background.items().size(), 1);
     QCOMPARE(background.items().front()->id(), "alpha-item");
 }
@@ -251,7 +251,7 @@ void SearchTest::backgroundBooleanRefilterUsesOwnState()
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation secondTab = makeTestStashLocation("stash-b", "Beta Tab", 1);
-    buyoutFixture.manager->SetStashTabLocations({firstTab, secondTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab, secondTab});
 
     Items items;
     items.push_back(makeSearchItem("corrupted-item",
@@ -261,16 +261,16 @@ void SearchTest::backgroundBooleanRefilterUsesOwnState()
                                    R"json(, "corrupted": true)json"));
     items.push_back(makeSearchItem("ordinary-item", "Ordinary Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype corruptedIndex = findFilterIndex<BoolPayload>(catalog, "Corrupted");
     QVERIFY(corruptedIndex >= 0);
     Search background(*buyoutFixture.manager, "Background", catalog);
     background.setFilterState(corruptedIndex, BoolState{true});
     Search current(*buyoutFixture.manager, "Current", catalog);
     current.setFilterState(corruptedIndex, BoolState{false});
-    background.FilterItems(items);
+    background.filterItems(items);
 
-    QCOMPARE(background.GetCaption(), "Background [1]");
+    QCOMPARE(background.getCaption(), "Background [1]");
     QCOMPARE(background.items().size(), 1);
     QCOMPARE(background.items().front()->id(), "corrupted-item");
 }
@@ -280,7 +280,7 @@ void SearchTest::backgroundMinMaxRefilterUsesOwnState()
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation secondTab = makeTestStashLocation("stash-b", "Beta Tab", 1);
-    buyoutFixture.manager->SetStashTabLocations({firstTab, secondTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab, secondTab});
 
     Items items;
     items.push_back(makeSearchItem("critical-item",
@@ -298,7 +298,7 @@ void SearchTest::backgroundMinMaxRefilterUsesOwnState()
         ])json"));
     items.push_back(makeSearchItem("ordinary-item", "Ordinary Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype critIndex = findFilterIndex<MinMaxPayload>(catalog, "Critical Chance");
     QVERIFY(critIndex >= 0);
     Search background(*buyoutFixture.manager, "Background", catalog);
@@ -306,9 +306,9 @@ void SearchTest::backgroundMinMaxRefilterUsesOwnState()
     // As above: the current search leaves both bounds empty, which is what made
     // the old shared activity flag drop the background search's own bounds.
     Search current(*buyoutFixture.manager, "Current", catalog);
-    background.FilterItems(items);
+    background.filterItems(items);
 
-    QCOMPARE(background.GetCaption(), "Background [1]");
+    QCOMPARE(background.getCaption(), "Background [1]");
     QCOMPARE(background.items().size(), 1);
     QCOMPARE(background.items().front()->id(), "critical-item");
 }
@@ -320,23 +320,23 @@ void SearchTest::tabChangeSkipsRefilterWhenStateIsUnchanged()
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation secondTab = makeTestStashLocation("stash-b", "Beta Tab", 1);
-    buyoutFixture.manager->SetStashTabLocations({firstTab, secondTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab, secondTab});
 
     Items items;
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
     items.push_back(makeSearchItem("beta-item", "Beta Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Search", catalog);
-    search.FilterItems(items);
+    search.filterItems(items);
     QCOMPARE(search.items().size(), 2);
 
     // Nothing changed, so a tab change must not re-run the filters: the new
     // item list is ignored entirely.
     Items moreItems = items;
     moreItems.push_back(makeSearchItem("gamma-item", "Gamma Blade", "Vaal Axe", firstTab));
-    search.SetRefreshReason(Search::RefreshReason::TabChanged);
-    search.FilterItems(moreItems);
+    search.setRefreshReason(Search::RefreshReason::TabChanged);
+    search.filterItems(moreItems);
     QCOMPARE(search.items().size(), 2);
 }
 
@@ -348,32 +348,32 @@ void SearchTest::tabChangeRefiltersAfterStateChange()
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation secondTab = makeTestStashLocation("stash-b", "Beta Tab", 1);
-    buyoutFixture.manager->SetStashTabLocations({firstTab, secondTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab, secondTab});
 
     Items items;
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
     items.push_back(makeSearchItem("beta-item", "Beta Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype nameIndex = findFilterIndex<TextPayload>(catalog, "Name");
     QVERIFY(nameIndex >= 0);
     Search search(*buyoutFixture.manager, "Search", catalog);
-    search.FilterItems(items);
+    search.filterItems(items);
     QCOMPARE(search.items().size(), 2);
 
     search.setFilterState(nameIndex, TextState{"alpha"});
-    search.SetRefreshReason(Search::RefreshReason::TabChanged);
-    search.FilterItems(items);
+    search.setRefreshReason(Search::RefreshReason::TabChanged);
+    search.filterItems(items);
 
-    QCOMPARE(search.GetCaption(), "Search [1]");
+    QCOMPARE(search.getCaption(), "Search [1]");
     QCOMPARE(search.items().size(), 1);
     QCOMPARE(search.items().front()->id(), "alpha-item");
 
     // The refilter clears the dirty flag: the short-circuit is back in force.
     Items moreItems = items;
     moreItems.push_back(makeSearchItem("gamma-item", "Alpha Blade", "Vaal Axe", firstTab));
-    search.SetRefreshReason(Search::RefreshReason::TabChanged);
-    search.FilterItems(moreItems);
+    search.setRefreshReason(Search::RefreshReason::TabChanged);
+    search.filterItems(moreItems);
     QCOMPARE(search.items().size(), 1);
 }
 
@@ -385,24 +385,24 @@ void SearchTest::anItemIsFoundByItsIdWhereItIsShown()
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation first = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation second = makeTestStashLocation("stash-b", "Beta Tab", 1);
-    buyoutFixture.manager->SetStashTabLocations({first, second});
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    buyoutFixture.manager->setStashTabLocations({first, second});
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
 
     const auto in_second = makeSearchItem("twice", "Beta Bite", "Vaal Axe", second);
     const auto in_first = makeSearchItem("twice", "Alpha Bite", "Vaal Axe", first);
     const auto once = makeSearchItem("once", "Beta Guard", "Copper Shield", second);
     const auto nameless = makeSearchItem("", "No Id", "Copper Shield", second);
     Search search(*buyoutFixture.manager, "Found", catalog);
-    search.FilterItems({in_second, in_first, once, nameless});
+    search.filterItems({in_second, in_first, once, nameless});
 
     QCOMPARE(search.visibleItemById("once"), once);
     QCOMPARE(search.visibleItemById("twice"), in_first);
     QVERIFY(!search.visibleItemById("nowhere"));
     QVERIFY(!search.visibleItemById(""));
 
-    QVERIFY(search.ApplyTabDelta(first, {}).content_changed);
+    QVERIFY(search.applyTabDelta(first, {}).content_changed);
     QCOMPARE(search.visibleItemById("twice"), in_second);
-    QCOMPARE(search.GetCaption(), "Found [3]");
+    QCOMPARE(search.getCaption(), "Found [3]");
 }
 
 // A price is an id's, so the order of each tab that shows the id is invalid
@@ -413,10 +413,10 @@ void SearchTest::aPriceReordersEveryTabThatHoldsTheId()
     const std::vector<ItemLocation> tabs{makeTestStashLocation("stash-a", "Alpha Tab", 0),
                                          makeTestStashLocation("stash-b", "Beta Tab", 1),
                                          makeTestStashLocation("stash-c", "Gamma Tab", 2)};
-    buyoutFixture.manager->SetStashTabLocations(tabs);
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    buyoutFixture.manager->setStashTabLocations(tabs);
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Priced", catalog);
-    search.FilterItems({makeSearchItem("twice", "Alpha Bite", "Vaal Axe", tabs[0]),
+    search.filterItems({makeSearchItem("twice", "Alpha Bite", "Vaal Axe", tabs[0]),
                         makeSearchItem("other", "Beta Guard", "Copper Shield", tabs[1]),
                         makeSearchItem("twice", "Gamma Bite", "Vaal Axe", tabs[2])});
     int price_column = 0;
@@ -425,13 +425,13 @@ void SearchTest::aPriceReordersEveryTabThatHoldsTheId()
     }
     search.model().sort(price_column, Qt::AscendingOrder);
     for (int row = 0; row < 3; ++row) {
-        search.model().OnBucketExpanded(row);
+        search.model().onBucketExpanded(row);
         QVERIFY(search.bucket(row).sorted());
     }
 
     BuyoutChangeSet changes;
     changes.item_ids.insert("twice");
-    QCOMPARE(search.InvalidateBuyoutOrder(changes, price_column), std::vector<int>({0, 2}));
+    QCOMPARE(search.invalidateBuyoutOrder(changes, price_column), std::vector<int>({0, 2}));
     QVERIFY(search.bucket(1).sorted());
 }
 
@@ -443,13 +443,13 @@ void SearchTest::probeCountersTrackRefilterAndSort()
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation secondTab = makeTestStashLocation("stash-b", "Beta Tab", 1);
-    buyoutFixture.manager->SetStashTabLocations({firstTab, secondTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab, secondTab});
 
     Items items;
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
     items.push_back(makeSearchItem("beta-item", "Beta Guard", "Copper Shield", secondTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Probed", catalog);
 
     auto &probes = ModelProbes::instance();
@@ -457,29 +457,29 @@ void SearchTest::probeCountersTrackRefilterAndSort()
     // Disabled (the production default): sites count nothing.
     probes.reset();
     QVERIFY(!probes.enabled);
-    search.FilterItems(items);
+    search.filterItems(items);
     QCOMPARE(probes.refilters, 0);
     QCOMPARE(probes.model_resets, 0);
 
     // Enabled: the same refilter counts (the gate only short-circuits
     // TabChanged, so this run does full work again).
     probes.enabled = true;
-    search.FilterItems(items);
+    search.filterItems(items);
     QCOMPARE(probes.refilters, 1);
     QCOMPARE(probes.model_resets, 1);
     QCOMPARE(probes.model_resets_by_model[&search.model()], 1);
-    QCOMPARE(probes.bucket_sorts, 0); // FilterItems never sorts
+    QCOMPARE(probes.bucket_sorts, 0); // filterItems never sorts
 
-    // SetViewMode sorts the active buckets — here the By-Item flat bucket,
+    // setViewMode sorts the active buckets — here the By-Item flat bucket,
     // which reports the null location's stable key.
-    search.SetViewMode(Search::ViewMode::ByItem);
+    search.setViewMode(Search::ViewMode::ByItem);
     QCOMPARE(probes.bucket_sorts, 1);
-    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(ItemLocation())], 1);
+    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::keyFor(ItemLocation())], 1);
     QCOMPARE(probes.model_resets, 2);
 
     // The TabChanged gate skips clean searches: no refilter, no reset.
-    search.SetRefreshReason(Search::RefreshReason::TabChanged);
-    search.FilterItems(items);
+    search.setRefreshReason(Search::RefreshReason::TabChanged);
+    search.filterItems(items);
     QCOMPARE(probes.refilters, 1);
     QCOMPARE(probes.model_resets, 2);
 
@@ -549,7 +549,7 @@ static Items makeMixedSortItems(const ItemLocation &tab)
         makeKeyedItem("pd1", "Dread Roar", "Sword", tab, propertyJson("Physical Damage", "12-24")));
     items.push_back(
         makeKeyedItem("pd2", "Sacred Whorl", "Sword", tab, propertyJson("Physical Damage", "30-50")));
-    // Slash range: (PrettyName, first value).
+    // Slash range: (prettyName, first value).
     items.push_back(
         makeKeyedItem("st1", "Whisper Card", "Card", tab, propertyJson("Stack Size", "10/20")));
     items.push_back(
@@ -560,11 +560,11 @@ static Items makeMixedSortItems(const ItemLocation &tab)
     // Plain items (every property column empty -> string path on "").
     items.push_back(makeKeyedItem("plain1", "Frozen Pledge", "Amulet", tab));
     items.push_back(makeKeyedItem("plain2", "", "Belt", tab));
-    // Name ties: identical PrettyName, distinct uids.
+    // Name ties: identical prettyName, distinct uids.
     items.push_back(makeKeyedItem("twin-a", "Twin Ward", "Dagger", tab));
     items.push_back(makeKeyedItem("twin-b", "Twin Ward", "Dagger", tab));
     items.push_back(makeKeyedItem("twin-c", "Twin Ward", "Dagger", tab));
-    // Id-less items tying on PrettyName: nothing in the tie-break separates
+    // Id-less items tying on prettyName: nothing in the tie-break separates
     // them, so they keep this order in every column that shows them alike.
     items.push_back(
         makeKeyedItem("", "Nameless Twin", "Claw", tab, propertyJson("Evasion Rating", "31")));
@@ -579,32 +579,32 @@ static Items makeMixedSortItems(const ItemLocation &tab)
     return items;
 }
 
-// For every column, the keyed Bucket::Sort of the mixed dataset is identical to
+// For every column, the keyed Bucket::sort of the mixed dataset is identical to
 // a direct Column::before sort (D5), both directions.
 void SearchTest::sortAgreesWithComparingTwoItems()
 {
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation tab = makeTestStashLocation("stash-keys", "Keyed Tab", 0);
-    buyoutFixture.manager->SetStashTabLocations({tab});
+    buyoutFixture.manager->setStashTabLocations({tab});
 
     const Items items = makeMixedSortItems(tab);
 
     // Buyout variety for the Price and Date columns: distinct currencies,
     // values, and timestamps, plus items left at the default (no buyout).
-    buyoutFixture.manager->Set(*items[0], makeChaosBuyout(9.0));
-    buyoutFixture.manager->Set(*items[1], makeChaosBuyout(2.5));
-    buyoutFixture.manager->Set(*items[3],
+    buyoutFixture.manager->set(*items[0], makeChaosBuyout(9.0));
+    buyoutFixture.manager->set(*items[1], makeChaosBuyout(2.5));
+    buyoutFixture.manager->set(*items[3],
                                Buyout(1.0,
                                       Buyout::BUYOUT_TYPE_BUYOUT,
                                       Currency::CURRENCY_EXALTED_ORB,
                                       QDateTime::fromSecsSinceEpoch(1700000000)));
-    buyoutFixture.manager->Set(*items[5],
+    buyoutFixture.manager->set(*items[5],
                                Buyout(9.0,
                                       Buyout::BUYOUT_TYPE_BUYOUT,
                                       Currency::CURRENCY_CHAOS_ORB,
                                       QDateTime::fromSecsSinceEpoch(1600000000)));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Keyed", catalog);
     const auto &columns = search.columns();
     QVERIFY(!columns.empty());
@@ -613,8 +613,8 @@ void SearchTest::sortAgreesWithComparingTwoItems()
         const Column &column = *columns[column_index];
         for (const Qt::SortOrder order : {Qt::AscendingOrder, Qt::DescendingOrder}) {
             Bucket bucket(tab);
-            bucket.AddItems(items);
-            bucket.Sort(column, order);
+            bucket.addItems(items);
+            bucket.sort(column, order);
 
             Items expected = items;
             std::stable_sort(expected.begin(),
@@ -661,7 +661,7 @@ void SearchTest::aColumnOrdersNumbersRangesStacksAndTexts()
     }
     items.push_back(makeKeyedItem("empty", "Mirror", "Card", tab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Cells", catalog);
     const auto armour = std::ranges::find(search.columns(), QString("armour"), &Column::rowKey);
     QVERIFY(armour != search.columns().end());
@@ -692,7 +692,7 @@ void SearchTest::aReplacedSourceMergesIntoTheOrder()
 {
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation tab = makeTestStashLocation("stash-merge", "Merge", 0);
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Merge", catalog);
     const Column &name = *search.columns().front();
 
@@ -720,9 +720,9 @@ void SearchTest::aReplacedSourceMergesIntoTheOrder()
         }
         const Qt::SortOrder order = (round % 2) ? Qt::DescendingOrder : Qt::AscendingOrder;
         Bucket bucket(tab);
-        bucket.AddItems(rows);
-        bucket.Sort(name, order);
-        bucket.ReplaceSourceRows([&leaving](const Item &item) { return leaving.contains(&item); },
+        bucket.addItems(rows);
+        bucket.sort(name, order);
+        bucket.replaceSourceRows([&leaving](const Item &item) { return leaving.contains(&item); },
                                  arrivals,
                                  &name,
                                  order,
@@ -739,7 +739,7 @@ void SearchTest::influenceColumnSortsByInfluence()
 {
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation tab = makeTestStashLocation("stash-inf", "Inf Tab", 0);
-    buyoutFixture.manager->SetStashTabLocations({tab});
+    buyoutFixture.manager->setStashTabLocations({tab});
 
     // Names in a different order from the influences, so a column that
     // falls back to the name cannot produce the expected order.
@@ -761,7 +761,7 @@ void SearchTest::influenceColumnSortsByInfluence()
                                   tab,
                                   R"json(, "influences": {"hunter": true, "warlord": true})json"));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Inf", catalog);
     const Column *inf = nullptr;
     for (const auto &column : search.columns()) {
@@ -777,8 +777,8 @@ void SearchTest::influenceColumnSortsByInfluence()
     const QStringList expected{"none", "elder", "hunter-warlord", "shaper"};
 
     Bucket bucket(tab);
-    bucket.AddItems(items);
-    bucket.Sort(*inf, Qt::AscendingOrder);
+    bucket.addItems(items);
+    bucket.sort(*inf, Qt::AscendingOrder);
     QStringList keyed;
     for (const auto &item : bucket.items()) {
         keyed.push_back(item->id());
@@ -800,7 +800,7 @@ void SearchTest::influenceColumnSortsByInfluence()
 // the local control's `items` names it (Column::rowKey, Column::rowKind;
 // #985). The headings are the window's and are not to change with the keys.
 // A column added to the list is a line here, and a key of a row at once
-// (ItemRow, src/control), so the tool's help has to name it. A key is words
+// (itemRow, src/control), so the tool's help has to name it. A key is words
 // in lower case joined by `_`, and none of the keys a row has from elsewhere,
 // but for the column of the influences: it draws symbols, a row in full says
 // them in words as `influences`, and the two are one thing under one key
@@ -808,7 +808,7 @@ void SearchTest::influenceColumnSortsByInfluence()
 void SearchTest::everyColumnHasAHeadingAndAKeyOfARow()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const Search search(*buyoutFixture.manager, "Columns", catalog);
 
     static const QRegularExpression words("^[a-z]+(_[a-z]+)*$");
@@ -823,7 +823,7 @@ void SearchTest::everyColumnHasAHeadingAndAKeyOfARow()
                                        "legacy",
                                        "influences",
                                        "mods"};
-    const ControlTool *items = FindControlTool("items");
+    const ControlTool *items = findControlTool("items");
     QVERIFY(items);
     QStringList said;
     for (const auto &column : search.columns()) {
@@ -843,7 +843,7 @@ void SearchTest::everyColumnHasAHeadingAndAKeyOfARow()
         said << QString("%1 | %2 | %3").arg(column->name(), key, kind);
         QVERIFY2(words.match(key).hasMatch(), qPrintable(key));
         QVERIFY2(!of_a_row_already.contains(key) || (column->name() == "Inf"), qPrintable(key));
-        // A column that is in no row is named in no help (ItemRow).
+        // A column that is in no row is named in no help (itemRow).
         if (!column->relativeToNow()) {
             QVERIFY2(items->description.contains(QString("`%1`").arg(key)),
                      qPrintable(QString("the help of `items` does not name `%1`").arg(key)));
@@ -893,7 +893,7 @@ void SearchTest::everyColumnHasAHeadingAndAKeyOfARow()
 void SearchTest::everyFilterHasAKeyInWords()
 {
     BuyoutManagerFixture buyoutFixture;
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const Search search(*buyoutFixture.manager, "Keys", catalog);
 
     struct KindName
@@ -1027,7 +1027,7 @@ void SearchTest::tieBreakOrdersByNameThenId()
 {
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation tab = makeTestStashLocation("stash-order", "Order Tab", 0);
-    buyoutFixture.manager->SetStashTabLocations({tab});
+    buyoutFixture.manager->setStashTabLocations({tab});
 
     Items items;
     items.push_back(makeKeyedItem("z-last", "Alpha Ward", "Belt", tab));
@@ -1052,13 +1052,13 @@ void SearchTest::tieBreakOrdersByNameThenId()
     });
     QCOMPARE(ids(compared), expected);
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Order", catalog);
     const Column &price_column = *search.columns()[1];
     QCOMPARE(price_column.name(), "Price");
     Bucket bucket(tab);
-    bucket.AddItems(items);
-    bucket.Sort(price_column, Qt::AscendingOrder);
+    bucket.addItems(items);
+    bucket.sort(price_column, Qt::AscendingOrder);
     QCOMPARE(ids(bucket.items()), expected);
 }
 
@@ -1070,9 +1070,9 @@ void SearchTest::tiesKeepTheirOrder()
 {
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation tab = makeTestStashLocation("stash-ties", "Tie Tab", 0);
-    buyoutFixture.manager->SetStashTabLocations({tab});
+    buyoutFixture.manager->setStashTabLocations({tab});
     LocationInventory inventory;
-    inventory.ResetTo({tab});
+    inventory.resetTo({tab});
 
     // Three names, interleaved, of twenty alike each. An unstable sort of a
     // few rows leaves ties alone by chance; this many it moves.
@@ -1094,40 +1094,40 @@ void SearchTest::tiesKeepTheirOrder()
     const Items descending = grouped({names[2], names[1], names[0]});
     QCOMPARE(ascending.size(), items.size());
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
 
     // A bucket, sorted again and in the other direction.
     Search by_tab(*buyoutFixture.manager, "By tab", catalog, &inventory);
     const Column &name_column = *by_tab.columns()[0];
     Bucket bucket(tab);
-    bucket.AddItems(items);
+    bucket.addItems(items);
     for (int round = 0; round < 3; ++round) {
-        bucket.Sort(name_column, Qt::AscendingOrder);
+        bucket.sort(name_column, Qt::AscendingOrder);
         QVERIFY(bucket.items() == ascending);
-        bucket.Sort(name_column, Qt::AscendingOrder);
+        bucket.sort(name_column, Qt::AscendingOrder);
         QVERIFY(bucket.items() == ascending);
-        bucket.Sort(name_column, Qt::DescendingOrder);
+        bucket.sort(name_column, Qt::DescendingOrder);
         QVERIFY(bucket.items() == descending);
     }
 
     // A delta into an expanded tab, and into the By-Item list. A search
     // starts sorted by name, descending.
-    by_tab.FilterItems({});
-    by_tab.model().OnBucketExpanded(0);
-    QVERIFY(by_tab.ApplyTabDelta(tab, items).processed);
+    by_tab.filterItems({});
+    by_tab.model().onBucketExpanded(0);
+    QVERIFY(by_tab.applyTabDelta(tab, items).processed);
     QVERIFY(by_tab.buckets().front().items() == descending);
 
     Search by_item(*buyoutFixture.manager, "By item", catalog, &inventory);
-    by_item.FilterItems({});
-    by_item.SetViewMode(Search::ViewMode::ByItem);
-    QVERIFY(by_item.ApplyTabDelta(tab, items).processed);
+    by_item.filterItems({});
+    by_item.setViewMode(Search::ViewMode::ByItem);
+    QVERIFY(by_item.applyTabDelta(tab, items).processed);
     QVERIFY(by_item.buckets().front().items() == descending);
 
     // The snapshot.
     SourceKeyedItems published;
-    published.ResetTo(items);
-    published.SortFlat([](const auto &a, const auto &b) { return *a < *b; });
-    QVERIFY(published.Flat() == ascending);
+    published.resetTo(items);
+    published.sortFlat([](const auto &a, const auto &b) { return *a < *b; });
+    QVERIFY(published.flat() == ascending);
 }
 
 void SearchTest::reconciliationDischargesFailSafeDirtiness()
@@ -1135,17 +1135,17 @@ void SearchTest::reconciliationDischargesFailSafeDirtiness()
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation tabA = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation tabB = makeTestStashLocation("stash-b", "Beta Tab", 1);
-    buyoutFixture.manager->SetStashTabLocations({tabA, tabB});
+    buyoutFixture.manager->setStashTabLocations({tabA, tabB});
     LocationInventory inventory;
-    inventory.ResetTo({tabA, tabB});
+    inventory.resetTo({tabA, tabB});
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Search", catalog, &inventory);
 
     Items initial;
     initial.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", tabA));
     initial.push_back(makeSearchItem("beta-item", "Beta Guard", "Copper Shield", tabB));
-    search.FilterItems(initial);
+    search.filterItems(initial);
     QVERIFY(!search.itemsDirty());
 
     // A skipped delta (the fail-safe direction): the flag goes dirty and the
@@ -1155,18 +1155,18 @@ void SearchTest::reconciliationDischargesFailSafeDirtiness()
     const ItemLocation tabC = makeTestStashLocation("stash-c", "Gamma Tab", 2);
     Items published;
     published.push_back(makeSearchItem("alpha-two", "Alpha Two", "Vaal Axe", tabA));
-    buyoutFixture.manager->SetStashTabLocations({tabA, tabC});
-    inventory.ResetTo({tabA, tabC});
+    buyoutFixture.manager->setStashTabLocations({tabA, tabC});
+    inventory.resetTo({tabA, tabC});
 
     QSignalSpy resets(&search.model(), &QAbstractItemModel::modelReset);
-    const auto result = search.ReconcileFinalSnapshot(published);
+    const auto result = search.reconcileFinalSnapshot(published);
 
     // Authoritative at the row grain, via row operations only: the model
     // equals a fresh refilter of the published state, so the flag clears.
     QCOMPARE(resets.count(), 0);
     QVERIFY(result.content_changed);
     QVERIFY(!search.itemsDirty());
-    QCOMPARE(search.GetCaption(), "Search [1]");
+    QCOMPARE(search.getCaption(), "Search [1]");
     const auto &buckets = search.buckets();
     QCOMPARE(buckets.size(), 2);
     QCOMPARE(buckets[0].location().id(), tabA.id());
@@ -1176,8 +1176,8 @@ void SearchTest::reconciliationDischargesFailSafeDirtiness()
     QCOMPARE(buckets[1].items().size(), 0);
 
     // Clean again: a tab change refilters nothing.
-    search.SetRefreshReason(Search::RefreshReason::TabChanged);
-    search.FilterItems(published);
+    search.setRefreshReason(Search::RefreshReason::TabChanged);
+    search.filterItems(published);
     QCOMPARE(resets.count(), 0);
 }
 
@@ -1186,11 +1186,11 @@ void SearchTest::reconciliationRehomesWrongBucketRow()
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation tabA = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation tabB = makeTestStashLocation("stash-b", "Beta Tab", 1);
-    buyoutFixture.manager->SetStashTabLocations({tabA, tabB});
+    buyoutFixture.manager->setStashTabLocations({tabA, tabB});
     LocationInventory inventory;
-    inventory.ResetTo({tabA, tabB});
+    inventory.resetTo({tabA, tabB});
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Search", catalog, &inventory);
 
     const auto alpha_item = makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", tabA);
@@ -1198,13 +1198,13 @@ void SearchTest::reconciliationRehomesWrongBucketRow()
     Items initial;
     initial.push_back(alpha_item);
     initial.push_back(beta_item);
-    search.FilterItems(initial);
+    search.filterItems(initial);
 
     // Fabricate the wrong-bucket state through the public delta API: the
-    // arrival's own location keys to tab B, but ApplyTabDelta inserts
+    // arrival's own location keys to tab B, but applyTabDelta inserts
     // into the delta anchor's bucket — tab A.
     const auto wanderer = makeSearchItem("wanderer", "Wanderer", "Vaal Axe", tabB);
-    const auto delta = search.ApplyTabDelta(tabA, {wanderer});
+    const auto delta = search.applyTabDelta(tabA, {wanderer});
     QVERIFY(delta.processed);
     QCOMPARE(search.buckets()[0].location().id(), tabA.id());
     QCOMPARE(search.buckets()[0].items().size(), 1);
@@ -1217,7 +1217,7 @@ void SearchTest::reconciliationRehomesWrongBucketRow()
     published.push_back(wanderer);
     published.push_back(beta_item);
     QSignalSpy resets(&search.model(), &QAbstractItemModel::modelReset);
-    const auto result = search.ReconcileFinalSnapshot(published);
+    const auto result = search.reconcileFinalSnapshot(published);
     QCOMPARE(resets.count(), 0);
     QVERIFY(result.content_changed);
 
@@ -1234,7 +1234,7 @@ void SearchTest::reconciliationRehomesWrongBucketRow()
         }
     }
     QCOMPARE(occurrences, 1);
-    QCOMPARE(search.GetCaption(), "Search [2]");
+    QCOMPARE(search.getCaption(), "Search [2]");
 }
 
 void SearchTest::blankModsRowLeavesSearchUnfiltered()
@@ -1242,17 +1242,17 @@ void SearchTest::blankModsRowLeavesSearchUnfiltered()
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation emptyTab = makeTestStashLocation("stash-empty", "Empty Tab", 1);
-    buyoutFixture.manager->SetStashTabLocations({firstTab, emptyTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab, emptyTab});
 
     Items items;
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype modsIndex = findFilterIndex<ModsPayload>(catalog, "Mods");
     QVERIFY(modsIndex >= 0);
     Search search(*buyoutFixture.manager, "Blank", catalog);
     search.setFilterState(modsIndex, ModsState{{StatGroup{StatGroupType::And, {ModRow{}}}}});
-    search.FilterItems(items);
+    search.filterItems(items);
 
     // Unfiltered: the empty tab is still shown and buckets start collapsed.
     QCOMPARE(search.buckets().size(), 2);
@@ -1337,7 +1337,7 @@ void SearchTest::aModIsSummedFromTheLinesOfAnItem()
     QFETCH(bool, gem);
     QFETCH(QString, name);
     QFETCH(QString, sum);
-    const auto data = GameData::Build({});
+    const auto data = GameData::build({});
     const QByteArray json = QString(R"json({"baseType": "Hat", "frameType": %1, "h": 1, "icon": "",
         "id": "hat", "identified": true, "ilvl": 1, "name": "", "typeLine": "Hat",
         "verified": false, "w": 1%2})json")
@@ -1359,8 +1359,8 @@ void SearchTest::aLineSeenFirstAfterTheSearchWasSetIsFound()
 {
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation tab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
-    buyoutFixture.manager->SetStashTabLocations({tab});
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    buyoutFixture.manager->setStashTabLocations({tab});
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype modsIndex = findFilterIndex<ModsPayload>(catalog, "Mods");
     const auto hat = [&tab](const QString &id, const QString &line) {
         return makeSearchItem(id,
@@ -1375,18 +1375,18 @@ void SearchTest::aLineSeenFirstAfterTheSearchWasSetIsFound()
     Search search(*buyoutFixture.manager, "Late", catalog);
     search.setFilterState(modsIndex,
                           ModsState{{StatGroup{StatGroupType::And, {ModRow{name, 5.0}}}}});
-    search.FilterItems({hat("early", "Grants a late Hat nothing")});
-    QCOMPARE(search.GetCaption(), "Late [0]");
+    search.filterItems({hat("early", "Grants a late Hat nothing")});
+    QCOMPARE(search.getCaption(), "Late [0]");
     const auto late = hat("late", "Grants 6 Feathers to a late Hat");
-    QVERIFY(search.ApplyTabDelta(tab, {late, hat("less", "Grants 4 Feathers to a late Hat")})
+    QVERIFY(search.applyTabDelta(tab, {late, hat("less", "Grants 4 Feathers to a late Hat")})
                 .content_changed);
-    QCOMPARE(search.GetCaption(), "Late [1]");
+    QCOMPARE(search.getCaption(), "Late [1]");
     QVERIFY(search.visibleItemById("late"));
 
     ModSum sum(name);
     QCOMPARE(sum.of(*late), std::optional(6.0));
     QCOMPARE(sum.of(*hat("later", "Grants 7 Feathers to a late Hat")), std::optional(7.0));
-    const auto other_data = GameData::Build({});
+    const auto other_data = GameData::build({});
     const Item other = makeTestItem(*other_data,
                                     R"json({"baseType": "Hat", "frameType": 2, "h": 1, "icon": "",
         "id": "other", "identified": true, "ilvl": 1, "name": "", "typeLine": "Hat",
@@ -1405,8 +1405,8 @@ void SearchTest::aDeltaReadsOnlyTheModLinesItBrought()
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation tab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation other = makeTestStashLocation("stash-b", "Beta Tab", 1);
-    buyoutFixture.manager->SetStashTabLocations({tab, other});
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    buyoutFixture.manager->setStashTabLocations({tab, other});
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype modsIndex = findFilterIndex<ModsPayload>(catalog, "Mods");
     const auto hat = [](const ItemLocation &place, const QString &id, int buttons, int bells) {
         QString lines = QString(R"json({"description": "%1 Buttons on this Hat"})json").arg(buttons);
@@ -1446,10 +1446,10 @@ void SearchTest::aDeltaReadsOnlyTheModLinesItBrought()
     probes.enabled = true;
 
     const Items first = {hat(tab, "four", 4, 0), hat(tab, "six", 6, 0)};
-    search.FilterItems(first);
+    search.filterItems(first);
     QCOMPARE(shown(search), QStringList{"six"});
     const auto line_count = [&first] {
-        return static_cast<std::int64_t>(first.front()->mod_line_table()->read().lineCount());
+        return static_cast<std::int64_t>(first.front()->modLineTable()->read().lineCount());
     };
     const std::int64_t before = line_count();
     QCOMPARE(probes.mod_lines_read, 2 * before);
@@ -1460,21 +1460,21 @@ void SearchTest::aDeltaReadsOnlyTheModLinesItBrought()
     const std::int64_t brought = line_count() - before;
     QCOMPARE(brought, std::int64_t(4));
     probes.reset();
-    QVERIFY(search.ApplyTabDelta(other, arrivals).processed);
+    QVERIFY(search.applyTabDelta(other, arrivals).processed);
     QCOMPARE(shown(search), QStringList({"bells", "seven", "six"}));
     QCOMPARE(probes.mod_lines_read, 2 * brought);
 
     // Lines it has read already: nothing to read, in either kind of scan.
     probes.reset();
-    QVERIFY(search.ApplyTabDelta(other, {arrivals.front()}).processed);
-    search.ReconcileFinalSnapshot({first[0], first[1], arrivals.front()});
-    search.FilterItems({first[0], first[1], arrivals.front()});
+    QVERIFY(search.applyTabDelta(other, {arrivals.front()}).processed);
+    search.reconcileFinalSnapshot({first[0], first[1], arrivals.front()});
+    search.filterItems({first[0], first[1], arrivals.front()});
     QCOMPARE(shown(search), QStringList({"bells", "six"}));
     QCOMPARE(probes.mod_lines_read, 0);
 
     // Another state asks anew.
     search.setFilterState(modsIndex, asking(7));
-    search.FilterItems({first[0], first[1], arrivals.front()});
+    search.filterItems({first[0], first[1], arrivals.front()});
     QCOMPARE(shown(search), QStringList{"bells"});
     QCOMPARE(probes.mod_lines_read, 2 * line_count());
 }
@@ -1487,44 +1487,44 @@ void SearchTest::groupThatIsOffTakesNoPart()
     BuyoutManagerFixture buyoutFixture;
     const ItemLocation firstTab = makeTestStashLocation("stash-a", "Alpha Tab", 0);
     const ItemLocation emptyTab = makeTestStashLocation("stash-empty", "Empty Tab", 1);
-    buyoutFixture.manager->SetStashTabLocations({firstTab, emptyTab});
+    buyoutFixture.manager->setStashTabLocations({firstTab, emptyTab});
     Items items;
     items.push_back(makeSearchItem("alpha-item", "Alpha Bite", "Vaal Axe", firstTab));
     items.push_back(makeSearchItem("beta-item", "Beta Bite", "Vaal Axe", firstTab));
 
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     const qsizetype pricedIndex = findFilterIndex<BoolPayload>(catalog, "Priced");
     const qsizetype nameIndex = findFilterIndex<TextPayload>(catalog, "Name");
     QVERIFY(pricedIndex >= 0);
     QVERIFY(nameIndex >= 0);
     Search search(*buyoutFixture.manager, "Off", catalog);
     search.setFilterState(pricedIndex, BoolState{true});
-    search.FilterItems(items);
-    QCOMPARE(search.GetCaption(), "Off [0]");
+    search.filterItems(items);
+    QCOMPARE(search.getCaption(), "Off [0]");
     QCOMPARE(search.buckets().size(), 0);
 
     // Off, by the refilter a tab change makes only when something changed.
-    search.SetRefreshReason(Search::RefreshReason::TabChanged);
+    search.setRefreshReason(Search::RefreshReason::TabChanged);
     search.setGroupsOff({FilterGroup::Misc});
-    search.FilterItems(items);
-    QCOMPARE(search.GetCaption(), "Off [2]");
+    search.filterItems(items);
+    QCOMPARE(search.getCaption(), "Off [2]");
     QCOMPARE(search.buckets().size(), 2);
     QVERIFY(!search.defaultExpanded());
-    QVERIFY(search.MatchesActiveFilters(*items.front()));
-    QVERIFY(!search.UsesBuyoutDependentFilter());
+    QVERIFY(search.matchesActiveFilters(*items.front()));
+    QVERIFY(!search.usesBuyoutDependentFilter());
     QCOMPARE(std::get<BoolState>(search.filterStateAt(pricedIndex)), BoolState{true});
 
     // A filter of another group is in force as ever.
     search.setFilterState(nameIndex, TextState{"alpha"});
-    search.FilterItems(items);
-    QCOMPARE(search.GetCaption(), "Off [1]");
+    search.filterItems(items);
+    QCOMPARE(search.getCaption(), "Off [1]");
     QVERIFY(search.defaultExpanded());
-    QVERIFY(!search.MatchesActiveFilters(*items.back()));
+    QVERIFY(!search.matchesActiveFilters(*items.back()));
 
     search.setGroupsOff({});
-    search.FilterItems(items);
-    QCOMPARE(search.GetCaption(), "Off [0]");
-    QVERIFY(search.UsesBuyoutDependentFilter());
+    search.filterItems(items);
+    QCOMPARE(search.getCaption(), "Off [0]");
+    QVERIFY(search.usesBuyoutDependentFilter());
 }
 
 void SearchTest::containerItemsShowUnderTheirCharacterThroughADelta_data()
@@ -1557,15 +1557,15 @@ void SearchTest::containerItemsShowUnderTheirCharacterThroughADelta()
     const ItemLocation location(*character);
 
     BuyoutManagerFixture buyoutFixture;
-    buyoutFixture.manager->SetStashTabLocations({location});
+    buyoutFixture.manager->setStashTabLocations({location});
     LocationInventory inventory;
-    inventory.ResetTo({location});
-    const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
+    inventory.resetTo({location});
+    const FilterCatalog catalog = buildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     Search search(*buyoutFixture.manager, "Search", catalog, &inventory);
 
     Items published;
-    AppendWireItems(emptyGameData(), *character, location, published);
-    search.FilterItems(published);
+    appendWireItems(emptyGameData(), *character, location, published);
+    search.filterItems(published);
     QTreeView view;
     view.setModel(&search.model());
     view.expandAll();
@@ -1582,8 +1582,8 @@ void SearchTest::containerItemsShowUnderTheirCharacterThroughADelta()
     QCOMPARE(marked, names);
 
     Items delta;
-    AppendWireItems(emptyGameData(), *character, location, delta);
-    QVERIFY(search.ApplyTabDelta(location, delta).processed);
+    appendWireItems(emptyGameData(), *character, location, delta);
+    QVERIFY(search.applyTabDelta(location, delta).processed);
     view.expandAll();
     const QStringList after = viewTranscript(view, 1);
     QVERIFY2(after == before, qPrintable(viewTranscriptChanges(before, after, {}).join('\n')));

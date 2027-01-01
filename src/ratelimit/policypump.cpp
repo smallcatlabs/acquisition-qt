@@ -35,7 +35,7 @@ constexpr int NORMAL_BUFFER_MSEC = 100;
 constexpr int MAX_ATTEMPTS = 3;
 
 // The retry deadline is max(now + Retry-After + pad + buffer,
-// GetNextSafeSend(history)) — D3. The pad is unconditional: 60 s is the
+// getNextSafeSend(history)) — D3. The pad is unconditional: 60 s is the
 // largest bucket tier GGG has named for any policy (N12), assumed to cover
 // the legacy policy too; no policy inspection, so the retry path is immune
 // to the initial-vs-sustained question (Q4). The buffer matches the one in
@@ -76,7 +76,7 @@ PolicyPump::PolicyPump(SendFcn sender,
 
 PolicyPump::~PolicyPump() = default;
 
-void PolicyPump::HoldUntil(std::chrono::milliseconds until)
+void PolicyPump::holdUntil(std::chrono::milliseconds until)
 {
     if (!m_earliest_send || *m_earliest_send < until) {
         m_earliest_send = until;
@@ -98,15 +98,15 @@ int PolicyPump::msecToNextSend() const
     if (!m_next_send_deadline) {
         return -1;
     }
-    const auto remaining = *m_next_send_deadline - m_scheduler.Now();
+    const auto remaining = *m_next_send_deadline - m_scheduler.now();
     return static_cast<int>(std::max<std::chrono::milliseconds::rep>(remaining.count(), 0));
 }
 
-PolicyPump::Observation PolicyPump::Update(QNetworkReply *reply)
+PolicyPump::Observation PolicyPump::update(QNetworkReply *reply)
 {
     // Get the rate limit policy from this reply. The parse is total (D8): a
     // reply whose rate-limit headers fail the grammar updates nothing.
-    auto parsed = RateLimitPolicy::Parse(reply);
+    auto parsed = RateLimitPolicy::parse(reply);
     if (!parsed) {
         // A reply that already failed at the transport, or carries no
         // rate-limit headers at all, is expected to fail this parse: GGG
@@ -140,22 +140,22 @@ PolicyPump::Observation PolicyPump::Update(QNetworkReply *reply)
         // A changed shape under the same name can occur when authentication
         // changes which counters the server applies. Adopt it, but discard
         // history recorded against the old counter set.
-        if (!m_policy->HasSameShape(*parsed)) {
+        if (!m_policy->hasSameShape(*parsed)) {
             spdlog::info("Rate limit policy '{}' changed shape; request history was cleared",
                          m_policy->name());
             spdlog::debug("Rate limit policy '{}' shape transition:\nOld Policy:\n{}\nNew "
                           "Policy:\n{}",
                           m_policy->name(),
-                          m_policy->GetPolicyReport(),
-                          parsed->GetPolicyReport());
+                          m_policy->getPolicyReport(),
+                          parsed->getPolicyReport());
             m_history.clear();
-        } else if (!m_policy->Check(*parsed)) {
+        } else if (!m_policy->check(*parsed)) {
             // A changed definition with the same shape is adopted: dynamic
             // limit changes must update pacing state. Check() logs the diff.
             spdlog::error("Rate Limit Policy: the updated policy is mismatched:\nCurrent "
                           "Policy:\n{}\nNew Policy:\n{}",
-                          m_policy->GetPolicyReport(),
-                          parsed->GetPolicyReport());
+                          m_policy->getPolicyReport(),
+                          parsed->getPolicyReport());
         }
     }
 
@@ -163,11 +163,11 @@ PolicyPump::Observation PolicyPump::Update(QNetworkReply *reply)
     m_policy = std::make_unique<RateLimitPolicy>(std::move(*parsed));
     // The later of the two clocks allows for clock differences. A reply
     // without a Date header gives an invalid time, which is never the later.
-    m_reported_at = std::max(QDateTime::currentDateTime(), RateLimit::ParseDate(reply));
+    m_reported_at = std::max(QDateTime::currentDateTime(), RateLimit::parseDate(reply));
     m_unreported = 0;
 
     // Grow the history capacity if needed.
-    const size_t max_hits = m_policy->maximum_hits();
+    const size_t max_hits = m_policy->maximumHits();
     const size_t history_size = max_hits + HISTORY_BUFFER;
     if (history_size > m_history_size) {
         spdlog::debug("{}: increasing history size from {} events to {} events.",
@@ -177,27 +177,27 @@ PolicyPump::Observation PolicyPump::Update(QNetworkReply *reply)
         m_history_size = history_size;
     }
 
-    emit PolicyUpdated(*m_policy);
+    emit policyUpdated(*m_policy);
 
     // Entries queued before the policy arrived can drain now.
     if (!m_draining && !m_failed && !m_queue.empty()) {
         m_draining = true;
-        m_drain_task = Drain();
+        m_drain_task = drain();
     }
     return Observation::Updated;
 }
 
-QFuture<RateLimit::FetchOutcome> PolicyPump::QueueRequest(const QString &endpoint,
+QFuture<RateLimit::FetchOutcome> PolicyPump::queueRequest(const QString &endpoint,
                                                           const QNetworkRequest &request,
                                                           std::stop_token token)
 {
     auto entry = std::make_unique<RateLimitedRequest>(endpoint, request, std::move(token));
     QFuture<RateLimit::FetchOutcome> future = entry->promise.future();
-    Enqueue(std::move(entry));
+    enqueue(std::move(entry));
     return future;
 }
 
-void PolicyPump::Enqueue(std::unique_ptr<RateLimitedRequest> entry)
+void PolicyPump::enqueue(std::unique_ptr<RateLimitedRequest> entry)
 {
     if (m_failed) {
         // The terminal state refuses new work, but it refuses it cleanly:
@@ -206,26 +206,26 @@ void PolicyPump::Enqueue(std::unique_ptr<RateLimitedRequest> entry)
                       "the request for {}",
                       policyName(),
                       entry->endpoint);
-        CompleteRequest(*entry,
+        completeRequest(*entry,
                         RateLimit::FetchError::Kind::Internal,
                         "the rate limit pump is in a terminal failed state");
         return;
     }
     m_queue.push_back(std::move(entry));
     if (m_draining) {
-        emit QueueUpdated(m_policy->name(), static_cast<int>(m_queue.size()));
+        emit queueUpdated(m_policy->name(), static_cast<int>(m_queue.size()));
         return;
     }
     if (!m_policy) {
-        // Held until Update() installs a policy: the drain needs pacing
+        // Held until update() installs a policy: the drain needs pacing
         // state to run (the hub's Update-before-Queue contract).
         return;
     }
     m_draining = true;
-    m_drain_task = Drain();
+    m_drain_task = drain();
 }
 
-QCoro::Task<> PolicyPump::Drain()
+QCoro::Task<> PolicyPump::drain()
 {
     // No exception ever escapes a root coroutine: the catch-all
     // is what implements the terminal failed state.
@@ -234,10 +234,10 @@ QCoro::Task<> PolicyPump::Drain()
         while (!m_queue.empty()) {
             auto entry = std::move(m_queue.front());
             m_queue.pop_front();
-            emit QueueUpdated(m_policy->name(), static_cast<int>(m_queue.size()));
-            // The scoped completion guard (D2): however ProcessEntry leaves
+            emit queueUpdated(m_policy->name(), static_cast<int>(m_queue.size()));
+            // The scoped completion guard (D2): however processEntry leaves
             // — normally, or by an exception unwinding through here — this
-            // entry's promise is settled before it dies. CompleteRequest is
+            // entry's promise is settled before it dies. completeRequest is
             // a no-op once the entry completed itself, so the guard costs
             // nothing on the normal path and closes the abandoned one.
             struct CompletionGuard
@@ -245,13 +245,13 @@ QCoro::Task<> PolicyPump::Drain()
                 RateLimitedRequest &entry;
                 ~CompletionGuard()
                 {
-                    CompleteRequest(entry,
+                    completeRequest(entry,
                                     RateLimit::FetchError::Kind::Internal,
                                     "the rate limit pump abandoned the request without "
                                     "completing it");
                 }
             } guard{*entry};
-            co_await ProcessEntry(*entry);
+            co_await processEntry(*entry);
         }
     } catch (const std::exception &e) {
         m_failed = true;
@@ -273,14 +273,14 @@ QCoro::Task<> PolicyPump::Drain()
         // Captured as well as logged (the exception policy): the first real
         // occurrence of an unexpected event is what the capture is for.
         if (m_capture) {
-            m_capture->RecordPumpFailure(policyName(),
+            m_capture->recordPumpFailure(policyName(),
                                          failure,
                                          static_cast<qsizetype>(m_queue.size()));
         }
         // Fail the remaining entries fast — each with a real completion, so
         // no caller is left awaiting a promise that never settles.
         for (auto &entry : m_queue) {
-            CompleteRequest(*entry,
+            completeRequest(*entry,
                             RateLimit::FetchError::Kind::Internal,
                             "the rate limit pump failed terminally before this request was sent");
         }
@@ -290,33 +290,33 @@ QCoro::Task<> PolicyPump::Drain()
     m_draining = false;
 }
 
-QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
+QCoro::Task<> PolicyPump::processEntry(RateLimitedRequest &entry)
 {
     // Stop checkpoint (D2): dequeue. Every checkpoint completes Canceled
     // and returns — Canceled is an outcome, not a failure.
     if (entry.token.stop_requested()) {
-        CompleteRequest(entry,
+        completeRequest(entry,
                         RateLimit::FetchError::Kind::Canceled,
                         "canceled before the request was sent");
         co_return;
     }
 
     for (int attempt = 1; attempt <= MAX_ATTEMPTS; ++attempt) {
-        // Pacing sleep, for a retry as for the first send: GetNextSafeSend's
+        // Pacing sleep, for a retry as for the first send: getNextSafeSend's
         // arithmetic (N25, N59), plus the normal buffer while the policy is
         // below borderline.
         // The time of day is read once, for the rule and for the wait taken
         // from its answer: an unpaced send waits the whole buffer, and of two
         // pumps asked in one turn the one asked first sends first (#979).
         const QDateTime wall_now = QDateTime::currentDateTime();
-        QDateTime next_send = m_policy->GetNextSafeSend(m_reported_at,
+        QDateTime next_send = m_policy->getNextSafeSend(m_reported_at,
                                                         m_history,
                                                         m_unreported,
                                                         wall_now);
         if (m_policy->status() < RateLimit::Status::BORDERLINE) {
             next_send = next_send.addMSecs(NORMAL_BUFFER_MSEC);
         }
-        std::chrono::milliseconds deadline = m_scheduler.Now()
+        std::chrono::milliseconds deadline = m_scheduler.now()
                                              + std::chrono::milliseconds(
                                                  std::max<qint64>(wall_now.msecsTo(next_send), 0));
         // The hold a 429 left (D3, D4) is a deadline on the scheduler's clock;
@@ -325,20 +325,20 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
         if (m_earliest_send && *m_earliest_send > deadline) {
             deadline = *m_earliest_send;
             next_send = QDateTime::currentDateTime().addMSecs(
-                (deadline - m_scheduler.Now()).count());
+                (deadline - m_scheduler.now()).count());
         }
         entry.scheduled_time = next_send;
-        if (deadline > m_scheduler.Now()) {
+        if (deadline > m_scheduler.now()) {
             spdlog::trace("{} waiting {} msecs to send request {}",
                           m_policy->name(),
-                          (deadline - m_scheduler.Now()).count(),
+                          (deadline - m_scheduler.now()).count(),
                           entry.id);
-            AnnouncePause(next_send, deadline);
-            co_await RateLimit::SleepUntil(m_scheduler, deadline, entry.token);
+            announcePause(next_send, deadline);
+            co_await RateLimit::sleepUntil(m_scheduler, deadline, entry.token);
             m_next_send_deadline.reset();
             // Stop checkpoint: after the pacing sleep.
             if (entry.token.stop_requested()) {
-                CompleteRequest(entry,
+                completeRequest(entry,
                                 RateLimit::FetchError::Kind::Canceled,
                                 "canceled while waiting to be paced");
                 co_return;
@@ -348,18 +348,18 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
         // Every send acquires the gate (D5). A stopped wait yields an
         // invalid permit without ever holding a slot — that is the stop
         // checkpoint for gate acquisition.
-        auto permit = co_await m_gate.Acquire(entry.token);
+        auto permit = co_await m_gate.acquire(entry.token);
         // An invalid permit means the wait lost to the token. A VALID permit
         // does not mean the token is still live: the gate settles a grant
         // and the waiter resumes through the event loop, so a stop landing
         // in that window still yields a granted permit (gate.cpp's
-        // GrantPass says so explicitly — a granted waiter always resumes).
+        // grantPass says so explicitly — a granted waiter always resumes).
         // Checking only validity would dispatch an already-stopped request,
         // which is the one thing this checkpoint exists to prevent.
         // Releasing without dispatching charges no spacing interval.
         if (!permit.valid() || entry.token.stop_requested()) {
-            permit.Release();
-            CompleteRequest(entry,
+            permit.release();
+            completeRequest(entry,
                             RateLimit::FetchError::Kind::Canceled,
                             "canceled while waiting at the gate");
             co_return;
@@ -373,30 +373,30 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
         // interval, so other lanes proceed while we wait), sleep out the
         // hold, and reacquire — re-checking, in case it was extended
         // meanwhile. A hold-wait consumes no attempt: nothing was sent.
-        while (m_earliest_send && *m_earliest_send > m_scheduler.Now()) {
+        while (m_earliest_send && *m_earliest_send > m_scheduler.now()) {
             const std::chrono::milliseconds hold = *m_earliest_send;
             const QDateTime hold_until = QDateTime::currentDateTime().addMSecs(
-                (hold - m_scheduler.Now()).count());
+                (hold - m_scheduler.now()).count());
             // The hold is now this entry's scheduling decision: keep the
             // capture's expected-send timestamp honest (the same rule as
             // the pacing sleep), or the record would portray the deliberate
             // hold as unexplained lateness.
             entry.scheduled_time = hold_until;
-            permit.Release();
-            AnnouncePause(hold_until, hold);
-            co_await RateLimit::SleepUntil(m_scheduler, hold, entry.token);
+            permit.release();
+            announcePause(hold_until, hold);
+            co_await RateLimit::sleepUntil(m_scheduler, hold, entry.token);
             m_next_send_deadline.reset();
             if (entry.token.stop_requested()) {
-                CompleteRequest(entry,
+                completeRequest(entry,
                                 RateLimit::FetchError::Kind::Canceled,
                                 "canceled while waiting out a rate limit hold");
                 co_return;
             }
-            permit = co_await m_gate.Acquire(entry.token);
+            permit = co_await m_gate.acquire(entry.token);
             // Same grant-then-stop window as the acquisition above.
             if (!permit.valid() || entry.token.stop_requested()) {
-                permit.Release();
-                CompleteRequest(entry,
+                permit.release();
+                completeRequest(entry,
                                 RateLimit::FetchError::Kind::Canceled,
                                 "canceled while waiting at the gate");
                 co_return;
@@ -404,7 +404,7 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
         }
 
         entry.send_time = QDateTime::currentDateTime();
-        permit.MarkDispatched();
+        permit.markDispatched();
         ReplyGuard reply(m_sender(entry.network_request));
         if (!reply) {
             // A sender that cannot send is a wiring bug; contained as a
@@ -416,13 +416,13 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
 
         // The permit span ends at reply-finish (D5): a permit is never held
         // across a retry sleep.
-        permit.Release();
+        permit.release();
 
         // Bookkeeping first, then observation, then classification (D3).
-        const Observation observation = RecordLandedReply(entry, reply.get());
+        const Observation observation = recordLandedReply(entry, reply.get());
 
-        const int status = RateLimit::ParseStatus(reply.get());
-        const auto retry_after = RateLimit::ParseRetryAfter(reply.get());
+        const int status = RateLimit::parseStatus(reply.get());
+        const auto retry_after = RateLimit::parseRetryAfter(reply.get());
 
         // Violation accounting runs before any stop or retry decision: the
         // server counted the exchange whatever the client does next (N25).
@@ -430,15 +430,15 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
             // The server's deadline binds the policy, so it is kept by the
             // pump and outlives this entry, however the entry ends (#745).
             if (retry_after) {
-                HoldUntil(m_scheduler.Now()
+                holdUntil(m_scheduler.now()
                           + std::chrono::seconds(*retry_after + RETRY_BUCKET_PAD_SECS
                                                  + RETRY_BUFFER_SECS));
             }
             spdlog::error("Rate limit violation detected for policy '{}':\n{}",
                           m_policy->name(),
-                          m_policy->GetBorderlineReport());
-            LogPolicyHistory();
-            emit Violation(m_policy->name());
+                          m_policy->getBorderlineReport());
+            logPolicyHistory();
+            emit violation(m_policy->name());
         } else if (reply->error() == QNetworkReply::NoError
                    && m_policy->status() >= RateLimit::Status::VIOLATION) {
             // The reply looked fine but the headers report a violation.
@@ -446,9 +446,9 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
                           "violation occurred.");
             spdlog::error("Rate limit violation detected for policy '{}':\n{}",
                           m_policy->name(),
-                          m_policy->GetBorderlineReport());
-            LogPolicyHistory();
-            emit Violation(m_policy->name());
+                          m_policy->getBorderlineReport());
+            logPolicyHistory();
+            emit violation(m_policy->name());
         }
 
         // Stop checkpoint: post-land, AFTER bookkeeping and violation
@@ -456,7 +456,7 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
         // canceled entry has still taught the pump everything its reply had
         // to teach; only the caller's interest in the result is gone.
         if (entry.token.stop_requested()) {
-            CompleteRequest(entry,
+            completeRequest(entry,
                             RateLimit::FetchError::Kind::Canceled,
                             "canceled after the reply landed");
             co_return;
@@ -492,7 +492,7 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
                               m_policy->name(),
                               attempt);
             }
-            RateLimit::FetchError error = MakeError(entry, reply.get(), status);
+            RateLimit::FetchError error = makeError(entry, reply.get(), status);
             error.kind = RateLimit::FetchError::Kind::RateLimited;
             error.attempts = attempt;
             error.retry_after_acceptable = retry_after.has_value();
@@ -503,7 +503,7 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
                                 : QString("rate limited by policy '%1' with no acceptable "
                                           "Retry-After")
                                       .arg(m_policy->name());
-            CompleteRequest(entry, RateLimit::FetchOutcome(std::unexpected(std::move(error))));
+            completeRequest(entry, RateLimit::FetchOutcome(std::unexpected(std::move(error))));
             co_return;
         }
 
@@ -518,11 +518,11 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
                           reply->error());
             NetworkManager::logRequest(entry.network_request);
             NetworkManager::logReply(reply.get());
-            RateLimit::FetchError error = MakeError(entry, reply.get(), status);
+            RateLimit::FetchError error = makeError(entry, reply.get(), status);
             error.kind = RateLimit::FetchError::Kind::Http;
             error.attempts = attempt;
             error.message = QString("HTTP status %1").arg(QString::number(status));
-            CompleteRequest(entry, RateLimit::FetchOutcome(std::unexpected(std::move(error))));
+            completeRequest(entry, RateLimit::FetchOutcome(std::unexpected(std::move(error))));
             co_return;
         }
 
@@ -537,11 +537,11 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
                           reply->error());
             NetworkManager::logRequest(entry.network_request);
             NetworkManager::logReply(reply.get());
-            RateLimit::FetchError error = MakeError(entry, reply.get(), status);
+            RateLimit::FetchError error = makeError(entry, reply.get(), status);
             error.kind = RateLimit::FetchError::Kind::Network;
             error.attempts = attempt;
             error.message = QString("network error: %1").arg(reply->errorString());
-            CompleteRequest(entry, RateLimit::FetchOutcome(std::unexpected(std::move(error))));
+            completeRequest(entry, RateLimit::FetchOutcome(std::unexpected(std::move(error))));
             co_return;
         }
 
@@ -557,7 +557,7 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
                           observation == Observation::NameMismatch ? "mismatched" : "unusable");
             NetworkManager::logRequest(entry.network_request);
             NetworkManager::logReply(reply.get());
-            RateLimit::FetchError error = MakeError(entry, reply.get(), status);
+            RateLimit::FetchError error = makeError(entry, reply.get(), status);
             error.kind = RateLimit::FetchError::Kind::Protocol;
             error.attempts = attempt;
             error.message = observation == Observation::NameMismatch
@@ -566,18 +566,18 @@ QCoro::Task<> PolicyPump::ProcessEntry(RateLimitedRequest &entry)
                                 : QString("a 2xx reply for policy '%1' carried unusable "
                                           "rate-limit headers")
                                       .arg(m_policy->name());
-            CompleteRequest(entry, RateLimit::FetchOutcome(std::unexpected(std::move(error))));
+            completeRequest(entry, RateLimit::FetchOutcome(std::unexpected(std::move(error))));
             co_return;
         }
 
         // Success: the body bytes are the outcome. Read before completing —
         // the reply guard releases it as this frame unwinds.
-        CompleteRequest(entry, RateLimit::FetchOutcome(reply->readAll()));
+        completeRequest(entry, RateLimit::FetchOutcome(reply->readAll()));
         co_return;
     }
 }
 
-RateLimit::FetchError PolicyPump::MakeError(const RateLimitedRequest &entry,
+RateLimit::FetchError PolicyPump::makeError(const RateLimitedRequest &entry,
                                             QNetworkReply *reply,
                                             int status) const
 {
@@ -592,14 +592,14 @@ RateLimit::FetchError PolicyPump::MakeError(const RateLimitedRequest &entry,
     return error;
 }
 
-PolicyPump::Observation PolicyPump::RecordLandedReply(RateLimitedRequest &entry,
+PolicyPump::Observation PolicyPump::recordLandedReply(RateLimitedRequest &entry,
                                                       QNetworkReply *reply)
 {
     const QDateTime now = QDateTime::currentDateTime();
 
     // Capture before any validation, so degraded replies are recorded too.
     if (m_capture) {
-        m_capture->RecordReply(m_policy->name(), entry, reply, now);
+        m_capture->recordReply(m_policy->name(), entry, reply, now);
     }
 
     // Every landed reply records its history event (D3) — the server
@@ -609,8 +609,8 @@ PolicyPump::Observation PolicyPump::RecordLandedReply(RateLimitedRequest &entry,
     event.request_url = entry.network_request.url().toString();
     event.request_time = entry.send_time;
     event.received_time = now;
-    event.reply_time = RateLimit::ParseDate(reply);
-    event.reply_status = RateLimit::ParseStatus(reply);
+    event.reply_time = RateLimit::parseDate(reply);
+    event.reply_status = RateLimit::parseStatus(reply);
     m_history.push_front(event);
     if (m_history.size() > m_history_size) {
         m_history.pop_back();
@@ -639,9 +639,9 @@ PolicyPump::Observation PolicyPump::RecordLandedReply(RateLimitedRequest &entry,
     // Observation follows bookkeeping and precedes classification
     // (D8): the headers are parse-attempted on every landed reply,
     // whatever its status — a 429, a 500, and a 2xx-plus-transport-error
-    // all keep the policy current. Update() applies the Full-and-matching
+    // all keep the policy current. update() applies the Full-and-matching
     // gate and logs failures loudly.
-    const Observation observation = Update(reply);
+    const Observation observation = update(reply);
     if (observation != Observation::Updated) {
         ++m_unreported;
     }
@@ -649,20 +649,20 @@ PolicyPump::Observation PolicyPump::RecordLandedReply(RateLimitedRequest &entry,
     if (m_policy->status() == RateLimit::Status::BORDERLINE) {
         spdlog::info("Rate limit policy '{}' is BORDERLINE and the next safe send is at {}",
                      m_policy->name(),
-                     m_policy->GetNextSafeSend(m_reported_at, m_history, m_unreported).toString());
+                     m_policy->getNextSafeSend(m_reported_at, m_history, m_unreported).toString());
     }
     return observation;
 }
 
-void PolicyPump::AnnouncePause(const QDateTime &until, std::chrono::milliseconds deadline)
+void PolicyPump::announcePause(const QDateTime &until, std::chrono::milliseconds deadline)
 {
     m_next_send_deadline = deadline;
-    emit Paused(m_policy->name(), until);
+    emit paused(m_policy->name(), until);
 }
 
-void PolicyPump::LogPolicyHistory()
+void PolicyPump::logPolicyHistory()
 {
-    const QString status = RateLimit::StatusName(m_policy->status());
+    const QString status = RateLimit::statusName(m_policy->status());
     QStringList lines;
     lines.append("Rate Limit Policy details:");
     lines.append(

@@ -260,7 +260,7 @@ KEY_NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?")
 
 
 def key_of(line):
-    """A line with its numbers taken out, as AffixTable::KeyOf writes it:
+    """A line with its numbers taken out, as AffixTable::keyOf writes it:
     what a retired modifier's line is written as."""
     return " ".join(KEY_NUMBER.sub("#", KEY_RANGE.sub("#", line)).split())
 

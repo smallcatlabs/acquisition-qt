@@ -86,12 +86,12 @@ namespace {
         R"regex(<h1\b[^>]*\blayoutBoxTitle\b[^>]*>(.*?)</h1>(.*))regex", kHtmlOptions);
     const QRegularExpression kSentenceRegex(R"regex(<(h3|p)\b[^>]*>(.*?)</\1>)regex", kHtmlOptions);
 
-    QString PlainText(const QString &html)
+    QString plainText(const QString &html)
     {
         return QTextDocumentFragment::fromHtml(html).toPlainText().simplified();
     }
 
-    ForumPage ReadPage(const QByteArray &body)
+    ForumPage readPage(const QByteArray &body)
     {
         const QString page = QString::fromUtf8(body);
         ForumPage result;
@@ -107,7 +107,7 @@ namespace {
                 QRegularExpressionMatchIterator items = kListItemRegex.globalMatch(
                     lists.next().captured(1));
                 while (items.hasNext()) {
-                    const QString message = PlainText(items.next().captured(1));
+                    const QString message = plainText(items.next().captured(1));
                     if (!message.isEmpty()) {
                         result.messages.append(message);
                     }
@@ -117,8 +117,8 @@ namespace {
         }
         const QRegularExpressionMatch heading = kHeadingRegex.match(page);
         if (heading.hasMatch()) {
-            result.heading = PlainText(heading.captured(1));
-            result.sentence = PlainText(kSentenceRegex.match(heading.captured(2)).captured(2));
+            result.heading = plainText(heading.captured(1));
+            result.sentence = plainText(kSentenceRegex.match(heading.captured(2)).captured(2));
         }
         return result;
     }
@@ -137,7 +137,7 @@ namespace {
         QByteArray body;
     };
 
-    ForumReply ReadReply(QNetworkReply &reply)
+    ForumReply readReply(QNetworkReply &reply)
     {
         return {reply.attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt(),
                 reply.error(),
@@ -149,14 +149,14 @@ namespace {
     // "Login Required" (captured, #362). No other notice says anything
     // about the session: "Permission Denied" is what a logged-in account
     // gets for a thread it did not start.
-    bool IsLoginRequired(const ForumPage &page)
+    bool isLoginRequired(const ForumPage &page)
     {
         return !page.has_edit_form
                && page.heading.compare("Login Required", Qt::CaseInsensitive) == 0;
     }
 
     // A notice in the forum's own words, for the user.
-    QString Quote(const ForumPage &page)
+    QString quote(const ForumPage &page)
     {
         return page.sentence.isEmpty() ? QString("\"%1\"").arg(page.heading)
                                        : QString("\"%1: %2\"").arg(page.heading, page.sentence);
@@ -164,19 +164,19 @@ namespace {
 
     using Cause = Shop::Failure::Cause;
 
-    Shop::Failure Error(Cause cause, const QString &message)
+    Shop::Failure error(Cause cause, const QString &message)
     {
         return {Shop::Failure::Kind::Error, cause, message};
     }
 
-    Shop::Failure SessionRejected(const QString &reason)
+    Shop::Failure sessionRejected(const QString &reason)
     {
         return {Shop::Failure::Kind::SessionRejected, Cause::Session, reason};
     }
 
     // The legacy stash index from its reply: the first ten characters of a
     // tab's id to the tab's number (T24), or why it could not be read.
-    std::expected<std::map<QString, unsigned int>, Shop::Failure> ReadStashIndex(
+    std::expected<std::map<QString, unsigned int>, Shop::Failure> readStashIndex(
         const std::expected<poe::WebStashListWrapper, RateLimit::FetchError> &result)
     {
         // Every failure the network can produce arrives as one value, already
@@ -191,17 +191,17 @@ namespace {
             if (error.kind == RateLimit::FetchError::Kind::Http
                 && (error.http_status == 401 || error.http_status == 403)) {
                 return std::unexpected(
-                    SessionRejected("the legacy stash index returned HTTP 401/403"));
+                    sessionRejected("the legacy stash index returned HTTP 401/403"));
             }
             return std::unexpected(
-                Error(Cause::StashIndex,
-                      QString("Acquisition could not read your stash tab list from "
-                              "pathofexile.com (%1: %2).")
-                          .arg(RateLimit::ToString(error.kind), error.message)));
+                ::error(Cause::StashIndex,
+                        QString("Acquisition could not read your stash tab list from "
+                                "pathofexile.com (%1: %2).")
+                            .arg(RateLimit::toString(error.kind), error.message)));
         }
         if (!result->tabs) {
             return std::unexpected(
-                Error(Cause::StashIndex,
+                error(Cause::StashIndex,
                       "The stash tab list from pathofexile.com had no tabs in it."));
         }
         const auto &tabs = result->tabs.value();
@@ -225,7 +225,7 @@ namespace {
     };
 
     // The forum's CSRF token: the value of the form field named "hash".
-    QString GetCsrfToken(const QByteArray &page)
+    QString getCsrfToken(const QByteArray &page)
     {
         // As of October 2023, the CSRF token can appear in one of two ways:
         //  name="hash" value="..."
@@ -253,7 +253,7 @@ namespace {
 
     // The text between the first `left` and the next `right` after it; empty
     // when the page does not have both.
-    QString FindTextBetween(const QString &page, const QString &left, const QString &right)
+    QString findTextBetween(const QString &page, const QString &left, const QString &right)
     {
         const qsizetype before = page.indexOf(left);
         if (before < 0) {
@@ -264,47 +264,47 @@ namespace {
         return (last < 0) ? QString() : page.sliced(first, last - first);
     }
 
-    std::variant<EditForm, Shop::Failure> ParseEditPage(const ForumReply &reply,
+    std::variant<EditForm, Shop::Failure> parseEditPage(const ForumReply &reply,
                                                         const QString &thread)
     {
-        const ForumPage page = ReadPage(reply.body);
-        if (reply.status == 401 || reply.status == 403 || IsLoginRequired(page)) {
-            return SessionRejected("the forum edit page rejected the POESESSID");
+        const ForumPage page = readPage(reply.body);
+        if (reply.status == 401 || reply.status == 403 || isLoginRequired(page)) {
+            return sessionRejected("the forum edit page rejected the POESESSID");
         }
         if (reply.error != QNetworkReply::NoError) {
             if (reply.status == 0) {
                 // No HTTP response at all: nothing is known about the thread.
-                return Error(Cause::Unreachable,
+                return error(Cause::Unreachable,
                              QString("pathofexile.com did not answer (%1).").arg(reply.error_string));
             }
             if (reply.status >= 500) {
-                return Error(Cause::SiteError,
+                return error(Cause::SiteError,
                              QString("pathofexile.com answered with an error (HTTP %1). Try again "
                                      "later.")
                                  .arg(reply.status));
             }
-            return Error(Cause::ThreadNotEditable,
+            return error(Cause::ThreadNotEditable,
                          QString("The forum would not open thread %1 for editing (HTTP %2). "
                                  "Check the thread number.")
                              .arg(thread)
                              .arg(reply.status));
         }
         if (!page.has_edit_form && !page.heading.isEmpty()) {
-            return Error(Cause::ThreadNotEditable,
+            return error(Cause::ThreadNotEditable,
                          QString("The forum would not open thread %1 for editing. It said: %2\n\n"
                                  "Check the thread number, and that the thread was started by "
                                  "the account the POESESSID belongs to.")
-                             .arg(thread, Quote(page)));
+                             .arg(thread, quote(page)));
         }
         EditForm form;
-        form.hash = GetCsrfToken(reply.body);
-        form.title = FindTextBetween(QString::fromUtf8(reply.body),
+        form.hash = getCsrfToken(reply.body);
+        form.title = findTextBetween(QString::fromUtf8(reply.body),
                                      "<input type=\"text\" name=\"title\" id=\"title\" "
                                      "onkeypress=\"return&#x20;event.keyCode&#x21;&#x3D;13\" "
                                      "value=\"",
                                      "\">");
         if (form.hash.isEmpty() || form.title.isEmpty()) {
-            return Error(Cause::ThreadNotEditable,
+            return error(Cause::ThreadNotEditable,
                          QString("The forum's page for thread %1 had no edit form. Check the "
                                  "thread number, that the thread was started by the account the "
                                  "POESESSID belongs to, and that the POESESSID is still logged in.")
@@ -313,7 +313,7 @@ namespace {
         return form;
     }
 
-    QString DecodeHtml(const QString &entity)
+    QString decodeHtml(const QString &entity)
     {
         QTextDocument text;
         text.setHtml(entity);
@@ -322,7 +322,7 @@ namespace {
 
     // An application/x-www-form-urlencoded body: each key and value
     // percent-encoded as UTF-8, joined with '=' and '&'.
-    QByteArray EncodeForm(const std::vector<std::pair<QString, QString>> &fields)
+    QByteArray encodeForm(const std::vector<std::pair<QString, QString>> &fields)
     {
         // application/x-www-form-urlencoded: every byte of the UTF-8 text that
         // is not unreserved is percent-encoded, '+' and '%' included, so the
@@ -360,12 +360,12 @@ namespace {
 
     using PostOutcome = std::variant<Posted, RetryAfter, NotConfirmed, Shop::Failure>;
 
-    PostOutcome ClassifyPostReply(const ForumReply &reply, const QString &thread)
+    PostOutcome classifyPostReply(const ForumReply &reply, const QString &thread)
     {
         if (reply.status == 401 || reply.status == 403) {
-            return SessionRejected("the forum rejected the POST");
+            return sessionRejected("the forum rejected the POST");
         }
-        const ForumPage page = ReadPage(reply.body);
+        const ForumPage page = readPage(reply.body);
         if (reply.error != QNetworkReply::NoError) {
             // Only the forum's own answer says a post was not saved. No
             // answer, a server-side error without the forum's page (a
@@ -388,11 +388,11 @@ namespace {
                                     QString("The forum's answer to the post was cut off (%1).")
                                         .arg(reply.error_string)};
             }
-            return Error(Cause::PostRefused,
+            return error(Cause::PostRefused,
                          QString("The forum refused the post (HTTP %1).").arg(reply.status));
         }
-        if (IsLoginRequired(page)) {
-            return SessionRejected("the forum answered the POST with its login page");
+        if (isLoginRequired(page)) {
+            return sessionRejected("the forum answered the POST with its login page");
         }
 
         // The edit form again: the post was not saved. The forum's own
@@ -400,7 +400,7 @@ namespace {
         // a wait, which is honoured.
         if (page.has_edit_form) {
             if (page.messages.isEmpty()) {
-                return Error(Cause::ForumError,
+                return error(Cause::ForumError,
                              QString("The forum did not save the post for thread %1 and gave no "
                                      "reason.")
                                  .arg(thread));
@@ -410,7 +410,7 @@ namespace {
             if (seconds > 0) {
                 return RetryAfter{seconds, said};
             }
-            return Error(Cause::ForumError,
+            return error(Cause::ForumError,
                          QString("The forum did not save the post for thread %1. It said: \"%2\"")
                              .arg(thread, said));
         }
@@ -434,7 +434,7 @@ namespace {
             return NotConfirmed{Cause::UnexpectedPage,
                                 QString("The forum answered the post for thread %1 with a page "
                                         "Acquisition did not expect. It said: %2")
-                                    .arg(thread, Quote(page))};
+                                    .arg(thread, quote(page))};
         }
         return NotConfirmed{Cause::UnexpectedPage,
                             QString("The forum answered the post for thread %1 with a page "
@@ -446,7 +446,7 @@ namespace {
     // Each thread is given a page, so a thread listed twice would be posted
     // and then overwritten (#526). Ids are compared as written: the forum
     // treats a leading zero as part of the id, so 0123 is not 123.
-    QString RepeatedThread(const QStringList &threads)
+    QString repeatedThread(const QStringList &threads)
     {
         QSet<QString> seen;
         for (const QString &thread : threads) {
@@ -479,7 +479,7 @@ Shop::Shop(AppSettings &settings,
 {
     spdlog::debug("Shop: initializing");
     // SkipEmptyParts: an empty or missing "shop" key must load as no
-    // threads, or the no-threads warning in SubmitShopToForum is
+    // threads, or the no-threads warning in submitShopToForum is
     // unreachable (F45).
     m_threads = m_league_settings.shopThreads().split(";", Qt::SkipEmptyParts);
     m_auto_update = m_settings.shopAutoupdate.get();
@@ -488,25 +488,25 @@ Shop::Shop(AppSettings &settings,
         m_shop_template = kShopTemplateItems;
     }
     m_last_hash = m_league_settings.shopHash();
-    m_last_post = ReadShopPost(m_league_settings.shopLastPost());
-    m_earlier_session_post = DescribeEarlierPost(m_last_post);
+    m_last_post = readShopPost(m_league_settings.shopLastPost());
+    m_earlier_session_post = describeEarlierPost(m_last_post);
     if (std::holds_alternative<UnreadableShopPost>(m_last_post)) {
         spdlog::warn("Shop: the record of the last post could not be read, so the next update "
                      "is not compared with it");
     }
 }
 
-void Shop::SetThread(const QStringList &threads)
+void Shop::setThread(const QStringList &threads)
 {
     if (m_active_job) {
         spdlog::warn("Shop: cannot set shop threads: shop is still updating");
         return;
     }
     spdlog::debug("Shop: setting {} thread(s) to {}", threads.size(), threads.join(";"));
-    if (const QString repeated = RepeatedThread(threads); !repeated.isEmpty()) {
+    if (const QString repeated = repeatedThread(threads); !repeated.isEmpty()) {
         spdlog::warn("Shop: not setting the shop threads: thread {} is listed more than once",
                      repeated);
-        emit UserWarning(QString("Thread %1 is listed more than once, so your forum shop "
+        emit userWarning(QString("Thread %1 is listed more than once, so your forum shop "
                                  "threads have been left as they were."
                                  "\n\n"
                                  "List each thread once.")
@@ -517,16 +517,16 @@ void Shop::SetThread(const QStringList &threads)
     // write, so the next update posts to the new threads (#295).
     if (!m_league_settings.setShopThreads(threads.join(";"))) {
         spdlog::warn("Shop: the shop threads could not be saved; they stay {}", m_threads.join(";"));
-        emit UserWarning("Your forum shop threads could not be saved, so they are left as they "
+        emit userWarning("Your forum shop threads could not be saved, so they are left as they "
                          "were. Check the log file for details.");
         return;
     }
     m_threads = threads;
     m_last_hash.clear();
-    DropWaitingCapture();
+    dropWaitingCapture();
 }
 
-void Shop::SetAutoUpdate(bool update)
+void Shop::setAutoUpdate(bool update)
 {
     spdlog::debug("Shop: setting autoupdate to {}", update);
     const bool changed = (update != m_auto_update);
@@ -540,23 +540,23 @@ void Shop::SetAutoUpdate(bool update)
         m_waiting_capture.reset();
     }
     if (changed) {
-        emit AutoUpdateChanged(update);
+        emit autoUpdateChanged(update);
     }
 }
 
-void Shop::SetShopTemplate(const QString &shop_template)
+void Shop::setShopTemplate(const QString &shop_template)
 {
     spdlog::debug("Shop: setting template to {}", shop_template);
     if (!m_league_settings.setShopTemplate(shop_template)) {
         spdlog::warn("Shop: the shop template could not be saved; it stays as it was");
-        emit UserWarning("Your shop template could not be saved, so it is left as it was. "
+        emit userWarning("Your shop template could not be saved, so it is left as it was. "
                          "Check the log file for details.");
         return;
     }
     m_shop_template = shop_template;
-    DropWaitingCapture();
+    dropWaitingCapture();
     if (!shop_template.contains(kShopTemplateItems)) {
-        emit UserWarning("Your shop template does not contain [items], so no items will be "
+        emit userWarning("Your shop template does not contain [items], so no items will be "
                          "posted to your forum shop."
                          "\n\n"
                          "Add [items] where the list of items should go, using the "
@@ -564,14 +564,14 @@ void Shop::SetShopTemplate(const QString &shop_template)
     }
 }
 
-void Shop::OnRefreshFinished(const RefreshOutcome &outcome)
+void Shop::onRefreshFinished(const RefreshOutcome &outcome)
 {
     if (!m_auto_update) {
         return;
     }
     // Automatic updates are one setting for every session. This session may
     // have nothing to post: its realm serves no stashes (#643).
-    if (!poe::RealmServes(m_identity.realm(), poe::RealmService::Stashes)) {
+    if (!poe::realmServes(m_identity.realm(), poe::RealmService::Stashes)) {
         return;
     }
     // The gate (M2 D8): automatic submission requires a CLEAN completed
@@ -591,26 +591,26 @@ void Shop::OnRefreshFinished(const RefreshOutcome &outcome)
                      completed->skipped.size());
         return;
     }
-    spdlog::trace("Shop::OnRefreshFinished() submitting shops");
-    SubmitAutomaticShop();
+    spdlog::trace("Shop::onRefreshFinished() submitting shops");
+    submitAutomaticShop();
 }
 
-void Shop::Warn(Notice notice, bool automatic, const QString &message, int detail)
+void Shop::warn(Notice notice, bool automatic, const QString &message, int detail)
 {
     // A manual request is always told and never uses up an automatic
     // notice; an automatic one is told the first time only.
     if (!automatic || m_warned.insert({notice, detail}).second) {
-        emit UserWarning(message);
+        emit userWarning(message);
     }
 }
 
-void Shop::WarnIfTemplateHasNoItems(bool automatic)
+void Shop::warnIfTemplateHasNoItems(bool automatic)
 {
     if (m_shop_template.contains(kShopTemplateItems)) {
         return;
     }
     spdlog::warn("Shop: the template has no [items], so the post will list no items");
-    Warn(Notice::TemplateWithoutItems,
+    warn(Notice::TemplateWithoutItems,
          automatic,
          "Your shop template does not contain [items], so your forum shop is being "
          "updated without any items."
@@ -619,36 +619,36 @@ void Shop::WarnIfTemplateHasNoItems(bool automatic)
          "Shop --> 'Edit Shop Template' menu item, and update the shop again.");
 }
 
-void Shop::Record(ShopUpdate update, const ShopPost *posted)
+void Shop::record(ShopUpdate update, const ShopPost *posted)
 {
     update.time = QDateTime::currentDateTime();
-    spdlog::info("{}", ShopUpdateSummary(update));
+    spdlog::info("{}", shopUpdateSummary(update));
     if (spdlog::should_log(spdlog::level::debug)) {
-        for (const QString &line : ShopUpdateChangeLines(update)) {
+        for (const QString &line : shopUpdateChangeLines(update)) {
             spdlog::debug("Shop update: {}", line);
         }
     }
     if (posted && spdlog::should_log(spdlog::level::trace)) {
         for (const auto &item : posted->items) {
-            spdlog::trace("Shop update: {}", PostedItemLine(item));
+            spdlog::trace("Shop update: {}", postedItemLine(item));
         }
     }
     m_updates.push_back(std::move(update));
-    emit UpdateRecorded(m_updates.back());
+    emit updateRecorded(m_updates.back());
 }
 
-void Shop::RecordRefusal(bool automatic, const QString &reason)
+void Shop::recordRefusal(bool automatic, const QString &reason)
 {
     ShopUpdate update;
     update.trigger = automatic ? ShopUpdate::Trigger::Automatic : ShopUpdate::Trigger::ByHand;
     update.outcome = ShopUpdate::Outcome::Refused;
     update.reason = reason;
-    Record(std::move(update));
+    record(std::move(update));
 }
 
-bool Shop::Remember(const ShopJob &job)
+bool Shop::remember(const ShopJob &job)
 {
-    if (!m_league_settings.setShopPost(job.rendered.hash, WriteShopPost(job.post))) {
+    if (!m_league_settings.setShopPost(job.rendered.hash, writeShopPost(job.post))) {
         spdlog::warn("Shop: the hash and the items of the posted shop could not be saved, so the "
                      "next update posts it again");
         return false;
@@ -658,12 +658,12 @@ bool Shop::Remember(const ShopJob &job)
     return true;
 }
 
-bool Shop::ReadyToPost(bool automatic)
+bool Shop::readyToPost(bool automatic)
 {
-    if (!m_buyout_manager.BuyoutsLoaded()) {
+    if (!m_buyout_manager.buyoutsLoaded()) {
         spdlog::error("Shop: not submitting the shop because the buyouts did not load.");
-        RecordRefusal(automatic, "your prices could not be loaded");
-        Warn(Notice::BuyoutsNotLoaded,
+        recordRefusal(automatic, "your prices could not be loaded");
+        warn(Notice::BuyoutsNotLoaded,
              automatic,
              "Acquisition could not load your prices, so your forum shop was not "
              "updated. Your shop threads have been left as they are."
@@ -673,19 +673,19 @@ bool Shop::ReadyToPost(bool automatic)
     }
     if (m_threads.empty()) {
         spdlog::error("Shop: cannot submit shops because shop threads are not set.");
-        RecordRefusal(automatic, "no forum threads are set");
-        Warn(Notice::NoThreads,
+        recordRefusal(automatic, "no forum threads are set");
+        warn(Notice::NoThreads,
              automatic,
              "No forum threads have been set."
              "\n\n"
              "Use the Shop --> 'Forum shop thread...' menu item.");
         return false;
     }
-    if (const QString repeated = RepeatedThread(m_threads); !repeated.isEmpty()) {
+    if (const QString repeated = repeatedThread(m_threads); !repeated.isEmpty()) {
         spdlog::error("Shop: cannot submit shops because thread {} is listed more than once",
                       repeated);
-        RecordRefusal(automatic, QString("thread %1 is listed more than once").arg(repeated));
-        Warn(Notice::RepeatedThread,
+        recordRefusal(automatic, QString("thread %1 is listed more than once").arg(repeated));
+        warn(Notice::RepeatedThread,
              automatic,
              QString("Thread %1 is listed more than once in your forum shop threads, so your "
                      "forum shop was not updated."
@@ -697,8 +697,8 @@ bool Shop::ReadyToPost(bool automatic)
     }
     if (m_settings.sessionId.get().isEmpty()) {
         spdlog::error("Shop: cannot submit a shop because the POESESSID is not set");
-        RecordRefusal(automatic, "no POESESSID is set");
-        Warn(Notice::NoSession,
+        recordRefusal(automatic, "no POESESSID is set");
+        warn(Notice::NoSession,
              automatic,
              "Cannot update forum shop threads because POESESSID has not been set."
              "\n\n"
@@ -711,18 +711,18 @@ bool Shop::ReadyToPost(bool automatic)
     return true;
 }
 
-void Shop::SubmitAutomaticShop()
+void Shop::submitAutomaticShop()
 {
-    if (!ReadyToPost(true)) {
+    if (!readyToPost(true)) {
         return;
     }
-    WarnIfTemplateHasNoItems(true);
+    warnIfTemplateHasNoItems(true);
 
     // Automatic admission captures BEFORE applying the busy policy (M2 D8):
     // while a job is active, the newest clean capture becomes — or replaces —
     // the single waiting automatic capture, so the pipeline converges to the
     // newest clean snapshot instead of posting every clean refresh generation.
-    auto job = CaptureJob(false);
+    auto job = captureJob(false);
     job->automatic = true;
     job->update.trigger = ShopUpdate::Trigger::Automatic;
     if (m_active_job) {
@@ -731,38 +731,38 @@ void Shop::SubmitAutomaticShop()
         return;
     }
     m_active_job = std::move(job);
-    UpdateStashIndex();
+    updateStashIndex();
 }
 
-void Shop::SubmitShopToForum(bool force)
+void Shop::submitShopToForum(bool force)
 {
     spdlog::debug("Shop: submitting shop(s) to forums with force = {}", force);
-    if (!ReadyToPost(false)) {
+    if (!readyToPost(false)) {
         return;
     }
     if (m_active_job) {
         spdlog::warn("Shop: cannot submit shops because the last update is not finished.");
-        RecordRefusal(false, "an update is already running");
-        Warn(Notice::Busy,
+        recordRefusal(false, "an update is already running");
+        warn(Notice::Busy,
              false,
              "Your forum shop is already being updated. Try again when that update has "
              "finished.");
         return;
     }
 
-    WarnIfTemplateHasNoItems(false);
+    warnIfTemplateHasNoItems(false);
 
     // The complete submission input is captured by value here, at request time
     // (M2 D8): an update legally started after this point can stream deltas
     // into the published state, and this job must never read them. Only the
     // legacy stash index is still missing; it is applied to the job when it
     // arrives.
-    m_active_job = CaptureJob(force);
+    m_active_job = captureJob(force);
 
-    UpdateStashIndex();
+    updateStashIndex();
 }
 
-ShopRenderInput Shop::CaptureInput(HeldBack &held_back) const
+ShopRenderInput Shop::captureInput(HeldBack &held_back) const
 {
     ShopRenderInput input;
     input.shop_template = m_shop_template;
@@ -770,36 +770,36 @@ ShopRenderInput Shop::CaptureInput(HeldBack &held_back) const
     input.league = m_identity.league();
     std::vector<ItemInTwoTabs> in_two_tabs;
     for (const auto &[item, bo] :
-         m_buyout_manager.PostablePrices(m_items_manager.items(), &in_two_tabs)) {
-        input.items.push_back({item->PrettyName(), item->location(), bo, item->id()});
+         m_buyout_manager.postablePrices(m_items_manager.items(), &in_two_tabs)) {
+        input.items.push_back({item->prettyName(), item->location(), bo, item->id()});
     }
     for (const auto &[item, locations] : in_two_tabs) {
         // By the header the item tree shows, whose number tells two tabs of
-        // one label apart; PostedLocation, which the last post is stored
+        // one label apart; postedLocation, which the last post is stored
         // with, has the label alone. Two sub-tabs of a map or unique tab
         // share a header. In a map, so that a state that lasts gives the
         // same line each time.
         std::map<QString, int> copies;
         for (const ItemLocation &location : locations) {
-            ++copies[(location.type() == ItemLocationType::STASH) ? "tab " + location.GetHeader()
-                                                                  : PostedLocation(location)];
+            ++copies[(location.type() == ItemLocationType::STASH) ? "tab " + location.getHeader()
+                                                                  : postedLocation(location)];
         }
         QStringList places;
         for (const auto &[place, count] : copies) {
             places << (count == 1 ? place : QString("%1 places in %2").arg(count).arg(place));
         }
-        held_back.in_two_tabs << QString("\"%1\" (%2)").arg(item->PrettyName(), places.join("; "));
+        held_back.in_two_tabs << QString("\"%1\" (%2)").arg(item->prettyName(), places.join("; "));
     }
     held_back.in_two_tabs.sort();
     for (const auto &item : m_items_manager.items()) {
-        if (m_buyout_manager.NoteWithholds(*item)) {
+        if (m_buyout_manager.noteWithholds(*item)) {
             ++held_back.do_not_index;
         }
     }
     return input;
 }
 
-void Shop::LogInTwoTabs(const QStringList &in_two_tabs, bool automatic)
+void Shop::logInTwoTabs(const QStringList &in_two_tabs, bool automatic)
 {
     for (const QString &line : in_two_tabs) {
         if (!automatic || !m_in_two_tabs.contains(line)) {
@@ -813,16 +813,16 @@ void Shop::LogInTwoTabs(const QStringList &in_two_tabs, bool automatic)
     m_in_two_tabs = in_two_tabs;
 }
 
-std::unique_ptr<Shop::ShopJob> Shop::CaptureJob(bool force) const
+std::unique_ptr<Shop::ShopJob> Shop::captureJob(bool force) const
 {
     auto job = std::make_unique<ShopJob>();
-    job->input = CaptureInput(job->held_back);
+    job->input = captureInput(job->held_back);
     job->threads = m_threads;
     job->force = force;
     return job;
 }
 
-void Shop::UpdateStashIndex()
+void Shop::updateStashIndex()
 {
     spdlog::debug("Shop: updating the stash index");
 
@@ -833,25 +833,25 @@ void Shop::UpdateStashIndex()
     m_api.getLegacyStashIndex(account, m_active_job->input.realm, m_active_job->input.league)
         .then(this,
               [this](const std::expected<poe::WebStashListWrapper, RateLimit::FetchError> &result) {
-                  OnStashIndexReceived(result);
+                  onStashIndexReceived(result);
               });
 }
 
-void Shop::OnStashIndexReceived(
+void Shop::onStashIndexReceived(
     const std::expected<poe::WebStashListWrapper, RateLimit::FetchError> &result)
 {
-    auto index = ReadStashIndex(result);
+    auto index = readStashIndex(result);
     if (!index) {
-        FailActiveJob(index.error());
+        failActiveJob(index.error());
         return;
     }
     // The index is job-local transport state: it completes the job's capture
     // and is never shared with a later job.
     m_active_job->input.tab_index = std::move(*index);
-    OnStashIndexUpdated();
+    onStashIndexUpdated();
 }
 
-void Shop::DropWaitingCapture()
+void Shop::dropWaitingCapture()
 {
     // An output-affecting local edit drops the waiting automatic capture (M2
     // D8): draining a pre-edit capture after the user's edit would post data
@@ -863,7 +863,7 @@ void Shop::DropWaitingCapture()
     }
 }
 
-void Shop::CompleteActiveJob()
+void Shop::completeActiveJob()
 {
     // The success terminal exit (M2 D8), the unchanged-hash no-post included.
     // Drain the newest waiting automatic capture, converging to the newest
@@ -872,11 +872,11 @@ void Shop::CompleteActiveJob()
     if (m_waiting_capture) {
         spdlog::debug("Shop: starting the waiting automatic submission");
         m_active_job = std::move(m_waiting_capture);
-        UpdateStashIndex();
+        updateStashIndex();
     }
 }
 
-void Shop::FailActiveJob(const Failure &failure)
+void Shop::failActiveJob(const Failure &failure)
 {
     // The failure terminal exit (M2 D8), whatever kind of failure it is:
     // drain nothing and discard the waiting capture, leaving the input
@@ -910,12 +910,12 @@ void Shop::FailActiveJob(const Failure &failure)
     switch (failure.kind) {
     case Failure::Kind::Canceled:
         spdlog::debug("Shop: the submission was canceled: {}", failure.message);
-        emit StatusUpdate(ProgramState::Ready, "Forum shop update canceled");
+        emit statusUpdate(ProgramState::Ready, "Forum shop update canceled");
         break;
     case Failure::Kind::SessionRejected:
-        emit StatusUpdate(ProgramState::Ready,
+        emit statusUpdate(ProgramState::Ready,
                           "Forum shop not updated: Path of Exile rejected the POESESSID");
-        RejectPoeSession(failure.message);
+        rejectPoeSession(failure.message);
         break;
     case Failure::Kind::Error:
         if (!unconfirmed.isEmpty()) {
@@ -923,9 +923,9 @@ void Shop::FailActiveJob(const Failure &failure)
                           "may have been saved: {}",
                           unconfirmed,
                           failure.message);
-            emit StatusUpdate(ProgramState::Ready,
+            emit statusUpdate(ProgramState::Ready,
                               "Forum shop update not confirmed: " + failure.message);
-            Warn(Notice::PostNotConfirmed,
+            warn(Notice::PostNotConfirmed,
                  automatic,
                  QString("Acquisition could not confirm that your forum shop was updated.\n\n%1"
                          "\n\nThe post to thread %2 may have been saved. Please update the shop "
@@ -935,49 +935,49 @@ void Shop::FailActiveJob(const Failure &failure)
             break;
         }
         spdlog::error("Shop: the forum shop was not updated: {}", failure.message);
-        emit StatusUpdate(ProgramState::Ready, "Forum shop not updated: " + failure.message);
-        Warn(Notice::SubmissionFailed,
+        emit statusUpdate(ProgramState::Ready, "Forum shop not updated: " + failure.message);
+        warn(Notice::SubmissionFailed,
              automatic,
              "Your forum shop was not updated.\n\n" + failure.message,
              static_cast<int>(failure.cause));
         break;
     }
     if (update) {
-        Record(std::move(*update));
+        record(std::move(*update));
     }
 }
 
-void Shop::RejectPoeSession(const QString &reason)
+void Shop::rejectPoeSession(const QString &reason)
 {
     // The reason names the reply that rejected it, never the POESESSID.
     spdlog::warn("Shop: rejecting POESESSID: {}", reason);
-    SetAutoUpdate(false);
-    emit PoeSessionRejected();
-    Warn(Notice::SessionRejected,
+    setAutoUpdate(false);
+    emit poeSessionRejected();
+    warn(Notice::SessionRejected,
          false,
          "Path of Exile rejected the saved POESESSID. Acquisition has "
          "cleared it and disabled automatic forum updates as a precaution.\n\n"
          "Normal stash and character updates are unaffected.");
 }
 
-void Shop::OnStashIndexUpdated()
+void Shop::onStashIndexUpdated()
 {
     ShopJob &job = *m_active_job;
     spdlog::debug("Shop: updating {} forum shop threads", job.threads.size());
 
     // Every submission renders from its capture (M2 D8).
-    job.rendered = RenderShop(job.input);
+    job.rendered = renderShop(job.input);
     for (const auto &item : job.rendered.unlinked) {
         spdlog::error("Shop: cannot determine tab index for {} in {}",
                       item.pretty_name,
-                      item.location.GetHeader());
+                      item.location.getHeader());
     }
     // An item that cannot be linked is not posted (#521). As with the
     // shortfall below, the user hears of it even when nothing needs
     // posting: every time by hand, once per session automatically.
     job.update.left_out_unlinked = job.rendered.unlinked.size();
     if (!job.rendered.unlinked.empty()) {
-        Warn(Notice::ItemsWithoutTabNumber,
+        warn(Notice::ItemsWithoutTabNumber,
              job.automatic,
              QString("%1 priced item(s) were left out of your forum shop because their tab is "
                      "not in pathofexile.com's list of your tabs, so they cannot be linked."
@@ -988,7 +988,7 @@ void Shop::OnStashIndexUpdated()
 
     job.update.left_out_two_tabs = job.held_back.in_two_tabs.size();
     job.update.left_out_do_not_index = job.held_back.do_not_index;
-    LogInTwoTabs(job.held_back.in_two_tabs, job.automatic);
+    logInTwoTabs(job.held_back.in_two_tabs, job.automatic);
 
     // More pages than threads (#253): the pages that fit are posted and the
     // rest are not. Checked before the unchanged-hash exit, so the user
@@ -997,7 +997,7 @@ void Shop::OnStashIndexUpdated()
     if (job.threads.size() < job.rendered.pages.size()) {
         const qsizetype missing = job.rendered.pages.size() - job.threads.size();
         spdlog::warn("Shop: need {} more shops defined to fit all your items.", missing);
-        Warn(Notice::PageShortfall,
+        warn(Notice::PageShortfall,
              job.automatic,
              QString("Your forum shop needs %1 more thread(s) to list all of your "
                      "priced items. Only the first %2 page(s) are posted."
@@ -1009,11 +1009,11 @@ void Shop::OnStashIndexUpdated()
     }
 
     // The update's record: what the post lists, against the last post.
-    job.post = PostOfRenderedShop(job.rendered, job.threads.size(), 0);
+    job.post = postOfRenderedShop(job.rendered, job.threads.size(), 0);
     job.update.listed = job.post.items.size();
     job.update.threads_total = job.threads.size();
     job.update.left_out_no_thread = job.rendered.listed.size() - job.post.items.size();
-    job.update.earlier = DescribeEarlierPost(m_last_post);
+    job.update.earlier = describeEarlierPost(m_last_post);
 
     // Don't resubmit the shop if the data hasn't changed. The no-post case
     // is a SUCCESS terminal exit (M2 D8): it drains the waiting capture.
@@ -1032,24 +1032,24 @@ void Shop::OnStashIndexUpdated()
         job.update.outcome = ShopUpdate::Outcome::Unchanged;
         if (!std::holds_alternative<ShopPost>(m_last_post)) {
             job.post.posted_at = std::nullopt;
-            Remember(job);
+            remember(job);
         }
-        Record(job.update);
-        CompleteActiveJob();
+        record(job.update);
+        completeActiveJob();
         return;
     }
 
     // Compared only when it is to be posted: an unchanged shop lists no
     // changes, and a large one need not be compared at every refresh.
     if (const auto *last = std::get_if<ShopPost>(&m_last_post)) {
-        job.update.changes = CompareShopPosts(*last, job.post);
+        job.update.changes = compareShopPosts(*last, job.post);
     }
     job.requests_completed = 0;
     job.attempts = 0;
-    SubmitSingleShop();
+    submitSingleShop();
 }
 
-void Shop::SubmitSingleShop()
+void Shop::submitSingleShop()
 {
     ShopJob &job = *m_active_job;
 
@@ -1057,27 +1057,27 @@ void Shop::SubmitSingleShop()
     // job's own rendered hash — the successful-completion terminal exit.
     if (job.requests_completed >= job.threads.size()) {
         spdlog::debug("Shop: updated {} threads", job.threads.size());
-        emit StatusUpdate(ProgramState::Ready, "Shop threads updated");
+        emit statusUpdate(ProgramState::Ready, "Shop threads updated");
         // It is now the last post.
         job.post.posted_at = QDateTime::currentSecsSinceEpoch();
         // Not saved, the forum still holds this post: the session compares
         // with it, and its hash is not known to be stored, so the next
         // update posts again (#524), and tries the save again.
-        if (!Remember(job)) {
+        if (!remember(job)) {
             job.update.unsaved = true;
             m_last_post = job.post;
             m_last_hash.clear();
         }
         job.update.outcome = ShopUpdate::Outcome::Posted;
         job.update.threads = job.threads.size();
-        Record(job.update, &job.post);
-        CompleteActiveJob();
+        record(job.update, &job.post);
+        completeActiveJob();
         return;
     }
 
     const QString &thread = job.threads[job.requests_completed];
     spdlog::debug("Shop: updating shop thread # {}: {}", job.requests_completed + 1, thread);
-    emit StatusUpdate(ProgramState::Ready,
+    emit statusUpdate(ProgramState::Ready,
                       QString("Sending your shops to the forum, %1/%2")
                           .arg(job.requests_completed)
                           .arg(job.threads.size()));
@@ -1087,10 +1087,10 @@ void Shop::SubmitSingleShop()
     request.setRawHeader("Cache-Control", "max-age=0");
     request.setTransferTimeout(kEditThreadTimeout);
     QNetworkReply *reply = m_network_manager.get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() { OnEditPageFinished(reply); });
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() { onEditPageFinished(reply); });
 }
 
-void Shop::OnEditPageFinished(QNetworkReply *reply)
+void Shop::onEditPageFinished(QNetworkReply *reply)
 {
     reply->deleteLater();
     if (!m_active_job) {
@@ -1098,21 +1098,21 @@ void Shop::OnEditPageFinished(QNetworkReply *reply)
         return;
     }
     const ShopJob &job = *m_active_job;
-    auto page = ParseEditPage(ReadReply(*reply), job.threads[job.requests_completed]);
+    auto page = parseEditPage(readReply(*reply), job.threads[job.requests_completed]);
     if (const auto *failure = std::get_if<Failure>(&page)) {
-        FailActiveJob(*failure);
+        failActiveJob(*failure);
         return;
     }
     const EditForm form = std::get<EditForm>(std::move(page));
     const ShopJob *posting = m_active_job.get();
-    m_scheduler.CallAt(m_scheduler.Now() + kEditToPostDelay, this, [this, posting, form]() {
+    m_scheduler.callAt(m_scheduler.now() + kEditToPostDelay, this, [this, posting, form]() {
         if (m_active_job.get() == posting) {
-            SubmitNextShop(form.title, form.hash);
+            submitNextShop(form.title, form.hash);
         }
     });
 }
 
-void Shop::SubmitNextShop(const QString &title, const QString &hash)
+void Shop::submitNextShop(const QString &title, const QString &hash)
 {
     ShopJob &job = *m_active_job;
     ++job.attempts;
@@ -1121,7 +1121,7 @@ void Shop::SubmitNextShop(const QString &title, const QString &hash)
     const QString content = job.requests_completed < job.rendered.pages.size()
                                 ? job.rendered.pages[job.requests_completed]
                                 : "Empty";
-    const QByteArray data = EncodeForm({{"title", DecodeHtml(title)},
+    const QByteArray data = encodeForm({{"title", decodeHtml(title)},
                                         {"content", content},
                                         {"notify_owner", "0"},
                                         {"hash", hash},
@@ -1132,10 +1132,10 @@ void Shop::SubmitNextShop(const QString &title, const QString &hash)
     request.setTransferTimeout(kEditThreadTimeout);
 
     QNetworkReply *reply = m_network_manager.post(request, data);
-    connect(reply, &QNetworkReply::finished, this, [this, reply]() { OnShopSubmitted(reply); });
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() { onShopSubmitted(reply); });
 }
 
-void Shop::OnShopSubmitted(QNetworkReply *reply)
+void Shop::onShopSubmitted(QNetworkReply *reply)
 {
     reply->deleteLater();
     if (!m_active_job) {
@@ -1143,11 +1143,11 @@ void Shop::OnShopSubmitted(QNetworkReply *reply)
         return;
     }
     ShopJob &job = *m_active_job;
-    const ForumReply answer = ReadReply(*reply);
-    const auto outcome = ClassifyPostReply(answer, job.threads[job.requests_completed]);
+    const ForumReply answer = readReply(*reply);
+    const auto outcome = classifyPostReply(answer, job.threads[job.requests_completed]);
 
     if (const auto *failure = std::get_if<Failure>(&outcome)) {
-        FailActiveJob(*failure);
+        failActiveJob(*failure);
         return;
     }
 
@@ -1167,27 +1167,27 @@ void Shop::OnShopSubmitted(QNetworkReply *reply)
         if (answer.error != QNetworkReply::NoError) {
             answered += QString(" (%1)").arg(answer.error_string);
         }
-        if (const ForumPage page = ReadPage(answer.body); !page.heading.isEmpty()) {
+        if (const ForumPage page = readPage(answer.body); !page.heading.isEmpty()) {
             answered += QString(", page \"%1\"").arg(page.heading);
         }
         spdlog::warn("Shop: the POST to thread {} was not confirmed: {}",
                      job.update.unconfirmed_thread,
                      answered);
-        FailActiveJob(Error(unknown->cause, unknown->reason));
+        failActiveJob(error(unknown->cause, unknown->reason));
         return;
     }
 
     if (const auto *retry = std::get_if<RetryAfter>(&outcome)) {
         spdlog::warn("Shop: the forum asked for a retry: {}", retry->reason);
         if (retry->seconds > kMaxRateLimitWaitSeconds) {
-            FailActiveJob(Error(Cause::RateLimited,
+            failActiveJob(error(Cause::RateLimited,
                                 QString("The forum asks you to wait %1 seconds before posting "
                                         "again. Update the shop after that.")
                                     .arg(retry->seconds)));
             return;
         }
         if (job.attempts >= kMaxAttemptsPerThread) {
-            FailActiveJob(Error(Cause::RetriesExhausted,
+            failActiveJob(error(Cause::RetriesExhausted,
                                 QString("The forum did not accept the post for thread %1 after %2 "
                                         "attempts. Its last answer was: %3")
                                     .arg(job.threads[job.requests_completed])
@@ -1198,9 +1198,9 @@ void Shop::OnShopSubmitted(QNetworkReply *reply)
         // The wait is the forum's own, plus a second of margin.
         const std::chrono::milliseconds delay = std::chrono::seconds(retry->seconds + 1);
         const ShopJob *retrying = &job;
-        m_scheduler.CallAt(m_scheduler.Now() + delay, this, [this, retrying]() {
+        m_scheduler.callAt(m_scheduler.now() + delay, this, [this, retrying]() {
             if (m_active_job.get() == retrying) {
-                SubmitSingleShop();
+                submitSingleShop();
             }
         });
         return;
@@ -1208,10 +1208,10 @@ void Shop::OnShopSubmitted(QNetworkReply *reply)
 
     ++job.requests_completed;
     job.attempts = 0;
-    SubmitSingleShop();
+    submitSingleShop();
 }
 
-void Shop::CopyToClipboard()
+void Shop::copyToClipboard()
 {
     // Rendered on demand from the published state (#278), apart from any
     // submission: it needs no threads, posts nothing and never writes
@@ -1219,10 +1219,10 @@ void Shop::CopyToClipboard()
     // the legacy stash index gives, and that needs the POESESSID (N21). So
     // without one nothing is copied: a copy without its stash items would
     // look like the whole shop.
-    if (!m_buyout_manager.BuyoutsLoaded()) {
+    if (!m_buyout_manager.buyoutsLoaded()) {
         spdlog::error("Shop: not copying the shop because the buyouts did not load.");
-        emit StatusUpdate(ProgramState::Ready, "Shop not copied: your prices did not load");
-        Warn(Notice::BuyoutsNotLoaded,
+        emit statusUpdate(ProgramState::Ready, "Shop not copied: your prices did not load");
+        warn(Notice::BuyoutsNotLoaded,
              false,
              "Acquisition could not load your prices, so your shop was not copied."
              "\n\n"
@@ -1231,8 +1231,8 @@ void Shop::CopyToClipboard()
     }
     if (m_settings.sessionId.get().isEmpty()) {
         spdlog::error("Shop: cannot copy the shop because the POESESSID is not set");
-        emit StatusUpdate(ProgramState::Ready, "Shop not copied: no POESESSID");
-        Warn(Notice::NoSession,
+        emit statusUpdate(ProgramState::Ready, "Shop not copied: no POESESSID");
+        warn(Notice::NoSession,
              false,
              "Cannot copy your shop because POESESSID has not been set."
              "\n\n"
@@ -1243,39 +1243,39 @@ void Shop::CopyToClipboard()
         return;
     }
 
-    emit StatusUpdate(ProgramState::Busy, "Copying the shop: reading your stash tab list");
+    emit statusUpdate(ProgramState::Busy, "Copying the shop: reading your stash tab list");
     HeldBack held_back;
-    const ShopRenderInput input = CaptureInput(held_back);
+    const ShopRenderInput input = captureInput(held_back);
     // Context-bound: the continuation never runs against a destroyed Shop.
     m_api.getLegacyStashIndex(m_identity.account(), input.realm, input.league)
         .then(this,
               [this, input, held_back](
                   const std::expected<poe::WebStashListWrapper, RateLimit::FetchError> &result) {
-                  OnCopyIndexReceived(result, input, held_back);
+                  onCopyIndexReceived(result, input, held_back);
               });
 }
 
-void Shop::OnCopyIndexReceived(
+void Shop::onCopyIndexReceived(
     const std::expected<poe::WebStashListWrapper, RateLimit::FetchError> &result,
     ShopRenderInput input,
     const HeldBack &held_back)
 {
-    auto index = ReadStashIndex(result);
+    auto index = readStashIndex(result);
     if (!index) {
         const Failure &failure = index.error();
         switch (failure.kind) {
         case Failure::Kind::Canceled:
-            emit StatusUpdate(ProgramState::Ready, "Shop not copied: the request was canceled");
+            emit statusUpdate(ProgramState::Ready, "Shop not copied: the request was canceled");
             break;
         case Failure::Kind::SessionRejected:
-            emit StatusUpdate(ProgramState::Ready,
+            emit statusUpdate(ProgramState::Ready,
                               "Shop not copied: Path of Exile rejected the POESESSID");
-            RejectPoeSession(failure.message);
+            rejectPoeSession(failure.message);
             break;
         case Failure::Kind::Error:
             spdlog::error("Shop: the shop was not copied: {}", failure.message);
-            emit StatusUpdate(ProgramState::Ready, "Shop not copied: " + failure.message);
-            Warn(Notice::SubmissionFailed,
+            emit statusUpdate(ProgramState::Ready, "Shop not copied: " + failure.message);
+            warn(Notice::SubmissionFailed,
                  false,
                  "Your shop was not copied.\n\n" + failure.message,
                  static_cast<int>(failure.cause));
@@ -1284,13 +1284,13 @@ void Shop::OnCopyIndexReceived(
         return;
     }
     input.tab_index = std::move(*index);
-    const RenderedShop rendered = RenderShop(input);
+    const RenderedShop rendered = renderShop(input);
     for (const auto &item : rendered.unlinked) {
         spdlog::error("Shop: cannot determine tab index for {} in {}",
                       item.pretty_name,
-                      item.location.GetHeader());
+                      item.location.getHeader());
     }
-    LogInTwoTabs(held_back.in_two_tabs, false);
+    logInTwoTabs(held_back.in_two_tabs, false);
     // Items left out because their tab is not in the stash tab list, because
     // they are in two tabs, or because the game marks them.
     QString left_out = rendered.unlinked.empty()
@@ -1308,14 +1308,14 @@ void Shop::OnCopyIndexReceived(
                         .arg(held_back.do_not_index);
     }
     if (rendered.pages.isEmpty()) {
-        emit StatusUpdate(ProgramState::Ready,
+        emit statusUpdate(ProgramState::Ready,
                           left_out.isEmpty() ? "Shop not copied: nothing is priced"
                                              : "Shop not copied" + left_out);
         return;
     }
     QGuiApplication::clipboard()->setText(rendered.pages.join(kCopyPageSeparator));
     const qsizetype pages = rendered.pages.size();
-    emit StatusUpdate(ProgramState::Ready,
+    emit statusUpdate(ProgramState::Ready,
                       QString("Shop copied to the clipboard: %1 %2")
                               .arg(pages)
                               .arg(pages == 1 ? "page" : "pages")

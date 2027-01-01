@@ -8,7 +8,7 @@
 #include "testfixtures.h"
 #include "testsuite.h"
 
-// #282: the rule lives in BuyoutManager::SetRefreshChecked, so no caller
+// #282: the rule lives in BuyoutManager::setRefreshChecked, so no caller
 // can store a flag under the empty id of the By-Item header row, or for a
 // refresh-locked tab (the checkbox click already refused those).
 
@@ -28,11 +28,11 @@ void RefreshCheckedTest::storesTabFlags()
     auto &manager = *fixture.manager;
     const ItemLocation tab = makeTestStashLocation("stash-alpha", "Alpha", 0);
 
-    QVERIFY(manager.GetRefreshChecked(tab)); // checked by default
-    QVERIFY(manager.SetRefreshChecked(tab, false));
-    QVERIFY(!manager.GetRefreshChecked(tab));
-    QVERIFY(manager.SetRefreshChecked(tab, true));
-    QVERIFY(manager.GetRefreshChecked(tab));
+    QVERIFY(manager.getRefreshChecked(tab)); // checked by default
+    QVERIFY(manager.setRefreshChecked(tab, false));
+    QVERIFY(!manager.getRefreshChecked(tab));
+    QVERIFY(manager.setRefreshChecked(tab, true));
+    QVERIFY(manager.getRefreshChecked(tab));
 }
 
 void RefreshCheckedTest::refusesInvalidLocation()
@@ -40,8 +40,8 @@ void RefreshCheckedTest::refusesInvalidLocation()
     BuyoutManagerFixture fixture;
     auto &manager = *fixture.manager;
 
-    QVERIFY(!manager.SetRefreshChecked(ItemLocation(), false));
-    QVERIFY(manager.GetRefreshChecked(ItemLocation()));
+    QVERIFY(!manager.setRefreshChecked(ItemLocation(), false));
+    QVERIFY(manager.getRefreshChecked(ItemLocation()));
 }
 
 void RefreshCheckedTest::refusesLockedTab()
@@ -50,12 +50,12 @@ void RefreshCheckedTest::refusesLockedTab()
     auto &manager = *fixture.manager;
     const ItemLocation tab = makeTestStashLocation("stash-priced", "Priced", 2);
 
-    manager.AddRefreshLocks({tab.id()});
-    QVERIFY(!manager.SetRefreshChecked(tab, false));
+    manager.addRefreshLocks({tab.id()});
+    QVERIFY(!manager.setRefreshChecked(tab, false));
     // Once the lock lifts, the tab is back to its stored (default) flag:
     // the unchecking made while it was locked was never stored.
-    manager.SetRefreshLocks({});
-    QVERIFY(manager.GetRefreshChecked(tab));
+    manager.setRefreshLocks({});
+    QVERIFY(manager.getRefreshChecked(tab));
 }
 
 ACQ_TEST_GUILESS_MAIN(RefreshCheckedTest)

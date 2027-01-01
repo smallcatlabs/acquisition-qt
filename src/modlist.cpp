@@ -12,7 +12,7 @@
 #include "gamedata.h"
 #include "pseudomods.h"
 
-ModReading ReadModLine(const GameData &game_data, const QString &line, UnnamedLine unnamed)
+ModReading readModLine(const GameData &game_data, const QString &line, UnnamedLine unnamed)
 {
     const QString generic_line = ModCatalogue::generic(line);
     ModReading reading;
@@ -39,31 +39,31 @@ ModReading ReadModLine(const GameData &game_data, const QString &line, UnnamedLi
 
     // The pseudo-mods read such a line by the catalogue's rewrite, as they
     // always have, whether or not it is filed under its own text.
-    if (PseudoModsBySummedMod().contains(generic_line)) {
+    if (pseudoModsBySummedMod().contains(generic_line)) {
         // Where no value can be read, the line does not count (#265).
-        if (auto numbers = ModCatalogue::MatchMod(generic_line, line)) {
+        if (auto numbers = ModCatalogue::matchMod(generic_line, line)) {
             reading.summed = ModCatalogue::Match{generic_line, std::move(*numbers)};
         }
     }
     return reading;
 }
 
-const QStringList &StatSources()
+const QStringList &statSources()
 {
     static const QStringList sources{"explicit", "implicit", "crafted", "fractured", "enchant"};
     return sources;
 }
 
-QString SourcedName(const QString &source, const QString &name)
+QString sourcedName(const QString &source, const QString &name)
 {
     // Built in one piece: every item keeps its names, and a string that was
     // added to keeps room for more.
     return source % ' ' % name;
 }
 
-QString WithoutSource(const QString &name)
+QString withoutSource(const QString &name)
 {
     const qsizetype space = name.indexOf(' ');
-    return (space > 0 && StatSources().contains(name.first(space))) ? name.sliced(space + 1)
+    return (space > 0 && statSources().contains(name.first(space))) ? name.sliced(space + 1)
                                                                     : QString();
 }

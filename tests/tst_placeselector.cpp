@@ -43,7 +43,7 @@ namespace {
     // A tab as the stash list has it. The game sends `public` only for a tab
     // that is, and a colour for most tabs: six digits, or for an old tab two
     // or four.
-    ItemLocation Tab(const QString &id,
+    ItemLocation tab(const QString &id,
                      const QString &name,
                      const QString &type,
                      unsigned index,
@@ -77,7 +77,7 @@ namespace {
     // A character as a store has it that a version before schema 6 wrote,
     // and whose list was not fetched since: its id and name, and nothing of
     // what the character list says besides (CharacterRepo::getCharacterList).
-    ItemLocation Character(const QString &name)
+    ItemLocation character(const QString &name)
     {
         poe::Character character;
         character.id = name.toLower();
@@ -87,7 +87,7 @@ namespace {
 
     // A character as the character list has it. The flags are those the
     // entry has, each `true`.
-    ItemLocation Character(const QString &id,
+    ItemLocation character(const QString &id,
                            const QString &name,
                            const QString &character_class,
                            unsigned level,
@@ -111,19 +111,19 @@ namespace {
     // no folder, a tab whose folder the list does not hold, and three
     // characters, of which one has the name of a tab, one is flagged as a
     // character that is gone, and of one the list's fields are not known.
-    LocationInventory Places()
+    LocationInventory places()
     {
         LocationInventory inventory;
-        inventory.ResetTo({
-            Tab("f000000001", "Sale", "Folder", 0),
-            Tab("a000000001", "Sale 1", "PremiumStash", 1, "f000000001", "7c5436", true),
-            Tab("a000000002", "Sale 2", "QuadStash", 2, "f000000001"),
-            Tab("a000000003", "Maps", "MapStash", 3),
-            Tab("f000000002", "Old", "Folder", 4),
-            Tab("a000000004", "Lost", "PremiumStash", 5, "f000000009", "ff00"),
-            Character(kMaps, "Maps", "Necromancer", 94, {"current"}),
-            Character(kGone, "Gone", "Scion", 3, {"ruthless", "expired", "deleted"}),
-            Character("Zed"),
+        inventory.resetTo({
+            tab("f000000001", "Sale", "Folder", 0),
+            tab("a000000001", "Sale 1", "PremiumStash", 1, "f000000001", "7c5436", true),
+            tab("a000000002", "Sale 2", "QuadStash", 2, "f000000001"),
+            tab("a000000003", "Maps", "MapStash", 3),
+            tab("f000000002", "Old", "Folder", 4),
+            tab("a000000004", "Lost", "PremiumStash", 5, "f000000009", "ff00"),
+            character(kMaps, "Maps", "Necromancer", 94, {"current"}),
+            character(kGone, "Gone", "Scion", 3, {"ruthless", "expired", "deleted"}),
+            character("Zed"),
         });
         return inventory;
     }
@@ -133,15 +133,15 @@ namespace {
     // the tab and the character, refreshed; a place holds as many items as
     // its name has letters; and the items of "Sale 1" and of "Zed" were
     // fetched, at a time the store wrote two hours east of UTC.
-    PlaceFacts Facts(const LocationInventory &inventory)
+    PlaceFacts facts(const LocationInventory &inventory)
     {
         return {.inventory = inventory,
-                .checked = [](const ItemLocation &place) { return place.tab_label() != "Sale 2"; },
-                .locked = [](const ItemLocation &place) { return PlaceName(place) == "Maps"; },
-                .items = [](const ItemLocation &place) { return int(PlaceName(place).size()); },
+                .checked = [](const ItemLocation &place) { return place.tabLabel() != "Sale 2"; },
+                .locked = [](const ItemLocation &place) { return placeName(place) == "Maps"; },
+                .items = [](const ItemLocation &place) { return int(placeName(place).size()); },
                 .fetched =
                     [](const ItemLocation &place) {
-                        const QString name = PlaceName(place);
+                        const QString name = placeName(place);
                         return ((name == "Sale 1") || (name == "Zed"))
                                    ? QDateTime::fromString("2026-12-30T01:02:03.456+02:00",
                                                            Qt::ISODateWithMs)
@@ -151,7 +151,7 @@ namespace {
 
     // A place as the cases below write it: its name, and its type or, for a
     // character, which has none, its kind.
-    QString Shown(const QJsonObject &row)
+    QString shown(const QJsonObject &row)
     {
         return QString("%1 (%2)").arg(row.value("name").toString(),
                                       row.value(row.contains("type") ? "type" : "kind").toString());
@@ -337,15 +337,15 @@ void PlaceSelectorTest::aFolderMeansItsTabsAndIsNeverAPlace()
     QFETCH(QString, places);
     QFETCH(QString, matched_nothing);
 
-    const LocationInventory inventory = Places();
-    const PlaceFacts facts = Facts(inventory);
-    const auto selected = SelectPlaces(QJsonDocument::fromJson(argument.toUtf8()).object(), facts);
+    const LocationInventory inventory = ::places();
+    const PlaceFacts facts = ::facts(inventory);
+    const auto selected = selectPlaces(QJsonDocument::fromJson(argument.toUtf8()).object(), facts);
     QVERIFY2(selected.has_value(), qPrintable(selected.error_or(QString())));
 
     QStringList shown;
     for (const ItemLocation &place : selected->places) {
-        QVERIFY(!place.IsFolder());
-        shown << Shown(PlaceRow(place, facts));
+        QVERIFY(!place.isFolder());
+        shown << ::shown(placeRow(place, facts));
     }
     QCOMPARE(shown.join(", "), places);
     QCOMPARE(selected->matched_nothing, QJsonDocument::fromJson(matched_nothing.toUtf8()).object());
@@ -367,19 +367,19 @@ void PlaceSelectorTest::tabsAtOnePositionComeByTheirIds()
 {
     QFETCH(int, tabs);
 
-    std::vector<ItemLocation> listed{Tab("a000000000", "First", "PremiumStash", 0)};
+    std::vector<ItemLocation> listed{tab("a000000000", "First", "PremiumStash", 0)};
     QStringList expected{"a000000000"};
     for (int n = 1; n <= tabs; ++n) {
         const QString id = QString("b%1").arg(n, 9, 10, QChar('0'));
-        listed.push_back(Tab(id, "Twin", "PremiumStash", 7));
+        listed.push_back(tab(id, "Twin", "PremiumStash", 7));
         expected << id;
     }
-    listed.push_back(Tab("a000000009", "Last", "PremiumStash", 9));
+    listed.push_back(tab("a000000009", "Last", "PremiumStash", 9));
     expected << "a000000009";
     LocationInventory inventory;
-    inventory.ResetTo(listed);
+    inventory.resetTo(listed);
 
-    const auto selected = SelectPlaces(QJsonValue(), Facts(inventory));
+    const auto selected = selectPlaces(QJsonValue(), facts(inventory));
     QVERIFY2(selected.has_value(), qPrintable(selected.error_or(QString())));
     QStringList ids;
     for (const ItemLocation &place : selected->places) {
@@ -428,12 +428,12 @@ void PlaceSelectorTest::aRowLeavesOutWhatSaysNothingOfThePlace()
     QFETCH(QString, id);
     QFETCH(QString, row);
 
-    const LocationInventory inventory = Places();
-    const PlaceFacts facts = Facts(inventory);
-    const auto selected = SelectPlaces(QJsonObject{{"id", id}}, facts);
+    const LocationInventory inventory = places();
+    const PlaceFacts facts = ::facts(inventory);
+    const auto selected = selectPlaces(QJsonObject{{"id", id}}, facts);
     QVERIFY2(selected.has_value(), qPrintable(selected.error_or(QString())));
     QCOMPARE(selected->places.size(), size_t(1));
-    QCOMPARE(QString::fromUtf8(QJsonDocument(PlaceRow(selected->places.front(), facts))
+    QCOMPARE(QString::fromUtf8(QJsonDocument(placeRow(selected->places.front(), facts))
                                    .toJson(QJsonDocument::Compact)),
              row);
 }
@@ -448,17 +448,17 @@ void PlaceSelectorTest::aRowLeavesOutWhatSaysNothingOfThePlace()
 // can be, and that means the place too wherever its row says the key.
 void PlaceSelectorTest::everyKeyOfARowIsAKeyOfTheArgument()
 {
-    const LocationInventory inventory = Places();
-    const PlaceFacts facts = Facts(inventory);
-    const ControlArgument &argument = PlacesArgument();
+    const LocationInventory inventory = places();
+    const PlaceFacts facts = ::facts(inventory);
+    const ControlArgument &argument = placesArgument();
     const QString listed = argument.schema.value("description").toString();
 
-    const auto every = SelectPlaces(QJsonValue(), facts);
+    const auto every = selectPlaces(QJsonValue(), facts);
     QVERIFY2(every.has_value(), qPrintable(every.error_or(QString())));
     QStringList keys;
     QStringList asked_by_true_alone;
     for (const ItemLocation &place : every->places) {
-        const QJsonObject row = PlaceRow(place, facts);
+        const QJsonObject row = placeRow(place, facts);
         const QString kind = QString("`%1`").arg(row.value("kind").toString());
         QVERIFY2(listed.contains(kind), qPrintable(kind));
         for (auto said = row.begin(); said != row.end(); ++said) {
@@ -472,7 +472,7 @@ void PlaceSelectorTest::everyKeyOfARowIsAKeyOfTheArgument()
                                          ? QJsonValue(QJsonObject{{"min", said.value()},
                                                                   {"max", said.value()}})
                                          : said.value();
-            const auto selected = SelectPlaces(QJsonObject{{key, asked}, {"id", place.id()}}, facts);
+            const auto selected = selectPlaces(QJsonObject{{key, asked}, {"id", place.id()}}, facts);
             if (!selected && selected.error().contains("is neither true nor false")) {
                 asked_by_true_alone << key;
             } else {
@@ -486,7 +486,7 @@ void PlaceSelectorTest::everyKeyOfARowIsAKeyOfTheArgument()
             // those asked for the other.
             const bool says = said.value() != QJsonValue(false);
             for (const bool whether : {true, false}) {
-                const auto by_whether = SelectPlaces(QJsonObject{{key, whether}}, facts);
+                const auto by_whether = selectPlaces(QJsonObject{{key, whether}}, facts);
                 QVERIFY2(by_whether.has_value(), qPrintable(by_whether.error_or(QString())));
                 QCOMPARE(std::ranges::contains(by_whether->places, place.id(), &ItemLocation::id),
                          whether == says);

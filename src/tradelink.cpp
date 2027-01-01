@@ -87,7 +87,7 @@ namespace trade_query {
         // Only written: the choice of listings, which are the site's.
         std::optional<glz::raw_json> status{};
         std::optional<QString> term{};
-        // Each a string or a Variant. Reader::ReadName reads them, and leaves
+        // Each a string or a Variant. Reader::readName reads them, and leaves
         // here what it read of them.
         std::optional<glz::raw_json> name{};
         std::optional<glz::raw_json> type{};
@@ -102,14 +102,14 @@ namespace {
     using namespace trade_query;
 
     template<typename T>
-    bool Parse(std::string_view json, T &value)
+    bool parse(std::string_view json, T &value)
     {
         return !glz::read<glz::opts{.error_on_unknown_keys = false}>(value, json);
     }
 
     // Into a string, nothing here can fail to be written.
     template<typename T>
-    std::string Written(const T &value)
+    std::string written(const T &value)
     {
         struct WriteOptions : glz::opts
         {
@@ -156,16 +156,16 @@ namespace {
         "Armour, evasion, energy shield, ward and damage per second are compared as the item shows "
         "them; the site compares them at maximum quality.");
 
-    bool IsBounded(const ModRow &row)
+    bool isBounded(const ModRow &row)
     {
         return row.min || row.max;
     }
 
     // Whether the site's stat `id` is a total of added damage that is no
     // pseudo-mod here, only the plain stat `mod_name` of the same text.
-    bool IsTotalReadAsPlain(const QString &id, const QString &mod_name)
+    bool isTotalReadAsPlain(const QString &id, const QString &mod_name)
     {
-        return id.startsWith("pseudo.pseudo_adds_") && !PseudoMods().contains(mod_name);
+        return id.startsWith("pseudo.pseudo_adds_") && !pseudoMods().contains(mod_name);
     }
 
     // Fills the search it is given from one query.
@@ -178,17 +178,17 @@ namespace {
             , m_search(search)
         {
             for (const FilterSpec &spec : catalog) {
-                m_search.states.push_back(MakeDefaultState(spec));
+                m_search.states.push_back(makeDefaultState(spec));
             }
         }
 
         // False when a name is neither of the forms the site writes. A name
         // or a type of `query` that is an object is left as what was read of
         // it, so that the query holds what was read and nothing else, as it
-        // does of every other member (ReadTradeQuery). Without an option
+        // does of every other member (readTradeQuery). Without an option
         // that is nothing: the option is what such an object asks. A name
         // that is empty is not read either, and is not left here.
-        bool ReadName(Query &query)
+        bool readName(Query &query)
         {
             QStringList words;
             for (auto *part : {&query.name, &query.type}) {
@@ -196,7 +196,7 @@ namespace {
                     continue;
                 }
                 QString name;
-                if (Parse((*part)->str, name)) {
+                if (parse((*part)->str, name)) {
                     if (name.isEmpty()) {
                         part->reset();
                     } else {
@@ -205,19 +205,19 @@ namespace {
                     continue;
                 }
                 Variant variant;
-                if (!Parse((*part)->str, variant)) {
+                if (!parse((*part)->str, variant)) {
                     return false;
                 }
                 if (!variant.option || variant.option->isEmpty()) {
                     variant = {};
                 }
-                (*part)->str = Written(variant);
+                (*part)->str = written(variant);
                 if (!variant.option) {
                     continue;
                 }
                 words.append(*variant.option);
                 if (variant.discriminator) {
-                    Note(QString("The variant \"%1\" of \"%2\" is not told apart from the others.")
+                    note(QString("The variant \"%1\" of \"%2\" is not told apart from the others.")
                              .arg(*variant.discriminator, *variant.option));
                 }
             }
@@ -225,14 +225,14 @@ namespace {
                 words.append(*query.term);
             }
             // The Name filter reads an item's name and its type, in this
-            // order with a space between them (Item::PrettyName).
-            Set("acquisition.name", TextState{words.join(' ')});
+            // order with a space between them (Item::prettyName).
+            set("acquisition.name", TextState{words.join(' ')});
             return true;
         }
 
         // Leaves in each value that becomes a state what was read of it
-        // (StateFor).
-        void ReadFilters(std::map<QString, std::optional<Filters>> &groups)
+        // (stateFor).
+        void readFilters(std::map<QString, std::optional<Filters>> &groups)
         {
             for (auto &[group_id, group] : groups) {
                 if (!group) {
@@ -245,25 +245,25 @@ namespace {
                 // The site's group of Type and Rarity, which have no switch here.
                 if (off && (group_id == "type_filters")) {
                     if (std::ranges::any_of(group->filters, asks)) {
-                        Note(QString("\"%1\" is switched off in the link.").arg(group_id));
+                        note(QString("\"%1\" is switched off in the link.").arg(group_id));
                     }
                     continue;
                 }
                 for (auto &filter : group->filters) {
                     if (asks(filter)) {
-                        ReadFilter(group_id, filter.first, *filter.second, off);
+                        readFilter(group_id, filter.first, *filter.second, off);
                     }
                 }
             }
         }
 
-        void ReadStats(const std::vector<Stats> &groups)
+        void readStats(const std::vector<Stats> &groups)
         {
             ModsState state{.groups = {}};
             for (const Stats &group : groups) {
                 const auto type = GROUP_TYPES.find(group.type);
                 if (type == GROUP_TYPES.end()) {
-                    Note(QString("A stat group of the type \"%1\" has no counterpart here.")
+                    note(QString("A stat group of the type \"%1\" has no counterpart here.")
                              .arg(group.type));
                     continue;
                 }
@@ -273,83 +273,83 @@ namespace {
                     read.max = group.value->max;
                 }
                 for (const Stat &stat : group.filters) {
-                    ReadStat(stat, read.rows);
+                    readStat(stat, read.rows);
                 }
                 if (read.rows.empty()) {
                     continue;
                 }
-                if ((group.type == "weight") && std::ranges::any_of(read.rows, IsBounded)) {
-                    Note("The site's \"Weighted Sum\" group is opened as a \"Weighted Sum v2\" "
+                if ((group.type == "weight") && std::ranges::any_of(read.rows, isBounded)) {
+                    note("The site's \"Weighted Sum\" group is opened as a \"Weighted Sum v2\" "
                          "group, which reads the min and max of a stat differently.");
                 }
                 state.groups.push_back(std::move(read));
             }
             if (!state.groups.empty()) {
-                Set("acquisition.stats", std::move(state));
+                set("acquisition.stats", std::move(state));
             }
         }
 
     private:
-        void Note(const QString &sentence) { m_search.notes.append(sentence); }
+        void note(const QString &sentence) { m_search.notes.append(sentence); }
 
-        void NoteOnce(const QString &sentence)
+        void noteOnce(const QString &sentence)
         {
             if (!m_search.notes.contains(sentence)) {
-                Note(sentence);
+                note(sentence);
             }
         }
 
-        void Set(const QString &id, FilterState state)
+        void set(const QString &id, FilterState state)
         {
             const qsizetype index = m_catalog.indexOf(id);
             Q_ASSERT(index >= 0);
             m_search.states.at(static_cast<size_t>(index)) = std::move(state);
         }
 
-        void ReadFilter(const QString &group_id,
+        void readFilter(const QString &group_id,
                         const QString &filter_id,
                         FilterValue &value,
                         bool off)
         {
             const QString id = group_id + '.' + filter_id;
             if (group_id == "trade_filters") {
-                Note(QString("\"%1\" is about a listing on the site and has no meaning here.")
+                note(QString("\"%1\" is about a listing on the site and has no meaning here.")
                          .arg(id));
                 return;
             }
             const qsizetype index = m_catalog.indexOf(id);
             if (index < 0) {
-                Note(QString("There is no filter here for \"%1\".").arg(id));
+                note(QString("There is no filter here for \"%1\".").arg(id));
                 return;
             }
-            FilterState state = StateFor(m_catalog[index], value);
-            if (!IsActive(state)) {
+            FilterState state = stateFor(m_catalog[index], value);
+            if (!isActive(state)) {
                 // Where nothing of the value was read, each key of it is
-                // said as one that nothing reads (ReadTradeQuery).
+                // said as one that nothing reads (readTradeQuery).
                 if (!value.asksNothing()) {
-                    Note(value.option ? QString("There is no choice here for \"%1\" of \"%2\".")
+                    note(value.option ? QString("There is no choice here for \"%1\" of \"%2\".")
                                             .arg(*value.option, id)
                                       : QString("What \"%1\" asks could not be read.").arg(id));
                 }
                 return;
             }
-            Set(id, std::move(state));
+            set(id, std::move(state));
             if (off) {
                 m_search.groups_off.insert(m_catalog[index].group);
             }
             if (AT_MAXIMUM_QUALITY.contains(id)) {
-                NoteOnce(QUALITY_DIFFERS);
+                noteOnce(QUALITY_DIFFERS);
             }
         }
 
         // What `value` asks of the filter; nothing when it is not of the
         // filter's kind. This is where a value becomes a state, and it
         // leaves in `value` the members the filter's kind read, so that the
-        // query holds what was read and nothing else (ReadTradeQuery): a
+        // query holds what was read and nothing else (readTradeQuery): a
         // member written beside them is then a key that nothing read.
-        static FilterState StateFor(const FilterSpec &spec, FilterValue &value)
+        static FilterState stateFor(const FilterSpec &spec, FilterValue &value)
         {
-            FilterState state = MakeDefaultState(spec);
+            FilterState state = makeDefaultState(spec);
             FilterValue read;
             if (auto *bounds = std::get_if<MinMaxState>(&state)) {
                 read = {.min = value.min, .max = value.max};
@@ -375,22 +375,22 @@ namespace {
             } else if (auto *choice = std::get_if<ComboState>(&state)) {
                 read = {.option = value.option};
                 const auto &payload = std::get<ComboPayload>(spec.payload);
-                choice->value = ChoiceFor(payload, read.option.value_or(QString()));
+                choice->value = choiceFor(payload, read.option.value_or(QString()));
             }
             value = std::move(read);
             return state;
         }
 
         // The choice of the list the site's option is, or nothing.
-        static QString ChoiceFor(const ComboPayload &payload, const QString &option)
+        static QString choiceFor(const ComboPayload &payload, const QString &option)
         {
             if (payload.matchKind == ComboMatchKind::Rarity) {
                 const auto rarity = RARITIES.find(option);
                 return rarity == RARITIES.end() ? QString() : rarity->second;
             }
-            const auto category = std::ranges::find(ItemCategories(), option, &ItemCategory::id);
+            const auto category = std::ranges::find(itemCategories(), option, &ItemCategory::id);
             // The filter holds a category in lower case, as an item does.
-            return (category != ItemCategories().end()) && payload.choices.contains(category->name)
+            return (category != itemCategories().end()) && payload.choices.contains(category->name)
                        ? category->name.toLower()
                        : QString();
         }
@@ -399,34 +399,34 @@ namespace {
         // that begins the id, or by itself for a pseudo stat. Empty when a
         // source is not told apart here ("scourge"), as its lines are not
         // found by another's name.
-        static QString ModOf(const QString &id, const QString &mod_name)
+        static QString modOf(const QString &id, const QString &mod_name)
         {
             const QString source = id.section('.', 0, 0);
             if (mod_name.isEmpty() || (source == "pseudo")) {
                 return mod_name;
             }
-            return StatSources().contains(source) ? SourcedName(source, mod_name) : QString();
+            return statSources().contains(source) ? sourcedName(source, mod_name) : QString();
         }
 
-        void ReadStat(const Stat &stat, std::vector<ModRow> &rows)
+        void readStat(const Stat &stat, std::vector<ModRow> &rows)
         {
-            const auto [text, mod_name] = m_game_data.TradeStatOf(stat.id);
+            const auto [text, mod_name] = m_game_data.tradeStatOf(stat.id);
             const QString shown = text.isEmpty()
                                       ? QString("\"%1\"").arg(stat.id)
                                       : QString("\"%1\" (%2)").arg(text.simplified(), stat.id);
             const StatValue value = stat.value.value_or(StatValue{});
             if (value.option) {
-                Note(QString("The stat %1 is asked with an option, which has no counterpart here.")
+                note(QString("The stat %1 is asked with an option, which has no counterpart here.")
                          .arg(shown));
                 return;
             }
-            const QString mod = ModOf(stat.id, mod_name);
+            const QString mod = modOf(stat.id, mod_name);
             if (mod.isEmpty()) {
-                Note(QString("The stat %1 has no counterpart here.").arg(shown));
+                note(QString("The stat %1 has no counterpart here.").arg(shown));
                 return;
             }
-            if (IsTotalReadAsPlain(stat.id, mod)) {
-                NoteOnce("The site's totals of added damage, other than those to Attacks, are "
+            if (isTotalReadAsPlain(stat.id, mod)) {
+                noteOnce("The site's totals of added damage, other than those to Attacks, are "
                          "read here as the plain stat of the same text, which can find other "
                          "items.");
             }
@@ -440,7 +440,7 @@ namespace {
                 return row.enabled && read.enabled && (row.mod == read.mod);
             };
             if (std::ranges::any_of(rows, same)) {
-                NoteOnce("Two of the site's stats are one mod here, which a group asks for once, "
+                noteOnce("Two of the site's stats are one mod here, which a group asks for once, "
                          "with the bounds of the first.");
                 return;
             }
@@ -466,7 +466,7 @@ namespace {
             , m_notes(notes)
         {}
 
-        Query Write()
+        Query write()
         {
             Query query{.status = glz::raw_json{R"({"option":"any"})"}};
             ModsState stats{.groups = {}};
@@ -476,67 +476,67 @@ namespace {
                 const FilterState &state = m_search.states.at(static_cast<size_t>(index));
                 if (const auto *mods = std::get_if<ModsState>(&state)) {
                     stats = *mods;
-                } else if (!IsActive(state)) {
+                } else if (!isActive(state)) {
                     continue;
                 } else if (spec.id == "acquisition.name") {
                     query.term = std::get<TextState>(state).query;
                 } else {
-                    WriteFilter(spec, state, filters);
+                    writeFilter(spec, state, filters);
                 }
             }
             if (!filters.empty()) {
                 query.filters = std::move(filters);
             }
             // Last, as a stat can depend on the Type.
-            query.stats = WriteStats(stats);
+            query.stats = writeStats(stats);
             return query;
         }
 
     private:
-        void NoteOnce(const QString &sentence)
+        void noteOnce(const QString &sentence)
         {
             if (!m_notes.contains(sentence)) {
                 m_notes.append(sentence);
             }
         }
 
-        void WriteFilter(const FilterSpec &spec,
+        void writeFilter(const FilterSpec &spec,
                          const FilterState &state,
                          std::map<QString, std::optional<Filters>> &groups)
         {
             const bool off = m_search.groups_off.contains(spec.group);
             if (spec.id == "acquisition.legacy") {
-                WriteLegacy(std::get<ComboState>(state).value, off, groups);
+                writeLegacy(std::get<ComboState>(state).value, off, groups);
                 return;
             }
             if (spec.id.startsWith("acquisition.")) {
                 if (!off) {
-                    NoteOnce(QString("The site has no filter \"%1\".").arg(spec.caption));
+                    noteOnce(QString("The site has no filter \"%1\".").arg(spec.caption));
                 }
                 return;
             }
-            const FilterValue value = ValueFor(spec, state);
+            const FilterValue value = valueFor(spec, state);
             if (value.asksNothing()) {
-                NoteOnce(
+                noteOnce(
                     QString("The site has no type \"%1\".").arg(std::get<ComboState>(state).value));
                 return;
             }
             if (spec.id == "type_filters.category") {
                 m_category = *value.option;
-                const auto type = std::ranges::find(ItemCategories(), m_category, &ItemCategory::id);
+                const auto type = std::ranges::find(itemCategories(), m_category, &ItemCategory::id);
                 if (!type->left_out.isEmpty()) {
-                    NoteOnce(QString("The site's type for \"%1\" leaves out %2.")
+                    noteOnce(QString("The site's type for \"%1\" leaves out %2.")
                                  .arg(type->name, type->left_out));
                 }
             }
-            Put(spec.id, value, off, groups);
+            put(spec.id, value, off, groups);
             if (AT_MAXIMUM_QUALITY.contains(spec.id)) {
-                NoteOnce(QUALITY_DIFFERS);
+                noteOnce(QUALITY_DIFFERS);
             }
         }
 
         // Asks `value` of the site's filter `id`, "group.filter".
-        static void Put(const QString &id,
+        static void put(const QString &id,
                         const FilterValue &value,
                         bool off,
                         std::map<QString, std::optional<Filters>> &groups)
@@ -552,21 +552,21 @@ namespace {
         // filter of its own for some of the kinds: the kind chosen is asked
         // of that one. A kind the site has no filter for, and the choice of
         // any kind, is left out with a note (#836).
-        void WriteLegacy(const QString &choice,
+        void writeLegacy(const QString &choice,
                          bool off,
                          std::map<QString, std::optional<Filters>> &groups)
         {
-            if (choice == LegacyKindName(LegacyKind::Crucible)) {
-                Put("misc_filters.crucible_item", FilterValue{.option = "true"}, off, groups);
-            } else if (choice == LegacyKindName(LegacyKind::Scourged)) {
-                Put("misc_filters.scourge_tier", FilterValue{.min = 1}, off, groups);
+            if (choice == legacyKindName(LegacyKind::Crucible)) {
+                put("misc_filters.crucible_item", FilterValue{.option = "true"}, off, groups);
+            } else if (choice == legacyKindName(LegacyKind::Scourged)) {
+                put("misc_filters.scourge_tier", FilterValue{.min = 1}, off, groups);
             } else if (!off) {
-                NoteOnce(QString("The site has no filter for \"Legacy: %1\".").arg(choice));
+                noteOnce(QString("The site has no filter for \"Legacy: %1\".").arg(choice));
             }
         }
 
         // Nothing when a list holds a text that is none of the site's options.
-        static FilterValue ValueFor(const FilterSpec &spec, const FilterState &state)
+        static FilterValue valueFor(const FilterSpec &spec, const FilterState &state)
         {
             FilterValue value;
             if (const auto *bounds = std::get_if<MinMaxState>(&state)) {
@@ -582,12 +582,12 @@ namespace {
             } else if (const auto *flag = std::get_if<BoolState>(&state)) {
                 value.option = *flag->choice ? "true" : "false";
             } else if (const auto *choice = std::get_if<ComboState>(&state)) {
-                value.option = OptionFor(std::get<ComboPayload>(spec.payload), choice->value);
+                value.option = optionFor(std::get<ComboPayload>(spec.payload), choice->value);
             }
             return value;
         }
 
-        static std::optional<QString> OptionFor(const ComboPayload &payload, const QString &choice)
+        static std::optional<QString> optionFor(const ComboPayload &payload, const QString &choice)
         {
             if (payload.matchKind == ComboMatchKind::Rarity) {
                 const auto rarity = std::ranges::find(RARITIES, choice, [](const auto &entry) {
@@ -595,14 +595,14 @@ namespace {
                 });
                 return rarity == RARITIES.end() ? std::nullopt : std::optional(rarity->first);
             }
-            const auto category = std::ranges::find_if(ItemCategories(),
+            const auto category = std::ranges::find_if(itemCategories(),
                                                        [&choice](const ItemCategory &entry) {
                                                            return entry.name.toLower() == choice;
                                                        });
-            return category == ItemCategories().end() ? std::nullopt : std::optional(category->id);
+            return category == itemCategories().end() ? std::nullopt : std::optional(category->id);
         }
 
-        std::vector<Stats> WriteStats(const ModsState &state)
+        std::vector<Stats> writeStats(const ModsState &state)
         {
             std::vector<Stats> groups;
             for (const StatGroup &group : state.groups) {
@@ -610,7 +610,7 @@ namespace {
                 Stats written;
                 for (const ModRow &row : group.rows) {
                     if (!row.mod.isEmpty()) {
-                        WriteStat(row, sum, written.filters);
+                        writeStat(row, sum, written.filters);
                     }
                 }
                 if (written.filters.empty()) {
@@ -636,29 +636,29 @@ namespace {
             return groups;
         }
 
-        void WriteStat(const ModRow &row, bool weighted, std::vector<Stat> &stats)
+        void writeStat(const ModRow &row, bool weighted, std::vector<Stat> &stats)
         {
             // A source is found whatever its case, as a name is, but some mods
             // begin with such a word themselves.
             const QString first = row.mod.section(' ', 0, 0).toLower();
-            const bool sourced = StatSources().contains(first) && !m_game_data.IsModName(row.mod);
+            const bool sourced = statSources().contains(first) && !m_game_data.isModName(row.mod);
             const QString name = sourced ? row.mod.section(' ', 1) : row.mod;
             // Of any source, a mod is the site's pseudo stat of the same text,
             // which adds up the sources too, or else the first there is.
             const QStringList sources = sourced ? QStringList{first}
-                                                : QStringList{"pseudo"} + StatSources();
-            const QString negated_name = m_game_data.NegatedNameOf(name);
-            QString id = IdOfStat(sources, name);
+                                                : QStringList{"pseudo"} + statSources();
+            const QString negated_name = m_game_data.negatedNameOf(name);
+            QString id = idOfStat(sources, name);
             const bool negated = id.isEmpty() && !negated_name.isEmpty();
             if (negated) {
-                id = IdOfStat(sources, negated_name);
+                id = idOfStat(sources, negated_name);
             }
             if (id.isEmpty()) {
-                NoteOnce(QString("The site has no stat \"%1\".").arg(row.mod.simplified()));
+                noteOnce(QString("The site has no stat \"%1\".").arg(row.mod.simplified()));
                 return;
             }
             if (!sourced && !id.startsWith("pseudo.")) {
-                NoteOnce("A stat with no source before its name is one of any source here; the "
+                noteOnce("A stat with no source before its name is one of any source here; the "
                          "link asks for the explicit one, or for that of the first source the site "
                          "has.");
             }
@@ -670,7 +670,7 @@ namespace {
             if (negated) {
                 // The site's value is this one's below zero (T37), so what
                 // is asked there is not only of the lines with this text.
-                NoteOnce(QString("\"%1\" is asked for as the site's \"%2\", below zero.")
+                noteOnce(QString("\"%1\" is asked for as the site's \"%2\", below zero.")
                              .arg(name, negated_name));
                 const auto below = [](double number) { return 0.0 - number; };
                 value.min = row.max.transform(below);
@@ -689,17 +689,17 @@ namespace {
         }
 
         // The site's stat for the mod `name` from the first of `sources` that
-        // has it (ModOf); empty when none has.
-        QString IdOfStat(const QStringList &sources, const QString &name)
+        // has it (modOf); empty when none has.
+        QString idOfStat(const QStringList &sources, const QString &name)
         {
-            const QStringList all = m_game_data.TradeIdsOf(name);
+            const QStringList all = m_game_data.tradeIdsOf(name);
             for (const QString &source : sources) {
                 QStringList ids = all.filter(QRegularExpression("^" + source + "\\."));
                 ids.removeIf([this](const QString &id) {
-                    return IsTotalReadAsPlain(id, m_game_data.TradeStatOf(id).mod_name);
+                    return isTotalReadAsPlain(id, m_game_data.tradeStatOf(id).mod_name);
                 });
                 if (ids.size() > 1) {
-                    return OneOf(ids, name);
+                    return oneOf(ids, name);
                 }
                 if (!ids.isEmpty()) {
                     return ids.first();
@@ -711,10 +711,10 @@ namespace {
         // The site can have several stats of one text. One it marks "(Local)"
         // is of the item the line is on: an armour's defences, and the rest of a
         // weapon. The Type tells. Else the first is written.
-        QString OneOf(QStringList ids, const QString &name)
+        QString oneOf(QStringList ids, const QString &name)
         {
             const auto is_local = [this](const QString &id) {
-                return m_game_data.TradeStatOf(id).text.endsWith("(Local)");
+                return m_game_data.tradeStatOf(id).text.endsWith("(Local)");
             };
             if (!m_category.isEmpty()) {
                 static const QRegularExpression defence("Armour|Evasion Rating|Energy Shield",
@@ -726,9 +726,9 @@ namespace {
                 }
             }
             if (ids.size() > 1) {
-                NoteOnce(
+                noteOnce(
                     QString("The site has several stats \"%1\"; the link asks for \"%2\" (%3).")
-                        .arg(name, m_game_data.TradeStatOf(ids.first()).text, ids.first()));
+                        .arg(name, m_game_data.tradeStatOf(ids.first()).text, ids.first()));
             }
             return ids.first();
         }
@@ -749,7 +749,7 @@ namespace {
     // text as it was written, and each is accounted for where it is used:
     // `status`, the site's choice of listings, which nothing reads and
     // nothing says, and a stat's `option`, which always gets a note.
-    void AddUnread(const QJsonValue &asked,
+    void addUnread(const QJsonValue &asked,
                    const QJsonValue &read,
                    const QString &path,
                    QStringList &unread)
@@ -757,7 +757,7 @@ namespace {
         if (asked.isArray()) {
             const QJsonArray entries = asked.toArray();
             for (qsizetype i = 0; i < entries.size(); ++i) {
-                AddUnread(entries.at(i),
+                addUnread(entries.at(i),
                           read.toArray().at(i),
                           QString("%1[%2]").arg(path).arg(i),
                           unread);
@@ -774,13 +774,13 @@ namespace {
             if (!known.contains(key.key())) {
                 unread.append(at);
             } else {
-                AddUnread(key.value(), known.value(key.key()), at, unread);
+                addUnread(key.value(), known.value(key.key()), at, unread);
             }
         }
     }
 
     // The id at the end of a link, or why there is none.
-    std::expected<QString, QString> IdOf(const QString &link)
+    std::expected<QString, QString> idOf(const QString &link)
     {
         static const QRegularExpression id(R"(^[\w-]+=*$)");
         // The site's address, then a realm (not for pc), a league and the id,
@@ -808,11 +808,11 @@ namespace {
 
 } // namespace
 
-std::expected<TradeSearch, QString> ReadTradeLink(const QString &link,
+std::expected<TradeSearch, QString> readTradeLink(const QString &link,
                                                   const FilterCatalog &catalog,
                                                   const GameData &gameData)
 {
-    const auto id = IdOf(link);
+    const auto id = idOf(link);
     if (!id) {
         return std::unexpected(id.error());
     }
@@ -824,14 +824,14 @@ std::expected<TradeSearch, QString> ReadTradeLink(const QString &link,
         return std::unexpected("This link does not hold its search. The site's older, short links "
                                "are only a name the site knew the search by.");
     }
-    const auto json = Util::Gunzip(*decoded);
+    const auto json = Util::gunzip(*decoded);
     if (!json) {
         return std::unexpected(UNREADABLE);
     }
-    return ReadTradeQuery(*json, catalog, gameData);
+    return readTradeQuery(*json, catalog, gameData);
 }
 
-std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
+std::expected<TradeSearch, QString> readTradeQuery(const QByteArray &json,
                                                    const FilterCatalog &catalog,
                                                    const GameData &gameData)
 {
@@ -866,12 +866,12 @@ std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
     }
 
     const QByteArray text = QJsonDocument(asked).toJson(QJsonDocument::Compact);
-    if (!Parse({text.constData(), static_cast<size_t>(text.size())}, query)
-        || !reader.ReadName(query)) {
+    if (!parse({text.constData(), static_cast<size_t>(text.size())}, query)
+        || !reader.readName(query)) {
         return std::unexpected(UNREADABLE);
     }
     if (query.filters) {
-        reader.ReadFilters(*query.filters);
+        reader.readFilters(*query.filters);
     }
     if (query.stats) {
         size_t count = 0;
@@ -882,11 +882,11 @@ std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
             return std::unexpected(
                 QString("The search in this link has more than %1 stats.").arg(MAX_STATS));
         }
-        reader.ReadStats(*query.stats);
+        reader.readStats(*query.stats);
     }
 
-    AddUnread(asked,
-              QJsonDocument::fromJson(QByteArray::fromStdString(Written(query))).object(),
+    addUnread(asked,
+              QJsonDocument::fromJson(QByteArray::fromStdString(written(query))).object(),
               QString(),
               search.unread);
     for (const QString &key : std::as_const(search.unread)) {
@@ -895,9 +895,9 @@ std::expected<TradeSearch, QString> ReadTradeQuery(const QByteArray &json,
     return search;
 }
 
-QByteArray TradeQueryExample()
+QByteArray tradeQueryExample()
 {
-    return QByteArray::fromStdString(Written(
+    return QByteArray::fromStdString(written(
         Query{.status = glz::raw_json{R"({"option":"any"})"},
               .term = "kaom",
               .name = glz::raw_json{R"("Kaom's Heart")"},
@@ -916,14 +916,14 @@ QByteArray TradeQueryExample()
                                                  FilterValue{.option = "accessory.ring"}}}}}}}}));
 }
 
-TradeLink WriteTradeLink(const TradeSearch &search,
+TradeLink writeTradeLink(const TradeSearch &search,
                          const FilterCatalog &catalog,
                          const GameData &gameData,
                          const QString &realm,
                          const QString &league)
 {
     TradeLink written;
-    const QByteArray id = Util::Gzip(WriteTradeQuery(search, catalog, gameData, written.notes))
+    const QByteArray id = Util::gzip(writeTradeQuery(search, catalog, gameData, written.notes))
                               .toBase64(QByteArray::Base64UrlEncoding
                                         | QByteArray::OmitTrailingEquals);
     // The realm is not for pc (T36).
@@ -933,10 +933,10 @@ TradeLink WriteTradeLink(const TradeSearch &search,
     return written;
 }
 
-QByteArray WriteTradeQuery(const TradeSearch &search,
+QByteArray writeTradeQuery(const TradeSearch &search,
                            const FilterCatalog &catalog,
                            const GameData &gameData,
                            QStringList &notes)
 {
-    return QByteArray::fromStdString(Written(Writer(search, catalog, gameData, notes).Write()));
+    return QByteArray::fromStdString(written(Writer(search, catalog, gameData, notes).write()));
 }

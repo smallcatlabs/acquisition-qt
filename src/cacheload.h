@@ -61,14 +61,14 @@ using CacheLoadProgress = std::function<void(const QString &status)>;
 // opened, or any read fails, of the lists or of one tab, it returns
 // Unreadable and nothing else (#295): a load missing some tabs is not handed
 // on as if it were the cache.
-CachedItems LoadCachedItems(const GameData &game_data,
+CachedItems loadCachedItems(const GameData &game_data,
                             const QDir &data_dir,
                             const SessionIdentity &identity,
                             std::stop_token stop,
                             const CacheLoadProgress &progress = {});
 
-// Run LoadCachedItems on a thread of its own and hand the result, with the
-// game data, to `worker` (RefreshWorker::Seed) on the main thread.
+// Run loadCachedItems on a thread of its own and hand the result, with the
+// game data, to `worker` (RefreshWorker::seed) on the main thread.
 // The thread holds its own reference to the game data, which is immutable,
 // so nothing the items are built from can change under the load. The returned
 // thread is the load's owner: destroying it stops the load and joins it, so
@@ -78,7 +78,7 @@ CachedItems LoadCachedItems(const GameData &game_data,
 // The session's own user store is opened (and migrated) first, on the main
 // thread, before the session exists (#295), so the load never opens a store
 // that would still need migrating.
-std::jthread StartCacheLoad(RefreshWorker &worker,
+std::jthread startCacheLoad(RefreshWorker &worker,
                             std::shared_ptr<const GameData> game_data,
                             const QDir &data_dir,
                             const SessionIdentity &identity);
@@ -87,4 +87,4 @@ std::jthread StartCacheLoad(RefreshWorker &worker,
 // with one warning naming the count, when `stash` is a folder carrying items,
 // which the caller must then discard; used by the cache load and the live
 // refresh alike, so the two cannot disagree.
-bool DiscardFolderItems(const poe::StashTab &stash);
+bool discardFolderItems(const poe::StashTab &stash);

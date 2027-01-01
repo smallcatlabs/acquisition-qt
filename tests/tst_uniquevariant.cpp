@@ -81,8 +81,8 @@ namespace {
 
     const GameData &referenceData()
     {
-        static const std::shared_ptr<const GameData> data = GameData::Build(
-            {.legacy_reference = readFile(LegacyReference::BundledPath())});
+        static const std::shared_ptr<const GameData> data = GameData::build(
+            {.legacy_reference = readFile(LegacyReference::bundledPath())});
         return *data;
     }
 
@@ -90,11 +90,11 @@ namespace {
     // implicits, as the game data of 3.30 has them.
     const GameData &dataWithBases()
     {
-        static const std::shared_ptr<const GameData> data = GameData::Build({
+        static const std::shared_ptr<const GameData> data = GameData::build({
             .item_classes = readRepoe("item_classes.min.json"),
             .base_items = readRepoe("implicits_base_items.json"),
             .mods = readRepoe("implicits_mods.json"),
-            .legacy_reference = readFile(LegacyReference::BundledPath()),
+            .legacy_reference = readFile(LegacyReference::bundledPath()),
         });
         return *data;
     }
@@ -308,10 +308,10 @@ void UniqueVariantTest::aModLineIsItsWordsAndItsNumbers()
     QFETCH(bool, same_words);
     QFETCH(bool, fits);
 
-    const ModLine item = ModLine::Read(on_item);
-    const ModLine dataset = ModLine::Read(in_dataset);
+    const ModLine item = ModLine::read(on_item);
+    const ModLine dataset = ModLine::read(in_dataset);
     QCOMPARE(item.words == dataset.words, same_words);
-    QCOMPARE(item.FitsWithin(dataset), fits);
+    QCOMPARE(item.fitsWithin(dataset), fits);
 }
 
 void UniqueVariantTest::aLineOnlyAnOldFormHasMakesAnOldVariant()
@@ -886,7 +886,7 @@ void UniqueVariantTest::anOldVariantOfAChallengeLeagueIsNoLegacyItem()
 {
     Copy heart = kaomsHeart({"Has no Sockets", "+500 to maximum Life"});
     heart.league = "Hardcore";
-    QVERIFY(looked(heart).IsLegacy(LegacyKind::UniqueVariant));
+    QVERIFY(looked(heart).isLegacy(LegacyKind::UniqueVariant));
     heart.league = "Covens";
     QVERIFY(looked(heart).legacy().empty());
 }
@@ -911,10 +911,10 @@ void UniqueVariantTest::noUniqueOfTheSampleMadeInThisLeagueIsAnOldVariant()
         for (QJsonObject &object : items) {
             const QString league = object.value("league").toString();
             if ((object.value("frameType").toInt() != 3) || league.isEmpty()
-                || IsPermanentLeague(league)) {
+                || isPermanentLeague(league)) {
                 continue;
             }
-            const auto named = referenceData().legacy_reference().UniquesNamed(
+            const auto named = referenceData().legacyReference().uniquesNamed(
                 object.value("name").toString());
             if (named.empty()) {
                 continue;

@@ -17,7 +17,7 @@
 #include "itemlegacy/itemlegacy.h"
 #include "poe/types/frametype.h"
 
-bool MatchesAltart(const Item &item)
+bool matchesAltart(const Item &item)
 {
     static const QStringList altart = {
         // season 1
@@ -197,9 +197,9 @@ bool MatchesAltart(const Item &item)
     return false;
 }
 
-QString RarityOf(const Item &item)
+QString rarityOf(const Item &item)
 {
-    const QStringList &choices = RarityChoices();
+    const QStringList &choices = rarityChoices();
     const auto frame = item.frameType();
     if (!frame) {
         return QString();
@@ -221,7 +221,7 @@ QString RarityOf(const Item &item)
     }
 }
 
-QString CategoryOf(const Item &item, const FilterCatalog &catalog)
+QString categoryOf(const Item &item, const FilterCatalog &catalog)
 {
     const QString &category = item.category();
     if (category.isEmpty()) {
@@ -258,7 +258,7 @@ bool matches(const Item &item, const ComboState &state, const ComboPayload &payl
         // text that is not a listed choice still matches by substring. A set
         // of categories matches each of them.
         const QString &category = item.category();
-        if (const auto *classes = ClassesOfSet(state.value)) {
+        if (const auto *classes = classesOfSet(state.value)) {
             return classes->contains(category);
         }
         if (category == state.value) {
@@ -274,8 +274,8 @@ bool matches(const Item &item, const ComboState &state, const ComboPayload &payl
     case ComboMatchKind::Rarity: {
         // The item's own rarity, or the choice for the three rarities that
         // are not unique.
-        const QStringList &choices = RarityChoices();
-        const QString rarity = RarityOf(item);
+        const QStringList &choices = rarityChoices();
+        const QString rarity = rarityOf(item);
         if (rarity.isEmpty()) {
             return false;
         }
@@ -290,7 +290,7 @@ bool matches(const Item &item, const ComboState &state, const ComboPayload &payl
         // Text that names no kind, as a search stored by a later version
         // can hold, finds nothing.
         return std::ranges::any_of(legacy, [&state](const ItemLegacy &entry) {
-            return LegacyKindName(entry.kind) == state.value;
+            return legacyKindName(entry.kind) == state.value;
         });
     }
     }
@@ -299,7 +299,7 @@ bool matches(const Item &item, const ComboState &state, const ComboPayload &payl
     return false;
 }
 
-bool Within(double value, const std::optional<double> &min, const std::optional<double> &max)
+bool within(double value, const std::optional<double> &min, const std::optional<double> &max)
 {
     return (!min || value >= *min) && (!max || value <= *max);
 }
@@ -310,9 +310,9 @@ namespace {
     // Each colour counts its own sockets, as on the trade site: a white one
     // is no red, green or blue one. An abyss or a resonator socket is in the
     // count and has no colour.
-    bool SocketsMatch(const SocketsState &state, const ItemSocketGroup &sockets, int count)
+    bool socketsMatch(const SocketsState &state, const ItemSocketGroup &sockets, int count)
     {
-        return Within(count, state.min, state.max) && (sockets.r >= state.r.value_or(0))
+        return within(count, state.min, state.max) && (sockets.r >= state.r.value_or(0))
                && (sockets.g >= state.g.value_or(0)) && (sockets.b >= state.b.value_or(0))
                && (sockets.w >= state.w.value_or(0));
     }
@@ -322,10 +322,10 @@ namespace {
 bool matches(const Item &item, const MinMaxState &state, const MinMaxPayload &payload)
 {
     if (!payload.present(item)) {
-        return payload.absent ? Within(*payload.absent, state.min, state.max)
+        return payload.absent ? within(*payload.absent, state.min, state.max)
                               : (!state.min.has_value() && !state.max.has_value());
     }
-    return Within(payload.value(item), state.min, state.max);
+    return within(payload.value(item), state.min, state.max);
 }
 bool matches(const Item &item, const SocketsState &state, const SocketsPayload &payload)
 {
@@ -333,10 +333,10 @@ bool matches(const Item &item, const SocketsState &state, const SocketsPayload &
         return true;
     }
     if (payload.scope == SocketsScope::Item) {
-        return SocketsMatch(state, item.sockets(), item.sockets_cnt());
+        return socketsMatch(state, item.sockets(), item.socketCount());
     }
     // Linked sockets are sent one after the other under one group number.
-    const auto &sockets = item.text_sockets();
+    const auto &sockets = item.textSockets();
     for (auto first = sockets.begin(); first != sockets.end();) {
         const auto last = std::find_if(first, sockets.end(), [&](const ItemSocket &socket) {
             return socket.group != first->group;
@@ -350,7 +350,7 @@ bool matches(const Item &item, const SocketsState &state, const SocketsPayload &
                                     count(SocketKind::Green),
                                     count(SocketKind::Blue),
                                     count(SocketKind::White)};
-        if (SocketsMatch(state, group, static_cast<int>(last - first))) {
+        if (socketsMatch(state, group, static_cast<int>(last - first))) {
             return true;
         }
         first = last;
@@ -366,7 +366,7 @@ bool matches(const Item &item, const ModsState &state, const ModsPayload &)
     return ModsMatcher(state).matches(item);
 }
 
-bool MatchesFilter(const Item &item, const FilterSpec &spec, const FilterState &state)
+bool matchesFilter(const Item &item, const FilterSpec &spec, const FilterState &state)
 {
     return std::visit(
         [&item, &state](const auto &payload) {

@@ -44,12 +44,12 @@ namespace {
         std::optional<RateLimit::SleepResult> result;
     };
 
-    QCoro::Task<> Run(Probe &probe,
+    QCoro::Task<> run(Probe &probe,
                       RateLimit::Scheduler &scheduler,
                       std::chrono::milliseconds deadline,
                       std::stop_token token)
     {
-        probe.result = co_await RateLimit::SleepUntil(scheduler, deadline, token);
+        probe.result = co_await RateLimit::sleepUntil(scheduler, deadline, token);
         probe.done = true;
     }
 
@@ -61,7 +61,7 @@ void TimerSchedulerTest::destroyedContextDropsCallback()
     bool fired = false;
     {
         QObject context;
-        scheduler.CallAt(scheduler.Now() + 5ms, &context, [&] { fired = true; });
+        scheduler.callAt(scheduler.now() + 5ms, &context, [&] { fired = true; });
     }
     QTest::qWait(30);
     QVERIFY(!fired);
@@ -72,7 +72,7 @@ void TimerSchedulerTest::liveContextFires()
     RateLimit::TimerScheduler scheduler;
     bool fired = false;
     QObject context;
-    scheduler.CallAt(scheduler.Now() + 5ms, &context, [&] { fired = true; });
+    scheduler.callAt(scheduler.now() + 5ms, &context, [&] { fired = true; });
     QTRY_VERIFY(fired);
 }
 
@@ -82,7 +82,7 @@ void TimerSchedulerTest::nullContextFires()
     // primitive's shared state).
     RateLimit::TimerScheduler scheduler;
     bool fired = false;
-    scheduler.CallAt(scheduler.Now(), nullptr, [&] { fired = true; });
+    scheduler.callAt(scheduler.now(), nullptr, [&] { fired = true; });
     QTRY_VERIFY(fired);
 }
 
@@ -91,7 +91,7 @@ void TimerSchedulerTest::sleepComposesWithProductionScheduler()
     RateLimit::TimerScheduler scheduler;
     std::stop_source stop;
     Probe probe;
-    auto task = Run(probe, scheduler, scheduler.Now() + 10ms, stop.get_token());
+    auto task = run(probe, scheduler, scheduler.now() + 10ms, stop.get_token());
     QTRY_VERIFY(probe.done);
     QCOMPARE(*probe.result, RateLimit::SleepResult::Deadline);
 }
@@ -105,16 +105,16 @@ void TimerSchedulerTest::scenarioClockKeepsTheOrderOfItsTimesAfterASkip()
 {
     ScenarioClock clock;
     QStringList called;
-    const std::chrono::milliseconds start = clock.Now();
-    clock.CallAt(start + 60s, nullptr, [&] { called << "first"; });
-    clock.CallAt(start + 60s + 20ms, nullptr, [&] { called << "second"; });
+    const std::chrono::milliseconds start = clock.now();
+    clock.callAt(start + 60s, nullptr, [&] { called << "first"; });
+    clock.callAt(start + 60s + 20ms, nullptr, [&] { called << "second"; });
 
     QVERIFY(clock.skipToNext());
     QCOMPARE(called, QStringList{"first"});
-    QVERIFY(clock.Now() - start >= 60s);
+    QVERIFY(clock.now() - start >= 60s);
 
     // Asked for after the skip, for a time after the second's.
-    clock.CallAt(clock.Now() + 40ms, nullptr, [&] { called << "third"; });
+    clock.callAt(clock.now() + 40ms, nullptr, [&] { called << "third"; });
     // In real time from here: the second is 20 ms away, not a minute.
     QTRY_COMPARE_WITH_TIMEOUT(called.size(), 3, 5000);
     QCOMPARE(called, (QStringList{"first", "second", "third"}));

@@ -16,30 +16,30 @@
 // the freshest tab metadata the UI has seen per stable (type, id) display key.
 // Every delta's location anchor is ingested, empty deltas included; a delta's
 // location supersedes embedded item metadata, and the final snapshot supersedes
-// everything (ResetTo, which is also where tab deletions take effect; deletion
+// everything (resetTo, which is also where tab deletions take effect; deletion
 // never streams).
 class LocationInventory
 {
 public:
     using Key = std::pair<ItemLocationType, QString>;
 
-    static Key KeyFor(const ItemLocation &location) { return {location.type(), location.id()}; }
+    static Key keyFor(const ItemLocation &location) { return {location.type(), location.id()}; }
 
-    void Ingest(const ItemLocation &location) { m_locations[KeyFor(location)] = location; }
+    void ingest(const ItemLocation &location) { m_locations[keyFor(location)] = location; }
 
-    void ResetTo(const std::vector<ItemLocation> &tabs)
+    void resetTo(const std::vector<ItemLocation> &tabs)
     {
         m_locations.clear();
         for (const auto &tab : tabs) {
-            m_locations[KeyFor(tab)] = tab;
+            m_locations[keyFor(tab)] = tab;
         }
     }
 
     // The freshest location seen for the given location's stable display
     // key; falls back to the location itself for keys never seen.
-    const ItemLocation &Canonical(const ItemLocation &embedded) const
+    const ItemLocation &canonical(const ItemLocation &embedded) const
     {
-        const auto it = m_locations.find(KeyFor(embedded));
+        const auto it = m_locations.find(keyFor(embedded));
         return (it != m_locations.end()) ? it->second : embedded;
     }
 

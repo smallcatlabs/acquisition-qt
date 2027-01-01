@@ -16,19 +16,19 @@ ScenarioClock::ScenarioClock()
     QObject::connect(&m_timer, &QTimer::timeout, &m_timer, [this] {
         // One for each turn of the event loop, as with a timer each.
         const auto next = earliest();
-        if ((next != m_waiting.end()) && (next->when <= Now())) {
+        if ((next != m_waiting.end()) && (next->when <= now())) {
             callEarliest();
         }
         arm();
     });
 }
 
-std::chrono::milliseconds ScenarioClock::Now() const
+std::chrono::milliseconds ScenarioClock::now() const
 {
     return std::chrono::milliseconds(m_real.elapsed()) + m_skipped;
 }
 
-void ScenarioClock::CallAt(std::chrono::milliseconds when,
+void ScenarioClock::callAt(std::chrono::milliseconds when,
                            QObject *context,
                            std::function<void()> callback)
 {
@@ -42,7 +42,7 @@ bool ScenarioClock::skipToNext()
     if (next == m_waiting.end()) {
         return false;
     }
-    m_skipped += std::max(next->when - Now(), 0ms);
+    m_skipped += std::max(next->when - now(), 0ms);
     callEarliest();
     // The clock moved: the others are nearer than their timer was set for.
     arm();
@@ -73,6 +73,6 @@ void ScenarioClock::arm()
     if (next == m_waiting.end()) {
         m_timer.stop();
     } else {
-        m_timer.start(std::max(next->when - Now(), 0ms));
+        m_timer.start(std::max(next->when - now(), 0ms));
     }
 }

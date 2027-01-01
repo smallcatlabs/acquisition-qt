@@ -56,7 +56,7 @@ public:
     using Result = QFuture<std::expected<T, RateLimit::FetchError>>;
 
     // Each call names a realm, and a realm is asked only for what it is
-    // known to serve (poe::RealmServes, #642). For anything else no request
+    // known to serve (poe::realmServes, #642). For anything else no request
     // can be built: nothing reaches the limiter, and the future returned is
     // already finished, holding a FetchError of kind Internal that names the
     // realm and what was asked of it.
@@ -86,7 +86,7 @@ public:
 
     // The legacy character-window stash index the forum shop uses. It is not
     // an OAuth endpoint; its request is built beside theirs
-    // (poe::MakeLegacyStashIndexRequest), with the transfer timeout (F60).
+    // (poe::makeLegacyStashIndexRequest), with the transfer timeout (F60).
     virtual Result<poe::WebStashListWrapper> getLegacyStashIndex(const QString &account,
                                                                  const QString &realm,
                                                                  const QString &league,

@@ -149,7 +149,7 @@ namespace {
     public:
         ControlCall(ControlService &control, const QString &tool, const QJsonObject &arguments)
         {
-            const std::vector<mcp::Tool> tools = ControlToolList();
+            const std::vector<mcp::Tool> tools = controlToolList();
             const auto listed = std::ranges::find(tools, tool, &mcp::Tool::name);
             if (listed == tools.end()) {
                 qFatal("ControlCall: there is no tool %s", qPrintable(tool));
@@ -163,12 +163,12 @@ namespace {
         // What the tool answered: a failure that says so where it has not.
         mcp::Called answer() const
         {
-            return m_answer->value_or(mcp::Text("(the call is not answered)", true));
+            return m_answer->value_or(mcp::text("(the call is not answered)", true));
         }
         // The same as the JSON object it is, for a tool that answers one.
         QJsonObject said() const
         {
-            return QJsonDocument::fromJson(ControlText(answer()).toUtf8()).object();
+            return QJsonDocument::fromJson(controlText(answer()).toUtf8()).object();
         }
 
     private:
@@ -256,7 +256,7 @@ void AppSmokeTest::aLiveRunsRecordIsWhatTheWindowShows()
     QTemporaryDir out;
     QVERIFY(out.isValid());
 
-    QCOMPARE(WriteLiveRecord(fixture.window(), fixture.tree(), QDir(out.path())), QString());
+    QCOMPARE(writeLiveRecord(fixture.window(), fixture.tree(), QDir(out.path())), QString());
 
     QFile transcript(QDir(out.path()).filePath("transcript.txt"));
     QVERIFY(transcript.open(QIODevice::ReadOnly));
@@ -277,7 +277,7 @@ void AppSmokeTest::aLiveRunsRecordIsWhatTheWindowShows()
         QTemporaryDir blocked;
         QVERIFY(blocked.isValid());
         QVERIFY(QDir(blocked.path()).mkdir(taken));
-        const QString problem = WriteLiveRecord(fixture.window(),
+        const QString problem = writeLiveRecord(fixture.window(),
                                                 fixture.tree(),
                                                 QDir(blocked.path()));
         QVERIFY2(problem.contains(taken), qPrintable(problem));
@@ -311,7 +311,7 @@ void AppSmokeTest::windowAnswersWhileTheCachedItemsLoad()
     // run inside the login would give no answers.
     connect(
         &fixture.access().itemsWorker(),
-        &RefreshWorker::StatusUpdate,
+        &RefreshWorker::statusUpdate,
         &on_main_thread,
         [&](ProgramState state, const QString &) {
             if (state != ProgramState::Initializing || held) {
@@ -337,7 +337,7 @@ void AppSmokeTest::windowAnswersWhileTheCachedItemsLoad()
 void AppSmokeTest::anUnknownRealmIsRefused()
 {
     AppFixture fixture;
-    emit fixture.access().login().LoginRequested(
+    emit fixture.access().login().loginRequested(
         makeTestIdentity(AppFixture::kAccount, "poe3", AppFixture::kLeague));
     QVERIFY(!fixture.access().hasSession());
     const auto labels = fixture.access().login().findChildren<QLabel *>();
@@ -348,8 +348,8 @@ void AppSmokeTest::anUnknownRealmIsRefused()
 
 // The window is told the login's state when it is built, not only when the
 // state changes afterwards: a session started with nobody signed in says so
-// from its first moment. The login window emits LoginRequested for a login
-// in force and for no other (F77; LoginDialog::LoginWithOAuth), and the
+// from its first moment. The login window emits loginRequested for a login
+// in force and for no other (F77; LoginDialog::loginWithOAuth), and the
 // scenario files' `login` is refused without one, so only the signal itself
 // starts such a session. Every scenario file's session was this one until
 // the fixture started signed in, and their status bars were all that held
@@ -1174,8 +1174,8 @@ void AppSmokeTest::settingsFileIsReadAndWrittenAsItIs()
     tooltip_tabs->setCurrentIndex(2);
     currencyBox(fixture, "show chaos ratio").setChecked(false);
     currencyBox(fixture, "show divine ratio").setChecked(false);
-    fixture.access().itemsManager().SetAutoUpdateInterval(12);
-    emit window.SetSessionId("fedcba9876543210fedcba9876543210");
+    fixture.access().itemsManager().setAutoUpdateInterval(12);
+    emit window.setSessionId("fedcba9876543210fedcba9876543210");
 
     QCOMPARE(savedSettings(fixture),
              QString("[General]\n"
@@ -1254,7 +1254,7 @@ void AppSmokeTest::theControlsRefreshRunsWhenItAnswers()
     QVERIFY(fixture.logInAndLoad());
     ScreenshotOnFailure screenshot{fixture.window()};
     ControlService &control = fixture.access().control();
-    const std::vector<mcp::Tool> tools = ControlToolList();
+    const std::vector<mcp::Tool> tools = controlToolList();
     const auto refresh = std::ranges::find(tools, QString("refresh"), &mcp::Tool::name);
     QVERIFY(refresh != tools.end());
 
@@ -1269,7 +1269,7 @@ void AppSmokeTest::theControlsRefreshRunsWhenItAnswers()
         const auto outcome = fixture.refresh([&] {
             const mcp::Called called = answerOf(control, *refresh, arguments);
             answered_running = !called.failed
-                               && QJsonDocument::fromJson(ControlText(called).toUtf8())
+                               && QJsonDocument::fromJson(controlText(called).toUtf8())
                                       .object()
                                       .value("refresh_running")
                                       .toBool();
@@ -1298,7 +1298,7 @@ void AppSmokeTest::theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses()
     QVERIFY(fixture.logInAndLoad());
     ScreenshotOnFailure screenshot{fixture.window()};
     ControlService &control = fixture.access().control();
-    const std::vector<mcp::Tool> tools = ControlToolList();
+    const std::vector<mcp::Tool> tools = controlToolList();
     const auto refresh = std::ranges::find(tools, QString("refresh"), &mcp::Tool::name);
     QVERIFY(refresh != tools.end());
 
@@ -1307,17 +1307,17 @@ void AppSmokeTest::theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses()
                                            emptyGameData(),
                                            unlisted_id,
                                            "Deleted in the game");
-    fixture.access().itemsManager().OnTabRefreshed(unlisted.location, {});
+    fixture.access().itemsManager().onTabRefreshed(unlisted.location, {});
     fixture.settle();
 
-    const QSignalSpy finished(&fixture.access().itemsManager(), &ItemsManager::RefreshFinished);
+    const QSignalSpy finished(&fixture.access().itemsManager(), &ItemsManager::refreshFinished);
     const mcp::Called called = answerOf(control,
                                         *refresh,
                                         {{"places", QJsonObject{{"id", unlisted_id}}}});
-    QVERIFY2(!called.failed, qPrintable(ControlText(called)));
+    QVERIFY2(!called.failed, qPrintable(controlText(called)));
     QVERIFY(!fixture.access().itemsWorker().isRefreshing());
     QCOMPARE(
-        ControlText(called).split('\n'),
+        controlText(called).split('\n'),
         QStringList({
             R"({)",
             R"(    "left_out": 0,)",
@@ -1332,7 +1332,7 @@ void AppSmokeTest::theControlsRefreshSaysThatNoneRunsWhereTheWorkerRefuses()
         }));
     fixture.settle();
     QCOMPARE(finished.count(), 0);
-    QCOMPARE(fixture.window().StatusLine(),
+    QCOMPARE(fixture.window().statusLine(),
              QString("Ready: Nothing refreshed: the selected tabs are no longer listed"));
     QCOMPARE(surprises(fixture), QString());
 }
@@ -1460,7 +1460,7 @@ void AppSmokeTest::theControlDropsWhatWaitsWhenItIsSwitchedOff()
     // while this thread's event loop answers, or does not.
     ControlAnswer answer;
     const std::unique_ptr<QThread> caller(QThread::create(
-        [&] { answer = CallControl(dir, "status", {{"wait", 20}}, std::chrono::seconds(25)); }));
+        [&] { answer = callControl(dir, "status", {{"wait", 20}}, std::chrono::seconds(25)); }));
     caller->start();
     const bool held = QTest::qWaitFor([&] { return control.waiting() == 1; }, 20000);
     fixture.menuAction("Allow local control").trigger();
@@ -1471,7 +1471,7 @@ void AppSmokeTest::theControlDropsWhatWaitsWhenItIsSwitchedOff()
     QVERIFY(finished);
     QCOMPARE(still_waiting, 0);
     QCOMPARE(answer.outcome, ControlOutcome::Unanswered);
-    QCOMPARE(ControlText(answer.called),
+    QCOMPARE(controlText(answer.called),
              "Acquisition closed the connection before it answered `status`.");
 
     // Nothing of the call is left for the end of the refresh to answer.
@@ -1487,7 +1487,7 @@ ACQ_TEST_GUI_SCENARIO_MAIN(AppSmokeTest)
 // file reaches: a scene a file is served holds no map tab. A row's `fetched`
 // says how old the place's items are. The items shown under a map tab or a
 // unique tab are not of its own reply: each of its children is fetched by an
-// id of its own (RefreshWorker::ProcessTab), and stored with a time of its
+// id of its own (RefreshWorker::processTab), and stored with a time of its
 // own. A refresh takes the tab's reply and leaves a child's as it was where
 // the child's request fails, or where the setting says not to fetch the
 // children. So `fetched` is the oldest of the replies the place's items came
@@ -1543,16 +1543,16 @@ void AppSmokeTest::theControlSaysTheOldestReplyAMapTabsItemsCameFrom()
     QVERIFY(QTest::qWaitFor([&] { return fixture.tree().model()->rowCount() == 4; }, 10000));
     ScreenshotOnFailure screenshot{fixture.window()};
     ControlService &control = fixture.access().control();
-    const std::vector<mcp::Tool> tools = ControlToolList();
+    const std::vector<mcp::Tool> tools = controlToolList();
     const auto places = std::ranges::find(tools, QString("places"), &mcp::Tool::name);
     QVERIFY(places != tools.end());
 
     const mcp::Called called = answerOf(control,
                                         *places,
                                         {{"places", QJsonObject{{"id", map_tab->id}}}});
-    QVERIFY2(!called.failed, qPrintable(ControlText(called)));
+    QVERIFY2(!called.failed, qPrintable(controlText(called)));
     QCOMPARE(
-        ControlText(called).split('\n'),
+        controlText(called).split('\n'),
         QStringList({
             R"({)",
             R"(    "left_out": 0,)",
@@ -1581,7 +1581,7 @@ void AppSmokeTest::theControlAnswersAnItemHeldInTwoPlacesInBoth()
     QVERIFY(fixture.logInAndLoad());
     ScreenshotOnFailure screenshot{fixture.window()};
     ControlService &control = fixture.access().control();
-    const std::vector<mcp::Tool> tools = ControlToolList();
+    const std::vector<mcp::Tool> tools = controlToolList();
     const auto items = std::ranges::find(tools, QString("items"), &mcp::Tool::name);
     QVERIFY(items != tools.end());
 
@@ -1590,22 +1590,22 @@ void AppSmokeTest::theControlAnswersAnItemHeldInTwoPlacesInBoth()
                                         fixture.tabs[2].id,
                                         fixture.tabs[2].name);
     const auto belt = std::ranges::find_if(again.items, [](const auto &item) {
-        return item->PrettyName().startsWith("Sol Buckle");
+        return item->prettyName().startsWith("Sol Buckle");
     });
     QVERIFY(belt != again.items.end());
-    fixture.access().itemsManager().OnTabRefreshed(again.location, again.items);
+    fixture.access().itemsManager().onTabRefreshed(again.location, again.items);
     fixture.settle();
 
     const mcp::Called answered = answerOf(control,
                                           *items,
                                           {{"items", QJsonObject{{"id", (*belt)->id()}}},
                                            {"detail", "full"}});
-    QVERIFY2(!answered.failed, qPrintable(ControlText(answered)));
+    QVERIFY2(!answered.failed, qPrintable(controlText(answered)));
     // Each copy is a row, with the price in force where it lies: the second
     // tab's name is a price, and the third's is none, so that row says no
     // `price_from`.
     QMap<QString, QString> price_from;
-    const QJsonObject answer = QJsonDocument::fromJson(ControlText(answered).toUtf8()).object();
+    const QJsonObject answer = QJsonDocument::fromJson(controlText(answered).toUtf8()).object();
     QCOMPARE(answer.value("matched").toInt(), 2);
     QCOMPARE(answer.value("matched_nothing"), QJsonValue(QJsonObject()));
     for (const QJsonValue row : answer.value("items").toArray()) {
@@ -1630,7 +1630,7 @@ void AppSmokeTest::theControlSaysAStacksSizeAsANumber()
     QVERIFY(fixture.logInAndLoad());
     ScreenshotOnFailure screenshot{fixture.window()};
     ControlService &control = fixture.access().control();
-    const std::vector<mcp::Tool> tools = ControlToolList();
+    const std::vector<mcp::Tool> tools = controlToolList();
     const auto items = std::ranges::find(tools, QString("items"), &mcp::Tool::name);
     QVERIFY(items != tools.end());
 
@@ -1640,7 +1640,7 @@ void AppSmokeTest::theControlSaysAStacksSizeAsANumber()
                                          emptyGameData(),
                                          fixture.tabs[2].id,
                                          fixture.tabs[2].name);
-    fixture.access().itemsManager().OnTabRefreshed(stacks.location, stacks.items);
+    fixture.access().itemsManager().onTabRefreshed(stacks.location, stacks.items);
     fixture.settle();
 
     const auto asked = [&](const QJsonObject &bounds) {
@@ -1650,9 +1650,9 @@ void AppSmokeTest::theControlSaysAStacksSizeAsANumber()
                                                {"detail", "full"}});
         QStringList said;
         if (answered.failed) {
-            return QStringList{ControlText(answered)};
+            return QStringList{controlText(answered)};
         }
-        const QJsonObject answer = QJsonDocument::fromJson(ControlText(answered).toUtf8()).object();
+        const QJsonObject answer = QJsonDocument::fromJson(controlText(answered).toUtf8()).object();
         for (const QJsonValue row : answer.value("items").toArray()) {
             const QJsonValue size = row["stack_size"];
             const QString text = row["text"].toString();
@@ -1698,7 +1698,7 @@ void AppSmokeTest::theControlSaysWhereOnACharacterAnItemIs()
     QVERIFY(fixture.logInAndLoad());
     ScreenshotOnFailure screenshot{fixture.window()};
     ControlService &control = fixture.access().control();
-    const std::vector<mcp::Tool> tools = ControlToolList();
+    const std::vector<mcp::Tool> tools = controlToolList();
     const auto tool = std::ranges::find(tools, QString("items"), &mcp::Tool::name);
     QVERIFY(tool != tools.end());
 
@@ -1706,15 +1706,15 @@ void AppSmokeTest::theControlSaysWhereOnACharacterAnItemIs()
     QVERIFY(character);
     const ItemLocation location(*character);
     Items items;
-    AppendWireItems(emptyGameData(), *character, location, items);
-    fixture.access().itemsManager().OnTabRefreshed(location, items);
+    appendWireItems(emptyGameData(), *character, location, items);
+    fixture.access().itemsManager().onTabRefreshed(location, items);
     fixture.settle();
 
     const mcp::Called answered = answerOf(control,
                                           *tool,
                                           {{"items", QJsonObject{{"container", container}}}});
-    QVERIFY2(!answered.failed, qPrintable(ControlText(answered)));
-    const QJsonObject answer = QJsonDocument::fromJson(ControlText(answered).toUtf8()).object();
+    QVERIFY2(!answered.failed, qPrintable(controlText(answered)));
+    const QJsonObject answer = QJsonDocument::fromJson(controlText(answered).toUtf8()).object();
     QCOMPARE(answer.value("matched").toInt(), held);
     QStringList names;
     for (const QJsonValue row : answer.value("items").toArray()) {
@@ -1741,7 +1741,7 @@ void AppSmokeTest::theControlLeavesTheSearchTabsWhileADialogOrAMenuIsOpen()
     QVERIFY(fixture.logInAndLoad());
     ScreenshotOnFailure screenshot{fixture.window()};
     ControlService &control = fixture.access().control();
-    const std::vector<mcp::Tool> tools = ControlToolList();
+    const std::vector<mcp::Tool> tools = controlToolList();
     const auto open_search = std::ranges::find(tools, QString("open_search"), &mcp::Tool::name);
     const auto close_search = std::ranges::find(tools, QString("close_search"), &mcp::Tool::name);
     const auto items = std::ranges::find(tools, QString("items"), &mcp::Tool::name);
@@ -1783,10 +1783,10 @@ void AppSmokeTest::theControlLeavesTheSearchTabsWhileADialogOrAMenuIsOpen()
             const mcp::Called replaced = answerOf(control, *open_search, rings);
             // A tool that looks changes no tab, and answers as ever.
             const mcp::Called looked = answerOf(control, *items, everything);
-            said = QStringList{ControlText(closed),
-                               ControlText(made),
-                               ControlText(replaced),
-                               looked.failed ? ControlText(looked) : QString("items answers")}
+            said = QStringList{controlText(closed),
+                               controlText(made),
+                               controlText(replaced),
+                               looked.failed ? controlText(looked) : QString("items answers")}
                    + tabs();
             answers();
         });
@@ -1794,7 +1794,7 @@ void AppSmokeTest::theControlLeavesTheSearchTabsWhileADialogOrAMenuIsOpen()
     };
 
     // Rename Tab of the first tab, which waits for a name in a dialog.
-    call_while_open([&] { fixture.window().OnRenameTabClicked(0); },
+    call_while_open([&] { fixture.window().onRenameTabClicked(0); },
                     first,
                     [] {
                         if (auto *dialog = qobject_cast<QInputDialog *>(

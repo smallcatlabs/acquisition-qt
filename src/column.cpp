@@ -34,7 +34,7 @@ QColor Column::color(const Item & /* item */) const
     return QGuiApplication::palette().color(QPalette::WindowText);
 }
 
-QJsonValue RowValue(Column::RowKind kind, const QVariant &said)
+QJsonValue rowValue(Column::RowKind kind, const QVariant &said)
 {
     switch (kind) {
     case Column::RowKind::Flag:
@@ -56,7 +56,7 @@ QJsonValue RowValue(Column::RowKind kind, const QVariant &said)
 
 namespace {
 
-    bool IsDigit(QChar c)
+    bool isDigit(QChar c)
     {
         return (c >= '0') && (c <= '9');
     }
@@ -114,19 +114,19 @@ SortKey Column::sortKey(const Item &item) const
         number.chop(1);
     }
     if (!number.isEmpty()
-        && std::ranges::all_of(number, [](QChar c) { return IsDigit(c) || (c == '.'); })) {
+        && std::ranges::all_of(number, [](QChar c) { return isDigit(c) || (c == '.'); })) {
         return {.number = number.toDouble()};
     }
-    const auto between = std::ranges::find_if_not(text, IsDigit);
+    const auto between = std::ranges::find_if_not(text, isDigit);
     if ((between != text.begin()) && (between != text.end())
         && ((*between == '-') || (*between == '/'))) {
         const QStringView first(text.begin(), between);
         const QStringView last(between + 1, text.end());
-        if (!last.isEmpty() && std::ranges::all_of(last, IsDigit)) {
+        if (!last.isEmpty() && std::ranges::all_of(last, isDigit)) {
             if (*between == '-') {
                 return {.number = 0.5 * (first.toDouble() + last.toDouble())};
             }
-            return {.text = item.PrettyName(), .second = first.toDouble()};
+            return {.text = item.prettyName(), .second = first.toDouble()};
         }
     }
     // The second number puts an empty cell after a zero.
@@ -165,7 +165,7 @@ void Column::sort(Items &items, Qt::SortOrder order) const
         const auto [name, added] = names.tryEmplace(
             {item->name().constData(), item->typeLine().constData()});
         if (added) {
-            *name = texts.add(item->PrettyName());
+            *name = texts.add(item->prettyName());
         }
         rows.push_back({key.number,
                         key.second,
@@ -210,7 +210,7 @@ QString NameColumn::rowKey() const
 
 QVariant NameColumn::value(const Item &item) const
 {
-    return item.PrettyName();
+    return item.prettyName();
 }
 
 QVariant NameColumn::shown(const Item &item) const
@@ -223,13 +223,13 @@ QVariant NameColumn::shown(const Item &item) const
     case ItemLocation::Container::None:
         break;
     case ItemLocation::Container::Guardian:
-        return item.PrettyName() + " (Guardian)";
+        return item.prettyName() + " (Guardian)";
     case ItemLocation::Container::Wickerman:
-        return item.PrettyName() + " (Wickerman)";
+        return item.prettyName() + " (Wickerman)";
     case ItemLocation::Container::Skills:
-        return item.PrettyName() + " (Skill)";
+        return item.prettyName() + " (Skill)";
     }
-    return item.PrettyName();
+    return item.prettyName();
 }
 
 QColor NameColumn::color(const Item &item) const
@@ -324,7 +324,7 @@ QString InfluencedColumn::rowKey() const
 {
     // What the column draws is the item's influences, and a row says those
     // in words under this key, from a field of its own: one key for one
-    // thing (ItemRow, src/control; #995). The cell here is empty.
+    // thing (itemRow, src/control; #995). The cell here is empty.
     return "influences";
 }
 
@@ -368,9 +368,9 @@ QVariant InfluencedColumn::icon(const Item &item) const
     if (leftInf == Item::NONE) {
         return Column::icon(item);
     }
-    const QIcon leftIcon(InfluenceSymbolPath(leftInf));
+    const QIcon leftIcon(influenceSymbolPath(leftInf));
     if (rightInf != Item::NONE && rightInf != leftInf) {
-        return combineInflunceIcons(leftIcon, QIcon(InfluenceSymbolPath(rightInf)));
+        return combineInflunceIcons(leftIcon, QIcon(influenceSymbolPath(rightInf)));
     }
     return leftIcon;
 }
@@ -397,7 +397,7 @@ QString PropertyColumn::rowKey() const
 
 QVariant PropertyColumn::value(const Item &item) const
 {
-    const auto text = item.property_text(m_property);
+    const auto text = item.propertyText(m_property);
     return text ? QVariant(*text) : QVariant();
 }
 
@@ -413,7 +413,7 @@ QString DPSColumn::rowKey() const
 
 QVariant DPSColumn::value(const Item &item) const
 {
-    double dps = item.DPS();
+    double dps = item.dps();
     if (fabs(dps) < EPS) {
         return QVariant();
     }
@@ -479,7 +479,7 @@ QString ElementalDamageColumn::rowKey() const
 
 QVariant ElementalDamageColumn::value(const Item &item) const
 {
-    if (const ItemPropertyValue *damage = item.elemental_damage(m_index)) {
+    if (const ItemPropertyValue *damage = item.elementalDamage(m_index)) {
         return damage->str;
     }
     return QVariant();
@@ -487,7 +487,7 @@ QVariant ElementalDamageColumn::value(const Item &item) const
 
 QColor ElementalDamageColumn::color(const Item &item) const
 {
-    if (const ItemPropertyValue *damage = item.elemental_damage(m_index)) {
+    if (const ItemPropertyValue *damage = item.elementalDamage(m_index)) {
         switch (damage->type) {
         case ElementalDamageType::ED_FIRE:
             return QColor(0xc5, 0x13, 0x13);
@@ -512,7 +512,7 @@ QString ChaosDamageColumn::rowKey() const
 
 QVariant ChaosDamageColumn::value(const Item &item) const
 {
-    const auto text = item.property_text(QStringLiteral("Chaos Damage"));
+    const auto text = item.propertyText(QStringLiteral("Chaos Damage"));
     return text ? QVariant(*text) : QVariant();
 }
 
@@ -557,20 +557,20 @@ QString PriceColumn::rowKey() const
 
 QVariant PriceColumn::value(const Item &item) const
 {
-    return m_bo_manager.Effective(item).buyout.AsText();
+    return m_bo_manager.effective(item).buyout.asText();
 }
 
 QColor PriceColumn::color(const Item &item) const
 {
-    return m_bo_manager.Effective(item).buyout.IsInherited()
+    return m_bo_manager.effective(item).buyout.isInherited()
                ? QColor(0xaa, 0xaa, 0xaa)
                : QGuiApplication::palette().color(QPalette::WindowText);
 }
 
 SortKey PriceColumn::sortKey(const Item &item) const
 {
-    const Buyout bo = m_bo_manager.Effective(item).buyout;
-    return {.number = static_cast<double>(bo.currency.SortKey()), .second = bo.UnitValue()};
+    const Buyout bo = m_bo_manager.effective(item).buyout;
+    return {.number = static_cast<double>(bo.currency.sortKey()), .second = bo.unitValue()};
 }
 
 DateColumn::DateColumn(const BuyoutManager &bo_manager)
@@ -587,7 +587,7 @@ QString DateColumn::rowKey() const
     return "last_update";
 }
 
-QString DateColumn::TimeAgoInWords(const QDateTime &then, const QDateTime &now)
+QString DateColumn::timeAgoInWords(const QDateTime &then, const QDateTime &now)
 {
     struct Unit
     {
@@ -620,17 +620,17 @@ QString DateColumn::TimeAgoInWords(const QDateTime &then, const QDateTime &now)
 
 QVariant DateColumn::value(const Item &item) const
 {
-    const Buyout bo = m_bo_manager.Effective(item).buyout;
+    const Buyout bo = m_bo_manager.effective(item).buyout;
     // A price the game set has no date (#293): nothing is shown for it.
-    return (bo.IsActive() && bo.last_update.isValid())
-               ? TimeAgoInWords(bo.last_update, QDateTime::currentDateTime())
+    return (bo.isActive() && bo.last_update.isValid())
+               ? timeAgoInWords(bo.last_update, QDateTime::currentDateTime())
                : QVariant();
 }
 
 SortKey DateColumn::sortKey(const Item &item) const
 {
     // An item without a date is before any that has one.
-    const QDateTime date = m_bo_manager.Effective(item).buyout.last_update;
+    const QDateTime date = m_bo_manager.effective(item).buyout.last_update;
     return {.number = date.isValid() ? static_cast<double>(date.toMSecsSinceEpoch())
                                      : -std::numeric_limits<double>::infinity()};
 }

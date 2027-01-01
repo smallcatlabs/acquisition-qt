@@ -22,9 +22,9 @@ struct FetchSourceKey
     ItemLocationType type;
     QString fetch_id;
 
-    static FetchSourceKey ForLocation(const ItemLocation &location)
+    static FetchSourceKey forLocation(const ItemLocation &location)
     {
-        return {location.type(), location.fetch_id()};
+        return {location.type(), location.fetchId()};
     }
 
     bool operator==(const FetchSourceKey &other) const = default;

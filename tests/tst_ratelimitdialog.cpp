@@ -17,7 +17,7 @@
 #include "ratelimit/ratelimitpolicy.h"
 #include "testsuite.h"
 
-// Pins for the queue-update coalesce (D10): the batch submit emits QueueUpdate
+// Pins for the queue-update coalesce (D10): the batch submit emits queueUpdate
 // once per queued request in a single loop turn, so the dialog parks the latest
 // value per policy and applies it on a short single-shot flush timer instead of
 // touching the tree per emission. The slot is a public slot, so the scenarios
@@ -50,7 +50,7 @@ namespace {
                                    {"X-Rate-Limit-Ip-State", "0:60:0"},
                                },
                                200);
-        const auto policy = RateLimitPolicy::Parse(&reply);
+        const auto policy = RateLimitPolicy::parse(&reply);
         if (!policy) {
             qFatal("the synthetic policy headers failed to parse");
         }
@@ -86,7 +86,7 @@ namespace {
 void RateLimitDialogTest::burstCoalescesToOneApply()
 {
     Rig rig;
-    rig.dialog.OnPolicyUpdate(parsedPolicy("policy-a"));
+    rig.dialog.onPolicyUpdate(parsedPolicy("policy-a"));
     QCOMPARE(rig.queueCell("policy-a"), QString(""));
 
     int data_changes = 0;
@@ -99,7 +99,7 @@ void RateLimitDialogTest::burstCoalescesToOneApply()
 
     // The burst shape: one emission per queued request, one loop turn.
     for (int i = 1; i <= 2000; ++i) {
-        rig.dialog.OnQueueUpdate("policy-a", i);
+        rig.dialog.onQueueUpdate("policy-a", i);
     }
 
     // Nothing lands synchronously — the burst's loop turn never touches the
@@ -113,15 +113,15 @@ void RateLimitDialogTest::burstCoalescesToOneApply()
 void RateLimitDialogTest::flushAppliesLatestValuePerPolicy()
 {
     Rig rig;
-    rig.dialog.OnPolicyUpdate(parsedPolicy("policy-a"));
-    rig.dialog.OnPolicyUpdate(parsedPolicy("policy-b"));
+    rig.dialog.onPolicyUpdate(parsedPolicy("policy-a"));
+    rig.dialog.onPolicyUpdate(parsedPolicy("policy-b"));
 
     // Interleaved arrivals inside one window: each policy shows its latest
     // value, and a latest value of zero clears the cell.
-    rig.dialog.OnQueueUpdate("policy-a", 3);
-    rig.dialog.OnQueueUpdate("policy-b", 8);
-    rig.dialog.OnQueueUpdate("policy-a", 5);
-    rig.dialog.OnQueueUpdate("policy-b", 0);
+    rig.dialog.onQueueUpdate("policy-a", 3);
+    rig.dialog.onQueueUpdate("policy-b", 8);
+    rig.dialog.onQueueUpdate("policy-a", 5);
+    rig.dialog.onQueueUpdate("policy-b", 0);
 
     QTRY_COMPARE(rig.queueCell("policy-a"), QString("5"));
     QCOMPARE(rig.queueCell("policy-b"), QString(""));
@@ -130,13 +130,13 @@ void RateLimitDialogTest::flushAppliesLatestValuePerPolicy()
 void RateLimitDialogTest::rowRebuildBetweenArrivalAndFlushStillLands()
 {
     Rig rig;
-    rig.dialog.OnPolicyUpdate(parsedPolicy("policy-a"));
+    rig.dialog.onPolicyUpdate(parsedPolicy("policy-a"));
 
     // A policy update replaces the row object wholesale between arrival and
     // flush; the pending value must land on the replacement row (rows are
     // looked up by name at flush time, never captured at arrival).
-    rig.dialog.OnQueueUpdate("policy-a", 7);
-    rig.dialog.OnPolicyUpdate(parsedPolicy("policy-a"));
+    rig.dialog.onQueueUpdate("policy-a", 7);
+    rig.dialog.onPolicyUpdate(parsedPolicy("policy-a"));
 
     QTRY_COMPARE(rig.queueCell("policy-a"), QString("7"));
 }

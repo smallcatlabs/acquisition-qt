@@ -66,4 +66,4 @@ struct RenderedShop
 // template. Items whose buyout is not postable — a price read from the
 // game, an ignored item, no buyout at all — are never rendered, whatever
 // the caller passes.
-RenderedShop RenderShop(const ShopRenderInput &input);
+RenderedShop renderShop(const ShopRenderInput &input);

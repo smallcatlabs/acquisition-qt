@@ -22,7 +22,26 @@ Checks: >
   performance-move-const-arg,
   readability-const-return-type,
   readability-container-contains,
-  readability-container-size-empty
+  readability-container-size-empty,
+  readability-identifier-naming
 WarningsAsErrors: '*'
 HeaderFilterRegex: '/(src|tests)/'
 ExcludeHeaderFilterRegex: '/_deps/'
+# Every function is camelCase: member, static and free (AGENTS.md, "Names").
+# FunctionCase is what the check falls back to for every kind of function. A
+# function that must have another name is an alternative of
+# FunctionIgnoredRegexp, one to a line, in this order:
+#   <test>_data      Qt Test finds the data function of a test by this name.
+#   i_<scenario>     The scenarios of tst_workerintegration: CTest entries, the
+#                    sanitizer workflow, tests/mutation/baseline.tsv and BUILD.md
+#                    name them.
+#   a version number readAsVersion0_18_12Did: camelCase would join the digits.
+#   await_ready ...  The compiler calls a coroutine's awaiter and promise by
+#                    these names.
+CheckOptions:
+  readability-identifier-naming.FunctionCase: camelBack
+  readability-identifier-naming.FunctionIgnoredRegexp: "(\
+    [a-z][A-Za-z0-9]*_data|\
+    i_[a-z]+(_[a-z]+)*|\
+    [a-z][A-Za-z0-9]*[0-9](_[0-9]+)+[A-Za-z0-9]*|\
+    await_(ready|suspend|resume|transform)|(initial|final)_suspend|return_(void|value)|yield_value|unhandled_exception|get_return_object(_on_allocation_failure)?)"

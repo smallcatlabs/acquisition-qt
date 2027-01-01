@@ -37,8 +37,8 @@ class ScenarioClock : public RateLimit::Scheduler
 public:
     ScenarioClock();
 
-    std::chrono::milliseconds Now() const override;
-    void CallAt(std::chrono::milliseconds when,
+    std::chrono::milliseconds now() const override;
+    void callAt(std::chrono::milliseconds when,
                 QObject *context,
                 std::function<void()> callback) override;
 

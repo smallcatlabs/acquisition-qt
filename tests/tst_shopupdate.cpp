@@ -98,12 +98,12 @@ namespace {
 
 void ShopUpdateTest::itemsAreNamedByTabOrCharacter()
 {
-    QCOMPARE(PostedLocation(makeTestStashLocation("stash00001", "Sale 3", 2)),
+    QCOMPARE(postedLocation(makeTestStashLocation("stash00001", "Sale 3", 2)),
              QString(R"(tab "Sale 3")"));
     poe::Character character;
     character.id = "character-0001";
     character.name = "I_Exist";
-    QCOMPARE(PostedLocation(ItemLocation(character)), QString(R"(character "I_Exist")"));
+    QCOMPARE(postedLocation(ItemLocation(character)), QString(R"(character "I_Exist")"));
 }
 
 // The items on the pages that reach a thread, and none on a page beyond the
@@ -117,12 +117,12 @@ void ShopUpdateTest::postListsTheItemsOfThePostedPages()
                        {renderItem("a", "First", tab, 1), 0},
                        {renderItem("c", "Third", tab, 3), 1}};
 
-    const ShopPost one_thread = PostOfRenderedShop(rendered, 1, 77);
+    const ShopPost one_thread = postOfRenderedShop(rendered, 1, 77);
     QCOMPARE(one_thread.posted_at, 77);
     QCOMPARE(one_thread.items,
              (std::vector<PostedItem>{posted("a", "First", "b/o 1 chaos"),
                                       posted("b", "Second", "b/o 2 chaos")}));
-    QCOMPARE(PostOfRenderedShop(rendered, 2, 77).items.size(), size_t(3));
+    QCOMPARE(postOfRenderedShop(rendered, 2, 77).items.size(), size_t(3));
 }
 
 // A template without "[items]" lists nothing: the renderer lists no item,
@@ -136,14 +136,14 @@ void ShopUpdateTest::postOfATemplateWithoutItemsListsNone()
     input.league = "Standard";
     input.items = {renderItem("a", "First", tab, 1)};
     input.tab_index = {{"stash00001", 0}};
-    const RenderedShop rendered = RenderShop(input);
+    const RenderedShop rendered = renderShop(input);
     QCOMPARE(rendered.pages, QStringList{"Nothing here"});
     QVERIFY(rendered.listed.empty());
 
     input.shop_template = "[items]";
-    const RenderedShop with_items = RenderShop(input);
+    const RenderedShop with_items = renderShop(input);
     QCOMPARE(with_items.listed.size(), size_t(1));
-    QCOMPARE(PostOfRenderedShop(with_items, 1, 0).items,
+    QCOMPARE(postOfRenderedShop(with_items, 1, 0).items,
              std::vector<PostedItem>{posted("a", "First", "b/o 1 chaos")});
 }
 
@@ -155,7 +155,7 @@ void ShopUpdateTest::addedRemovedAndRepricedAreFound()
     const ShopPost after = post({posted("1", "Kept", "b/o 1 chaos"),
                                  posted("3", "Cheaper", "b/o 5 chaos"),
                                  posted("4", "New", "b/o 4 chaos")});
-    const ShopPostChanges changes = CompareShopPosts(before, after);
+    const ShopPostChanges changes = compareShopPosts(before, after);
     QCOMPARE(names(changes.added), QStringList{"New"});
     QCOMPARE(names(changes.removed), QStringList{"Sold"});
     QCOMPARE(changes.removed.front().price, QString("b/o 2 chaos"));
@@ -167,7 +167,7 @@ void ShopUpdateTest::addedRemovedAndRepricedAreFound()
 void ShopUpdateTest::unchangedPostHasNoChanges()
 {
     const ShopPost same = post({posted("1", "Kept", "b/o 1 chaos")});
-    const ShopPostChanges changes = CompareShopPosts(same, same);
+    const ShopPostChanges changes = compareShopPosts(same, same);
     QVERIFY(changes.added.empty());
     QVERIFY(changes.removed.empty());
     QVERIFY(changes.repriced.empty());
@@ -177,7 +177,7 @@ void ShopUpdateTest::unchangedPostHasNoChanges()
 void ShopUpdateTest::movedItemIsNotAChange()
 {
     const ShopPostChanges changes
-        = CompareShopPosts(post({posted("1", "Moved", "b/o 1 chaos", R"(tab "A")")}),
+        = compareShopPosts(post({posted("1", "Moved", "b/o 1 chaos", R"(tab "A")")}),
                            post({posted("1", "Moved", "b/o 1 chaos", R"(tab "B")")}));
     QVERIFY(changes.added.empty());
     QVERIFY(changes.removed.empty());
@@ -191,7 +191,7 @@ void ShopUpdateTest::changesAreOrderedByLocation()
                                   posted("2", "Alpha", "b/o 1 chaos", R"(tab "C")"),
                                   posted("3", "Beta", "b/o 1 chaos", R"(tab "B")"),
                                   posted("4", "Gamma", "b/o 1 chaos", R"(tab "A")")});
-    QCOMPARE(names(CompareShopPosts(before, post({})).removed),
+    QCOMPARE(names(compareShopPosts(before, post({})).removed),
              (QStringList{"Gamma", "Beta", "Zeta", "Alpha"}));
 }
 
@@ -201,21 +201,21 @@ void ShopUpdateTest::storedPostIsReadBackEqual()
                                    posted("2", "Other", "~price 2.5 divine", R"(character "Me")"),
                                    posted("3", "Third", "no price", R"(tab "A")")},
                                   1764300000);
-    const QString stored = WriteShopPost(written);
+    const QString stored = writeShopPost(written);
     QVERIFY(!stored.isEmpty());
-    const RememberedShopPost read = ReadShopPost(stored);
+    const RememberedShopPost read = readShopPost(stored);
     QVERIFY(std::holds_alternative<ShopPost>(read));
     QCOMPARE(std::get<ShopPost>(read), written);
     // Its version is inside the value.
     QCOMPARE(QJsonDocument::fromJson(stored.toUtf8()).object().value("version").toInt(), 1);
     // An empty post is a post, not none.
-    QVERIFY(std::holds_alternative<ShopPost>(ReadShopPost(WriteShopPost(post({}, 5)))));
+    QVERIFY(std::holds_alternative<ShopPost>(readShopPost(writeShopPost(post({}, 5)))));
 }
 
 void ShopUpdateTest::nothingStoredIsNoPost()
 {
-    QVERIFY(std::holds_alternative<NoShopPost>(ReadShopPost(QString())));
-    QCOMPARE(DescribeEarlierPost(ReadShopPost(QString())).kind, EarlierPost::Kind::None);
+    QVERIFY(std::holds_alternative<NoShopPost>(readShopPost(QString())));
+    QCOMPARE(describeEarlierPost(readShopPost(QString())).kind, EarlierPost::Kind::None);
 }
 
 void ShopUpdateTest::unreadableStoredPostIsSaidSo_data()
@@ -237,9 +237,9 @@ void ShopUpdateTest::unreadableStoredPostIsSaidSo_data()
 void ShopUpdateTest::unreadableStoredPostIsSaidSo()
 {
     QFETCH(QString, stored);
-    const RememberedShopPost read = ReadShopPost(stored);
+    const RememberedShopPost read = readShopPost(stored);
     QVERIFY(std::holds_alternative<UnreadableShopPost>(read));
-    QCOMPARE(DescribeEarlierPost(read).kind, EarlierPost::Kind::Unreadable);
+    QCOMPARE(describeEarlierPost(read).kind, EarlierPost::Kind::Unreadable);
 }
 
 // What a large shop's remembered post weighs: 3000 items, with the 64
@@ -253,11 +253,11 @@ void ShopUpdateTest::largeShopWeighs()
                                QString("b/o %1 chaos").arg(i % 200),
                                QString(R"(tab "Sale tab %1")").arg(i % 30)));
     }
-    const QString stored = WriteShopPost(post(items));
+    const QString stored = writeShopPost(post(items));
     const qsizetype bytes = stored.toUtf8().size();
     qInfo("a remembered post of 3000 items is %lld bytes", static_cast<long long>(bytes));
     QVERIFY(bytes < 400 * 1000);
-    QCOMPARE(std::get<ShopPost>(ReadShopPost(stored)).items.size(), size_t(3000));
+    QCOMPARE(std::get<ShopPost>(readShopPost(stored)).items.size(), size_t(3000));
 }
 
 void ShopUpdateTest::postedUpdateIsSaidAgainstTheLastPost()
@@ -269,13 +269,13 @@ void ShopUpdateTest::postedUpdateIsSaidAgainstTheLastPost()
                             posted("3", "C", "b/o 1 chaos")};
     update.changes.removed = {posted("4", "D", "b/o 1 chaos")};
     update.changes.repriced = {{posted("5", "E", "b/o 1 chaos"), posted("5", "E", "b/o 2 chaos")}};
-    QCOMPARE(ShopUpdateSummary(update),
+    QCOMPARE(shopUpdateSummary(update),
              QString("Shop update (automatic): 154 items posted to 3 threads; 3 added, 1 removed, "
                      "1 repriced since the last post (212 items)."));
 
     ShopUpdate one = postedUpdate(ShopUpdate::Trigger::ByHand, 1, 1);
     one.earlier = {EarlierPost::Kind::Known, 1000, 1};
-    QCOMPARE(ShopUpdateSummary(one),
+    QCOMPARE(shopUpdateSummary(one),
              QString("Shop update (by hand): 1 item posted to 1 thread; 0 added, 0 removed, 0 "
                      "repriced since the last post (1 item)."));
 }
@@ -284,7 +284,7 @@ void ShopUpdateTest::firstPostIsSaidToHaveNothingToCompare()
 {
     ShopUpdate update = postedUpdate(ShopUpdate::Trigger::ByHand, 2, 1);
     update.earlier = {EarlierPost::Kind::None, 0, 0};
-    QCOMPARE(ShopUpdateSummary(update),
+    QCOMPARE(shopUpdateSummary(update),
              QString("Shop update (by hand): 2 items posted to 1 thread; no earlier post "
                      "recorded to compare with."));
 }
@@ -293,7 +293,7 @@ void ShopUpdateTest::postAfterAnUnreadableRecordSaysSo()
 {
     ShopUpdate update = postedUpdate(ShopUpdate::Trigger::Automatic, 2, 1);
     update.earlier = {EarlierPost::Kind::Unreadable, 0, 0};
-    QCOMPARE(ShopUpdateSummary(update),
+    QCOMPARE(shopUpdateSummary(update),
              QString("Shop update (automatic): 2 items posted to 1 thread; the record of the "
                      "earlier post could not be read, so there is nothing to compare with."));
 }
@@ -306,7 +306,7 @@ void ShopUpdateTest::unchangedUpdateIsSaid()
     update.listed = 154;
     update.threads_total = 3;
     update.earlier = {EarlierPost::Kind::Known, 1000, 154};
-    QCOMPARE(ShopUpdateSummary(update),
+    QCOMPARE(shopUpdateSummary(update),
              QString("Shop update (automatic): nothing posted, the shop is unchanged since the "
                      "last post (154 items)."));
 }
@@ -317,7 +317,7 @@ void ShopUpdateTest::refusedAndFailedUpdatesAreSaid()
     refused.trigger = ShopUpdate::Trigger::Automatic;
     refused.outcome = ShopUpdate::Outcome::Refused;
     refused.reason = "no forum threads are set";
-    QCOMPARE(ShopUpdateSummary(refused),
+    QCOMPARE(shopUpdateSummary(refused),
              QString("Shop update (automatic) refused: no forum threads are set. Nothing was "
                      "posted."));
 
@@ -327,11 +327,11 @@ void ShopUpdateTest::refusedAndFailedUpdatesAreSaid()
     failed.reason = "The forum refused the post (HTTP 500).\n\nTry again.";
     failed.threads = 0;
     failed.threads_total = 2;
-    QCOMPARE(ShopUpdateSummary(failed),
+    QCOMPARE(shopUpdateSummary(failed),
              QString("Shop update (by hand) failed: The forum refused the post (HTTP 500). Try "
                      "again. No thread was updated; the last post recorded stays as it was."));
     failed.threads = 1;
-    QCOMPARE(ShopUpdateSummary(failed),
+    QCOMPARE(shopUpdateSummary(failed),
              QString("Shop update (by hand) failed: The forum refused the post (HTTP 500). Try "
                      "again. 1 of 2 threads was confirmed updated and the other was not; the "
                      "last post recorded stays as it was."));
@@ -347,13 +347,13 @@ void ShopUpdateTest::inferredLastPostIsSaidAsSuch()
     update.outcome = ShopUpdate::Outcome::Unchanged;
     update.listed = 1;
     update.earlier = {EarlierPost::Kind::None, std::nullopt, 0};
-    QCOMPARE(ShopUpdateSummary(update),
+    QCOMPARE(shopUpdateSummary(update),
              QString("Shop update (automatic): nothing posted, the shop matches the hash of the "
                      "last post; no record of that post's items was kept, so the 1 item listed "
                      "now is taken as the last post, posted at a time that is not known."));
     update.earlier.kind = EarlierPost::Kind::Unreadable;
     update.listed = 2;
-    QCOMPARE(ShopUpdateSummary(update),
+    QCOMPARE(shopUpdateSummary(update),
              QString("Shop update (automatic): nothing posted, the shop matches the hash of the "
                      "last post; the record of that post's items could not be read, so the 2 "
                      "items listed now are taken as the last post, posted at a time that is not "
@@ -372,14 +372,14 @@ void ShopUpdateTest::unconfirmedThreadIsSaidToBeUnknown()
     failed.threads = 0;
     failed.threads_total = 1;
     failed.unconfirmed_thread = "3445874";
-    QCOMPARE(ShopUpdateSummary(failed),
+    QCOMPARE(shopUpdateSummary(failed),
              QString("Shop update (automatic) failed: The forum did not answer (Operation "
                      "canceled). 0 of 1 thread was confirmed updated; the post to thread 3445874 "
                      "may have been saved, so update the shop again later; the last post recorded "
                      "stays as it was."));
     failed.threads = 2;
     failed.threads_total = 4;
-    QCOMPARE(ShopUpdateSummary(failed),
+    QCOMPARE(shopUpdateSummary(failed),
              QString("Shop update (automatic) failed: The forum did not answer (Operation "
                      "canceled). 2 of 4 threads were confirmed updated; the post to thread "
                      "3445874 may have been saved, so update the shop again later; the last post "
@@ -391,22 +391,22 @@ void ShopUpdateTest::unconfirmedThreadIsSaidToBeUnknown()
 void ShopUpdateTest::postWithoutATimeIsSaidSo()
 {
     const ShopPost untimed{std::nullopt, {posted("1", "Kept", "b/o 1 chaos")}};
-    const QString stored = WriteShopPost(untimed);
+    const QString stored = writeShopPost(untimed);
     QVERIFY2(!stored.contains("posted_at"), qPrintable(stored));
-    const RememberedShopPost read = ReadShopPost(stored);
+    const RememberedShopPost read = readShopPost(stored);
     QVERIFY(std::holds_alternative<ShopPost>(read));
     QCOMPARE(std::get<ShopPost>(read), untimed);
-    QCOMPARE(DescribeEarlierPost(read).posted_at, std::optional<qint64>());
+    QCOMPARE(describeEarlierPost(read).posted_at, std::optional<qint64>());
     QVERIFY(std::holds_alternative<UnreadableShopPost>(
-        ReadShopPost(R"({"version":1,"posted_at":"yesterday","tabs":[]})")));
+        readShopPost(R"({"version":1,"posted_at":"yesterday","tabs":[]})")));
 
     ShopUpdate update = postedUpdate(ShopUpdate::Trigger::Automatic, 1, 1);
     update.earlier = {EarlierPost::Kind::Known, std::nullopt, 1};
-    QCOMPARE(ShopUpdateSummary(update),
+    QCOMPARE(shopUpdateSummary(update),
              QString("Shop update (automatic): 1 item posted to 1 thread; 0 added, 0 removed, 0 "
                      "repriced since the last post (1 item; when it was posted is not known)."));
     update.outcome = ShopUpdate::Outcome::Unchanged;
-    QCOMPARE(ShopUpdateSummary(update),
+    QCOMPARE(shopUpdateSummary(update),
              QString("Shop update (automatic): nothing posted, the shop is unchanged since the "
                      "last post (1 item; when it was posted is not known)."));
 }
@@ -418,7 +418,7 @@ void ShopUpdateTest::leftOutItemsAreCounted()
     update.left_out_unlinked = 2;
     update.left_out_two_tabs = 3;
     update.left_out_no_thread = 1;
-    QCOMPARE(ShopUpdateSummary(update),
+    QCOMPARE(shopUpdateSummary(update),
              QString("Shop update (automatic): 10 items posted to 1 thread; no earlier post "
                      "recorded to compare with. 2 items were left out because their tab is not "
                      "in pathofexile.com's list of your tabs. 3 items were left out because they "
@@ -434,11 +434,11 @@ void ShopUpdateTest::changeLinesNameItemPriceAndLocation()
     update.changes.removed = {posted("2", "Viper Suit", "b/o 7 chaos", R"(tab "Sale 3")")};
     update.changes.repriced = {{posted("3", "Cheap", "b/o 9 chaos", R"(tab "A")"),
                                 posted("3", "Cheap", "b/o 5 chaos", R"(tab "A")")}};
-    QCOMPARE(ShopUpdateChangeLines(update),
+    QCOMPARE(shopUpdateChangeLines(update),
              (QStringList{R"(added "New Ring", b/o 4 chaos, character "Me")",
                           R"(removed "Viper Suit", b/o 7 chaos, tab "Sale 3")",
                           R"(repriced "Cheap", b/o 9 chaos to b/o 5 chaos, tab "A")"}));
-    QCOMPARE(PostedItemLine(posted("1", "New Ring", "b/o 4 chaos", R"(character "Me")")),
+    QCOMPARE(postedItemLine(posted("1", "New Ring", "b/o 4 chaos", R"(character "Me")")),
              QString(R"(posted "New Ring", b/o 4 chaos, character "Me")"));
 }
 

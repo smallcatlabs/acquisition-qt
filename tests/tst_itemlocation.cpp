@@ -65,8 +65,8 @@ static poe::StashTab makeStash(const QString &id, const QString &name, unsigned 
 void ItemLocationTest::stashFetchIdDefaultsToOwnId()
 {
     const ItemLocation location(makeStash("stash00001", "Test Tab"));
-    QCOMPARE(location.fetch_id(), QString("stash00001"));
-    QCOMPARE(location.fetch_id(), location.id());
+    QCOMPARE(location.fetchId(), QString("stash00001"));
+    QCOMPARE(location.fetchId(), location.id());
 }
 
 void ItemLocationTest::characterFetchIdDefaultsToOwnId()
@@ -75,8 +75,8 @@ void ItemLocationTest::characterFetchIdDefaultsToOwnId()
     character.id = "abcdef0123456789";
     character.name = "TestCharacter";
     const ItemLocation location(character);
-    QCOMPARE(location.fetch_id(), QString("abcdef0123456789"));
-    QCOMPARE(location.fetch_id(), location.id());
+    QCOMPARE(location.fetchId(), QString("abcdef0123456789"));
+    QCOMPARE(location.fetchId(), location.id());
 }
 
 void ItemLocationTest::childFetchIdLeavesDisplayLocationAlone()
@@ -85,11 +85,11 @@ void ItemLocationTest::childFetchIdLeavesDisplayLocationAlone()
     ItemLocation child_fetch = parent;
     child_fetch.setFetchId("child00001");
 
-    QCOMPARE(child_fetch.fetch_id(), QString("child00001"));
+    QCOMPARE(child_fetch.fetchId(), QString("child00001"));
     // The display location is still the parent tab.
     QCOMPARE(child_fetch.id(), parent.id());
-    QCOMPARE(child_fetch.tab_label(), parent.tab_label());
-    QCOMPARE(child_fetch.GetHeader(), parent.GetHeader());
+    QCOMPARE(child_fetch.tabLabel(), parent.tabLabel());
+    QCOMPARE(child_fetch.getHeader(), parent.getHeader());
 }
 
 void ItemLocationTest::fetchIdDoesNotAffectIdentity()
@@ -108,33 +108,33 @@ void ItemLocationTest::fetchIdDoesNotAffectIdentity()
 void ItemLocationTest::folderIdComesFromStash()
 {
     poe::StashTab stash = makeStash("stash00001", "Test Tab");
-    QVERIFY(ItemLocation(stash).folder_id().isEmpty());
+    QVERIFY(ItemLocation(stash).folderId().isEmpty());
     stash.folder = "folder0001";
-    QCOMPARE(ItemLocation(stash).folder_id(), QString("folder0001"));
+    QCOMPARE(ItemLocation(stash).folderId(), QString("folder0001"));
 
     // A Map/Unique child's parent is not a folder membership.
     poe::StashTab child = makeStash("child00001", "Child");
     child.parent = "parent0001";
-    QVERIFY(ItemLocation(child).folder_id().isEmpty());
+    QVERIFY(ItemLocation(child).folderId().isEmpty());
 
     poe::Character character;
     character.id = "abcdef0123456789";
     character.name = "TestCharacter";
-    QVERIFY(ItemLocation(character).folder_id().isEmpty());
+    QVERIFY(ItemLocation(character).folderId().isEmpty());
 }
 
 void ItemLocationTest::folderTestFollowsTabType()
 {
     poe::StashTab folder = makeStash("folder0001", "Folder");
     folder.type = "Folder";
-    QVERIFY(ItemLocation(folder).IsFolder());
-    QVERIFY(!ItemLocation(makeStash("stash00001", "Test Tab")).IsFolder());
+    QVERIFY(ItemLocation(folder).isFolder());
+    QVERIFY(!ItemLocation(makeStash("stash00001", "Test Tab")).isFolder());
 
     poe::Character character;
     character.id = "abcdef0123456789";
     character.name = "Folder";
-    QVERIFY(!ItemLocation(character).IsFolder());
-    QVERIFY(!ItemLocation().IsFolder());
+    QVERIFY(!ItemLocation(character).isFolder());
+    QVERIFY(!ItemLocation().isFolder());
 }
 
 void ItemLocationTest::rebaseCopiesFolderId()
@@ -146,17 +146,17 @@ void ItemLocationTest::rebaseCopiesFolderId()
 
     ItemLocation location(before);
     location.rebaseTabMetadata(ItemLocation(after));
-    QCOMPARE(location.folder_id(), QString("folder0002"));
+    QCOMPARE(location.folderId(), QString("folder0002"));
 
     after.folder.reset();
     location.rebaseTabMetadata(ItemLocation(after));
-    QVERIFY(location.folder_id().isEmpty());
+    QVERIFY(location.folderId().isEmpty());
 
     // The folder test is tab metadata too.
     poe::StashTab folder = makeStash("stash00001", "Test Tab", 2);
     folder.type = "Folder";
     location.rebaseTabMetadata(ItemLocation(folder));
-    QVERIFY(location.IsFolder());
+    QVERIFY(location.isFolder());
 }
 
 // #1003: the items of a reply are at one place. A copy somebody keeps (the
@@ -176,16 +176,16 @@ void ItemLocationTest::copiesShareAPlaceThatNeverChanges()
     first.rebaseTabMetadata(ItemLocation(makeStash("stash00001", "New Name", 5)));
     second.sharePlaceOf(first);
     QVERIFY(second.sharesPlaceWith(first));
-    QCOMPARE(second.tab_label(), QString("New Name"));
+    QCOMPARE(second.tabLabel(), QString("New Name"));
     QCOMPARE(second.realm(), QString("pc"));
     QCOMPARE(second.container(), ItemLocation::Container::Guardian);
-    QCOMPARE(kept.tab_label(), QString("Old Name"));
-    QCOMPARE(kept.tab_index(), 2);
-    QVERIFY(!kept.RendersSameAs(first));
+    QCOMPARE(kept.tabLabel(), QString("Old Name"));
+    QCOMPARE(kept.tabIndex(), 2);
+    QVERIFY(!kept.rendersSameAs(first));
 
     first.setFetchId("child00001");
-    QCOMPARE(second.fetch_id(), QString("stash00001"));
-    QCOMPARE(tab.fetch_id(), QString("stash00001"));
+    QCOMPARE(second.fetchId(), QString("stash00001"));
+    QCOMPARE(tab.fetchId(), QString("stash00001"));
 }
 
 // Two locations of a stash are alike whatever slot the game names; a
@@ -199,11 +199,11 @@ void ItemLocationTest::theSlotIsKeptForACharactersItems()
     poe::Character character;
     character.id = "abcdef0123456789";
     character.name = "CharOne";
-    const QString code = ItemLocation(character).getItemLocation(wire).GetForumCode("pc", "Std", 0);
+    const QString code = ItemLocation(character).getItemLocation(wire).getForumCode("pc", "Std", 0);
     QVERIFY2(code.contains(R"(location="Ring2")"), qPrintable(code));
 
     const ItemLocation tab(makeStash("stash00001", "Tab", 2));
-    const QString in_stash = tab.getItemLocation(wire).GetForumCode("pc", "Std", 2);
+    const QString in_stash = tab.getItemLocation(wire).getForumCode("pc", "Std", 2);
     QVERIFY2(in_stash.contains(R"(location="Stash3")"), qPrintable(in_stash));
 }
 
@@ -213,12 +213,12 @@ void ItemLocationTest::folderIdDoesNotAffectIdentity()
     in_folder.folder = "folder0001";
     const ItemLocation a(makeStash("stash00001", "Test Tab", 4));
     const ItemLocation b(in_folder);
-    QCOMPARE(b.folder_id(), QString("folder0001"));
+    QCOMPARE(b.folderId(), QString("folder0001"));
 
     QVERIFY(a == b);
     QVERIFY(!(a < b));
     QVERIFY(!(b < a));
-    QCOMPARE(a.GetHeader(), b.GetHeader());
+    QCOMPARE(a.getHeader(), b.getHeader());
 }
 
 // The game leaves out leading zeros of a tab's colour. One that cannot be
@@ -268,12 +268,12 @@ void ItemLocationTest::containerIsWhereAnItemSitsNotWhichRow()
     QVERIFY(guardian == self);
     QVERIFY(!(guardian < self) && !(self < guardian));
     QCOMPARE(guardian.id(), self.id());
-    QCOMPARE(guardian.fetch_id(), self.fetch_id());
-    QCOMPARE(guardian.GetHeader(), QString("Builder"));
+    QCOMPARE(guardian.fetchId(), self.fetchId());
+    QCOMPARE(guardian.getHeader(), QString("Builder"));
 
-    QVERIFY(self.CanBeListed());
-    QVERIFY(!guardian.CanBeListed());
-    QVERIFY(!wickerman.CanBeListed());
+    QVERIFY(self.canBeListed());
+    QVERIFY(!guardian.canBeListed());
+    QVERIFY(!wickerman.canBeListed());
 
     // A guardian's item carries the character's own slot name, at 0,0.
     poe::Item item;
@@ -284,20 +284,20 @@ void ItemLocationTest::containerIsWhereAnItemSitsNotWhichRow()
     item.inventoryId = "Helm";
     ItemLocation placed = guardian.getItemLocation(item);
     const ItemLocation own = self.getItemLocation(item);
-    QVERIFY(!placed.CanBeListed());
-    QVERIFY(!own.GetRect().isEmpty());
-    QVERIFY(placed.GetRect().isEmpty());
-    QVERIFY(!own.GetForumCode("pc", "Standard", 0).isEmpty());
-    QVERIFY(placed.GetForumCode("pc", "Standard", 0).isEmpty());
-    QCOMPARE(own.GetItemHeader(self), QString("Builder"));
-    QCOMPARE(placed.GetItemHeader(self), QString("Builder (Guardian)"));
-    QCOMPARE(wickerman.getItemLocation(item).GetItemHeader(self), QString("Builder (Wickerman)"));
+    QVERIFY(!placed.canBeListed());
+    QVERIFY(!own.getRect().isEmpty());
+    QVERIFY(placed.getRect().isEmpty());
+    QVERIFY(!own.getForumCode("pc", "Standard", 0).isEmpty());
+    QVERIFY(placed.getForumCode("pc", "Standard", 0).isEmpty());
+    QCOMPARE(own.getItemHeader(self), QString("Builder"));
+    QCOMPARE(placed.getItemHeader(self), QString("Builder (Guardian)"));
+    QCOMPARE(wickerman.getItemLocation(item).getItemHeader(self), QString("Builder (Wickerman)"));
 
     poe::Character renamed = character;
     renamed.name = "Mason";
     placed.rebaseTabMetadata(ItemLocation(renamed));
-    QVERIFY(!placed.CanBeListed());
-    QCOMPARE(placed.GetItemHeader(ItemLocation(renamed)), QString("Mason (Guardian)"));
+    QVERIFY(!placed.canBeListed());
+    QCOMPARE(placed.getItemHeader(ItemLocation(renamed)), QString("Mason (Guardian)"));
 }
 
 // #641: a location is of the realm its maker says, the realm of the request
@@ -350,7 +350,7 @@ void ItemLocationTest::realmIsKeptByEveryLocationMadeFromOne()
     // realm. A rebase is of the tab's metadata and leaves the realm alone.
     ItemLocation placed = tab.getItemLocation(item);
     placed.rebaseTabMetadata(ItemLocation(makeStash("stash00001", "Renamed", 5), "sony"));
-    QCOMPARE(placed.tab_label(), QString("Renamed"));
+    QCOMPARE(placed.tabLabel(), QString("Renamed"));
     QCOMPARE(placed.realm(), QString("sony"));
     placed.rebaseTabMetadata(ItemLocation(makeStash("stash00001", "Renamed again", 5)));
     QCOMPARE(placed.realm(), QString("sony"));
@@ -370,10 +370,10 @@ void ItemLocationTest::realmDoesNotAffectIdentity()
         QVERIFY(none == other);
         QVERIFY(!(none < other));
         QVERIFY(!(other < none));
-        QCOMPARE(other.GetHeader(), none.GetHeader());
-        QVERIFY(other.RendersSameAs(none));
+        QCOMPARE(other.getHeader(), none.getHeader());
+        QVERIFY(other.rendersSameAs(none));
         QCOMPARE(other.id(), none.id());
-        QCOMPARE(other.fetch_id(), none.fetch_id());
+        QCOMPARE(other.fetchId(), none.fetchId());
     }
 
     poe::Character character;
@@ -402,7 +402,7 @@ void ItemLocationTest::forumCodeNamesTheRealmItIsHanded()
         = R"([linkItem location="Stash5" league="Standard" x="3" y="4" realm="pc"])";
     for (const QString &realm : {QString(), QString("pc"), QString("xbox")}) {
         const ItemLocation placed = ItemLocation(stash, realm).getItemLocation(item);
-        QCOMPARE(placed.GetForumCode("pc", "Standard", 4), stash_code);
+        QCOMPARE(placed.getForumCode("pc", "Standard", 4), stash_code);
     }
 
     poe::Character character;
@@ -412,7 +412,7 @@ void ItemLocationTest::forumCodeNamesTheRealmItIsHanded()
         = R"([linkItem location="Helm" character="Builder" x="3" y="4" realm="sony"])";
     for (const QString &realm : {QString(), QString("sony"), QString("pc")}) {
         const ItemLocation placed = ItemLocation(character, realm).getItemLocation(item);
-        QCOMPARE(placed.GetForumCode("sony", "Standard", 0), character_code);
+        QCOMPARE(placed.getForumCode("sony", "Standard", 0), character_code);
     }
 }
 
@@ -465,26 +465,26 @@ void ItemLocationTest::aFlaggedCharacterIsMarkedInItsHeader()
     QFETCH(QString, header);
 
     const ItemLocation row(listedCharacter(flags));
-    QCOMPARE(row.GetHeader(), header);
+    QCOMPARE(row.getHeader(), header);
     // The name itself is the character's, as a forum code and a posted shop
     // write it.
     QCOMPARE(row.character(), QString("ExampleCharacter2"));
     // An item on the character's guardian says where it is after the mark.
     const ItemLocation guardian = row.inContainer(ItemLocation::Container::Guardian);
-    QCOMPARE(guardian.GetItemHeader(row), header + " (Guardian)");
+    QCOMPARE(guardian.getItemHeader(row), header + " (Guardian)");
 }
 
 // A flag that a later list has, or no longer has, changes what the row
-// shows, so the row is drawn again (RendersSameAs is what the model asks),
+// shows, so the row is drawn again (rendersSameAs is what the model asks),
 // and the place is the same place, at the same position. An item under it
 // takes the flag on with the rest of what the list says.
 void ItemLocationTest::aFlagThatChangesIsAChangeOfTheRow()
 {
     const ItemLocation before(listedCharacter());
     const ItemLocation after(listedCharacter({"deleted"}));
-    QVERIFY(!before.RendersSameAs(after));
-    QVERIFY(!after.RendersSameAs(before));
-    QVERIFY(before.RendersSameAs(ItemLocation(listedCharacter({"current"}))));
+    QVERIFY(!before.rendersSameAs(after));
+    QVERIFY(!after.rendersSameAs(before));
+    QVERIFY(before.rendersSameAs(ItemLocation(listedCharacter({"current"}))));
     QVERIFY(before == after);
     QVERIFY(!(before < after));
     QVERIFY(!(after < before));
@@ -492,9 +492,9 @@ void ItemLocationTest::aFlagThatChangesIsAChangeOfTheRow()
     poe::Item item;
     item.inventoryId = "Helm";
     ItemLocation of_an_item = before.getItemLocation(item);
-    QCOMPARE(of_an_item.GetHeader(), QString("ExampleCharacter2"));
+    QCOMPARE(of_an_item.getHeader(), QString("ExampleCharacter2"));
     of_an_item.rebaseTabMetadata(after);
-    QCOMPARE(of_an_item.GetHeader(), QString("ExampleCharacter2 (deleted)"));
+    QCOMPARE(of_an_item.getHeader(), QString("ExampleCharacter2 (deleted)"));
 }
 
 ACQ_TEST_GUILESS_MAIN(ItemLocationTest)

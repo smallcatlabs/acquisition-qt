@@ -11,25 +11,25 @@
 
 namespace {
 
-    // A name's source, by its place in StatSources(), where the name (case
+    // A name's source, by its place in statSources(), where the name (case
     // folded) begins with one.
-    std::optional<size_t> SourceOf(const QString &folded, const QString &rest)
+    std::optional<size_t> sourceOf(const QString &folded, const QString &rest)
     {
         if (rest.isEmpty()) {
             return std::nullopt;
         }
         const QString word = folded.first(folded.size() - rest.size() - 1);
-        return static_cast<size_t>(StatSources().indexOf(word));
+        return static_cast<size_t>(statSources().indexOf(word));
     }
 
     template<typename T>
-    size_t VectorBytes(const std::vector<T> &vector)
+    size_t vectorBytes(const std::vector<T> &vector)
     {
         return vector.capacity() * sizeof(T);
     }
 
     template<typename Value>
-    size_t HashBytes(const QHash<QString, Value> &hash)
+    size_t hashBytes(const QHash<QString, Value> &hash)
     {
         // A place for each entry there is room for, and its byte in the
         // table of places.
@@ -42,7 +42,7 @@ ModLineTable::ModLineTable()
     // The template that adds to nothing.
     : m_templates{{0, 0}}
 {
-    Q_ASSERT(static_cast<size_t>(StatSources().size()) + 1 == kKeysOfAName);
+    Q_ASSERT(static_cast<size_t>(statSources().size()) + 1 == kKeysOfAName);
 }
 
 ModLineTable::LineId ModLineTable::idOf(const GameData &game_data,
@@ -72,7 +72,7 @@ ModLineTable::LineId ModLineTable::add(const GameData &game_data,
                                        UnnamedLine unnamed,
                                        bool &is_known)
 {
-    const ModReading reading = ReadModLine(game_data, line, unnamed);
+    const ModReading reading = readModLine(game_data, line, unnamed);
     is_known = reading.is_known;
     const Line record{{readingOf(game_data,
                                  reading.is_known ? TemplateKind::Known : TemplateKind::OwnText,
@@ -121,12 +121,12 @@ std::uint32_t ModLineTable::templateOf(const GameData &game_data,
                              .key = m_names[id].key,
                              .weight = weight,
                              .has_sources = has_sources,
-                             .is_known = game_data.IsModName(to)});
+                             .is_known = game_data.isModName(to)});
     };
     // Pseudo-mods sum the mods they name. They sum every line and have no
     // source.
     const auto add_to_pseudo_mods = [&add_to](const QString &summed, double sign) {
-        const PseudoModLookup &lookup = PseudoModsBySummedMod();
+        const PseudoModLookup &lookup = pseudoModsBySummedMod();
         const auto it = lookup.find(summed);
         if (it == lookup.end()) {
             return;
@@ -142,7 +142,7 @@ std::uint32_t ModLineTable::templateOf(const GameData &game_data,
     if (kind != TemplateKind::OwnText) {
         // A line that is the negated form of the trade site's stat is that
         // stat as well, below zero, and feeds the pseudo-mods as that (#780).
-        const QString site_name = (kind == TemplateKind::Known) ? game_data.NegatedNameOf(name)
+        const QString site_name = (kind == TemplateKind::Known) ? game_data.negatedNameOf(name)
                                                                 : QString();
         if (site_name.isEmpty()) {
             add_to_pseudo_mods(name, 1.0);
@@ -166,9 +166,9 @@ ModLineTable::NameId ModLineTable::nameOf(const QString &folded)
     }
     // A name that begins with the word of a source is what the rest of it is
     // under that source: one key for the two, as they are one text.
-    const QString rest = WithoutSource(folded);
+    const QString rest = withoutSource(folded);
     std::optional<ModKey> sourced;
-    if (const auto source = SourceOf(folded, rest)) {
+    if (const auto source = sourceOf(folded, rest)) {
         sourced = keyOf(nameOf(rest), *source);
     }
     const auto id = static_cast<NameId>(m_names.size());
@@ -184,12 +184,12 @@ size_t ModLineTable::Reader::keyEnd() const
 
 size_t ModLineTable::Reader::recordBytes() const
 {
-    size_t bytes = VectorBytes(m_table.m_lines) + VectorBytes(m_table.m_numbers)
-                   + VectorBytes(m_table.m_templates) + VectorBytes(m_table.m_addends)
-                   + VectorBytes(m_table.m_names) + HashBytes(m_table.m_line_ids)
-                   + HashBytes(m_table.m_name_ids);
+    size_t bytes = vectorBytes(m_table.m_lines) + vectorBytes(m_table.m_numbers)
+                   + vectorBytes(m_table.m_templates) + vectorBytes(m_table.m_addends)
+                   + vectorBytes(m_table.m_names) + hashBytes(m_table.m_line_ids)
+                   + hashBytes(m_table.m_name_ids);
     for (const auto &ids : m_table.m_template_ids) {
-        bytes += HashBytes(ids);
+        bytes += hashBytes(ids);
     }
     for (size_t block = 0; block < kBlocks; ++block) {
         bytes += m_table.m_texts[block] ? (kFirstBlock << block) * sizeof(QString) : 0;
@@ -200,13 +200,13 @@ size_t ModLineTable::Reader::recordBytes() const
 std::optional<ModLineTable::Asked> ModLineTable::Reader::find(const QString &name) const
 {
     const QString folded = name.toCaseFolded();
-    const QString rest = WithoutSource(folded);
+    const QString rest = withoutSource(folded);
     std::optional<Asked> asked;
     if (const auto found = m_table.m_name_ids.constFind(folded);
         found != m_table.m_name_ids.cend()) {
         asked = Asked{.key = m_table.m_names[*found].key};
     }
-    if (const auto source = SourceOf(folded, rest)) {
+    if (const auto source = sourceOf(folded, rest)) {
         if (const auto found = m_table.m_name_ids.constFind(rest);
             found != m_table.m_name_ids.cend()) {
             asked = Asked{.key = keyOf(*found, *source),
@@ -221,5 +221,5 @@ QString ModLineTable::Reader::foldedText(ModKey key) const
 {
     const QString &name = m_table.m_names[key / kKeysOfAName].folded;
     const ModKey source = key % kKeysOfAName;
-    return (source == 0) ? name : SourcedName(StatSources()[source - 1], name);
+    return (source == 0) ? name : sourcedName(statSources()[source - 1], name);
 }

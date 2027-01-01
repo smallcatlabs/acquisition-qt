@@ -1,7 +1,7 @@
 # The local control's tool `check` (docs/user/local-control.md, #930) ticks
 # or clears the refresh check box of the stash tabs and characters its
 # argument `places` selects, as the window's Check Selected and Uncheck
-# Selected do for the rows selected: all call MainWindow::SetTabsChecked. It
+# Selected do for the rows selected: all call MainWindow::setTabsChecked. It
 # answers what `places` then answers for the same places.
 setting local_control true
 start

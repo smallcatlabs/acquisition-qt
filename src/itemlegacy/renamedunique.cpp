@@ -12,13 +12,13 @@
 // Fortress since 3.17.0, "existing items are unaffected". A copy under the
 // old name is from before. The legacy reference dataset has the names, from
 // the patch notes; a rename that reached every copy left none to find.
-std::optional<QString> RenamedUniqueLegacy(const LegacySubject &subject)
+std::optional<QString> renamedUniqueLegacy(const LegacySubject &subject)
 {
-    const QString name = UniqueNameOf(subject);
+    const QString name = uniqueNameOf(subject);
     if (name.isEmpty()) {
         return std::nullopt;
     }
-    const auto *note = subject.game_data.legacy_reference().UniqueNoteNamed(name);
+    const auto *note = subject.game_data.legacyReference().uniqueNoteNamed(name);
     if (!note || note->renamed_to.isEmpty()) {
         return std::nullopt;
     }

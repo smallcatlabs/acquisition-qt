@@ -16,7 +16,7 @@
 #   2. no source names QNetworkRequest, QNetworkReply, QNetworkAccessManager
 #      or NetworkManager outside a // comment, not even Qt's error code,
 #      by its type or as FetchError's member network_error: a failure is
-#      read through FetchError's kind and DescribeForUser.
+#      read through FetchError's kind and describeForUser.
 #
 # It reads text, and holds the direct forms: an include, a name. A type
 # reached through an alias made elsewhere is not seen.

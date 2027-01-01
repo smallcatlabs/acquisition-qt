@@ -4,7 +4,7 @@
 // Mod-match census (#265, #296): not a test, run by hand. It loads RePoE
 // stat translation files given on the command line through the
 // application's own code, renders every translation the way the game
-// prints it, feeds each line to AddModToTable, and reports which mod names
+// prints it, feeds each line to addModToTable, and reports which mod names
 // the mods filter offers that no line can reach, by cause.
 //
 //   modmatch_census <out.tsv> <stat_translations.min.json> [more files...]
@@ -39,7 +39,7 @@ namespace {
     // placeholder replaced by its format.
     QString nameOf(const repoe::EnglishTranslation &entry)
     {
-        QString name = Util::WithoutMarkup(entry.string);
+        QString name = Util::withoutMarkup(entry.string);
         for (size_t i = 0; i < entry.format.size(); ++i) {
             if (entry.format[i] != QLatin1String("ignore")) {
                 name.replace(QStringLiteral("{%1}").arg(i), entry.format[i]);
@@ -52,7 +52,7 @@ namespace {
     // the value `value`: "#" prints the number, "+#" prints it with its sign.
     QString lineOf(const repoe::EnglishTranslation &entry, int value)
     {
-        QString line = Util::WithoutMarkup(entry.string);
+        QString line = Util::withoutMarkup(entry.string);
         for (size_t i = 0; i < entry.format.size(); ++i) {
             const QString &format = entry.format[i];
             QString number;
@@ -103,14 +103,14 @@ int main(int argc, char *argv[])
             }
         }
     }
-    const auto game_data = GameData::Build(files);
+    const auto game_data = GameData::build(files);
 
     std::set<QString> pseudo;
-    for (const auto &[name, sources] : PseudoMods()) {
+    for (const auto &[name, sources] : pseudoMods()) {
         pseudo.insert(name);
     }
     std::set<QString> offered;
-    for (const QString &name : game_data->mod_names()) {
+    for (const QString &name : game_data->modNames()) {
         if (!pseudo.contains(name)) {
             offered.insert(name);
         }
@@ -140,7 +140,7 @@ int main(int argc, char *argv[])
             }
             const QString line = lineOf(entry, value);
             ModTable table;
-            AddModToTable(*game_data, line, table);
+            addModToTable(*game_data, line, table);
             const std::map<QString, double> sorted(table.begin(), table.end());
             tsv << QString(line).replace('\n', "\\n");
             for (const auto &[key, number] : sorted) {

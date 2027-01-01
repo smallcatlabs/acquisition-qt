@@ -48,7 +48,7 @@ namespace mcp {
     };
 
     // An answer of one text.
-    Called Text(const QString &text, bool failed = false);
+    Called text(const QString &text, bool failed = false);
 
     // A tool as tools/list gives it.
     struct Tool
@@ -117,22 +117,22 @@ namespace mcp {
     };
 
     // A message as the line it is sent as, the newline included.
-    QByteArray Line(const QJsonObject &message);
+    QByteArray line(const QJsonObject &message);
 
     // The request that calls a tool, of the revision the Protocol speaks, for
     // a client of one (the control's command line).
-    QJsonObject CallRequest(const QString &tool, const QJsonObject &arguments);
+    QJsonObject callRequest(const QString &tool, const QJsonObject &arguments);
 
-    // What the line that answers a CallRequest holds: what the tool answered,
+    // What the line that answers a callRequest holds: what the tool answered,
     // or why there is none (the line is no message, or the message is an
     // error of the protocol, whose text it then is).
-    std::expected<Called, QString> ReadCallAnswer(const QByteArray &line);
+    std::expected<Called, QString> readCallAnswer(const QByteArray &line);
 
     // Serves standard input and output until the input ends: a message a
     // line, and nothing else on standard output. Returns the exit status.
     // An answer is written whole, one at a time, on whichever thread it
     // comes, and also after this has returned: a Call that answers later
     // waits for its own answers before the process ends.
-    int ServeStandardIo(Protocol &protocol);
+    int serveStandardIo(Protocol &protocol);
 
 } // namespace mcp

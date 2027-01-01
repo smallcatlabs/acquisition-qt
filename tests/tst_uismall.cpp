@@ -55,7 +55,7 @@ void UiSmallTest::imgurSuccessReplyYieldsLink()
     // The shape of the example upload reply in Imgur's v3 API documentation.
     const QByteArray body
         = R"json({"data":{"id":"orunSTu","title":null,"description":null,"datetime":1495556889,"type":"image/png","animated":false,"width":1,"height":1,"size":42,"views":0,"bandwidth":0,"vote":null,"favorite":false,"nsfw":null,"section":null,"account_url":null,"account_id":0,"is_ad":false,"in_most_viral":false,"tags":[],"ad_type":0,"ad_url":"","in_gallery":false,"deletehash":"x70po4w7BVvSUzZ","name":"","link":"https://i.imgur.com/orunSTu.png"},"success":true,"status":200})json";
-    const auto result = ParseImgurUploadReply(body);
+    const auto result = parseImgurUploadReply(body);
     QVERIFY2(result.has_value(), qPrintable(result.error_or(QString())));
     QCOMPARE(*result, QString("https://i.imgur.com/orunSTu.png"));
 }
@@ -74,7 +74,7 @@ void UiSmallTest::imgurErrorReplyYieldsError_data()
 void UiSmallTest::imgurErrorReplyYieldsError()
 {
     QFETCH(QByteArray, body);
-    const auto result = ParseImgurUploadReply(body);
+    const auto result = parseImgurUploadReply(body);
     QVERIFY2(!result.has_value(), qPrintable(result.value_or(QString())));
     QVERIFY(!result.error().isEmpty());
 }
@@ -131,14 +131,14 @@ static Item makeInfluencedItem(const char *influence, int w, int h)
 // named for what they show.
 void UiSmallTest::shaperItemGetsShaperBackground()
 {
-    const QString path = InfluenceBackgroundFor(makeInfluencedItem("shaper", 2, 3));
+    const QString path = influenceBackgroundFor(makeInfluencedItem("shaper", 2, 3));
     QCOMPARE(path, QString(":/backgrounds/ShaperBackground_2x3.png"));
     QVERIFY(QFile::exists(path));
 }
 
 void UiSmallTest::elderItemGetsElderBackground()
 {
-    const QString path = InfluenceBackgroundFor(makeInfluencedItem("elder", 1, 4));
+    const QString path = influenceBackgroundFor(makeInfluencedItem("elder", 1, 4));
     QCOMPARE(path, QString(":/backgrounds/ElderBackground_1x4.png"));
     QVERIFY(QFile::exists(path));
 }
@@ -146,10 +146,10 @@ void UiSmallTest::elderItemGetsElderBackground()
 void UiSmallTest::influencedSizesWithoutArtGetNoBackground()
 {
     // No 1x2 art exists in assets/backgrounds.
-    QVERIFY(InfluenceBackgroundFor(makeInfluencedItem("shaper", 1, 2)).isEmpty());
-    QVERIFY(InfluenceBackgroundFor(makeInfluencedItem("elder", 1, 2)).isEmpty());
+    QVERIFY(influenceBackgroundFor(makeInfluencedItem("shaper", 1, 2)).isEmpty());
+    QVERIFY(influenceBackgroundFor(makeInfluencedItem("elder", 1, 2)).isEmpty());
     // Other influences have no background art at all.
-    QVERIFY(InfluenceBackgroundFor(makeInfluencedItem("hunter", 2, 2)).isEmpty());
+    QVERIFY(influenceBackgroundFor(makeInfluencedItem("hunter", 2, 2)).isEmpty());
     // Every other supported size has art for both.
     for (const char *influence : {"shaper", "elder"}) {
         for (int w = 1; w <= 2; ++w) {
@@ -157,7 +157,7 @@ void UiSmallTest::influencedSizesWithoutArtGetNoBackground()
                 if (w == 1 && h == 2) {
                     continue;
                 }
-                const QString path = InfluenceBackgroundFor(makeInfluencedItem(influence, w, h));
+                const QString path = influenceBackgroundFor(makeInfluencedItem(influence, w, h));
                 QVERIFY2(QFile::exists(path), qPrintable(path));
             }
         }
@@ -235,7 +235,7 @@ void UiSmallTest::frameTypeStyle()
              tree_color.isEmpty() ? QGuiApplication::palette().color(QPalette::WindowText)
                                   : QColor(tree_color));
 
-    const ItemFrameStyle style = ItemFrameStyleFor(item.frameType(), singleline);
+    const ItemFrameStyle style = itemFrameStyleFor(item.frameType(), singleline);
     QCOMPARE(style.header_prefix, "art:headers/" + header);
     QCOMPARE(style.separator_key, separator);
     QCOMPARE(style.color, color);
@@ -281,7 +281,7 @@ void UiSmallTest::buyoutValue()
     QFETCH(bool, valid);
     QFETCH(double, value);
 
-    const auto parsed = ParseBuyoutValue(text);
+    const auto parsed = parseBuyoutValue(text);
     QCOMPARE(parsed.has_value(), valid);
     if (valid) {
         QCOMPARE(*parsed, value);
@@ -332,10 +332,10 @@ void UiSmallTest::resonatorSocketIsNotDrawnGreen()
     QImage blank(47, 47, QImage::Format_ARGB32);
     blank.fill(Qt::transparent);
 
-    const QImage green = GenerateItemIcon(makeSocketedItem("D", "G"), blank).toImage();
+    const QImage green = generateItemIcon(makeSocketedItem("D", "G"), blank).toImage();
     QVERIFY(!fullyTransparent(green));
 
-    const QImage resonator = GenerateItemIcon(makeSocketedItem("DV", "DV"), blank).toImage();
+    const QImage resonator = generateItemIcon(makeSocketedItem("DV", "DV"), blank).toImage();
     QVERIFY(fullyTransparent(resonator));
 }
 
@@ -352,10 +352,10 @@ void UiSmallTest::influenceSymbolsExist()
                                  Item::FRACTURED,
                                  Item::SEARING_EXARCH,
                                  Item::EATER_OF_WORLDS}) {
-        const QString path = InfluenceSymbolPath(influence);
+        const QString path = influenceSymbolPath(influence);
         QVERIFY2(QFile::exists(path), qPrintable(path));
     }
-    QVERIFY(InfluenceSymbolPath(Item::NONE).isEmpty());
+    QVERIFY(influenceSymbolPath(Item::NONE).isEmpty());
 }
 
 static Item makeItemWithInfluences(const QString &influences)
@@ -403,6 +403,6 @@ void UiSmallTest::infColumnDrawsInfluenceIcons()
     QVERIFY(column.icon(makeItemWithInfluences("")).value<QIcon>().isNull());
 }
 
-// GenerateItemIcon paints on a QPixmap, which needs a GUI application.
+// generateItemIcon paints on a QPixmap, which needs a GUI application.
 ACQ_TEST_MAIN(UiSmallTest)
 #include "tst_uismall.moc"

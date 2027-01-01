@@ -20,7 +20,7 @@ void MainWindowDeleter::operator()(MainWindow *window) const
     delete window;
 }
 
-MainWindow *CreateMainWindow(AppSettings &settings,
+MainWindow *createMainWindow(AppSettings &settings,
                              const SessionIdentity &identity,
                              NetworkManager &network_manager,
                              RateLimiter &rate_limiter,
@@ -49,7 +49,7 @@ MainWindow *CreateMainWindow(AppSettings &settings,
                           app_data_dir);
 }
 
-void ConnectMainWindow(Application &application,
+void connectMainWindow(Application &application,
                        MainWindow &main_window,
                        ItemsManager &items_manager,
                        RefreshWorker &items_worker,
@@ -59,131 +59,131 @@ void ConnectMainWindow(Application &application,
                        OAuthManager &oauth_manager)
 {
     QObject::connect(&main_window,
-                     &MainWindow::SetSessionId,
+                     &MainWindow::setSessionId,
                      &application,
-                     &Application::SetSessionId);
-    QObject::connect(&main_window, &MainWindow::SetTheme, &application, &Application::SetTheme);
-    ConnectUpdateChecker(main_window, update_checker);
+                     &Application::setSessionId);
+    QObject::connect(&main_window, &MainWindow::setTheme, &application, &Application::setTheme);
+    connectUpdateChecker(main_window, update_checker);
 
     QObject::connect(&items_manager,
-                     &ItemsManager::ItemsRefreshed,
+                     &ItemsManager::itemsRefreshed,
                      &main_window,
-                     &MainWindow::OnItemsRefreshed);
+                     &MainWindow::onItemsRefreshed);
     // Streamed deltas (items-pipeline M2 D3, M3 D3/D4): the manager's light
     // re-emits apply synchronously as bucket-scoped model operations on the
     // current search; background searches are marked items-dirty.
     QObject::connect(&items_manager,
-                     &ItemsManager::TabRefreshed,
+                     &ItemsManager::tabRefreshed,
                      &main_window,
-                     &MainWindow::OnTabRefreshed);
+                     &MainWindow::onTabRefreshed);
     QObject::connect(&items_manager,
-                     &ItemsManager::ChildrenReconciled,
+                     &ItemsManager::childrenReconciled,
                      &main_window,
-                     &MainWindow::OnChildrenReconciled);
+                     &MainWindow::onChildrenReconciled);
     // The typed terminal event (M2 D4): closes the selection-intent
     // window on every outcome, terminal failure included (M3 D3).
     QObject::connect(&items_manager,
-                     &ItemsManager::RefreshFinished,
+                     &ItemsManager::refreshFinished,
                      &main_window,
-                     &MainWindow::OnRefreshFinished);
+                     &MainWindow::onRefreshFinished);
     // Its pair: what starts a refresh is off from the one to the other.
     QObject::connect(&items_worker,
-                     &RefreshWorker::RefreshStarted,
+                     &RefreshWorker::refreshStarted,
                      &main_window,
-                     &MainWindow::OnRefreshStarted);
+                     &MainWindow::onRefreshStarted);
     QObject::connect(&items_manager,
-                     &ItemsManager::StatusUpdate,
+                     &ItemsManager::statusUpdate,
                      &main_window,
-                     &MainWindow::OnStatusUpdate);
+                     &MainWindow::onStatusUpdate);
     QObject::connect(&items_worker,
-                     &RefreshWorker::NotifyUser,
+                     &RefreshWorker::notifyUser,
                      &main_window,
-                     &MainWindow::OnNotifyUser);
+                     &MainWindow::onNotifyUser);
 
-    QObject::connect(&main_window, &MainWindow::GetImage, &image_cache, &ImageCache::fetch);
+    QObject::connect(&main_window, &MainWindow::getImage, &image_cache, &ImageCache::fetch);
     QObject::connect(&image_cache,
                      &ImageCache::imageReady,
                      &main_window,
-                     &MainWindow::OnImageFetched);
+                     &MainWindow::onImageFetched);
 
-    QObject::connect(&shop, &Shop::StatusUpdate, &main_window, &MainWindow::OnStatusUpdate);
+    QObject::connect(&shop, &Shop::statusUpdate, &main_window, &MainWindow::onStatusUpdate);
     QObject::connect(&oauth_manager,
                      &OAuthManager::stateChanged,
                      &main_window,
-                     &MainWindow::OnLoginStateChanged);
-    main_window.OnLoginStateChanged(oauth_manager.state());
+                     &MainWindow::onLoginStateChanged);
+    main_window.onLoginStateChanged(oauth_manager.state());
     QObject::connect(&shop,
-                     &Shop::UserWarning,
+                     &Shop::userWarning,
                      &main_window,
-                     &MainWindow::OnShopWarning,
+                     &MainWindow::onShopWarning,
                      Qt::QueuedConnection);
 }
 
-void ConnectUpdateChecker(MainWindow &main_window, UpdateChecker &update_checker)
+void connectUpdateChecker(MainWindow &main_window, UpdateChecker &update_checker)
 {
     // The "Update available" button is shown only once a check has found a
     // newer version, so a click asks the user what to do about it. The
     // periodic check runs on the UpdateChecker's own timer.
     QObject::connect(&main_window,
-                     &MainWindow::UpdateCheckRequested,
+                     &MainWindow::updateCheckRequested,
                      &update_checker,
-                     [&update_checker] { AskUserToUpdate(update_checker); });
+                     [&update_checker] { askUserToUpdate(update_checker); });
     QObject::connect(&update_checker,
-                     &UpdateChecker::UpdateAvailable,
+                     &UpdateChecker::updateAvailable,
                      &main_window,
-                     &MainWindow::OnUpdateAvailable);
+                     &MainWindow::onUpdateAvailable);
 }
 
-void ConnectGameData(MainWindow &main_window, RePoE &repoe)
+void connectGameData(MainWindow &main_window, RePoE &repoe)
 {
     QObject::connect(&repoe,
                      &RePoE::updateInstalled,
                      &main_window,
-                     &MainWindow::OnGameDataUpdateInstalled);
+                     &MainWindow::onGameDataUpdateInstalled);
     if (const auto game_data = repoe.game_data()) {
-        main_window.OnGameDataLoaded(game_data);
+        main_window.onGameDataLoaded(game_data);
         return;
     }
     // Shown until the cache load, which waits for the game data, says how far
     // it is.
-    main_window.OnStatusUpdate(ProgramState::Initializing, "Waiting for the game data");
+    main_window.onStatusUpdate(ProgramState::Initializing, "Waiting for the game data");
     QObject::connect(
         &repoe,
         &RePoE::finished,
         &main_window,
-        [&main_window, &repoe] { main_window.OnGameDataLoaded(repoe.game_data()); },
+        [&main_window, &repoe] { main_window.onGameDataLoaded(repoe.game_data()); },
         Qt::SingleShotConnection);
 }
 
-void ConnectGameArtwork(MainWindow &main_window, GameArtwork &game_artwork)
+void connectGameArtwork(MainWindow &main_window, GameArtwork &game_artwork)
 {
-    main_window.OfferGameArtwork(game_artwork);
+    main_window.offerGameArtwork(game_artwork);
 }
 
-void ShowBackupNotice(MainWindow &main_window, const QString &line)
+void showBackupNotice(MainWindow &main_window, const QString &line)
 {
-    main_window.ShowBackupNotice(line);
+    main_window.showBackupNotice(line);
 }
 
-void OfferTradeLeagues(MainWindow &main_window, const QStringList &leagues)
+void offerTradeLeagues(MainWindow &main_window, const QStringList &leagues)
 {
-    main_window.OfferTradeLeagues(leagues);
+    main_window.offerTradeLeagues(leagues);
 }
 
-void ConnectControl(MainWindow &main_window, ControlServer &control)
+void connectControl(MainWindow &main_window, ControlServer &control)
 {
     QObject::connect(&main_window,
-                     &MainWindow::SetLocalControl,
+                     &MainWindow::setLocalControl,
                      &control,
                      &ControlServer::setAllowed);
     const auto show = [&main_window, &control] {
-        main_window.ShowLocalControl(control.isListening(), control.lastTool(), control.problem());
+        main_window.showLocalControl(control.isListening(), control.lastTool(), control.problem());
     };
     QObject::connect(&control, &ControlServer::changed, &main_window, show);
     show();
 }
 
-void ShowMainWindow(MainWindow &window)
+void showMainWindow(MainWindow &window)
 {
     window.show();
 }

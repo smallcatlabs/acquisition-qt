@@ -364,7 +364,7 @@ private:
     {
         Loaded loaded;
         loaded.game_data = corpus::loadGameData(gameDataDir(sample), sample.game);
-        loaded.filters.emplace(BuildFilterCatalog(*m_buyouts->manager, *loaded.game_data));
+        loaded.filters.emplace(buildFilterCatalog(*m_buyouts->manager, *loaded.game_data));
         return loaded;
     }
 
@@ -755,13 +755,13 @@ void GoldenTest::theListOfNamesCountsTheItemsThatHaveThem()
     const GameData &game_data = gameDataOf(kSamples[sample]);
     const Items items = itemsOf(kSamples[sample]);
     ModNameList names;
-    names.SetGameData(game_data);
-    names.AddOwnTextNames(items);
-    names.CountItems(items);
+    names.setGameData(game_data);
+    names.addOwnTextNames(items);
+    names.countItems(items);
 
     std::map<QString, int> having; // by the name, case folded
     std::set<QString> expected;
-    for (const QString &name : game_data.mod_names()) {
+    for (const QString &name : game_data.modNames()) {
         expected.insert(name.toCaseFolded());
     }
     for (const auto &item : items) {
@@ -779,11 +779,11 @@ void GoldenTest::theListOfNamesCountsTheItemsThatHaveThem()
     for (const char *typed : {"a", "e", "i", "o", "u"}) {
         int plain_before = std::numeric_limits<int>::max();
         int sourced_before = std::numeric_limits<int>::max();
-        for (const QString &name : names.Matches(typed, names.size())) {
+        for (const QString &name : names.matches(typed, names.size())) {
             const QString folded = name.toCaseFolded();
             const auto found = having.find(folded);
             const int count = (found != having.end()) ? found->second : 0;
-            int &before = WithoutSource(name).isEmpty() ? plain_before : sourced_before;
+            int &before = withoutSource(name).isEmpty() ? plain_before : sourced_before;
             QVERIFY2(count <= before,
                      qPrintable(QString("%1 is on %2 items, and comes after a name on %3")
                                     .arg(name)
@@ -801,25 +801,25 @@ void GoldenTest::namesAddedItemByItemAreTheNamesAddedAtOnce()
 {
     QFETCH(size_t, sample);
     const Items items = itemsOf(kSamples[sample]);
-    const size_t lines = items.front()->mod_line_table()->read().lineCount();
+    const size_t lines = items.front()->modLineTable()->read().lineCount();
     Items many; // with more lines than there are distinct ones
     for (size_t held = 0; held < lines;) {
         for (const auto &item : items) {
-            held += item->mod_lines().size();
+            held += item->modLines().size();
             many.push_back(item);
         }
     }
     ModNameList at_once;
-    at_once.AddOwnTextNames(many);
+    at_once.addOwnTextNames(many);
     ModNameList one_by_one;
     for (const auto &item : items) {
-        QVERIFY(item->mod_lines().size() < lines);
-        one_by_one.AddOwnTextNames({item});
+        QVERIFY(item->modLines().size() < lines);
+        one_by_one.addOwnTextNames({item});
     }
     QVERIFY(at_once.size() > 0);
     QCOMPARE(one_by_one.size(), at_once.size());
     for (const char *typed : {"a", "e", "i", "o", "u"}) {
-        QCOMPARE(one_by_one.Matches(typed, at_once.size()), at_once.Matches(typed, at_once.size()));
+        QCOMPARE(one_by_one.matches(typed, at_once.size()), at_once.matches(typed, at_once.size()));
     }
 }
 
@@ -827,7 +827,7 @@ void GoldenTest::namesAddedItemByItemAreTheNamesAddedAtOnce()
 // that game's data. Said here too, because ACQ_UPDATE_GOLDEN would accept a
 // census that says otherwise. Two kinds are not, by design: a rune's own
 // description, which is dropped as any currency's lines are
-// (Item::unnamed_lines), and a "Bonded:" line, which stays under its own
+// (Item::unnamedLines), and a "Bonded:" line, which stays under its own
 // text (#645).
 void GoldenTest::everyModOfAPoe2ItemHasAModName()
 {
@@ -840,8 +840,8 @@ void GoldenTest::everyModOfAPoe2ItemHasAModName()
             if (what == corpus::Census::Listed::TextProperty) {
                 return;
             }
-            if (items[at]->unnamed_lines() != UnnamedLine::Dropped && !text.startsWith("Bonded:")) {
-                unnamed << items[at]->PrettyName() + ": " + text;
+            if (items[at]->unnamedLines() != UnnamedLine::Dropped && !text.startsWith("Bonded:")) {
+                unnamed << items[at]->prettyName() + ": " + text;
             }
         };
         corpus::Census().add(gameDataOf(kPoe2), items, listed);
@@ -989,7 +989,7 @@ void GoldenTest::everyRuleOfAnItemCanFail()
                                                    const GameData &listed) {
         stash.insert("items", QJsonArray{belt});
         const auto wire = json::readStash(QJsonDocument(stash).toJson());
-        const FilterCatalog filters = BuildFilterCatalog(*m_buyouts->manager, listed);
+        const FilterCatalog filters = buildFilterCatalog(*m_buyouts->manager, listed);
         const corpus::Reply reply = corpus::readReply(game_data,
                                                       wire.value(),
                                                       corpus::dumpShop,
@@ -1024,7 +1024,7 @@ void GoldenTest::everyRuleOfAnItemCanFail()
     QJsonObject map = all.value("Metadata/Items/Maps/MapKeyTier16").toObject();
     QCOMPARE(map.value("name").toString(), QString("Map (Tier 16)"));
     map.insert("name", "Cord Belt");
-    const auto game_data = GameData::Build({
+    const auto game_data = GameData::build({
         .item_classes = corpus::readFile(fixtureDir("repoe").filePath("item_classes.min.json")),
         .base_items = QJsonDocument(QJsonObject{{"Metadata/Items/Maps/MapKeyTier16", map}})
                           .toJson(QJsonDocument::Compact),
@@ -1076,7 +1076,7 @@ void GoldenTest::theRuleOfASharedKeyCanFail()
         return filter(key, TextPayload{[searched](const Item &) { return searched; }});
     };
     const auto rarity = [&filter](const char *key) {
-        return filter(key, ComboPayload{ComboMatchKind::Rarity, kAnyFilterChoice, RarityChoices()});
+        return filter(key, ComboPayload{ComboMatchKind::Rarity, kAnyFilterChoice, rarityChoices()});
     };
 
     struct Case
@@ -1242,15 +1242,15 @@ void GoldenTest::aNameWithSeveralClassesGetsTheSameOneWhateverElseIsLoaded()
             if (reversed) {
                 std::reverse(entries.begin(), entries.end());
             }
-            const auto data = GameData::Build({
+            const auto data = GameData::build({
                 .item_classes = corpus::readFile(game_data.filePath("item_classes.min.json")),
                 .base_items = ('{' + entries.join(',') + '}').toUtf8(),
             });
             for (const auto &[name, category] : expected) {
-                if (data->ClassOf(name, std::nullopt, std::nullopt).category() != category) {
+                if (data->classOf(name, std::nullopt, std::nullopt).category() != category) {
                     seen << QString("%1 is '%2' beside %3 other entries%4")
                                 .arg(name,
-                                     data->ClassOf(name, std::nullopt, std::nullopt).category())
+                                     data->classOf(name, std::nullopt, std::nullopt).category())
                                 .arg(beside)
                                 .arg(reversed ? ", written in reverse" : "");
                 }
@@ -1366,7 +1366,7 @@ void GoldenTest::aLineLoggedWhileAnItemIsWrittenOutIsUnderThatItem()
         }
     }
     QCOMPARE(swords.size(), 2);
-    const auto game_data = GameData::Build({
+    const auto game_data = GameData::build({
         .item_classes = corpus::readFile(fixtureDir("repoe").filePath("item_classes.min.json")),
         .base_items = QJsonDocument(swords).toJson(QJsonDocument::Compact),
     });
@@ -1417,10 +1417,10 @@ void GoldenTest::aLineBelowWarningIsNotInTheDump()
     {
         const LogCapture everything;
         Items items;
-        AppendWireItems(emptyGameData(), stash, ItemLocation(stash), items);
+        appendWireItems(emptyGameData(), stash, ItemLocation(stash), items);
         const QStringList lines = LogCapture::withLevels(everything.lines());
         QCOMPARE(lines.filter("[debug] StashTab metadata does not have a colour").size(), 1);
-        QCOMPARE(lines.filter("[trace] GameData::ClassOf: no base item is named").size(), 3);
+        QCOMPARE(lines.filter("[trace] GameData::classOf: no base item is named").size(), 3);
         QCOMPARE(lines.size(), 4);
     }
     const corpus::Reply reply = corpus::readReply(emptyGameData(), stash);

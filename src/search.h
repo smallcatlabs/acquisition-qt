@@ -50,7 +50,7 @@ public:
            const FilterCatalog &catalog,
            const LocationInventory *location_inventory = nullptr);
     ~Search();
-    void FilterItems(const Items &items);
+    void filterItems(const Items &items);
     const QString &caption() const { return m_caption; }
     // The visible filtered collection, read from the side the delta path
     // maintains: the flat bucket while it is fresh, else the tab buckets in
@@ -78,45 +78,45 @@ public:
     std::shared_ptr<Item> visibleItemById(const QString &id) const;
     bool defaultExpanded() const { return m_filtered || (m_current_mode == ViewMode::ByItem); }
     const std::vector<Bucket> &buckets() const;
-    void RenameCaption(const QString &newName);
-    QString GetCaption() const;
-    ItemLocation GetTabLocation(const QModelIndex &index) const;
-    void SetViewMode(ViewMode mode);
-    ViewMode GetViewMode() const { return m_current_mode; }
-    bool has_bucket(int row) const;
+    void renameCaption(const QString &newName);
+    QString getCaption() const;
+    ItemLocation getTabLocation(const QModelIndex &index) const;
+    void setViewMode(ViewMode mode);
+    ViewMode getViewMode() const { return m_current_mode; }
+    bool hasBucket(int row) const;
     const Bucket &bucket(int row) const;
     QModelIndex index(const std::shared_ptr<Item> &item) const;
-    void SetRefreshReason(RefreshReason reason) { m_refresh_reason = reason; }
+    void setRefreshReason(RefreshReason reason) { m_refresh_reason = reason; }
 
     // Sorts the materialized buckets whose flags are invalid (D2): the
     // By-Item flat bucket always, expanded By-Tab buckets by their marks.
     // Collapsed buckets are untouched — the invalidation events cleared
     // their flags, and their sort defers to expansion.
-    void Sort(int column, Qt::SortOrder order);
+    void sort(int column, Qt::SortOrder order);
     // The rows of the buckets Sort would sort: the materialized buckets
     // whose flags are invalid (D2). None while a sort would do nothing.
-    std::vector<int> InvalidMaterializedRows() const;
+    std::vector<int> invalidMaterializedRows() const;
 
     // Sort-on-expand's per-bucket entry (D2 rule 2), called under the
     // model's layout-change protocol by ItemsModel.
-    void SortBucket(int row, int column, Qt::SortOrder order);
+    void sortBucket(int row, int column, Qt::SortOrder order);
 
     // The view's materialization marks (D1/D2), driven by the tree's
     // expand/collapse signals through ItemsModel. A collapsed bucket's
     // order and flag persist (D2 rule 3).
-    void MarkBucketExpanded(int row);
-    void MarkBucketCollapsed(int row);
+    void markBucketExpanded(int row);
+    void markBucketCollapsed(int row);
 
     // D1 rules 2-3: clears every bucket's sorted flag, both view modes —
     // any (column, order) change invalidates every order at once.
-    void InvalidateAllOrder();
+    void invalidateAllOrder();
 
     // Clears the sorted flags of the buckets a change of prices affects, both
     // view modes. Returns the active-mode rows of the affected MATERIALIZED
     // buckets, exactly the set the batch must reorder; an empty return means
     // the batch needs no layout operation at all (collapsed buckets defer to
     // expansion). `column` is the active sort column.
-    std::vector<int> InvalidateBuyoutOrder(const BuyoutChangeSet &changes, int column);
+    std::vector<int> invalidateBuyoutOrder(const BuyoutChangeSet &changes, int column);
 
     const FilterCatalog &catalog() const { return m_filter_catalog; }
     qsizetype filterStateCount() const { return static_cast<qsizetype>(m_filter_states.size()); }
@@ -146,20 +146,20 @@ public:
     // and the final snapshot, for the active search by a delta it could not
     // apply (D3), and for any search with a price-dependent filter
     // active by a price change (#268). Cleared by this search's successful
-    // refilter and by ReconcileFinalSnapshot, which is authoritative.
+    // refilter and by reconcileFinalSnapshot, which is authoritative.
     // Consumed by the same refilter-on-next-activation gate as
     // m_states_dirty.
     bool itemsDirty() const { return m_items_dirty; }
     void setItemsDirty(bool dirty) { m_items_dirty = dirty; }
     // Whether a filter whose decision follows the prices is active here
     // (#268): one state check per such filter.
-    bool UsesBuyoutDependentFilter() const;
+    bool usesBuyoutDependentFilter() const;
 
     // The active-filter membership test: the refilter's, a final snapshot's,
     // and the one the delta path applies to every arrival (D3). The first
     // match after the filters changed makes the matcher, and it stays while
     // they do not, so that a delta reads only the mod lines it brought.
-    bool MatchesActiveFilters(const Item &item);
+    bool matchesActiveFilters(const Item &item);
     // Drops the matcher, and with it what it holds for each mod line of the
     // session. Runs where the search stops being the shown one, which is the
     // only one that is matched; the next match makes another, and that one
@@ -168,10 +168,10 @@ public:
     // left and shown again without a refilter. A row whose mod no item had
     // pays once more, a place for every line, when a first line of it comes.
     // Both are by the distinct lines of the session, not by its items.
-    void ReleaseMatcher() { m_matcher.reset(); }
+    void releaseMatcher() { m_matcher.reset(); }
     // Whether the filter is in force: it is active and its group is not
     // switched off. Every question of what filters this search asks this one.
-    bool TakesPart(qsizetype index) const;
+    bool takesPart(qsizetype index) const;
 
     // What applying one delta did (D3).
     //   processed        the search is up to date: the delta was applied, or
@@ -195,7 +195,7 @@ public:
         std::vector<int> inserted_bucket_rows;
     };
 
-    // Applies a TabRefreshed delta. By-Tab, bucket-scoped operations (D3):
+    // Applies a tabRefreshed delta. By-Tab, bucket-scoped operations (D3):
     // metadata first, so a rename, move or color shows whether or not any item
     // passes the filters; then a source-scoped row replacement within the
     // display bucket, with arrivals merged into the retained sorted order when
@@ -205,7 +205,7 @@ public:
     // sorted order; the By-Tab side is marked stale and rebuilds at
     // the next mode switch. Visible indexes are maintained incrementally in
     // both.
-    DeltaApplication ApplyTabDelta(const ItemLocation &location, const Items &items);
+    DeltaApplication applyTabDelta(const ItemLocation &location, const Items &items);
 
     // The result of the final snapshot's reconciliation. The change flags mean
     // what DeltaApplication's do. A new empty tab or a deleted empty bucket
@@ -220,7 +220,7 @@ public:
         std::vector<int> inserted_bucket_rows;
     };
 
-    // The authoritative row reconciliation on `ItemsRefreshed` (D3), also run
+    // The authoritative row reconciliation on `itemsRefreshed` (D3), also run
     // after a price change under a price-dependent filter (#268): one pass
     // diffing this search's model against the post-snapshot published state per
     // stable key — buckets and rows for deleted tabs removed, newly listed tabs
@@ -233,14 +233,14 @@ public:
     // content a skipped delta left stale is replaced here and the items-dirty
     // flag clears. In By-Item mode the diff runs against the flat bucket and
     // the By-Tab side is marked stale for the next mode switch.
-    SnapshotReconciliation ReconcileFinalSnapshot(const Items &published);
+    SnapshotReconciliation reconcileFinalSnapshot(const Items &published);
 
-    // Applies a ChildrenReconciled aggregate as row removals (D3):
+    // Applies a childrenReconciled aggregate as row removals (D3):
     // visible items under the parent's stable key whose fetch source is
     // outside the expected set leave via contiguous removeRows batches —
     // scoped to the parent's bucket in By-Tab, to the parent's rows
     // within the flat bucket in By-Item.
-    DeltaApplication ApplyChildReconciliation(const ItemLocation &parent,
+    DeltaApplication applyChildReconciliation(const ItemLocation &parent,
                                               const std::vector<FetchSourceKey> &expected);
 
     // The model's child-index identity: child indexes carry the
@@ -283,12 +283,12 @@ public:
     int bucketRowFor(const Item &item) const;
 
 private:
-    std::vector<Bucket> &active_buckets();
+    std::vector<Bucket> &activeBuckets();
     const ItemLocation &canonicalLocation(const ItemLocation &embedded) const;
 
-    void RebuildRowLookups();
-    void RebuildKeyLookup();
-    int FindBucketRow(const LocationInventory::Key &key) const;
+    void rebuildRowLookups();
+    void rebuildKeyLookup();
+    int findBucketRow(const LocationInventory::Key &key) const;
 
     // Folder-tree structure (folder-tree D2, D3, D7, D8), By-Tab only. The By-Tab
     // vector is kept in depth-first tree order: each folder bucket is
@@ -303,64 +303,64 @@ private:
     // The one function deciding nesting (folder-tree D2/D3), used by both the
     // ordering and the row mapping: the bucket row of the present folder
     // bucket a bucket with `location` belongs under, -1 for the top level.
-    int NestingParentRow(const ItemLocation &location) const;
+    int nestingParentRow(const ItemLocation &location) const;
     // A folder's location when the canonical inventory or the published
     // tab list knows it as a Folder-type stash (folder-tree D2 folder presence).
-    std::optional<ItemLocation> KnownFolderLocation(const QString &folder_id) const;
+    std::optional<ItemLocation> knownFolderLocation(const QString &folder_id) const;
     // The one By-Tab grouping rule (M2 D6, D2 rule 5, folder-tree
     // D2), shared by the refilter, the mode switch and the final
     // snapshot's reconciliation: `accepted` grouped by stable display key
     // under each key's canonical location; every listed tab, empty or
     // not, when the search is unfiltered; and each known folder a present
     // member names.
-    std::map<LocationInventory::Key, Bucket> GroupByTab(const Items &accepted) const;
+    std::map<LocationInventory::Key, Bucket> groupByTab(const Items &accepted) const;
     // Makes `grouped` the By-Tab vector (refilter and mode-switch
-    // rebuilds): each bucket gets a fresh serial, then ArrangeTabTree.
-    void InstallTabBuckets(std::map<LocationInventory::Key, Bucket> grouped);
+    // rebuilds): each bucket gets a fresh serial, then arrangeTabTree.
+    void installTabBuckets(std::map<LocationInventory::Key, Bucket> grouped);
     // Sorts a freshly built By-Tab vector into tree order and records each
     // bucket's parent.
-    void ArrangeTabTree();
+    void arrangeTabTree();
     // A bucket's position among `parent_row`'s children by
     // bucketDisplayLess, not counting `skip_row`.
-    int SiblingPosition(int parent_row, const Bucket &bucket, int skip_row) const;
+    int siblingPosition(int parent_row, const Bucket &bucket, int skip_row) const;
     // Primitives: one model row operation each; return the bucket's final
     // bucket row. A folder moves with its nested run; a folder is removed
     // only with no nested buckets.
-    int InsertBucketUnder(Bucket bucket, int parent_row);
-    void RemoveBucketAt(int bucket_row);
-    int MoveBucketTo(int bucket_row, int parent_row, int position);
-    int MoveBucketUnder(int bucket_row, int parent_row);
+    int insertBucketUnder(Bucket bucket, int parent_row);
+    void removeBucketAt(int bucket_row);
+    int moveBucketTo(int bucket_row, int parent_row, int position);
+    int moveBucketUnder(int bucket_row, int parent_row);
     // folder-tree D7 Insert: a bucket at its tree position — its known but absent
     // folder inserted first; a folder adopting its present top-level
     // members. Returns the serials of every bucket inserted.
-    std::vector<std::uint64_t> InsertTabBucket(const ItemLocation &canonical, const Items &accepted);
+    std::vector<std::uint64_t> insertTabBucket(const ItemLocation &canonical, const Items &accepted);
     // The present folder bucket's row for `folder_id`, inserting it (and
     // adopting its members) when absent but known; -1 when unknown.
-    int EnsureFolderPresent(const QString &folder_id, std::vector<std::uint64_t> *inserted);
-    void AdoptMembers(int folder_row);
+    int ensureFolderPresent(const QString &folder_id, std::vector<std::uint64_t> *inserted);
+    void adoptMembers(int folder_row);
     // folder-tree D7 Remove: takes the bucket's items off the visible count and
     // removes its row — a folder's members first moved to the top level.
     // With `cascade`, a filtered search also drops the folder the bucket
     // left when it has no present members left. Returns true when item
     // rows left with the bucket.
-    bool RemoveTabBucket(int bucket_row, bool cascade);
+    bool removeTabBucket(int bucket_row, bool cascade);
     // folder-tree D7 Emptiness, the one predicate every "filtered searches hide empty
     // buckets" site goes through: no items for a tab bucket, no present
     // members for a folder bucket.
-    bool IsEmptyForFilter(int bucket_row) const;
+    bool isEmptyForFilter(int bucket_row) const;
     // True when a non-folder bucket naming `folder_id` is present.
-    bool HasPresentMembers(const QString &folder_id) const;
+    bool hasPresentMembers(const QString &folder_id) const;
     // Final-snapshot settling (folder-tree D7): true when every bucket sits under its
-    // nesting parent in sibling order; SettleTabTree restores that with
+    // nesting parent in sibling order; settleTabTree restores that with
     // move operations.
-    bool TabTreeInOrder() const;
+    bool tabTreeInOrder() const;
     // True when a bucket sits under its nesting parent and between its
     // neighbouring siblings in order — O(1) plus one key lookup.
-    bool BucketInPlace(int bucket_row) const;
-    void SettleTabTree();
-    void SortSiblings(int parent_row);
+    bool bucketInPlace(int bucket_row) const;
+    void settleTabTree();
+    void sortSiblings(int parent_row);
     // A delta's inserted serials as final bucket rows, ascending.
-    std::vector<int> InsertedRows(const std::vector<std::uint64_t> &serials) const;
+    std::vector<int> insertedRows(const std::vector<std::uint64_t> &serials) const;
 
     // Renders a delta's fresh location anchor on an existing bucket:
     // dataChanged for header text/color, a move when its tree position
@@ -369,7 +369,7 @@ private:
     // and the folder left. Returns the bucket's (possibly moved) row; when
     // `model_changed` is given, ORs in whether any model operation ran;
     // a folder the move needed is recorded in `inserted`.
-    int ApplyBucketMetadata(int bucket_row,
+    int applyBucketMetadata(int bucket_row,
                             const ItemLocation &canonical,
                             bool *model_changed = nullptr,
                             std::vector<std::uint64_t> *inserted = nullptr);
@@ -377,20 +377,20 @@ private:
     // removeRows runs, each off the visible count.
     // Returns true when anything was removed.
     template<typename Predicate>
-    bool RemoveBucketRows(int bucket_row, Predicate &&predicate);
+    bool removeBucketRows(int bucket_row, Predicate &&predicate);
     // Inserts filter-accepted arrivals into a By-Tab bucket: sorted merge
     // into a materialized sorted bucket (D3), arrival-ordered append
     // otherwise. By-Item arrivals never come here: they go through
-    // Bucket::ReplaceSourceRows (ApplyFlatDelta).
-    void InsertArrivals(int bucket_row, const Items &accepted);
+    // Bucket::replaceSourceRows (applyFlatDelta).
+    void insertArrivals(int bucket_row, const Items &accepted);
     // The flat bucket's content application (D4): source-scoped erase, then the
     // sorted merge of the accepted arrivals; the visible count and staleness
     // marks maintained. The arrivals were already filtered.
-    DeltaApplication ApplyFlatDelta(const FetchSourceKey &source, const Items &accepted);
+    DeltaApplication applyFlatDelta(const FetchSourceKey &source, const Items &accepted);
     // Rebuilds the By-Tab display buckets from the maintained flat collection
     // when leaving By-Item mode: By-Item deltas mark the By-Tab side stale
     // instead of maintaining two structures per delta.
-    void RebuildTabBucketsFromFlat();
+    void rebuildTabBucketsFromFlat();
 
     BuyoutManager &m_bo_manager;
     const LocationInventory *m_location_inventory{nullptr};
@@ -401,7 +401,7 @@ private:
     std::vector<FilterState> m_filter_states;
     std::set<FilterGroup> m_groups_off;
     // Made of the filters above and pointing into their states, so whatever
-    // changes them drops it first (MatchesActiveFilters).
+    // changes them drops it first (matchesActiveFilters).
     std::optional<ItemMatcher> m_matcher;
 
     // True when a filter state changed since the last time this search
@@ -454,7 +454,7 @@ private:
     bool m_tab_buckets_stale{false};
 
     QString m_caption;
-    // True when any filter is active (D2 rule 5; see the FilterItems comment):
+    // True when any filter is active (D2 rule 5; see the filterItems comment):
     // stable across deltas, flips only at filter edits. Drives hidden empty
     // buckets and default expansion.
     bool m_filtered;

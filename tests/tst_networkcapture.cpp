@@ -56,8 +56,8 @@ void NetworkCaptureTest::appendWritesParseableJsonLines()
     const QString path = dir.filePath("capture.jsonl");
 
     NetworkCapture capture(path);
-    capture.Append(QJsonObject{{"kind", "test"}, {"n", 1}});
-    capture.Append(QJsonObject{{"kind", "test"}, {"n", 2}});
+    capture.append(QJsonObject{{"kind", "test"}, {"n", 1}});
+    capture.append(QJsonObject{{"kind", "test"}, {"n", 2}});
 
     const auto records = readRecords(path);
     QCOMPARE(records.size(), 2);
@@ -74,7 +74,7 @@ void NetworkCaptureTest::rotationKeepsOneBackup()
     NetworkCapture capture(path, 128);
     const QString filler(64, 'x');
     for (int i = 0; i < 10; ++i) {
-        capture.Append(QJsonObject{{"n", i}, {"filler", filler}});
+        capture.append(QJsonObject{{"n", i}, {"filler", filler}});
     }
 
     QVERIFY(QFile::exists(path));
@@ -112,7 +112,7 @@ void NetworkCaptureTest::replyRecordCarriesHeadersAndTiming()
     };
     FakeNetworkReply reply(QNetworkRequest(url), "{}", QNetworkReply::NoError, nullptr, headers, 200);
 
-    capture.RecordReply("stash-list-request-limit", request, &reply, received);
+    capture.recordReply("stash-list-request-limit", request, &reply, received);
 
     const auto records = readRecords(path);
     QCOMPARE(records.size(), 1);
@@ -154,7 +154,7 @@ void NetworkCaptureTest::headRecordSurvivesDegradedReply()
     };
     FakeNetworkReply reply(QNetworkRequest(url), "", QNetworkReply::NoError, nullptr, headers, 200);
 
-    capture.RecordHeadResponse("Get Character", &reply);
+    capture.recordHeadResponse("Get Character", &reply);
 
     const auto records = readRecords(path);
     QCOMPARE(records.size(), 1);

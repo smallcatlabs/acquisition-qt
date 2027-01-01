@@ -86,7 +86,7 @@
 // a user is in at nearly every start:
 //   - the data directory is one this version of Acquisition made. Its global
 //     store was made, and the version recorded in it, by the application's
-//     own start-up (OpenGlobalStore) while the directory was empty, as
+//     own start-up (openGlobalStore) while the directory was empty, as
 //     at a first run; so the start under test finds its own version and
 //     makes no backup (#292). A directory the fixture filled without it is
 //     one of "UNKNOWN-VERSION", which every start backs up and says so;
@@ -251,7 +251,7 @@ public:
         (void) QTest::qWaitFor(
             [this] { return access().oauth().state() != OAuthManager::LoginState::Renewing; },
             10000);
-        emit access().login().LoginRequested(session());
+        emit access().login().loginRequested(session());
     }
 
     MainWindow &window() const { return access().mainWindow(); }
@@ -350,7 +350,7 @@ public:
     {
         std::optional<RefreshOutcome> outcome;
         const auto connection = QObject::connect(&access().itemsManager(),
-                                                 &ItemsManager::RefreshFinished,
+                                                 &ItemsManager::refreshFinished,
                                                  &access().itemsManager(),
                                                  [&outcome](const RefreshOutcome &finished) {
                                                      outcome = finished;
@@ -664,7 +664,7 @@ public:
     static QString priceText(const std::unordered_map<QString, Buyout> &prices, const QString &id)
     {
         const auto it = prices.find(id);
-        return (it == prices.end()) ? QString("(none)") : it->second.AsText();
+        return (it == prices.end()) ? QString("(none)") : it->second.asText();
     }
 
     // The id of the item named `name` in tab `index` of the scene.
@@ -910,7 +910,7 @@ private:
     {
         {
             AppSettings settings{QDir(dir.path())};
-            const OpenedGlobalStore made = OpenGlobalStore(QDir(dir.path()), settings.version);
+            const OpenedGlobalStore made = openGlobalStore(QDir(dir.path()), settings.version);
             if (made.refusal || made.backup_notice) {
                 qFatal("AppFixture: the first start did not leave a plain global store");
             }

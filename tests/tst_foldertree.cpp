@@ -4,8 +4,8 @@
 
 // Folder level in the By-Tab items tree (docs/design/folder-tree.md),
 // driven through the real window the way the refresh pipeline drives it:
-// snapshots through ItemsManager::OnItemsRefreshed, deltas through
-// ItemsManager::OnTabRefreshed. Every scenario runs in an unfiltered and a
+// snapshots through ItemsManager::onItemsRefreshed, deltas through
+// ItemsManager::onTabRefreshed. Every scenario runs in an unfiltered and a
 // filtered search, with QAbstractItemModelTester attached in fatal mode,
 // and checks after each step that the maintained tree equals the tree a
 // fresh refilter of the same published state builds (the convergence
@@ -288,7 +288,7 @@ namespace {
         for (int row = 0; row < model->rowCount(); ++row) {
             const QModelIndex top = model->index(row, 0);
             const QModelIndex first = model->index(0, 0, top);
-            const bool folder = first.isValid() && model->Locate(first).isBucket();
+            const bool folder = first.isValid() && model->locate(first).isBucket();
             const bool empty_folder = !first.isValid() && top.data().toString().contains("Folder");
             if (folder || empty_folder) {
                 lines.append(top.data().toString());
@@ -314,7 +314,7 @@ namespace {
             if (!tree) {
                 qFatal("Harness: no treeView");
             }
-            fixture.itemsManager->OnItemsRefreshed(world.flatten(), world.tabs, true);
+            fixture.itemsManager->onItemsRefreshed(world.flatten(), world.tabs, true);
             if (filtered) {
                 auto *name = findNameFilter(*fixture.window);
                 if (!name) {
@@ -322,7 +322,7 @@ namespace {
                 }
                 name->setFocus();
                 QTest::keyClicks(name, "sword");
-                fixture.window->OnSearchFormChange();
+                fixture.window->onSearchFormChange();
             }
             model = qobject_cast<ItemsModel *>(tree->model());
             tester = std::make_unique<QAbstractItemModelTester>(
@@ -334,16 +334,16 @@ namespace {
         {
             world.setTab(location);
             world.items[location.id()] = items;
-            fixture.itemsManager->OnTabRefreshed(location, items);
+            fixture.itemsManager->onTabRefreshed(location, items);
         }
         void snapshot()
         {
-            fixture.itemsManager->OnItemsRefreshed(world.flatten(), world.tabs, false);
-            fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+            fixture.itemsManager->onItemsRefreshed(world.flatten(), world.tabs, false);
+            fixture.window->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
         }
         QStringList refiltered()
         {
-            fixture.window->OnSearchFormChange();
+            fixture.window->onSearchFormChange();
             const QStringList signature = treeSignature(*tree);
             resets->clear(); // the refilter's own reset is the M3 D6 boundary
             return signature;
@@ -429,9 +429,9 @@ void FolderTreeTest::baseTreeNestsMembersUnderFolders()
     QCOMPARE(alpha.parent(), folder);
     QCOMPARE(item.parent(), alpha);
     QVERIFY(!folder.parent().isValid());
-    QVERIFY(h.model->Locate(alpha).isBucket());
-    QVERIFY(h.model->Locate(item).isItem());
-    QCOMPARE(h.model->Locate(item).bucket_row, h.model->Locate(alpha).bucket_row);
+    QVERIFY(h.model->locate(alpha).isBucket());
+    QVERIFY(h.model->locate(item).isItem());
+    QCOMPARE(h.model->locate(item).bucket_row, h.model->locate(alpha).bucket_row);
 }
 
 void FolderTreeTest::memberArrivesWhileFolderAbsent_data()
@@ -949,18 +949,18 @@ void FolderTreeTest::nestedSelectionSurvivesMoves()
     // delta without replacing the selected item object.
     const auto a1 = h.world.items["tab-a"];
     const ItemLocation alphaInG = makeTab("tab-a", "Alpha", 1, "folder-g");
-    h.fixture.itemsManager->OnTabRefreshed(alphaInG, a1);
+    h.fixture.itemsManager->onTabRefreshed(alphaInG, a1);
     QCOMPARE(selectedNames(), QStringList({"A1 Sword"}));
     QCOMPARE(h.tree->selectionModel()->currentIndex().parent().parent().data().toString(),
              "#4, \"Folder G\"");
     const ItemLocation alphaLoose = makeTab("tab-a", "Alpha", 1);
-    h.fixture.itemsManager->OnTabRefreshed(alphaLoose, a1);
+    h.fixture.itemsManager->onTabRefreshed(alphaLoose, a1);
     QCOMPARE(selectedNames(), QStringList({"A1 Sword"}));
     QVERIFY(!h.tree->selectionModel()->currentIndex().parent().parent().isValid());
 
     // A replacement delta re-adopts the selection by stable id.
     const ItemLocation alphaBack = makeTab("tab-a", "Alpha", 1, "folder-g");
-    h.fixture.itemsManager->OnTabRefreshed(alphaBack, {makeItem("a1", "A1", "Sword", alphaBack)});
+    h.fixture.itemsManager->onTabRefreshed(alphaBack, {makeItem("a1", "A1", "Sword", alphaBack)});
     QCOMPARE(selectedNames(), QStringList({"A1 Sword"}));
     QCOMPARE(h.resets->count(), 0);
 }
@@ -977,11 +977,11 @@ void FolderTreeTest::foldersUnaffectedAccountKeepsFlatTree()
     QCOMPARE(h.model->rowCount(), 2);
     for (int row = 0; row < 2; ++row) {
         const QModelIndex header = h.model->index(row, 0);
-        QVERIFY(h.model->Locate(header).isBucket());
-        QCOMPARE(h.model->Locate(header).bucket_row, row);
-        QCOMPARE(h.model->BucketIndex(row), header);
+        QVERIFY(h.model->locate(header).isBucket());
+        QCOMPARE(h.model->locate(header).bucket_row, row);
+        QCOMPARE(h.model->bucketIndex(row), header);
         for (int child = 0; child < h.model->rowCount(header); ++child) {
-            QVERIFY(h.model->Locate(h.model->index(child, 0, header)).isItem());
+            QVERIFY(h.model->locate(h.model->index(child, 0, header)).isItem());
         }
     }
     CHECK_TREE(h, QStringList({"#1, \"Alpha\": A1 Sword", "#2, \"Beta\": "}));
@@ -1020,7 +1020,7 @@ void FolderTreeTest::folderStormConverges()
     const auto tabIds = [&h] {
         QStringList ids;
         for (const auto &tab : h.world.tabs) {
-            if (!tab.IsFolder()) {
+            if (!tab.isFolder()) {
                 ids.append(tab.id());
             }
         }
@@ -1061,8 +1061,8 @@ void FolderTreeTest::folderStormConverges()
         case 2: { // membership move (into, out of, between, or unknown)
             const ItemLocation &old = h.world.tab(tabs[pick(static_cast<int>(tabs.size()))]);
             const ItemLocation moved = makeTab(old.id(),
-                                               old.tab_label(),
-                                               static_cast<unsigned>(old.tab_index()),
+                                               old.tabLabel(),
+                                               static_cast<unsigned>(old.tabIndex()),
                                                randomFolderId());
             h.delta(moved, freshItems(moved));
             break;
@@ -1071,13 +1071,10 @@ void FolderTreeTest::folderStormConverges()
             const ItemLocation &old
                 = h.world.tabs[static_cast<size_t>(pick(static_cast<int>(h.world.tabs.size())))];
             const unsigned index = static_cast<unsigned>(pick(30));
-            if (old.IsFolder()) {
-                h.delta(makeFolder(old.id(), old.tab_label(), index), {});
+            if (old.isFolder()) {
+                h.delta(makeFolder(old.id(), old.tabLabel(), index), {});
             } else {
-                const ItemLocation moved = makeTab(old.id(),
-                                                   old.tab_label(),
-                                                   index,
-                                                   old.folder_id());
+                const ItemLocation moved = makeTab(old.id(), old.tabLabel(), index, old.folderId());
                 h.delta(moved, h.world.items[old.id()]);
             }
             break;
@@ -1095,9 +1092,9 @@ void FolderTreeTest::folderStormConverges()
         case 5: { // folder discovery — sometimes one members already name
             QString id = QString("folder-n%1").arg(counter++);
             for (const auto &tab : h.world.tabs) {
-                if (!tab.folder_id().isEmpty() && !folder_ids.contains(tab.folder_id())
-                    && (tab.folder_id() != "folder-unknown")) {
-                    id = tab.folder_id();
+                if (!tab.folderId().isEmpty() && !folder_ids.contains(tab.folderId())
+                    && (tab.folderId() != "folder-unknown")) {
+                    id = tab.folderId();
                     break;
                 }
             }
@@ -1127,7 +1124,7 @@ void FolderTreeTest::folderStormConverges()
             if (bucket_count > 0) {
                 QModelIndex header = h.model->index(pick(bucket_count), 0);
                 const QModelIndex child = h.model->index(0, 0, header);
-                if (child.isValid() && h.model->Locate(child).isBucket() && (pick(2) == 0)) {
+                if (child.isValid() && h.model->locate(child).isBucket() && (pick(2) == 0)) {
                     header = child;
                 }
                 if (h.tree->isExpanded(header)) {
@@ -1195,7 +1192,7 @@ namespace {
             lines.append(top.data().toString() + (view.isExpanded(top) ? " +" : " -"));
             for (int child = 0; child < model->rowCount(top); ++child) {
                 const QModelIndex nested = model->index(child, 0, top);
-                if (model->Locate(nested).isBucket()) {
+                if (model->locate(nested).isBucket()) {
                     lines.append("  " + nested.data().toString()
                                  + (view.isExpanded(nested) ? " +" : " -"));
                 }
@@ -1289,7 +1286,7 @@ void FolderTreeTest::collapsedFolderStaysCollapsed()
 
     // Expanding it again clears the mark.
     h.tree->expand(headerFor(*h.tree->model(), "#1, \"Folder F\""));
-    h.fixture.window->OnSearchFormChange();
+    h.fixture.window->onSearchFormChange();
     QVERIFY(h.tree->isExpanded(headerFor(*h.tree->model(), "#1, \"Folder F\"")));
 }
 
@@ -1327,7 +1324,7 @@ void FolderTreeTest::insertedFolderExpands()
 void FolderTreeTest::expandAllAndCollapseAllCoverNestedHeaders()
 {
     Harness h(baseWorld(), false);
-    h.fixture.window->OnExpandAll();
+    h.fixture.window->onExpandAll();
     QCOMPARE(expansionSignature(*h.tree),
              QStringList({"#1, \"Folder F\" +",
                           "  #2, \"Alpha\" +",
@@ -1339,7 +1336,7 @@ void FolderTreeTest::expandAllAndCollapseAllCoverNestedHeaders()
     const QModelIndex alpha = headerFor(*h.model, "#2, \"Alpha\"");
     QVERIFY(!h.tree->isExpanded(h.model->index(0, 0, alpha)));
 
-    h.fixture.window->OnCollapseAll();
+    h.fixture.window->onCollapseAll();
     const QStringList collapsed({"#1, \"Folder F\" -",
                                  "  #2, \"Alpha\" -",
                                  "  #3, \"Beta\" -",
@@ -1348,11 +1345,11 @@ void FolderTreeTest::expandAllAndCollapseAllCoverNestedHeaders()
                                  "#6, \"Delta\" -",
                                  "#7, \"Echo\" -"});
     QCOMPARE(expansionSignature(*h.tree), collapsed);
-    h.fixture.window->OnSearchFormChange();
+    h.fixture.window->onSearchFormChange();
     QCOMPARE(expansionSignature(*h.tree), collapsed);
 
-    h.fixture.window->OnExpandAll();
-    h.fixture.window->OnSearchFormChange();
+    h.fixture.window->onExpandAll();
+    h.fixture.window->onSearchFormChange();
     QCOMPARE(expansionSignature(*h.tree),
              QStringList({"#1, \"Folder F\" +",
                           "  #2, \"Alpha\" +",
@@ -1420,7 +1417,7 @@ void FolderTreeTest::expandAllOverExpandedNestedTabsSortsNothing()
                            makeItem("a2", "Alpha", "Sword", seed.tab("tab-a"))};
     Harness h(seed, false);
     h.tree->header()->setSortIndicator(0, Qt::AscendingOrder);
-    h.fixture.window->OnExpandAll();
+    h.fixture.window->onExpandAll();
     const QStringList all_expanded({"#1, \"Folder F\" +",
                                     "  #2, \"Alpha\" +",
                                     "  #3, \"Beta\" +",
@@ -1433,7 +1430,7 @@ void FolderTreeTest::expandAllOverExpandedNestedTabsSortsNothing()
     auto &probes = ModelProbes::instance();
     probes.reset();
     probes.enabled = true;
-    h.fixture.window->OnExpandAll();
+    h.fixture.window->onExpandAll();
     const int sorts = probes.bucket_sorts;
     probes.enabled = false;
     QCOMPARE(sorts, 0);
@@ -1464,7 +1461,7 @@ void FolderTreeTest::expandAllSortsEveryTabInOnePass()
     probes.reset();
     probes.enabled = true;
     QSignalSpy layouts(h.model, &QAbstractItemModel::layoutChanged);
-    h.fixture.window->OnExpandAll();
+    h.fixture.window->onExpandAll();
     const int sorts = probes.bucket_sorts;
     probes.enabled = false;
     // Alpha, Beta, Gamma, Delta and Echo: each sorted once, together.
@@ -1510,7 +1507,7 @@ void FolderTreeTest::nestedTabExpansionSurvivesRefilter()
     Harness h(baseWorld(), false);
     h.tree->expand(headerFor(*h.model, "#2, \"Alpha\""));
     h.tree->expand(headerFor(*h.model, "#6, \"Delta\""));
-    h.fixture.window->OnSearchFormChange();
+    h.fixture.window->onSearchFormChange();
     QCOMPARE(expansionSignature(*h.tree),
              QStringList({"#1, \"Folder F\" +",
                           "  #2, \"Alpha\" +",
@@ -1547,7 +1544,7 @@ void FolderTreeTest::filterComingAndGoingKeepsFoldersAndOpenedTabs()
     QVERIFY(name);
     name->setFocus();
     QTest::keyClicks(name, "sword");
-    h.fixture.window->OnSearchFormChange();
+    h.fixture.window->onSearchFormChange();
     QCOMPARE(expansionSignature(*h.tree),
              QStringList({"#1, \"Folder F\" +",
                           "  #2, \"Alpha\" +",
@@ -1563,7 +1560,7 @@ void FolderTreeTest::filterComingAndGoingKeepsFoldersAndOpenedTabs()
     // collapsed.
     name->selectAll();
     QTest::keyClick(name, Qt::Key_Backspace);
-    h.fixture.window->OnSearchFormChange();
+    h.fixture.window->onSearchFormChange();
     QCOMPARE(expansionSignature(*h.tree),
              QStringList({"#1, \"Folder F\" -",
                           "  #2, \"Alpha\" +",
@@ -1612,7 +1609,7 @@ void FolderTreeTest::nestedScrollAnchorSurvivesRefilter()
     h.tree->scrollTo(anchor, QAbstractItemView::PositionAtTop);
     QCOMPARE(h.tree->indexAt(QPoint(0, 0)).data().toString(), "Item 30 Sword");
 
-    h.fixture.window->OnSearchFormChange();
+    h.fixture.window->onSearchFormChange();
     QCOMPARE(h.tree->indexAt(QPoint(0, 0)).data().toString(), "Item 30 Sword");
 }
 
@@ -1623,7 +1620,7 @@ namespace {
     // not use. `id`, when given, replaces the reply's own.
     SceneTab sceneTab(const QString &file, const QString &id = {})
     {
-        return readSceneTab(file, *MainWindowTestGameData(), id);
+        return readSceneTab(file, *mainWindowTestGameData(), id);
     }
 
     // The scene of #371, in real replies: a folder with one tab in it, and
@@ -1649,7 +1646,7 @@ namespace {
             World world;
             for (const SceneTab *tab : {&beside, &other, &folder, &inside}) {
                 world.setTab(tab->location);
-                if (!tab->location.IsFolder()) {
+                if (!tab->location.isFolder()) {
                     world.items[tab->location.id()] = tab->items;
                 }
             }
@@ -1781,7 +1778,7 @@ void FolderTreeTest::searchLeavesAFolderTheUserCollapsedClosed()
     Harness h(scene.world(), false);
     QVERIFY(showWindow(h));
     if (collapse_all) {
-        h.fixture.window->OnCollapseAll();
+        h.fixture.window->onCollapseAll();
     } else {
         h.tree->collapse(headerFor(*h.model, "#42, \"~price 3333 chaos\""));
     }
@@ -1851,17 +1848,17 @@ void FolderTreeTest::folderCheckStateDerivesFromVisibleMembers()
     auto &buyouts = *h.fixture.buyoutFixture.manager;
 
     // A stored flag on the folder id is never read.
-    buyouts.SetRefreshChecked(h.world.tab("folder-f"), false);
+    buyouts.setRefreshChecked(h.world.tab("folder-f"), false);
     const QModelIndex folder = headerFor(*h.model, "#1, \"Folder F\"");
     QCOMPARE(checkState(folder).toInt(), static_cast<int>(Qt::Checked));
     QVERIFY(h.model->flags(folder) & Qt::ItemIsUserCheckable);
 
-    buyouts.SetRefreshChecked(h.world.tab("tab-b"), false);
+    buyouts.setRefreshChecked(h.world.tab("tab-b"), false);
     // R5: a filtered search does not show Beta, so it does not count.
     QCOMPARE(checkState(folder).toInt(),
              static_cast<int>(filtered ? Qt::Checked : Qt::PartiallyChecked));
 
-    buyouts.SetRefreshChecked(h.world.tab("tab-a"), false);
+    buyouts.setRefreshChecked(h.world.tab("tab-a"), false);
     QCOMPARE(checkState(folder).toInt(), static_cast<int>(Qt::Unchecked));
 
     // No present members: no checkbox (an unfiltered search shows the
@@ -1882,16 +1879,16 @@ void FolderTreeTest::folderClickCascadesToVisibleMembers()
 {
     Harness h(baseWorld(), false);
     auto &buyouts = *h.fixture.buyoutFixture.manager;
-    buyouts.SetRefreshChecked(h.world.tab("folder-f"), false);
+    buyouts.setRefreshChecked(h.world.tab("folder-f"), false);
     const QModelIndex folder = headerFor(*h.model, "#1, \"Folder F\"");
     const QModelIndex alpha = headerFor(*h.model, "#2, \"Alpha\"");
     const QModelIndex beta = headerFor(*h.model, "#3, \"Beta\"");
 
     QSignalSpy changed(h.model, &QAbstractItemModel::dataChanged);
     QVERIFY(h.model->setData(folder, Qt::Unchecked, Qt::CheckStateRole));
-    QVERIFY(!buyouts.GetRefreshChecked(h.world.tab("tab-a")));
-    QVERIFY(!buyouts.GetRefreshChecked(h.world.tab("tab-b")));
-    QVERIFY(buyouts.GetRefreshChecked(h.world.tab("tab-c"))); // another folder's member
+    QVERIFY(!buyouts.getRefreshChecked(h.world.tab("tab-a")));
+    QVERIFY(!buyouts.getRefreshChecked(h.world.tab("tab-b")));
+    QVERIFY(buyouts.getRefreshChecked(h.world.tab("tab-c"))); // another folder's member
     QCOMPARE(checkState(folder).toInt(), static_cast<int>(Qt::Unchecked));
     QCOMPARE(checkState(alpha).toInt(), static_cast<int>(Qt::Unchecked));
     // The members and the folder were repainted.
@@ -1910,11 +1907,11 @@ void FolderTreeTest::folderClickCascadesToVisibleMembers()
     // Partially checked (the click value is Checked; any non-unchecked
     // value checks).
     QVERIFY(h.model->setData(folder, Qt::PartiallyChecked, Qt::CheckStateRole));
-    QVERIFY(buyouts.GetRefreshChecked(h.world.tab("tab-a")));
-    QVERIFY(buyouts.GetRefreshChecked(h.world.tab("tab-b")));
+    QVERIFY(buyouts.getRefreshChecked(h.world.tab("tab-a")));
+    QVERIFY(buyouts.getRefreshChecked(h.world.tab("tab-b")));
     QCOMPARE(checkState(folder).toInt(), static_cast<int>(Qt::Checked));
     // Never written to the folder id.
-    QVERIFY(!buyouts.GetRefreshChecked(h.world.tab("folder-f")));
+    QVERIFY(!buyouts.getRefreshChecked(h.world.tab("folder-f")));
 }
 
 // D10: a refresh-locked member counts as refreshing and is never written;
@@ -1924,13 +1921,13 @@ void FolderTreeTest::lockedMemberKeepsFolderPartial()
 {
     Harness h(baseWorld(), false);
     auto &buyouts = *h.fixture.buyoutFixture.manager;
-    buyouts.AddRefreshLocks({"tab-a"});
+    buyouts.addRefreshLocks({"tab-a"});
     const QModelIndex folder = headerFor(*h.model, "#1, \"Folder F\"");
     QCOMPARE(checkState(folder).toInt(), static_cast<int>(Qt::Checked));
 
     QVERIFY(h.model->setData(folder, Qt::Unchecked, Qt::CheckStateRole));
-    QVERIFY(buyouts.GetRefreshChecked(h.world.tab("tab-a")));
-    QVERIFY(!buyouts.GetRefreshChecked(h.world.tab("tab-b")));
+    QVERIFY(buyouts.getRefreshChecked(h.world.tab("tab-a")));
+    QVERIFY(!buyouts.getRefreshChecked(h.world.tab("tab-b")));
     QCOMPARE(checkState(folder).toInt(), static_cast<int>(Qt::PartiallyChecked));
     QCOMPARE(checkState(headerFor(*h.model, "#2, \"Alpha\"")).toInt(),
              static_cast<int>(Qt::PartiallyChecked)); // the locked glyph
@@ -1966,28 +1963,28 @@ void FolderTreeTest::checkSelectedAndCheckAllOnFolders()
 {
     Harness h(baseWorld(), false);
     auto &buyouts = *h.fixture.buyoutFixture.manager;
-    buyouts.SetRefreshChecked(h.world.tab("folder-g"), false);
+    buyouts.setRefreshChecked(h.world.tab("folder-g"), false);
 
     selectRows(*h.tree, {headerFor(*h.model, "#1, \"Folder F\"")});
-    h.fixture.window->OnUncheckSelected();
-    QVERIFY(!buyouts.GetRefreshChecked(h.world.tab("tab-a")));
-    QVERIFY(!buyouts.GetRefreshChecked(h.world.tab("tab-b")));
-    QVERIFY(buyouts.GetRefreshChecked(h.world.tab("folder-f"))); // never written
-    QVERIFY(buyouts.GetRefreshChecked(h.world.tab("tab-c")));
-    h.fixture.window->OnCheckSelected();
-    QVERIFY(buyouts.GetRefreshChecked(h.world.tab("tab-a")));
-    QVERIFY(buyouts.GetRefreshChecked(h.world.tab("tab-b")));
+    h.fixture.window->onUncheckSelected();
+    QVERIFY(!buyouts.getRefreshChecked(h.world.tab("tab-a")));
+    QVERIFY(!buyouts.getRefreshChecked(h.world.tab("tab-b")));
+    QVERIFY(buyouts.getRefreshChecked(h.world.tab("folder-f"))); // never written
+    QVERIFY(buyouts.getRefreshChecked(h.world.tab("tab-c")));
+    h.fixture.window->onCheckSelected();
+    QVERIFY(buyouts.getRefreshChecked(h.world.tab("tab-a")));
+    QVERIFY(buyouts.getRefreshChecked(h.world.tab("tab-b")));
 
-    h.fixture.window->OnUncheckAll();
+    h.fixture.window->onUncheckAll();
     for (const QString id : {"tab-a", "tab-b", "tab-c", "tab-d", "tab-e"}) {
-        QVERIFY2(!buyouts.GetRefreshChecked(h.world.tab(id)), qPrintable(id));
+        QVERIFY2(!buyouts.getRefreshChecked(h.world.tab(id)), qPrintable(id));
     }
-    QVERIFY(buyouts.GetRefreshChecked(h.world.tab("folder-f")));
-    h.fixture.window->OnCheckAll();
+    QVERIFY(buyouts.getRefreshChecked(h.world.tab("folder-f")));
+    h.fixture.window->onCheckAll();
     for (const QString id : {"tab-a", "tab-b", "tab-c", "tab-d", "tab-e"}) {
-        QVERIFY2(buyouts.GetRefreshChecked(h.world.tab(id)), qPrintable(id));
+        QVERIFY2(buyouts.getRefreshChecked(h.world.tab(id)), qPrintable(id));
     }
-    QVERIFY(!buyouts.GetRefreshChecked(h.world.tab("folder-g"))); // never written
+    QVERIFY(!buyouts.getRefreshChecked(h.world.tab("folder-g"))); // never written
 }
 
 // D10: refreshCheckStates repaints every header row's check state, nested
@@ -2032,17 +2029,17 @@ void FolderTreeTest::refreshSelectedOnFolderSendsCheckedMembers()
     seed.items["tab-i"] = {makeItem("i1", "I1", "Shield", seed.tab("tab-i"))};
     Harness h(seed, filtered);
     auto &buyouts = *h.fixture.buyoutFixture.manager;
-    buyouts.SetRefreshChecked(h.world.tab("tab-b"), false);
+    buyouts.setRefreshChecked(h.world.tab("tab-b"), false);
 
     std::vector<std::pair<TabSelection, std::vector<ItemLocation>>> updates;
     QObject::connect(h.fixture.itemsManager.get(),
-                     &ItemsManager::UpdateSignal,
+                     &ItemsManager::updateSignal,
                      h.fixture.itemsManager.get(),
                      [&updates](TabSelection type, const std::vector<ItemLocation> &tabs) {
                          updates.emplace_back(type, tabs);
                      });
     selectRows(*h.tree, {headerFor(*h.model, "#1, \"Folder F\"")});
-    h.fixture.window->OnRefreshSelected();
+    h.fixture.window->onRefreshSelected();
     QCOMPARE(updates.size(), size_t(1));
     QVERIFY(updates.front().first == TabSelection::Selected);
     const auto &sent = updates.front().second;
@@ -2059,7 +2056,7 @@ void FolderTreeTest::folderHeaderDisablesBuyoutWidgets()
 {
     Harness h(baseWorld(), false);
     auto &buyouts = *h.fixture.buyoutFixture.manager;
-    buyouts.SetTab(h.world.tab("folder-g"), makeChaosBuyout(5));
+    buyouts.setTab(h.world.tab("folder-g"), makeChaosBuyout(5));
     auto *type = h.fixture.window->findChild<MenuChoiceButton *>("buyoutTypeButton");
     auto *currency = h.fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     auto *value = h.fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
@@ -2080,7 +2077,7 @@ void FolderTreeTest::folderHeaderDisablesBuyoutWidgets()
     QVERIFY(!value->isEnabled());
     QCOMPARE(value->text(), QString());
     // The stored tab buyout stays in the store and is not rendered.
-    QVERIFY(buyouts.GetTab(h.world.tab("folder-g")).IsActive());
+    QVERIFY(buyouts.getTab(h.world.tab("folder-g")).isActive());
     QCOMPARE(folder.data().toString(), QString("#4, \"Folder G\""));
 }
 
@@ -2094,10 +2091,10 @@ void FolderTreeTest::buyoutEditSkipsFolderRows()
                {headerFor(*h.model, "#6, \"Delta\""), headerFor(*h.model, "#1, \"Folder F\"")});
     enterPrice(*h.fixture.window, Buyout::BUYOUT_TYPE_BUYOUT, "chaos", "7");
 
-    QVERIFY(buyouts.GetTab(h.world.tab("tab-d")).IsActive());
-    QVERIFY(!buyouts.GetTab(h.world.tab("folder-f")).IsActive());
-    QVERIFY(!buyouts.GetTab(h.world.tab("tab-a")).IsActive());
-    QVERIFY(!buyouts.GetTab(h.world.tab("tab-b")).IsActive());
+    QVERIFY(buyouts.getTab(h.world.tab("tab-d")).isActive());
+    QVERIFY(!buyouts.getTab(h.world.tab("folder-f")).isActive());
+    QVERIFY(!buyouts.getTab(h.world.tab("tab-a")).isActive());
+    QVERIFY(!buyouts.getTab(h.world.tab("tab-b")).isActive());
 }
 
 namespace {
@@ -2145,7 +2142,7 @@ namespace {
                 std::vector<QModelIndex> headers{top};
                 for (int child = 0; child < h.model->rowCount(top); ++child) {
                     const QModelIndex nested = h.model->index(child, 0, top);
-                    if (h.model->Locate(nested).isBucket()) {
+                    if (h.model->locate(nested).isBucket()) {
                         headers.push_back(nested);
                     }
                 }
@@ -2185,12 +2182,12 @@ void FolderTreeTest::importedPriceRepaintsLockedChecks()
     QSignalSpy changed(f.h.model, &QAbstractItemModel::dataChanged);
     {
         const BuyoutBatch batch(buyouts);
-        QCOMPARE(buyouts.Import({write}, {}).status, BuyoutImportResult::Status::Imported);
+        QCOMPARE(buyouts.importBuyouts({write}, {}).status, BuyoutImportResult::Status::Imported);
         QVERIFY(QMetaObject::invokeMethod(f.h.fixture.window.get(),
-                                          "OnLegacyBuyoutsImported",
+                                          "onLegacyBuyoutsImported",
                                           Qt::DirectConnection));
     }
-    QVERIFY(buyouts.GetRefreshLocked(f.h.world.tab("tab-a")));
+    QVERIFY(buyouts.getRefreshLocked(f.h.world.tab("tab-a")));
     f.checkRepaintedLocked(changed);
 }
 
@@ -2201,9 +2198,9 @@ void FolderTreeTest::typedPriceRepaintsLockedChecks()
     const auto item = f.h.world.items.at("tab-a").front();
 
     QSignalSpy changed(f.h.model, &QAbstractItemModel::dataChanged);
-    f.h.fixture.window->OnBuyoutCommitted(PriceTargets{{PriceTarget::ForItem(item)}},
+    f.h.fixture.window->onBuyoutCommitted(PriceTargets{{PriceTarget::forItem(item)}},
                                           makeChaosEdit(5.0));
-    QVERIFY(f.h.fixture.buyoutFixture.manager->GetRefreshLocked(f.h.world.tab("tab-a")));
+    QVERIFY(f.h.fixture.buyoutFixture.manager->getRefreshLocked(f.h.world.tab("tab-a")));
     f.checkRepaintedLocked(changed);
 }
 

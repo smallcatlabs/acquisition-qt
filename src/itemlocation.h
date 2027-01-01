@@ -64,7 +64,7 @@ public:
     // item's own `realm`, which a Path of Exile 1 item does not send (N43).
     // The refresh and the start-up load say it for every location they make.
     // Without one the location is of no realm, and so of no game
-    // (poe::GameOfRealm): that is for a test that makes a location by hand
+    // (poe::gameOfRealm): that is for a test that makes a location by hand
     // and reads neither.
     //
     // A character has no tab index: nothing reads one for a character (its
@@ -83,46 +83,46 @@ public:
     Container container() const { return m_container; }
     // False for an item in any of those containers: it has no price, from
     // any source, is never posted and has no forum code.
-    bool CanBeListed() const;
+    bool canBeListed() const;
     // The location line of an item shown under `row` (the row's current
     // metadata): the row's header, and the container the item is in.
-    QString GetItemHeader(const ItemLocation &row) const;
+    QString getItemHeader(const ItemLocation &row) const;
     // What the place's row shows: a tab's number and name, or a character's
     // name, and after it `(deleted)` or `(expired)` where the game's list
     // flags the character so (#985).
-    QString GetHeader() const;
-    QRectF GetRect() const;
-    QString GetForumCode(const QString &realm,
+    QString getHeader() const;
+    QRectF getRect() const;
+    QString getForumCode(const QString &realm,
                          const QString &league,
                          unsigned int stash_index) const;
 
-    bool IsValid() const;
+    bool isValid() const;
     bool operator<(const ItemLocation &other) const;
     bool operator==(const ItemLocation &other) const;
     // True when both render the same header: the same header text and
     // colour. A metadata delta that changes neither needs no repaint.
-    bool RendersSameAs(const ItemLocation &other) const;
+    bool rendersSameAs(const ItemLocation &other) const;
 
     ItemLocationType type() const { return m_place->type; }
-    QString tab_label() const { return m_place->tab_label; }
+    QString tabLabel() const { return m_place->tab_label; }
     // The game's own name for the kind of tab a stash is (`PremiumStash`,
-    // `MapStash`, `Folder`); empty for a character.
-    QString tab_type() const { return m_place->tab_type; }
+    // `MapStash`, `folder`); empty for a character.
+    QString tabType() const { return m_place->tab_type; }
     QString character() const { return m_place->character; }
     bool socketed() const { return m_socketed; }
     bool removeonly() const { return m_place->removeonly; }
-    int tab_index() const { return m_place->tab_id; }
+    int tabIndex() const { return m_place->tab_id; }
     QColor color() const { return m_place->color; }
     QString id() const { return m_place->unique_id; }
 
     // What the stash list says of a tab besides its name, type and position
     // (#985), from a list reply and from the stored list alike. Whether the
     // tab is public in the game: the game says so only of one that is.
-    bool is_public() const { return m_place->is_public; }
+    bool isPublic() const { return m_place->is_public; }
     // The tab's colour as the game sent it, which is not always six digits;
     // empty where it sent none. color() is the colour read from it, which
     // the window paints.
-    QString colour_sent() const { return m_place->colour_sent; }
+    QString colourSent() const { return m_place->colour_sent; }
     // What the character list says of a character. Nothing for a stash tab,
     // and for a character that was given without a class: the game names a
     // class for every character, so that one is a row of the store that a
@@ -132,7 +132,7 @@ public:
 
     // The realm this location was read under, spelled as a request spells
     // it (`pc`, `sony`, `xbox`, `poe2`); empty for a location made without
-    // one. The game is derived from it (poe::GameOfRealm) and stored nowhere.
+    // one. The game is derived from it (poe::gameOfRealm) and stored nowhere.
     // Like the fetch id it takes no part in operator== or operator<: a
     // session has one realm, which all its locations carry, and the store
     // keys a stash, a character and a price by an id alone, so no key and no
@@ -147,16 +147,16 @@ public:
     // atomic item replacement in RefreshWorker and is deliberately
     // excluded from operator== and operator<, so buyout keys and sort order
     // do not depend on it.
-    QString fetch_id() const { return m_place->fetch_id; }
+    QString fetchId() const { return m_place->fetch_id; }
     void setFetchId(const QString &id);
 
     // Folder membership (folder-tree D1): the stash id of the folder this
     // tab sits in, empty when it is in none. Tab metadata like the label,
     // so a tab moved between folders in game is a metadata change; like
-    // the fetch id it takes no part in operator==, operator< or GetHeader.
-    QString folder_id() const { return m_place->folder_id; }
+    // the fetch id it takes no part in operator==, operator< or getHeader.
+    QString folderId() const { return m_place->folder_id; }
     // True for a stash of the game's "Folder" tab type.
-    bool IsFolder() const { return m_place->is_folder; }
+    bool isFolder() const { return m_place->is_folder; }
 
     // Refresh the tab-level metadata (label, colours, position, type,
     // character name, folder, and what else the lists say of the place) from

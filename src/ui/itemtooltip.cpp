@@ -30,7 +30,7 @@ constexpr QSize HEADER_SINGLELINE_SIZE(HEADER_SINGLELINE_WIDTH, HEADER_SINGLELIN
 constexpr QSize HEADER_DOUBLELINE_SIZE(HEADER_DOUBLELINE_WIDTH, HEADER_DOUBLELINE_HEIGHT);
 constexpr QSize HEADER_OVERLAY_SIZE(27, 27);
 
-static QImage SocketImage(const ItemSocket &socket)
+static QImage socketImage(const ItemSocket &socket)
 {
     switch (socket.kind) {
     case SocketKind::Red:
@@ -54,7 +54,7 @@ static QImage SocketImage(const ItemSocket &socket)
     return {};
 }
 
-ItemFrameStyle ItemFrameStyleFor(std::optional<poe::FrameType> frame, bool singleline)
+ItemFrameStyle itemFrameStyleFor(std::optional<poe::FrameType> frame, bool singleline)
 {
     // Header and separator art exists for White, Magic, Rare, Unique, Gem
     // and Currency (headers for Rare and Unique also in a single-line form).
@@ -118,7 +118,7 @@ ItemFrameStyle ItemFrameStyleFor(std::optional<poe::FrameType> frame, bool singl
     return {"art:headers/" + header + suffix, style.separator, style.color};
 }
 
-QString InfluenceBackgroundFor(const Item &item)
+QString influenceBackgroundFor(const Item &item)
 {
     // An item with both influences keeps the Elder art, as before.
     const char *art = item.hasInfluence(Item::ELDER)    ? "Elder"
@@ -136,7 +136,7 @@ QString InfluenceBackgroundFor(const Item &item)
     return QString(":/backgrounds/%1Background_%2x%3.png").arg(art).arg(width).arg(height);
 }
 
-static void UpdateMinimap(const Item &item, Ui::ItemDetailsPanel *ui)
+static void updateMinimap(const Item &item, Ui::ItemDetailsPanel *ui)
 {
     QPixmap pixmap(MINIMAP_SIZE, MINIMAP_SIZE);
     pixmap.fill(QColor("transparent"));
@@ -146,13 +146,13 @@ static void UpdateMinimap(const Item &item, Ui::ItemDetailsPanel *ui)
     painter.drawRect(0, 0, MINIMAP_SIZE, MINIMAP_SIZE);
     const ItemLocation &location = item.location();
     painter.setBrush(QBrush(location.socketed() ? Qt::blue : Qt::red));
-    QRectF rect = location.GetRect();
+    QRectF rect = location.getRect();
     painter.drawRect(rect);
 
     ui->minimapLabel->setPixmap(pixmap);
 }
 
-void GenerateItemHeaderSide(QLabel *itemHeader,
+void generateItemHeaderSide(QLabel *itemHeader,
                             bool leftNotRight,
                             QString header_path_prefix,
                             bool singleline,
@@ -170,7 +170,7 @@ void GenerateItemHeaderSide(QLabel *itemHeader,
     QImage overlay_image;
 
     if (base != Item::NONE) {
-        overlay_image = QImage(InfluenceSymbolPath(base));
+        overlay_image = QImage(influenceSymbolPath(base));
         overlay_image = overlay_image.scaled(HEADER_OVERLAY_SIZE,
                                              Qt::IgnoreAspectRatio,
                                              Qt::SmoothTransformation);
@@ -183,15 +183,15 @@ void GenerateItemHeaderSide(QLabel *itemHeader,
     itemHeader->setPixmap(header_pixmap);
 }
 
-void UpdateItemTooltip(const Item &item, Ui::ItemDetailsPanel *ui)
+void updateItemTooltip(const Item &item, Ui::ItemDetailsPanel *ui)
 {
     const bool singleline = item.name().isEmpty();
-    const ItemFrameStyle style = ItemFrameStyleFor(item.frameType(), singleline);
+    const ItemFrameStyle style = itemFrameStyleFor(item.frameType(), singleline);
     const QString &key = style.separator_key;
 
-    ui->propertiesLabel->setText(GenerateItemInfo(item, key, true));
-    ui->itemTextTooltip->setText(GenerateItemInfo(item, key, false));
-    UpdateMinimap(item, ui);
+    ui->propertiesLabel->setText(generateItemInfo(item, key, true));
+    ui->itemTextTooltip->setText(generateItemInfo(item, key, false));
+    updateMinimap(item, ui);
 
     if (singleline) {
         ui->itemNameFirstLine->hide();
@@ -205,12 +205,12 @@ void UpdateItemTooltip(const Item &item, Ui::ItemDetailsPanel *ui)
     }
     const QString &header_path_prefix = style.header_prefix;
 
-    GenerateItemHeaderSide(ui->itemHeaderLeft,
+    generateItemHeaderSide(ui->itemHeaderLeft,
                            true,
                            header_path_prefix,
                            singleline,
                            item.influenceLeft());
-    GenerateItemHeaderSide(ui->itemHeaderRight,
+    generateItemHeaderSide(ui->itemHeaderRight,
                            false,
                            header_path_prefix,
                            singleline,
@@ -230,7 +230,7 @@ void UpdateItemTooltip(const Item &item, Ui::ItemDetailsPanel *ui)
     ui->itemNameSecondLine->setStyleSheet(css);
 }
 
-QPixmap GenerateItemSockets(const int width,
+QPixmap generateItemSockets(const int width,
                             const int height,
                             const std::vector<ItemSocket> &sockets)
 {
@@ -249,7 +249,7 @@ QPixmap GenerateItemSockets(const int width,
         // Do nothing
     } else if (sockets.size() == 1) {
         auto &socket = sockets.front();
-        QImage socket_image = SocketImage(socket);
+        QImage socket_image = socketImage(socket);
         painter.drawImage(0, PIXELS_PER_SLOT * i, socket_image);
         socket_rows = 1;
         socket_columns = 1;
@@ -258,7 +258,7 @@ QPixmap GenerateItemSockets(const int width,
         const QImage link_v("art:sockets/Socket_Link_Vertical.png");
         for (auto &socket : sockets) {
             bool link = socket.group == prev.group;
-            QImage socket_image = SocketImage(socket);
+            QImage socket_image = socketImage(socket);
             if (width == 1) {
                 painter.drawImage(0, PIXELS_PER_SLOT * i, socket_image);
                 if (link) {
@@ -310,7 +310,7 @@ QPixmap GenerateItemSockets(const int width,
     return pixmap.copy(0, 0, PIXELS_PER_SLOT * socket_columns, PIXELS_PER_SLOT * socket_rows);
 }
 
-QPixmap GenerateItemIcon(const Item &item, const QImage &image)
+QPixmap generateItemIcon(const Item &item, const QImage &image)
 {
     const int height = item.h();
     const int width = item.w();
@@ -321,15 +321,15 @@ QPixmap GenerateItemIcon(const Item &item, const QImage &image)
 
     // No background is drawn where no art exists (1x2, or a size wider or
     // taller than the art).
-    const QString background = InfluenceBackgroundFor(item);
+    const QString background = influenceBackgroundFor(item);
     if (!background.isEmpty()) {
         layered_painter.drawImage(0, 0, QImage(background));
     }
 
     layered_painter.drawImage(0, 0, image);
 
-    if (!item.text_sockets().empty()) {
-        QPixmap sockets = GenerateItemSockets(width, height, item.text_sockets());
+    if (!item.textSockets().empty()) {
+        QPixmap sockets = generateItemSockets(width, height, item.textSockets());
 
         layered_painter.drawPixmap((int) (0.5 * (image.width() - sockets.width())),
                                    (int) (0.5 * (image.height() - sockets.height())),

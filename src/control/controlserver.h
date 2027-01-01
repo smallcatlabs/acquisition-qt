@@ -17,13 +17,13 @@ class AppSettings;
 // The application's end of the control (controltools.h, #930): the local
 // socket a session listens on while the user allows it, on which a client
 // calls the tools, a message a line (util/mcpprotocol.h). A call has a
-// connection of its own (CallControl), and a tool may answer later: every
+// connection of its own (callControl), and a tool may answer later: every
 // other connection is read and answered meanwhile.
 //
 // It listens or it does not, and the setting says which: on at the start if
 // the setting was left on, and switched by setAllowed(), which the window's
 // menu entry calls. Only the user who runs Acquisition may connect. One
-// process holds a data directory (LockDataDirectory), so a socket found
+// process holds a data directory (lockDataDirectory), so a socket found
 // there when listening starts was left by a process that is gone, and is
 // removed. Where it cannot listen (its directory cannot be made or kept to
 // its owner, or the path is too long for a socket's address) it logs why,

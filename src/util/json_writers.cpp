@@ -10,7 +10,7 @@
 
 namespace {
     template<typename T>
-    QByteArray write_json(const T &obj)
+    QByteArray writeJson(const T &obj)
     {
         std::string json;
         const auto err = glz::write_json(obj, json);
@@ -26,10 +26,10 @@ namespace {
 
 QByteArray json::writeCharacter(const poe::Character &character)
 {
-    return write_json(character);
+    return writeJson(character);
 }
 
 QByteArray json::writeStash(const poe::StashTab &stash)
 {
-    return write_json(stash);
+    return writeJson(stash);
 }

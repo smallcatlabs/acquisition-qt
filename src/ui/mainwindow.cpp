@@ -98,7 +98,7 @@ namespace {
     const QString NOT_THE_TRADE_SITES_GAME = QStringLiteral(
         "The link is for the Path of Exile 1 trade site");
 
-    void TellOfLink(QWidget *window, const QString &title, const QString &text)
+    void tellOfLink(QWidget *window, const QString &title, const QString &text)
     {
         auto *box = new QMessageBox(QMessageBox::Information, title, text, QMessageBox::Ok, window);
         // What a link or a search holds is not to be read as HTML.
@@ -108,7 +108,7 @@ namespace {
     }
 
     // The notes of a link that was read or written, to end a message with.
-    QString ListOfNotes(const QStringList &notes)
+    QString listOfNotes(const QStringList &notes)
     {
         // A box taller than the screen could not be closed with the mouse.
         constexpr qsizetype MOST = 20;
@@ -147,7 +147,7 @@ MainWindow::MainWindow(AppSettings &settings,
     , m_shop(shop)
     , m_image_cache(image_cache)
     , m_app_data_dir(app_data_dir)
-    , m_filter_catalog(BuildFilterCatalog(buyout_manager, GameData{}))
+    , m_filter_catalog(buildFilterCatalog(buyout_manager, GameData{}))
     , ui(new Ui::MainWindow)
     , m_currency_dialog(nullptr)
     , m_log_panel(nullptr)
@@ -157,10 +157,10 @@ MainWindow::MainWindow(AppSettings &settings,
 {
     connect(qApp, &QCoreApplication::aboutToQuit, this, [this]() { m_quitting = true; });
 
-    InitializeUi();
-    InitializeRateLimitDialog();
-    InitializeLogging();
-    InitializeSearchForm();
+    initializeUi();
+    initializeRateLimitDialog();
+    initializeLogging();
+    initializeSearchForm();
 
     const QString title = QString("Acquisition [%1] - %2 League [%3]")
                               .arg(QString(APP_VERSION_STRING),
@@ -171,26 +171,26 @@ MainWindow::MainWindow(AppSettings &settings,
 
     m_delayed_search_form_change.setInterval(UiDelays::instance().search_form);
     m_delayed_search_form_change.setSingleShot(true);
-    connect(&m_delayed_search_form_change, &QTimer::timeout, this, &MainWindow::OnSearchFormChange);
+    connect(&m_delayed_search_form_change, &QTimer::timeout, this, &MainWindow::onSearchFormChange);
 
     m_delayed_resize_columns.setInterval(0);
     m_delayed_resize_columns.setSingleShot(true);
-    connect(&m_delayed_resize_columns, &QTimer::timeout, this, &MainWindow::ResizeTreeColumns);
+    connect(&m_delayed_resize_columns, &QTimer::timeout, this, &MainWindow::resizeTreeColumns);
 
     m_delta_resize_debounce.setInterval(UiDelays::instance().delta_resize);
     m_delta_resize_debounce.setSingleShot(true);
-    connect(&m_delta_resize_debounce, &QTimer::timeout, this, &MainWindow::ResizeTreeColumns);
+    connect(&m_delta_resize_debounce, &QTimer::timeout, this, &MainWindow::resizeTreeColumns);
 
     // One model update per outer buyout batch boundary, delivered synchronously
     // at the emitting mutation's end (D1 rule 4).
-    connect(&m_buyout_manager, &BuyoutManager::BuyoutsChanged, this, &MainWindow::OnBuyoutsChanged);
+    connect(&m_buyout_manager, &BuyoutManager::buyoutsChanged, this, &MainWindow::onBuyoutsChanged);
 
-    LoadSettings();
-    RestoreSearches();
+    loadSettings();
+    restoreSearches();
 
     // A session that starts without its prices says so once (#257). Posted,
     // so the box opens over the shown window rather than before it.
-    if (!m_buyout_manager.BuyoutsLoaded()) {
+    if (!m_buyout_manager.buyoutsLoaded()) {
         QTimer::singleShot(0, this, [this] {
             auto *box = new QMessageBox(QMessageBox::Warning,
                                         tr("Acquisition"),
@@ -219,13 +219,13 @@ MainWindow::~MainWindow()
     // a worker thread logging in that window would write to a dead widget
     // (F42).
     if (m_log_panel) {
-        m_log_panel->DetachSinks();
+        m_log_panel->detachSinks();
     }
     m_search_form.reset();
     delete ui;
 }
 
-void MainWindow::InitializeRateLimitDialog()
+void MainWindow::initializeRateLimitDialog()
 {
     m_rate_limit_dialog = new RateLimitDialog(this, &m_rate_limiter);
     auto *const button = new QPushButton(this);
@@ -233,7 +233,7 @@ void MainWindow::InitializeRateLimitDialog()
     button->setText("Rate Limit Status");
     connect(button, &QPushButton::clicked, m_rate_limit_dialog, &RateLimitDialog::show);
     // The limiter reports 0 once when the last pause ends (#284).
-    connect(&m_rate_limiter, &RateLimiter::Paused, this, [button](int pause) {
+    connect(&m_rate_limiter, &RateLimiter::paused, this, [button](int pause) {
         if (pause > 0) {
             button->setText("Rate limited for " + QString::number(pause) + " seconds");
             button->setStyleSheet("font-weight: bold; color: red");
@@ -245,7 +245,7 @@ void MainWindow::InitializeRateLimitDialog()
     statusBar()->addPermanentWidget(button);
 }
 
-void MainWindow::InitializeLogging()
+void MainWindow::initializeLogging()
 {
     m_log_panel = new LogPanel(this, ui);
 #if defined(_DEBUG)
@@ -254,7 +254,7 @@ void MainWindow::InitializeLogging()
 #endif
 }
 
-void MainWindow::InitializeUi()
+void MainWindow::initializeUi()
 {
     ui->setupUi(this);
 
@@ -266,20 +266,20 @@ void MainWindow::InitializeUi()
     m_tab_bar->setExpanding(false);
     m_tab_bar->addTab("+");
     m_tab_bar->setSelectionBehaviorOnRemove(QTabBar::SelectLeftTab);
-    connect(m_tab_bar, &QTabBar::currentChanged, this, &MainWindow::OnTabChange);
+    connect(m_tab_bar, &QTabBar::currentChanged, this, &MainWindow::onTabChange);
     ui->mainLayout->insertWidget(0, m_tab_bar);
 
     ui->buyoutPanel->setPriceLookup([this](const PriceTarget &target) {
         // The price in force. Its source is the game's exactly when the
         // game set it, which is what makes the editor refuse it.
-        return target.isItem() ? m_buyout_manager.Effective(*target.item)
-                               : m_buyout_manager.EffectiveTab(target.location);
+        return target.isItem() ? m_buyout_manager.effective(*target.item)
+                               : m_buyout_manager.effectiveTab(target.location);
     });
     ui->buyoutPanel->setPricePlanner(
         [this](const PriceTargets &targets, const PriceEdit &edit, const Currency &last_used) {
-            return PlanBuyoutEdit(targets, edit, last_used);
+            return planBuyoutEdit(targets, edit, last_used);
         });
-    connect(ui->buyoutPanel, &BuyoutPanel::committed, this, &MainWindow::OnBuyoutCommitted);
+    connect(ui->buyoutPanel, &BuyoutPanel::committed, this, &MainWindow::onBuyoutCommitted);
     connect(ui->buyoutPanel, &BuyoutPanel::notice, this, [this](const QString &text) {
         statusBar()->showMessage(text, PRICE_NOT_SAVED_TIMEOUT_MS);
     });
@@ -290,28 +290,28 @@ void MainWindow::InitializeUi()
         // save/restore must not run then (restore would force-expand rows the
         // user collapsed under a filtered or By Item view).
         const auto mode = static_cast<Search::ViewMode>(n);
-        if (mode != CurrentSearch()->GetViewMode()) {
+        if (mode != currentSearch()->getViewMode()) {
             // The switch resets the model (D6), so it is captured and
             // restored as a refilter is: the current row stays current.
-            ResetSearchModel(TreeViewController::LostScrollAnchor::BringCurrentRowIntoView,
+            resetSearchModel(TreeViewController::LostScrollAnchor::BringCurrentRowIntoView,
                              [this, mode] {
-                                 CurrentSearch()->SetViewMode(mode);
-                                 if (CurrentSearch()->itemsDirty()) {
+                                 currentSearch()->setViewMode(mode);
+                                 if (currentSearch()->itemsDirty()) {
                                      // Fail-safe: a search left items-dirty (application was
                                      // skipped) refilters NOW so the arriving mode never renders
                                      // un-applied state. Not reached in normal operation: the
                                      // delta path applies immediately in both view modes.
-                                     CurrentSearch()->SetRefreshReason(
+                                     currentSearch()->setRefreshReason(
                                          Search::RefreshReason::ItemsChanged);
-                                     RefilterCurrentSearch();
+                                     refilterCurrentSearch();
                                  }
                              });
-            SaveSearches();
+            saveSearches();
         }
         // Restoring expansion schedules a resize via the expanded/collapsed
         // signals. Also schedule one here because column contents change
         // between modes even when the expansion state does not.
-        ScheduleResizeTreeColumns();
+        scheduleResizeTreeColumns();
     });
 
     m_search_form_layout = new QVBoxLayout;
@@ -335,25 +335,25 @@ void MainWindow::InitializeUi()
     auto *clear_button = new QPushButton("Clear");
     clear_button->setObjectName("clearSearchButton");
     clear_button->setToolTip("Empty every filter of this search");
-    connect(clear_button, &QPushButton::clicked, this, &MainWindow::OnClearSearchForm);
+    connect(clear_button, &QPushButton::clicked, this, &MainWindow::onClearSearchForm);
     // A style's least width for a button is more than this word needs, and
     // the button beside it needs the room.
     clear_button->setMinimumWidth(clear_button->fontMetrics().horizontalAdvance("Clear") + 24);
     auto *trade_link_button = new QPushButton("Import Trade Link");
     trade_link_button->setObjectName("tradeLinkButton");
     trade_link_button->setToolTip("Open a search of the Path of Exile trade site as a new search");
-    connect(trade_link_button, &QPushButton::clicked, this, &MainWindow::OnTradeLink);
+    connect(trade_link_button, &QPushButton::clicked, this, &MainWindow::onTradeLink);
 
     auto *export_button = new QPushButton("Export Trade Link");
     export_button->setObjectName("exportTradeLinkButton");
-    connect(export_button, &QPushButton::clicked, this, &MainWindow::OnExportTradeLink);
+    connect(export_button, &QPushButton::clicked, this, &MainWindow::onExportTradeLink);
     m_trade_league = new FittedComboBox;
     m_trade_league->setObjectName("tradeLeagueComboBox");
     // The list takes the room the button leaves, whatever its leagues need:
     // open, it is as wide as they are.
     m_trade_league->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
-    OfferTradeLeagues({});
-    if (poe::GameOfRealm(m_identity.realm()) == poe::Game::PathOfExile1) {
+    offerTradeLeagues({});
+    if (poe::gameOfRealm(m_identity.realm()) == poe::Game::PathOfExile1) {
         export_button->setToolTip("Copy this search as a link of the Path of Exile trade site");
         m_trade_league->setToolTip("The league the trade link is for");
     } else {
@@ -398,19 +398,19 @@ void MainWindow::InitializeUi()
     m_context_menu.setObjectName("itemListMenu");
     m_refresh_selected = m_context_menu.addAction("Refresh Selected",
                                                   this,
-                                                  &MainWindow::OnRefreshSelected);
-    m_context_menu.addAction("Check Selected", this, &MainWindow::OnCheckSelected);
-    m_context_menu.addAction("Uncheck Selected", this, &MainWindow::OnUncheckSelected);
+                                                  &MainWindow::onRefreshSelected);
+    m_context_menu.addAction("Check Selected", this, &MainWindow::onCheckSelected);
+    m_context_menu.addAction("Uncheck Selected", this, &MainWindow::onUncheckSelected);
     m_context_menu.addSeparator();
-    m_context_menu.addAction("Check All", this, &MainWindow::OnCheckAll);
-    m_context_menu.addAction("Uncheck All", this, &MainWindow::OnUncheckAll);
+    m_context_menu.addAction("Check All", this, &MainWindow::onCheckAll);
+    m_context_menu.addAction("Uncheck All", this, &MainWindow::onUncheckAll);
     m_context_menu.addSeparator();
-    m_context_menu.addAction("Expand All", this, &MainWindow::OnExpandAll);
-    m_context_menu.addAction("Collapse All", this, &MainWindow::OnCollapseAll);
+    m_context_menu.addAction("Expand All", this, &MainWindow::onExpandAll);
+    m_context_menu.addAction("Collapse All", this, &MainWindow::onCollapseAll);
     m_context_menu.addSeparator();
     m_copy_for_pob = m_context_menu.addAction("Copy for PoB",
                                               this,
-                                              &MainWindow::OnCopyForPathOfBuilding);
+                                              &MainWindow::onCopyForPathOfBuilding);
     m_copy_for_pob->setEnabled(false);
 
     connect(ui->treeView, &QTreeView::customContextMenuRequested, this, [this](const QPoint &pos) {
@@ -424,7 +424,7 @@ void MainWindow::InitializeUi()
     m_login_label->hide();
     statusBar()->addPermanentWidget(m_login_label);
 
-    // Shown while the local control listens (ShowLocalControl).
+    // Shown while the local control listens (showLocalControl).
     m_local_control_label = new QLabel(this);
     m_local_control_label->setObjectName("localControlLabel");
     m_local_control_label->setToolTip(
@@ -432,8 +432,8 @@ void MainWindow::InitializeUi()
         "window. Settings > Allow local control switches it off.");
     m_local_control_label->hide();
     statusBar()->addPermanentWidget(m_local_control_label);
-    // The entry is checked again by whoever listens (ShowLocalControl).
-    connect(ui->actionAllowLocalControl, &QAction::triggered, this, &MainWindow::SetLocalControl);
+    // The entry is checked again by whoever listens (showLocalControl).
+    connect(ui->actionAllowLocalControl, &QAction::triggered, this, &MainWindow::setLocalControl);
 
     m_game_data_label = new QLabel(this);
     m_game_data_label->setObjectName("gameDataLabel");
@@ -449,23 +449,23 @@ void MainWindow::InitializeUi()
     m_update_button->setFlat(true);
     m_update_button->hide();
     statusBar()->addPermanentWidget(m_update_button);
-    connect(m_update_button, &QPushButton::clicked, this, [this]() { emit UpdateCheckRequested(); });
+    connect(m_update_button, &QPushButton::clicked, this, [this]() { emit updateCheckRequested(); });
 
-    // Shown only when a backup was made at this start (ShowBackupNotice).
+    // Shown only when a backup was made at this start (showBackupNotice).
     m_backup_notice = new QPushButton(this);
     m_backup_notice->setObjectName("backupNotice");
     m_backup_notice->setFlat(true);
     m_backup_notice->setToolTip(
         QString("A backup of your data was made at this start. Open the backups folder:\n%1")
-            .arg(QDir::toNativeSeparators(BackupsFolder(m_app_data_dir))));
+            .arg(QDir::toNativeSeparators(backupsFolder(m_app_data_dir))));
     m_backup_notice->hide();
     statusBar()->addPermanentWidget(m_backup_notice);
     connect(m_backup_notice, &QPushButton::clicked, this, [this]() {
         m_backup_notice->hide();
-        OpenBackupsFolder();
+        openBackupsFolder();
     });
     // For the user who wants the folder after the notice has gone (#292).
-    connect(ui->actionOpenBackupsFolder, &QAction::triggered, this, &MainWindow::OpenBackupsFolder);
+    connect(ui->actionOpenBackupsFolder, &QAction::triggered, this, &MainWindow::openBackupsFolder);
 
     // How the tree keeps its place: expansion (and with it the D2
     // materialization hooks), scroll, and the selection. Made before the
@@ -490,51 +490,51 @@ void MainWindow::InitializeUi()
             &ItemDetailsPanel::showCurrentRow);
     connect(m_tree, &TreeViewController::currentRowChanged, this, [this](const CurrentRow &row) {
         const auto *current = std::get_if<CurrentItem>(&row);
-        m_copy_for_pob->setEnabled(current && current->item->Wearable());
+        m_copy_for_pob->setEnabled(current && current->item->wearable());
     });
-    connect(m_tree, &TreeViewController::selectionSettled, this, &MainWindow::UpdateCurrentBuyout);
+    connect(m_tree, &TreeViewController::selectionSettled, this, &MainWindow::updateCurrentBuyout);
     // A price reconciliation that waited for a mouse press on the rows to
     // end (#639) is asked for again.
     connect(m_tree,
             &TreeViewController::priceReconciliationDue,
             this,
-            &MainWindow::ReconcileAfterPriceChange);
+            &MainWindow::reconcileAfterPriceChange);
     connect(m_tree, &TreeViewController::viewCurrentChanged, this, [this] {
-        m_buyout_manager.Save();
+        m_buyout_manager.save();
     });
 
     // Resize columns when a tab is expanded/collapsed. Programmatic expansion
-    // (e.g. RestoreViewExpansion after a model reset) emits these signals once
+    // (e.g. restoreViewExpansion after a model reset) emits these signals once
     // per index, so coalesce them into a single deferred resize.
-    connect(ui->treeView, &QTreeView::collapsed, this, &MainWindow::ScheduleResizeTreeColumns);
-    connect(ui->treeView, &QTreeView::expanded, this, &MainWindow::ScheduleResizeTreeColumns);
+    connect(ui->treeView, &QTreeView::collapsed, this, &MainWindow::scheduleResizeTreeColumns);
+    connect(ui->treeView, &QTreeView::expanded, this, &MainWindow::scheduleResizeTreeColumns);
     connect(m_tree,
             &TreeViewController::expansionRestored,
             this,
-            &MainWindow::ScheduleResizeTreeColumns);
+            &MainWindow::scheduleResizeTreeColumns);
 
     // The details panel draws what the window tells it is current.
     ui->itemDetailsPanel->initialize(m_settings.tooltipTab,
                                      m_network_manager,
                                      m_image_cache,
                                      m_items_manager.locationInventory());
-    connect(ui->itemDetailsPanel, &ItemDetailsPanel::imageRequested, this, &MainWindow::GetImage);
+    connect(ui->itemDetailsPanel, &ItemDetailsPanel::imageRequested, this, &MainWindow::getImage);
 
     // Connect the Tabs menu.
-    connect(ui->actionFetchTabsList, &QAction::triggered, this, &MainWindow::OnFetchTabsList);
+    connect(ui->actionFetchTabsList, &QAction::triggered, this, &MainWindow::onFetchTabsList);
     connect(ui->actionRefreshCheckedTabs,
             &QAction::triggered,
             this,
-            &MainWindow::OnRefreshCheckedTabs);
-    connect(ui->actionRefreshAllTabs, &QAction::triggered, this, &MainWindow::OnRefreshAllTabs);
+            &MainWindow::onRefreshCheckedTabs);
+    connect(ui->actionRefreshAllTabs, &QAction::triggered, this, &MainWindow::onRefreshAllTabs);
     connect(ui->actionSetAutomaticTabRefresh,
             &QAction::triggered,
             this,
-            &MainWindow::OnSetAutomaticTabRefresh);
+            &MainWindow::onSetAutomaticTabRefresh);
     connect(ui->actionSetTabRefreshInterval,
             &QAction::triggered,
             this,
-            &MainWindow::OnSetTabRefreshInterval);
+            &MainWindow::onSetTabRefreshInterval);
 
     connect(ui->actionGetMapStashes, &QAction::triggered, this, [this](bool checked) {
         m_settings.getMapStashes.set(checked);
@@ -544,26 +544,26 @@ void MainWindow::InitializeUi()
     });
 
     // Connect the Shop menu.
-    connect(ui->actionSetShopThreads, &QAction::triggered, this, &MainWindow::OnSetShopThreads);
-    connect(ui->actionEditShopTemplate, &QAction::triggered, this, &MainWindow::OnEditShopTemplate);
+    connect(ui->actionSetShopThreads, &QAction::triggered, this, &MainWindow::onSetShopThreads);
+    connect(ui->actionEditShopTemplate, &QAction::triggered, this, &MainWindow::onEditShopTemplate);
     connect(ui->actionCopyShopToClipboard,
             &QAction::triggered,
             this,
-            &MainWindow::OnCopyShopToClipboard);
-    connect(ui->actionUpdateShopPOESESSID, &QAction::triggered, this, &MainWindow::OnShowPOESESSID);
-    connect(ui->actionUpdateShops, &QAction::triggered, this, &MainWindow::OnUpdateShops);
+            &MainWindow::onCopyShopToClipboard);
+    connect(ui->actionUpdateShopPOESESSID, &QAction::triggered, this, &MainWindow::onShowPoesessid);
+    connect(ui->actionUpdateShops, &QAction::triggered, this, &MainWindow::onUpdateShops);
     connect(ui->actionShopUpdateHistory,
             &QAction::triggered,
             this,
-            &MainWindow::OnShopUpdateHistory);
+            &MainWindow::onShopUpdateHistory);
     connect(ui->actionSetAutomaticallyShopUpdate,
             &QAction::triggered,
             this,
-            &MainWindow::OnSetAutomaticShopUpdate);
+            &MainWindow::onSetAutomaticShopUpdate);
     // The shop can turn automatic updates off itself (a rejected
     // POESESSID); the menu item follows the setting, not the last click.
     connect(&m_shop,
-            &Shop::AutoUpdateChanged,
+            &Shop::autoUpdateChanged,
             ui->actionSetAutomaticallyShopUpdate,
             &QAction::setChecked);
 
@@ -574,9 +574,9 @@ void MainWindow::InitializeUi()
     theme_group->addAction(ui->actionSetDarkTheme);
     theme_group->addAction(ui->actionSetLightTheme);
     theme_group->addAction(ui->actionSetDefaultTheme);
-    connect(ui->actionSetDarkTheme, &QAction::triggered, this, &MainWindow::OnSetDarkTheme);
-    connect(ui->actionSetLightTheme, &QAction::triggered, this, &MainWindow::OnSetLightTheme);
-    connect(ui->actionSetDefaultTheme, &QAction::triggered, this, &MainWindow::OnSetDefaultTheme);
+    connect(ui->actionSetDarkTheme, &QAction::triggered, this, &MainWindow::onSetDarkTheme);
+    connect(ui->actionSetLightTheme, &QAction::triggered, this, &MainWindow::onSetLightTheme);
+    connect(ui->actionSetDefaultTheme, &QAction::triggered, this, &MainWindow::onSetDefaultTheme);
 
     // The Logging submenu offers the levels logging::LEVELS names, and shows
     // the one in force. That can be the one --log-level gave for this start,
@@ -590,12 +590,12 @@ void MainWindow::InitializeUi()
         logging_group->addAction(action);
         action->setChecked(entry.level == spdlog::get_level());
         connect(action, &QAction::triggered, this, [this, level = entry.level] {
-            OnSetLogging(level);
+            onSetLogging(level);
         });
     }
 
     // Connect the POESESSID submenu.
-    connect(ui->actionShowPOESESSID, &QAction::triggered, this, &MainWindow::OnShowPOESESSID);
+    connect(ui->actionShowPOESESSID, &QAction::triggered, this, &MainWindow::onShowPoesessid);
 
     // Help menu
     connect(ui->actionOpenUserGuide, &QAction::triggered, this, [] {
@@ -607,8 +607,8 @@ void MainWindow::InitializeUi()
     });
 
     // Connect the currency actions.
-    connect(ui->actionListCurrency, &QAction::triggered, this, &MainWindow::OnListCurrency);
-    connect(ui->actionExportCurrency, &QAction::triggered, this, &MainWindow::OnExportCurrency);
+    connect(ui->actionListCurrency, &QAction::triggered, this, &MainWindow::onListCurrency);
+    connect(ui->actionExportCurrency, &QAction::triggered, this, &MainWindow::onExportCurrency);
 
     // Connect the Buyouts menu. Its only actions are the legacy imports, so
     // a build without them (#302) has no Buyouts menu.
@@ -616,21 +616,21 @@ void MainWindow::InitializeUi()
     connect(ui->actionImportLegacyBuyouts,
             &QAction::triggered,
             this,
-            &MainWindow::OnImportLegacyBuyouts);
+            &MainWindow::onImportLegacyBuyouts);
     connect(ui->actionImportLegacyBuyoutPlan,
             &QAction::triggered,
             this,
-            &MainWindow::OnImportLegacyBuyoutPlan);
+            &MainWindow::onImportLegacyBuyoutPlan);
 #else
     ui->menuBuyouts->menuAction()->setVisible(false);
 #endif
 
-    if (!poe::RealmServes(m_identity.realm(), poe::RealmService::Stashes)) {
-        HideWhatNeedsStashes();
+    if (!poe::realmServes(m_identity.realm(), poe::RealmService::Stashes)) {
+        hideWhatNeedsStashes();
     }
 }
 
-void MainWindow::HideWhatNeedsStashes()
+void MainWindow::hideWhatNeedsStashes()
 {
     for (const QMenu *menu : {ui->menuShop, ui->menuBuyouts, ui->menuCurrency}) {
         menu->menuAction()->setVisible(false);
@@ -647,7 +647,7 @@ void MainWindow::HideWhatNeedsStashes()
     statusBar()->addPermanentWidget(label);
 }
 
-void MainWindow::LoadSettings()
+void MainWindow::loadSettings()
 {
     // Make sure the theme button is checked.
     const QString theme = m_settings.theme.get().toLower();
@@ -657,133 +657,133 @@ void MainWindow::LoadSettings()
     ui->actionGetMapStashes->setChecked(m_settings.getMapStashes.get());
     ui->actionGetUniqueStashes->setChecked(m_settings.getUniqueStashes.get());
     ui->actionSetAutomaticTabRefresh->setChecked(m_settings.autoupdate.get());
-    UpdateShopMenu();
+    updateShopMenu();
 
     ui->itemDetailsPanel->loadSettings();
 }
 
-void MainWindow::OnExpandAll()
+void MainWindow::onExpandAll()
 {
     // The expanded() signals emitted during this operation coalesce into a
     // single deferred column resize.
     setCursor(Qt::WaitCursor);
-    m_tree->ExpandAll();
-    ScheduleResizeTreeColumns();
+    m_tree->expandAll();
+    scheduleResizeTreeColumns();
     unsetCursor();
 }
 
-void MainWindow::OnCopyForPathOfBuilding()
+void MainWindow::onCopyForPathOfBuilding()
 {
     if (const auto *current = std::get_if<CurrentItem>(&m_tree->currentRow())) {
-        CopyForPathOfBuilding(*current->item);
+        copyItemForPathOfBuilding(*current->item);
     }
 }
 
-void MainWindow::OnCollapseAll()
+void MainWindow::onCollapseAll()
 {
     // The collapsed() signals emitted during the loop coalesce into a
     // single deferred column resize.
     setCursor(Qt::WaitCursor);
-    m_tree->CollapseAll();
-    ScheduleResizeTreeColumns();
+    m_tree->collapseAll();
+    scheduleResizeTreeColumns();
     unsetCursor();
 }
 
-void MainWindow::OnCheckAll()
+void MainWindow::onCheckAll()
 {
     // Every bucket shown except folders: a folder id is never written
     // (folder-tree D10). The store refuses the By-Item view's header row and
     // refresh-locked tabs.
     std::vector<ItemLocation> locations;
-    for (auto const &bucket : CurrentSearch()->buckets()) {
-        if (!bucket.location().IsFolder()) {
+    for (auto const &bucket : currentSearch()->buckets()) {
+        if (!bucket.location().isFolder()) {
             locations.push_back(bucket.location());
         }
     }
-    SetTabsChecked(locations, true);
+    setTabsChecked(locations, true);
 }
 
-void MainWindow::OnUncheckAll()
+void MainWindow::onUncheckAll()
 {
     std::vector<ItemLocation> locations;
-    for (auto const &bucket : CurrentSearch()->buckets()) {
-        if (!bucket.location().IsFolder()) {
+    for (auto const &bucket : currentSearch()->buckets()) {
+        if (!bucket.location().isFolder()) {
             locations.push_back(bucket.location());
         }
     }
-    SetTabsChecked(locations, false);
+    setTabsChecked(locations, false);
 }
 
-void MainWindow::OnRefreshSelected()
+void MainWindow::onRefreshSelected()
 {
-    spdlog::trace("MainWindow::OnRefreshSelected()");
+    spdlog::trace("MainWindow::onRefreshSelected()");
     // Get names of tabs to refresh
     std::vector<ItemLocation> locations;
-    const ItemsModel &model = CurrentSearch()->model();
+    const ItemsModel &model = currentSearch()->model();
     const auto &selected_rows = ui->treeView->selectionModel()->selectedRows();
     for (auto const &index : selected_rows) {
         // The By-Item header row names no tab.
-        if (const ItemLocation location = CurrentSearch()->GetTabLocation(index);
-            location.IsValid()) {
+        if (const ItemLocation location = currentSearch()->getTabLocation(index);
+            location.isValid()) {
             locations.push_back(location);
         }
         // Folder-tree R6 / A1: a folder row sends the folder (R9) and its
         // members present in this search whose refresh state is checked.
-        const ItemsModel::RowRef ref = model.Locate(index);
-        if (ref.isBucket() && CurrentSearch()->isFolderBucket(ref.bucket_row)) {
-            for (int n = 0; n < CurrentSearch()->childBucketCount(ref.bucket_row); ++n) {
-                const int member_row = CurrentSearch()->childBucketRow(ref.bucket_row, n);
-                const ItemLocation &member = CurrentSearch()->bucket(member_row).location();
-                if (m_buyout_manager.GetRefreshChecked(member)) {
+        const ItemsModel::RowRef ref = model.locate(index);
+        if (ref.isBucket() && currentSearch()->isFolderBucket(ref.bucket_row)) {
+            for (int n = 0; n < currentSearch()->childBucketCount(ref.bucket_row); ++n) {
+                const int member_row = currentSearch()->childBucketRow(ref.bucket_row, n);
+                const ItemLocation &member = currentSearch()->bucket(member_row).location();
+                if (m_buyout_manager.getRefreshChecked(member)) {
                     locations.push_back(member);
                 }
             }
         }
     }
-    RefreshTabs(locations);
+    refreshTabs(locations);
 }
 
-void MainWindow::RefreshTabs(const std::vector<ItemLocation> &locations)
+void MainWindow::refreshTabs(const std::vector<ItemLocation> &locations)
 {
     // Nothing to fetch: an update would only run to a clean completed
     // refresh, which an automatic shop submission waits for.
     if (locations.empty()) {
         return;
     }
-    m_items_manager.Update(TabSelection::Selected, locations);
+    m_items_manager.update(TabSelection::Selected, locations);
 }
 
-void MainWindow::CheckSelected(bool value)
+void MainWindow::checkSelected(bool value)
 {
-    ItemsModel &model = CurrentSearch()->model();
+    ItemsModel &model = currentSearch()->model();
     std::vector<ItemLocation> locations;
     const auto &selected_rows = ui->treeView->selectionModel()->selectedRows();
     for (auto const &index : selected_rows) {
         // A folder row behaves as a click on its checkbox (folder-tree D10):
         // the model writes its members, so it names no place here.
-        const ItemsModel::RowRef ref = model.Locate(index);
-        if (ref.isBucket() && CurrentSearch()->isFolderBucket(ref.bucket_row)) {
-            model.setData(model.BucketIndex(ref.bucket_row),
+        const ItemsModel::RowRef ref = model.locate(index);
+        if (ref.isBucket() && currentSearch()->isFolderBucket(ref.bucket_row)) {
+            model.setData(model.bucketIndex(ref.bucket_row),
                           value ? Qt::Checked : Qt::Unchecked,
                           Qt::CheckStateRole);
             continue;
         }
-        locations.push_back(CurrentSearch()->GetTabLocation(index));
+        locations.push_back(currentSearch()->getTabLocation(index));
     }
-    SetTabsChecked(locations, value);
+    setTabsChecked(locations, value);
 }
 
-void MainWindow::SetTabsChecked(const std::vector<ItemLocation> &locations, bool value)
+void MainWindow::setTabsChecked(const std::vector<ItemLocation> &locations, bool value)
 {
     // The store refuses a location that names no tab and a refresh-locked
     // tab.
     for (const ItemLocation &location : locations) {
-        m_buyout_manager.SetRefreshChecked(location, value);
+        m_buyout_manager.setRefreshChecked(location, value);
     }
     static_cast<ItemsModel *>(ui->treeView->model())->refreshCheckStates();
 }
 
-void MainWindow::ResizeTreeColumns()
+void MainWindow::resizeTreeColumns()
 {
     // Any actual resize supersedes a pending debounced one — the widths
     // it would have refreshed are refreshed now.
@@ -797,7 +797,7 @@ void MainWindow::ResizeTreeColumns()
     }
 }
 
-void MainWindow::ScheduleResizeTreeColumns()
+void MainWindow::scheduleResizeTreeColumns()
 {
     // Supersede at scheduling time, not only when the resize runs: an
     // already-expired debounce timeout can be queued ahead of the 0 ms
@@ -806,7 +806,7 @@ void MainWindow::ScheduleResizeTreeColumns()
     m_delayed_resize_columns.start();
 }
 
-void MainWindow::ScheduleDeltaResizeTreeColumns()
+void MainWindow::scheduleDeltaResizeTreeColumns()
 {
     // Non-resetting: an armed timer keeps its deadline, so a burst
     // arriving faster than the interval cannot starve the resize.
@@ -815,29 +815,29 @@ void MainWindow::ScheduleDeltaResizeTreeColumns()
     }
 }
 
-PriceTargets MainWindow::SelectedPriceTargets() const
+PriceTargets MainWindow::selectedPriceTargets() const
 {
     // The selection, as targets: folders take no buyout and nothing
     // cascades to their members (folder-tree D11); the By-Item header row has no
     // location to price. They are in no order: the editor shows what all
     // of them have, and no row's price before another's (#638).
     PriceTargets targets;
-    if (!CurrentSearch() || !ui->treeView->selectionModel()) {
+    if (!currentSearch() || !ui->treeView->selectionModel()) {
         return targets;
     }
     const QItemSelectionModel &selection = *ui->treeView->selectionModel();
     for (const auto &index : selection.selectedRows()) {
-        const ItemsModel::RowRef ref = CurrentSearch()->model().Locate(index);
+        const ItemsModel::RowRef ref = currentSearch()->model().locate(index);
         std::optional<PriceTarget> row;
         if (ref.isItem()) {
-            const Bucket &bucket = CurrentSearch()->bucket(ref.bucket_row);
-            if (bucket.has_item(ref.item_row)) {
-                row = PriceTarget::ForItem(bucket.item(ref.item_row));
+            const Bucket &bucket = currentSearch()->bucket(ref.bucket_row);
+            if (bucket.hasItem(ref.item_row)) {
+                row = PriceTarget::forItem(bucket.item(ref.item_row));
             }
-        } else if (ref.isBucket() && !CurrentSearch()->isFolderBucket(ref.bucket_row)) {
-            const ItemLocation location = CurrentSearch()->GetTabLocation(index);
-            if (location.IsValid()) {
-                row = PriceTarget::ForLocation(location);
+        } else if (ref.isBucket() && !currentSearch()->isFolderBucket(ref.bucket_row)) {
+            const ItemLocation location = currentSearch()->getTabLocation(index);
+            if (location.isValid()) {
+                row = PriceTarget::forLocation(location);
             }
         }
         if (row) {
@@ -847,27 +847,27 @@ PriceTargets MainWindow::SelectedPriceTargets() const
     return targets;
 }
 
-PricePlan MainWindow::PlanBuyoutEdit(const PriceTargets &targets,
+PricePlan MainWindow::planBuyoutEdit(const PriceTargets &targets,
                                      const PriceEdit &edit,
                                      const Currency &last_used) const
 {
-    // As OnBuyoutCommitted() goes about it, and nothing is written: the
-    // rows as they are now, and the plan ApplyBuyout makes for them.
-    const ResolvedTargets resolved = ResolvePriceTargets(targets,
+    // As onBuyoutCommitted() goes about it, and nothing is written: the
+    // rows as they are now, and the plan applyBuyout makes for them.
+    const ResolvedTargets resolved = resolvePriceTargets(targets,
                                                          m_items_manager.items(),
                                                          m_items_manager.locationInventory());
-    PricePlan plan = PlanBuyout(m_buyout_manager, resolved.targets, edit, last_used);
+    PricePlan plan = planBuyout(m_buyout_manager, resolved.targets, edit, last_used);
     plan.missing = resolved.missing;
     return plan;
 }
 
-ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets,
+ApplyBuyoutResult MainWindow::onBuyoutCommitted(const PriceTargets &targets,
                                                 const PriceEdit &edit,
                                                 const Currency &last_used)
 {
     // Only the rows the editor was showing when the value was typed, as
     // they are now; rows a refresh removed meanwhile are counted.
-    const ResolvedTargets resolved = ResolvePriceTargets(targets,
+    const ResolvedTargets resolved = resolvePriceTargets(targets,
                                                          m_items_manager.items(),
                                                          m_items_manager.locationInventory());
 
@@ -875,7 +875,7 @@ ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets,
     // before it was committed is not dropped in silence. The notice is a
     // temporary status message, so it never replaces refresh progress for
     // long, and the next edit that every row takes clears it.
-    ApplyBuyoutResult result = ApplyBuyout(m_buyout_manager,
+    ApplyBuyoutResult result = applyBuyout(m_buyout_manager,
                                            m_items_manager,
                                            resolved.targets,
                                            edit,
@@ -884,8 +884,8 @@ ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets,
     // took has changed nothing the shop would post: a capture waiting
     // behind a running submission is a newer clean refresh, and stays.
     if (result.applied > 0) {
-        m_shop.DropWaitingCapture();
-        ScheduleResizeTreeColumns();
+        m_shop.dropWaitingCapture();
+        scheduleResizeTreeColumns();
     }
     result.missing = resolved.missing;
     if (result.missing > 0) {
@@ -893,7 +893,7 @@ ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets,
                      "item is no longer in the tab its row showed it in, or the tab is gone.",
                      result.missing);
     }
-    const QString notice = ApplyBuyoutNotice(result, m_buyout_manager.BuyoutsLoaded());
+    const QString notice = applyBuyoutNotice(result, m_buyout_manager.buyoutsLoaded());
     if (notice.isEmpty()) {
         statusBar()->clearMessage();
     } else {
@@ -902,15 +902,15 @@ ApplyBuyoutResult MainWindow::OnBuyoutCommitted(const PriceTargets &targets,
     return result;
 }
 
-void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
+void MainWindow::onBuyoutsChanged(const BuyoutChangeSet &changes)
 {
     // A tab locked or unlocked for refresh (#148) repaints its checkbox and
     // its folder's derived one (folder-tree D10), and no other. Background searches
     // read the state when they are shown.
-    if (!changes.refresh_lock_ids.empty() && CurrentSearch()) {
-        CurrentSearch()->model().RepaintCheckStates(changes.refresh_lock_ids);
+    if (!changes.refresh_lock_ids.empty() && currentSearch()) {
+        currentSearch()->model().repaintCheckStates(changes.refresh_lock_ids);
     }
-    if (!changes.PricesChanged()) {
+    if (!changes.pricesChanged()) {
         return;
     }
     // A filter that follows the prices (#268): every search where one is
@@ -920,11 +920,11 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
     // price editor is still emitting its commit, or the selection model
     // its change), and not while a mouse press is open on the rows (#639).
     for (const auto &search : m_searches) {
-        if (search->UsesBuyoutDependentFilter()) {
+        if (search->usesBuyoutDependentFilter()) {
             search->setItemsDirty(true);
-            if (search.get() == CurrentSearch()) {
+            if (search.get() == currentSearch()) {
                 QMetaObject::invokeMethod(this,
-                                          &MainWindow::ReconcileAfterPriceChange,
+                                          &MainWindow::reconcileAfterPriceChange,
                                           Qt::QueuedConnection);
             }
         }
@@ -936,27 +936,27 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
     // waits while a mouse press is open on the rows (#639).
     for (const auto &search : m_searches) {
         ItemsModel &model = search->model();
-        const int sort_column = model.GetSortColumn();
+        const int sort_column = model.getSortColumn();
         const Column *sorted_by = search->columnAt(sort_column);
         const bool buyout_ordered = sorted_by && sorted_by->buyoutDependent();
         std::vector<int> resort_rows;
         if (buyout_ordered) {
             // The returned rows are the affected materialized buckets: the
             // exact reorder scope.
-            resort_rows = search->InvalidateBuyoutOrder(changes, sort_column);
+            resort_rows = search->invalidateBuyoutOrder(changes, sort_column);
         }
-        if (search.get() == CurrentSearch()) {
+        if (search.get() == currentSearch()) {
             if (auto &probes = ModelProbes::instance(); probes.enabled) {
                 ++probes.model_updates;
             }
-            model.RepaintBuyoutCells(changes);
+            model.repaintBuyoutCells(changes);
             // No affected materialized bucket: no reorder, no layout
             // signals, no persistent-index walk (a scoped pricing pass
             // touching only collapsed buckets rides the delta path for
             // free). Otherwise the tree sorts them, in the scope they have
-            // (TreeViewController::SortAfterPriceChange).
+            // (TreeViewController::sortAfterPriceChange).
             if (buyout_ordered) {
-                m_tree->SortAfterPriceChange(resort_rows);
+                m_tree->sortAfterPriceChange(resort_rows);
             }
         } else if (buyout_ordered && !resort_rows.empty()) {
             // A background search pays nothing now: its next activation's
@@ -965,12 +965,12 @@ void MainWindow::OnBuyoutsChanged(const BuyoutChangeSet &changes)
             // only the order can go stale — and only when a materialized
             // bucket was actually affected; collapsed buckets' cleared
             // flags already defer their sort to expansion.
-            model.SetSorted(false);
+            model.setSorted(false);
         }
     }
 }
 
-void MainWindow::OnStatusUpdate(ProgramState state, const QString &message)
+void MainWindow::onStatusUpdate(ProgramState state, const QString &message)
 {
     QString status;
     switch (state) {
@@ -997,12 +997,12 @@ void MainWindow::OnStatusUpdate(ProgramState state, const QString &message)
     m_status_bar_label->update();
 }
 
-QString MainWindow::StatusLine() const
+QString MainWindow::statusLine() const
 {
     return m_status_bar_label->text();
 }
 
-void MainWindow::ShowLocalControl(bool listening, const QString &last_tool, const QString &problem)
+void MainWindow::showLocalControl(bool listening, const QString &last_tool, const QString &problem)
 {
     ui->actionAllowLocalControl->setChecked(listening);
     if (!problem.isEmpty()) {
@@ -1015,12 +1015,12 @@ void MainWindow::ShowLocalControl(bool listening, const QString &last_tool, cons
     m_local_control_label->setVisible(listening);
 }
 
-void MainWindow::OnNotifyUser(const QString &message)
+void MainWindow::onNotifyUser(const QString &message)
 {
     QMessageBox::information(this, "Acquisition", message);
 }
 
-void MainWindow::OnLoginStateChanged(OAuthManager::LoginState state)
+void MainWindow::onLoginStateChanged(OAuthManager::LoginState state)
 {
     QString note;
     switch (state) {
@@ -1059,42 +1059,42 @@ void MainWindow::OnLoginStateChanged(OAuthManager::LoginState state)
     }
 }
 
-void MainWindow::OnGameDataLoaded(std::shared_ptr<const GameData> game_data)
+void MainWindow::onGameDataLoaded(std::shared_ptr<const GameData> game_data)
 {
     m_game_data = std::move(game_data);
-    m_filter_catalog.SetGameData(*m_game_data);
-    m_mod_names.SetGameData(*m_game_data);
+    m_filter_catalog.setGameData(*m_game_data);
+    m_mod_names.setGameData(*m_game_data);
     if (m_search_form) {
         m_search_form->refreshChoices();
         m_search_form->modNamesChanged();
     }
 }
 
-void MainWindow::OnGameDataUpdateInstalled()
+void MainWindow::onGameDataUpdateInstalled()
 {
     m_game_data_label->show();
 }
 
-void MainWindow::OnShopWarning(const QString &message)
+void MainWindow::onShopWarning(const QString &message)
 {
     QMessageBox::warning(this, "Acquisition Shop Manager", message);
 }
 
-void MainWindow::OnListCurrency()
+void MainWindow::onListCurrency()
 {
     if (m_currency_dialog == nullptr) {
         m_currency_dialog = new CurrencyDialog(m_settings, m_currency_manager, this);
         connect(&m_currency_manager,
-                &CurrencyManager::Updated,
+                &CurrencyManager::updated,
                 m_currency_dialog,
-                &CurrencyDialog::Update);
+                &CurrencyDialog::updateValues);
     }
     m_currency_dialog->show();
     m_currency_dialog->raise();
     m_currency_dialog->activateWindow();
 }
 
-void MainWindow::OnExportCurrency()
+void MainWindow::onExportCurrency()
 {
     const QString file_name = QFileDialog::getSaveFileName(
         this,
@@ -1103,13 +1103,13 @@ void MainWindow::OnExportCurrency()
     if (file_name.isEmpty()) {
         return;
     }
-    if (const auto exported = m_currency_manager.ExportCurrency(file_name); !exported) {
+    if (const auto exported = m_currency_manager.exportCurrency(file_name); !exported) {
         QMessageBox::warning(this, "Acquisition", exported.error());
     }
 }
 
 #ifdef ACQ_LEGACY_IMPORT
-LegacyImportContext MainWindow::MakeLegacyImportContext()
+LegacyImportContext MainWindow::makeLegacyImportContext()
 {
     return LegacyImportContext{.parent = this,
                                .buyout_manager = m_buyout_manager,
@@ -1118,27 +1118,27 @@ LegacyImportContext MainWindow::MakeLegacyImportContext()
                                .realm = m_identity.realm(),
                                .league = m_identity.league(),
                                .data_dir = m_app_data_dir,
-                               .imported = [this] { OnLegacyBuyoutsImported(); }};
+                               .imported = [this] { onLegacyBuyoutsImported(); }};
 }
 
-void MainWindow::OnImportLegacyBuyouts()
+void MainWindow::onImportLegacyBuyouts()
 {
-    RecoverLegacyBuyouts(MakeLegacyImportContext());
+    recoverLegacyBuyouts(makeLegacyImportContext());
 }
 
-void MainWindow::OnImportLegacyBuyoutPlan()
+void MainWindow::onImportLegacyBuyoutPlan()
 {
-    ImportLegacyBuyoutPlan(MakeLegacyImportContext());
+    importLegacyBuyoutPlan(makeLegacyImportContext());
 }
 #endif
 
-void MainWindow::OnLegacyBuyoutsImported()
+void MainWindow::onLegacyBuyoutsImported()
 {
     // The manager already holds the imported prices (#295); what is
     // derived from them is recomputed.
-    m_items_manager.RecomputeRefreshLocks();
-    m_shop.DropWaitingCapture();
-    ScheduleResizeTreeColumns();
+    m_items_manager.recomputeRefreshLocks();
+    m_shop.dropWaitingCapture();
+    scheduleResizeTreeColumns();
 }
 
 bool MainWindow::eventFilter(QObject *o, QEvent *e)
@@ -1148,12 +1148,12 @@ bool MainWindow::eventFilter(QObject *o, QEvent *e)
         int index = m_tab_bar->tabAt(mouse_event->pos());
         if ((index >= 0) && (index < m_tab_bar->count() - 1)) {
             if (mouse_event->button() == Qt::MiddleButton) {
-                OnDeleteTabClicked(index);
+                onDeleteTabClicked(index);
                 return true;
             } else if (mouse_event->button() == Qt::RightButton) {
                 QMenu menu;
-                menu.addAction("Rename Tab", this, [this, index]() { OnRenameTabClicked(index); });
-                menu.addAction("Delete Tab", this, [this, index]() { OnDeleteTabClicked(index); });
+                menu.addAction("Rename Tab", this, [this, index]() { onRenameTabClicked(index); });
+                menu.addAction("Delete Tab", this, [this, index]() { onDeleteTabClicked(index); });
                 menu.exec(QCursor::pos());
             }
         }
@@ -1161,114 +1161,114 @@ bool MainWindow::eventFilter(QObject *o, QEvent *e)
     return QMainWindow::eventFilter(o, e);
 }
 
-void MainWindow::OnRenameTabClicked(int index)
+void MainWindow::onRenameTabClicked(int index)
 {
     bool ok;
     QString name
         = QInputDialog::getText(this, "Rename Tab", "Rename Tab here", QLineEdit::Normal, "", &ok);
 
     if (ok && !name.isEmpty()) {
-        m_searches[index]->RenameCaption(name);
-        m_tab_bar->setTabText(index, m_searches[index]->GetCaption());
-        SaveSearches();
+        m_searches[index]->renameCaption(name);
+        m_tab_bar->setTabText(index, m_searches[index]->getCaption());
+        saveSearches();
     }
 }
 
-void MainWindow::OnDeleteTabClicked(int index)
+void MainWindow::onDeleteTabClicked(int index)
 {
     // If the user is deleting the last search, create a new
     // one to replace it, because the UI breaks without at
     // least one search.
     if (m_searches.size() == 1) {
-        NewSearch();
+        newSearch();
     }
 
     // Delete the search.
     auto &search = m_searches[index];
     m_search_form->unbind(*search);
-    if (CurrentSearch() == search.get()) {
-        m_tree->ForgetSearch();
+    if (currentSearch() == search.get()) {
+        m_tree->forgetSearch();
     }
     m_searches.erase(m_searches.begin() + index);
 
-    // removeTab emits currentChanged synchronously, re-entering OnTabChange.
-    // When the deleted search was current, FlushPendingSearchFormChange is a
-    // no-op because CurrentSearch() is null, and the view receives its new
+    // removeTab emits currentChanged synchronously, re-entering onTabChange.
+    // When the deleted search was current, flushPendingSearchFormChange is a
+    // no-op because currentSearch() is null, and the view receives its new
     // model before repaint can touch the destroyed search.
     m_tab_bar->removeTab(index);
-    SaveSearches();
+    saveSearches();
 }
 
-void MainWindow::OnTabRefreshed(const ItemLocation &location, const Items &items)
+void MainWindow::onTabRefreshed(const ItemLocation &location, const Items &items)
 {
     // The Mods filter offers the names these items' lines are filed under
     // where the game data has none (#429), before anything shows them.
-    m_mod_names.AddOwnTextNames(items);
+    m_mod_names.addOwnTextNames(items);
     m_search_form->modNamesChanged();
-    ShowEmptyListHint();
+    showEmptyListHint();
     // Every delta marks the background searches items-dirty, and their next
     // activation refilters (D3).
     for (const auto &search : m_searches) {
-        if (search.get() != CurrentSearch()) {
+        if (search.get() != currentSearch()) {
             search->setItemsDirty(true);
         }
     }
-    if (!CurrentSearch()) {
+    if (!currentSearch()) {
         return;
     }
     // The active search applies the delta at once: bucket-scoped row operations
     // in By-Tab (D3), the flat sorted merge in By-Item (D4).
-    const auto result = m_tree->ApplyTabDelta(location, items, [this](bool model_changed) {
-        OnDeltaApplied(model_changed);
+    const auto result = m_tree->applyTabDelta(location, items, [this](bool model_changed) {
+        onDeltaApplied(model_changed);
     });
     if (!result.processed) {
         // Fail-safe direction: a skipped application leaves the flag dirty; the
         // next activation or the final snapshot pays.
-        CurrentSearch()->setItemsDirty(true);
+        currentSearch()->setItemsDirty(true);
     }
 }
 
-void MainWindow::OnChildrenReconciled(const ItemLocation &parent,
+void MainWindow::onChildrenReconciled(const ItemLocation &parent,
                                       const std::vector<FetchSourceKey> &expected)
 {
     // Aggregate reconciliations are deltas too (D3): background searches are
     // marked items-dirty, and the active By-Tab search applies the erase as row
     // removals scoped to the parent's bucket.
     for (const auto &search : m_searches) {
-        if (search.get() != CurrentSearch()) {
+        if (search.get() != currentSearch()) {
             search->setItemsDirty(true);
         }
     }
-    if (!CurrentSearch()) {
+    if (!currentSearch()) {
         return;
     }
-    const auto result = m_tree->ApplyChildReconciliation(parent,
+    const auto result = m_tree->applyChildReconciliation(parent,
                                                          expected,
                                                          [this](bool model_changed) {
-                                                             OnDeltaApplied(model_changed);
+                                                             onDeltaApplied(model_changed);
                                                          });
     if (!result.processed) {
-        CurrentSearch()->setItemsDirty(true);
+        currentSearch()->setItemsDirty(true);
     }
 }
 
-void MainWindow::OnDeltaApplied(bool model_changed)
+void MainWindow::onDeltaApplied(bool model_changed)
 {
     // The caption renders the maintained count.
     for (size_t i = 0; i < m_searches.size(); ++i) {
-        if (m_searches[i].get() == CurrentSearch()) {
-            m_tab_bar->setTabText(static_cast<int>(i), CurrentSearch()->GetCaption());
+        if (m_searches[i].get() == currentSearch()) {
+            m_tab_bar->setTabText(static_cast<int>(i), currentSearch()->getCaption());
             break;
         }
     }
     if (model_changed) {
         // Debounced, not immediate: per-delta width refresh is redundant for
         // most replacements and costs ~10 ms.
-        ScheduleDeltaResizeTreeColumns();
+        scheduleDeltaResizeTreeColumns();
     }
 }
 
-void MainWindow::SetRefreshEntriesEnabled(bool enabled)
+void MainWindow::setRefreshEntriesEnabled(bool enabled)
 {
     for (QAction *entry : {ui->actionFetchTabsList,
                            ui->actionRefreshCheckedTabs,
@@ -1278,21 +1278,21 @@ void MainWindow::SetRefreshEntriesEnabled(bool enabled)
     }
 }
 
-void MainWindow::OnRefreshStarted()
+void MainWindow::onRefreshStarted()
 {
-    SetRefreshEntriesEnabled(false);
+    setRefreshEntriesEnabled(false);
 }
 
-void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
+void MainWindow::onRefreshFinished(const RefreshOutcome &outcome)
 {
     // The worker takes the next update once this event has gone out, which
     // is before anybody can choose an entry.
-    SetRefreshEntriesEnabled(true);
+    setRefreshEntriesEnabled(true);
     // The Mods filter's list is in the order of the loaded items (#541). A
     // completed refresh's final snapshot has counted them; one that failed
     // emits none, so the published items its deltas left are counted here.
     if (std::holds_alternative<FailedRefresh>(outcome)) {
-        m_mod_names.CountItems(m_items_manager.items());
+        m_mod_names.countItems(m_items_manager.items());
     }
     // Every terminal outcome closes the intent window (D3). On success the
     // final snapshot's row reconciliation has already reselected or cleared; on
@@ -1300,100 +1300,100 @@ void MainWindow::OnRefreshFinished(const RefreshOutcome &outcome)
     // here, so a stale intent can never survive one refresh and reselect an
     // item in a later one. The delta path keeps the current search's indexes
     // fresh, so an item the last delta did not make current again is not shown.
-    m_tree->EndRefresh();
+    m_tree->endRefresh();
     // A price change made during the refresh waited for its end (#268). A
     // completed refresh's final snapshot has reconciled already; one that
     // ended without it reconciles now, against the published items the
     // applied deltas left, so the mark is honoured at once (or, with a
     // mouse press open on the rows, when that has ended, #639).
     if (std::exchange(m_price_reconcile_deferred, false)) {
-        ReconcileAfterPriceChange();
+        reconcileAfterPriceChange();
     }
 }
 
-void MainWindow::OnSearchFormChange()
+void MainWindow::onSearchFormChange()
 {
-    // ModelViewRefresh captures expansion and scroll itself: the view is
+    // modelViewRefresh captures expansion and scroll itself: the view is
     // showing this search's model on the form-change path.
-    CurrentSearch()->SetRefreshReason(Search::RefreshReason::SearchFormChanged);
-    ModelViewRefresh();
+    currentSearch()->setRefreshReason(Search::RefreshReason::SearchFormChanged);
+    modelViewRefresh();
 }
 
-void MainWindow::ModelViewRefresh()
+void MainWindow::modelViewRefresh()
 {
-    ResetSearchModel(TreeViewController::LostScrollAnchor::RestoreRawScrollValue,
-                     [this] { RefilterCurrentSearch(); });
+    resetSearchModel(TreeViewController::LostScrollAnchor::RestoreRawScrollValue,
+                     [this] { refilterCurrentSearch(); });
 }
 
-void MainWindow::ResetSearchModel(TreeViewController::LostScrollAnchor lost_anchor,
+void MainWindow::resetSearchModel(TreeViewController::LostScrollAnchor lost_anchor,
                                   const std::function<void()> &reset)
 {
-    m_buyout_manager.Save();
-    m_tree->ResetModel(lost_anchor, reset);
+    m_buyout_manager.save();
+    m_tree->resetModel(lost_anchor, reset);
 }
 
-void MainWindow::RefilterCurrentSearch()
+void MainWindow::refilterCurrentSearch()
 {
-    spdlog::trace("MainWindow::RefilterCurrentSearch() activating current search");
-    m_search_form->saveTo(*CurrentSearch());
-    CurrentSearch()->FilterItems(m_items_manager.items());
-    m_tree->ShowModel();
+    spdlog::trace("MainWindow::refilterCurrentSearch() activating current search");
+    m_search_form->saveTo(*currentSearch());
+    currentSearch()->filterItems(m_items_manager.items());
+    m_tree->showModel();
 
-    ui->viewComboBox->setCurrentIndex(static_cast<int>(CurrentSearch()->GetViewMode()));
+    ui->viewComboBox->setCurrentIndex(static_cast<int>(currentSearch()->getViewMode()));
 
     // During a tab-switch flush the tab bar already points at the destination
-    // tab while CurrentSearch() is still the outgoing search, so resolve the
+    // tab while currentSearch() is still the outgoing search, so resolve the
     // caption's tab from the search list rather than the bar (F41).
     for (size_t i = 0; i < m_searches.size(); ++i) {
-        if (m_searches[i].get() == CurrentSearch()) {
-            m_tab_bar->setTabText(static_cast<int>(i), CurrentSearch()->GetCaption());
+        if (m_searches[i].get() == currentSearch()) {
+            m_tab_bar->setTabText(static_cast<int>(i), currentSearch()->getCaption());
             break;
         }
     }
 }
 
-void MainWindow::ReconcileAfterPriceChange()
+void MainWindow::reconcileAfterPriceChange()
 {
     // The mark is what coalesces: an earlier queued call, or the final
     // snapshot's reconciliation, decides every row and clears it, and a
     // later call then finds nothing to do.
-    if (!CurrentSearch() || !CurrentSearch()->itemsDirty()) {
+    if (!currentSearch() || !currentSearch()->itemsDirty()) {
         return;
     }
     // While a mouse press is open on the rows they do not move for a price
     // (#639): the tree has this called again when the press has ended. The
     // search stays marked meanwhile.
-    if (m_tree->HoldPriceReconciliation()) {
+    if (m_tree->holdPriceReconciliation()) {
         return;
     }
     // While a refresh runs, its end decides: the final snapshot re-decides
     // every item, and a refresh that ends without one reconciles in
-    // OnRefreshFinished. The search stays marked meanwhile.
+    // onRefreshFinished. The search stays marked meanwhile.
     if (m_tree->refreshOpen()) {
         m_price_reconcile_deferred = true;
         return;
     }
-    ReconcileWithPublishedItems();
+    reconcileWithPublishedItems();
 }
 
-void MainWindow::OnDelayedSearchFormChange()
+void MainWindow::onDelayedSearchFormChange()
 {
     m_delayed_search_form_change.start();
 }
 
-void MainWindow::OnClearSearchForm()
+void MainWindow::onClearSearchForm()
 {
-    if (!CurrentSearch()) {
+    if (!currentSearch()) {
         return;
     }
     m_search_form->reset();
     // Nothing is left to apply later: not an edit that was still waiting,
     // and not the lists the reset has just set back.
     m_delayed_search_form_change.stop();
-    OnSearchFormChange();
+    onSearchFormChange();
 }
 
-void MainWindow::OnTradeLink()
+void MainWindow::onTradeLink()
 {
     bool ok;
     const QString link = QInputDialog::getText(this,
@@ -1405,22 +1405,22 @@ void MainWindow::OnTradeLink()
     if (!ok || link.isEmpty()) {
         return;
     }
-    const auto tell = [this](const QString &text) { TellOfLink(this, "Import Trade Link", text); };
-    const auto trade_search = ReadTradeSearch(link);
+    const auto tell = [this](const QString &text) { tellOfLink(this, "Import Trade Link", text); };
+    const auto trade_search = readTradeSearch(link);
     if (!trade_search) {
         tell(trade_search.error());
         return;
     }
 
-    OpenSearch({.states = trade_search->states, .groups_off = trade_search->groups_off});
+    openSearch({.states = trade_search->states, .groups_off = trade_search->groups_off});
 
     if (!trade_search->notes.isEmpty()) {
         tell("Some of the link is left out of the new search, or is read differently:"
-             + ListOfNotes(trade_search->notes));
+             + listOfNotes(trade_search->notes));
     }
 }
 
-void MainWindow::OpenSearch(const SearchFilters &filters,
+void MainWindow::openSearch(const SearchFilters &filters,
                             const QString &caption,
                             std::optional<int> tab)
 {
@@ -1428,7 +1428,7 @@ void MainWindow::OpenSearch(const SearchFilters &filters,
         return;
     }
     // The tab is shown first. Either line is a change of tab as a click
-    // makes it (OnTabChange), which applies an edit that still waits to the
+    // makes it (onTabChange), which applies an edit that still waits to the
     // tab that is left; the first does nothing where the tab is the one
     // shown.
     if (tab) {
@@ -1438,52 +1438,52 @@ void MainWindow::OpenSearch(const SearchFilters &filters,
         // written on its tab with its count, below.
         m_tab_bar->setCurrentIndex(m_tab_bar->count() - 1);
         if (!caption.isEmpty()) {
-            CurrentSearch()->RenameCaption(caption);
+            currentSearch()->renameCaption(caption);
         }
     }
     // Then its filters, through the search form. An edit of this tab that
     // still waited is replaced with what it edited: the form holds the new
     // filters, and nothing is applied later.
-    CurrentSearch()->setFilters(filters.states, filters.groups_off);
-    m_search_form->loadFrom(*CurrentSearch());
+    currentSearch()->setFilters(filters.states, filters.groups_off);
+    m_search_form->loadFrom(*currentSearch());
     m_delayed_search_form_change.stop();
-    OnSearchFormChange();
-    SaveSearches();
+    onSearchFormChange();
+    saveSearches();
 }
 
-std::expected<SearchFilters, QString> MainWindow::ReadSearchFilters(const QString &json) const
+std::expected<SearchFilters, QString> MainWindow::readSearchFilters(const QString &json) const
 {
     if (!m_game_data) {
         return std::unexpected(NO_GAME_DATA);
     }
-    return ReadFilters(json, m_filter_catalog, m_mod_names);
+    return readFilters(json, m_filter_catalog, m_mod_names);
 }
 
-std::expected<QString, QString> MainWindow::DescribeSearchFilters() const
+std::expected<QString, QString> MainWindow::describeSearchFilters() const
 {
     if (!m_game_data) {
         return std::unexpected(NO_GAME_DATA);
     }
-    return DescribeFilters(m_filter_catalog);
+    return describeFilters(m_filter_catalog);
 }
 
-std::expected<TradeSearch, QString> MainWindow::ReadTradeSearch(const QString &link) const
+std::expected<TradeSearch, QString> MainWindow::readTradeSearch(const QString &link) const
 {
     if (!m_game_data) {
         return std::unexpected(NO_GAME_DATA);
     }
-    return ReadTradeLink(link, m_filter_catalog, *m_game_data);
+    return readTradeLink(link, m_filter_catalog, *m_game_data);
 }
 
-std::expected<TradeLink, QString> MainWindow::TradeLinkTo(const Search &search) const
+std::expected<TradeLink, QString> MainWindow::tradeLinkTo(const Search &search) const
 {
-    if (poe::GameOfRealm(m_identity.realm()) != poe::Game::PathOfExile1) {
+    if (poe::gameOfRealm(m_identity.realm()) != poe::Game::PathOfExile1) {
         return std::unexpected(NOT_THE_TRADE_SITES_GAME);
     }
     if (!m_game_data) {
         return std::unexpected(NO_GAME_DATA);
     }
-    return WriteTradeLink({.states = search.filterStates(),
+    return writeTradeLink({.states = search.filterStates(),
                            .groups_off = search.groupsOff(),
                            .notes = {},
                            .unread = {}},
@@ -1493,7 +1493,7 @@ std::expected<TradeLink, QString> MainWindow::TradeLinkTo(const Search &search) 
                           m_trade_league->currentText());
 }
 
-void MainWindow::OfferTradeLeagues(const QStringList &leagues)
+void MainWindow::offerTradeLeagues(const QStringList &leagues)
 {
     m_trade_league->clear();
     m_trade_league->addItems(leagues);
@@ -1504,13 +1504,13 @@ void MainWindow::OfferTradeLeagues(const QStringList &leagues)
     m_trade_league->setCurrentText(m_identity.league());
 }
 
-void MainWindow::OnExportTradeLink()
+void MainWindow::onExportTradeLink()
 {
     // An edit just made is part of the search.
-    FlushPendingSearchFormChange();
-    const auto written = TradeLinkTo(*CurrentSearch());
+    flushPendingSearchFormChange();
+    const auto written = tradeLinkTo(*currentSearch());
     if (!written) {
-        TellOfLink(this, "Export Trade Link", written.error());
+        tellOfLink(this, "Export Trade Link", written.error());
         return;
     }
     QGuiApplication::clipboard()->setText(written->link);
@@ -1519,55 +1519,55 @@ void MainWindow::OnExportTradeLink()
                                .arg(m_trade_league->currentText());
     statusBar()->showMessage(copied, TRADE_LINK_COPIED_TIMEOUT_MS);
     if (!written->notes.isEmpty()) {
-        TellOfLink(this,
+        tellOfLink(this,
                    "Export Trade Link",
                    copied + " Some of the search is left out of it, or is read differently there:"
-                       + ListOfNotes(written->notes));
+                       + listOfNotes(written->notes));
     }
 }
 
-void MainWindow::FlushPendingSearchFormChange()
+void MainWindow::flushPendingSearchFormChange()
 {
     // A debounced form change belongs to the search that was current when the
     // edit was made. Apply it before the form is rebound, or the timer fires
     // against the wrong search and the edited one is left with stale buckets
     // and caption.
-    if (CurrentSearch() && m_delayed_search_form_change.isActive()) {
+    if (currentSearch() && m_delayed_search_form_change.isActive()) {
         m_delayed_search_form_change.stop();
-        OnSearchFormChange();
+        onSearchFormChange();
     }
 }
 
-void MainWindow::OnTabChange(int index)
+void MainWindow::onTabChange(int index)
 {
-    FlushPendingSearchFormChange();
-    if (CurrentSearch()) {
-        m_tree->LeaveSearch();
+    flushPendingSearchFormChange();
+    if (currentSearch()) {
+        m_tree->leaveSearch();
     }
     if (static_cast<size_t>(index) == m_searches.size()) {
         // "+" clicked
-        NewSearch();
+        newSearch();
     } else {
-        ActivateSearch(*m_searches[index]);
+        activateSearch(*m_searches[index]);
     }
-    SaveSearches();
+    saveSearches();
 }
 
-void MainWindow::ActivateSearch(Search &search)
+void MainWindow::activateSearch(Search &search)
 {
-    m_tree->ShowSearch(search, [this] {
-        CurrentSearch()->SetRefreshReason(Search::RefreshReason::TabChanged);
-        m_search_form->loadFrom(*CurrentSearch());
-        ModelViewRefresh();
+    m_tree->showSearch(search, [this] {
+        currentSearch()->setRefreshReason(Search::RefreshReason::TabChanged);
+        m_search_form->loadFrom(*currentSearch());
+        modelViewRefresh();
     });
 }
 
-void MainWindow::InitializeSearchForm()
+void MainWindow::initializeSearchForm()
 {
     const FilterCallbacks callbacks{
         this,
-        [this] { OnSearchFormChange(); },
-        [this] { OnDelayedSearchFormChange(); },
+        [this] { onSearchFormChange(); },
+        [this] { onDelayedSearchFormChange(); },
     };
     m_search_form = std::make_unique<SearchForm>(*m_search_form_layout,
                                                  m_filter_catalog,
@@ -1575,7 +1575,7 @@ void MainWindow::InitializeSearchForm()
                                                  callbacks);
 }
 
-std::unique_ptr<Search> MainWindow::MakeSearch(const QString &caption) const
+std::unique_ptr<Search> MainWindow::makeSearch(const QString &caption) const
 {
     return std::make_unique<Search>(m_buyout_manager,
                                     caption,
@@ -1583,7 +1583,7 @@ std::unique_ptr<Search> MainWindow::MakeSearch(const QString &caption) const
                                     &m_items_manager.locationInventory());
 }
 
-std::vector<const Search *> MainWindow::SearchTabs() const
+std::vector<const Search *> MainWindow::searchTabs() const
 {
     std::vector<const Search *> tabs;
     for (const auto &search : m_searches) {
@@ -1592,7 +1592,7 @@ std::vector<const Search *> MainWindow::SearchTabs() const
     return tabs;
 }
 
-void MainWindow::NewSearch()
+void MainWindow::newSearch()
 {
     // A search of an earlier session may have the next name.
     QString caption;
@@ -1602,50 +1602,50 @@ void MainWindow::NewSearch()
         return search->caption() == caption;
     }));
 
-    spdlog::trace("MainWindow::NewSearch() adding tab");
-    AddSearchTab(caption);
+    spdlog::trace("MainWindow::newSearch() adding tab");
+    addSearchTab(caption);
 
-    spdlog::trace("MainWindow::NewSearch() setting current search: {}", caption);
-    auto search = MakeSearch(caption);
+    spdlog::trace("MainWindow::newSearch() setting current search: {}", caption);
+    auto search = makeSearch(caption);
     Search &shown = *search;
     // Nothing is current in a new search: the outgoing search's item is
     // cleared once the reset has shown the price editor the empty
     // selection.
-    m_tree->ShowSearch(shown, [this, &search] {
-        CurrentSearch()->SetRefreshReason(Search::RefreshReason::TabCreated);
+    m_tree->showSearch(shown, [this, &search] {
+        currentSearch()->setRefreshReason(Search::RefreshReason::TabCreated);
 
-        // this can't be done in ctor because it'll call OnSearchFormChange slot
+        // this can't be done in ctor because it'll call onSearchFormChange slot
         // and remove all previous search data
-        spdlog::trace("MainWindow::NewSearch() resetting search form and adding the search");
+        spdlog::trace("MainWindow::newSearch() resetting search form and adding the search");
         m_search_form->reset();
         m_searches.push_back(std::move(search));
 
-        spdlog::trace("MainWindow::NewSearch() triggering model view refresh");
-        ModelViewRefresh();
+        spdlog::trace("MainWindow::newSearch() triggering model view refresh");
+        modelViewRefresh();
     });
 }
 
-void MainWindow::AddSearchTab(const QString &caption)
+void MainWindow::addSearchTab(const QString &caption)
 {
     m_tab_bar->setTabText(m_tab_bar->count() - 1, caption);
     m_tab_bar->addTab("+");
 }
 
-void MainWindow::RestoreSearches()
+void MainWindow::restoreSearches()
 {
     if (const auto stored = m_search_repo.load(m_identity.realm())) {
         m_unread_searches.emplace();
         for (const QString &json : *stored) {
-            auto search = MakeSearch();
+            auto search = makeSearch();
             // It is filtered when it is first shown.
             search->setItemsDirty(true);
-            if (const auto read = ReadSearch(json, *search); !read) {
+            if (const auto read = readSearch(json, *search); !read) {
                 spdlog::error("MainWindow: a stored search is not shown, and is kept: {}",
                               read.error());
                 m_unread_searches->append(json);
                 continue;
             }
-            AddSearchTab(search->GetCaption());
+            addSearchTab(search->getCaption());
             m_searches.push_back(std::move(search));
         }
     } else {
@@ -1653,106 +1653,106 @@ void MainWindow::RestoreSearches()
                       stored.error());
     }
     if (m_searches.empty()) {
-        NewSearch();
+        newSearch();
     } else {
-        ActivateSearch(*m_searches.front());
+        activateSearch(*m_searches.front());
     }
 }
 
-void MainWindow::SaveSearches()
+void MainWindow::saveSearches()
 {
     if (!m_unread_searches) {
         return;
     }
     // An edit can still be waiting to be applied.
-    if (CurrentSearch()) {
-        m_search_form->saveTo(*CurrentSearch());
+    if (currentSearch()) {
+        m_search_form->saveTo(*currentSearch());
     }
     QStringList searches;
     for (const auto &search : m_searches) {
-        searches.append(WriteSearch(*search));
+        searches.append(writeSearch(*search));
     }
     m_search_repo.save(m_identity.realm(), searches + *m_unread_searches);
 }
 
-void MainWindow::OnImageFetched(const QString &url)
+void MainWindow::onImageFetched(const QString &url)
 {
     ui->itemDetailsPanel->onImageFetched(url);
 }
 
-void MainWindow::UpdateCurrentBuyout()
+void MainWindow::updateCurrentBuyout()
 {
     // The editor is shown the selected rows, and reads their price itself.
-    ui->buyoutPanel->showTargets(SelectedPriceTargets());
+    ui->buyoutPanel->showTargets(selectedPriceTargets());
 }
 
-void MainWindow::ReconcileWithPublishedItems()
+void MainWindow::reconcileWithPublishedItems()
 {
-    m_tree->ReconcileFinalSnapshot(m_items_manager.items(), [this](bool model_changed) {
+    m_tree->reconcileFinalSnapshot(m_items_manager.items(), [this](bool model_changed) {
         for (size_t i = 0; i < m_searches.size(); ++i) {
-            if (m_searches[i].get() == CurrentSearch()) {
-                m_tab_bar->setTabText(static_cast<int>(i), CurrentSearch()->GetCaption());
+            if (m_searches[i].get() == currentSearch()) {
+                m_tab_bar->setTabText(static_cast<int>(i), currentSearch()->getCaption());
                 break;
             }
         }
         if (model_changed) {
-            ScheduleResizeTreeColumns();
+            scheduleResizeTreeColumns();
         }
     });
 }
 
 // Asked when the known stash tabs and characters may have changed: at a
 // snapshot, the stored items' among them, and at a delta.
-void MainWindow::ShowEmptyListHint()
+void MainWindow::showEmptyListHint()
 {
     m_empty_list_hint->setVisible(m_items_manager.locationInventory().entries().empty());
 }
 
-void MainWindow::OnItemsRefreshed(bool initial_refresh)
+void MainWindow::onItemsRefreshed(bool initial_refresh)
 {
-    // As a delta's (OnTabRefreshed), the snapshot's own-text names join the
+    // As a delta's (onTabRefreshed), the snapshot's own-text names join the
     // Mods filter's list first. The manager's items are this snapshot's,
     // in the order it was given them. The list is then in the order of
     // these items (#541): the names more of them have come first. A delta
     // counts nothing; the order holds until the refresh ends, here or, for
-    // one that fails, in OnRefreshFinished.
-    m_mod_names.AddOwnTextNames(m_items_manager.items());
+    // one that fails, in onRefreshFinished.
+    m_mod_names.addOwnTextNames(m_items_manager.items());
     m_search_form->modNamesChanged();
-    m_mod_names.CountItems(m_items_manager.items());
-    ShowEmptyListHint();
+    m_mod_names.countItems(m_items_manager.items());
+    showEmptyListHint();
     // The snapshot mutates published state no delta expressed (deleted tabs,
     // new listings, the location rebase), so every background search is flagged
     // here and its own next activation refilters (D3), never an eager
     // background refilter here.
     for (const auto &search : m_searches) {
-        if (search.get() != CurrentSearch()) {
+        if (search.get() != currentSearch()) {
             search->setItemsDirty(true);
         }
     }
-    if (!CurrentSearch()) {
-        m_tree->EndRefresh();
+    if (!currentSearch()) {
+        m_tree->endRefresh();
         return;
     }
     if (initial_refresh) {
         // Initial population (D6): nothing to preserve — this is the one
         // refresh boundary where the reset path stays legitimate.
-        CurrentSearch()->SetRefreshReason(Search::RefreshReason::ItemsChanged);
-        ModelViewRefresh();
-        m_tree->EndRefresh();
+        currentSearch()->setRefreshReason(Search::RefreshReason::ItemsChanged);
+        modelViewRefresh();
+        m_tree->endRefresh();
         return;
     }
 
     // The active search performs one authoritative row reconciliation against
     // the post-snapshot published state (D3): row operations only, never a
     // reset (noModelResetDuringRefresh).
-    ReconcileWithPublishedItems();
+    reconcileWithPublishedItems();
     // The refresh succeeded, so its intent closes (D3): the intent pass above
     // adopted an id that reappeared only in the final snapshot; one whose id is
     // absent is cleared so it cannot reselect in a later refresh.
-    m_tree->EndRefresh();
+    m_tree->endRefresh();
 }
 
-void MainWindow::OnSetShopThreads()
+void MainWindow::onSetShopThreads()
 {
     bool ok;
     QString thread = QInputDialog::getText(
@@ -1767,12 +1767,12 @@ void MainWindow::OnSetShopThreads()
     // stray commas or a blank box from storing an empty thread id (F45).
     if (ok) {
         static const auto spaces = QRegularExpression("\\s+");
-        m_shop.SetThread(thread.remove(spaces).split(',', Qt::SkipEmptyParts));
+        m_shop.setThread(thread.remove(spaces).split(',', Qt::SkipEmptyParts));
     }
-    UpdateShopMenu();
+    updateShopMenu();
 }
 
-void MainWindow::OnShowPOESESSID()
+void MainWindow::onShowPoesessid()
 {
     // The session id is a credential: a local dialog takes it, and whatever
     // was typed, away with it.
@@ -1798,38 +1798,38 @@ void MainWindow::OnShowPOESESSID()
     int code = dialog.exec();
     if (code == QDialog::DialogCode::Accepted) {
         const QString poesessid = dialog.textValue();
-        emit SetSessionId(poesessid);
+        emit setSessionId(poesessid);
     }
 }
 
-void MainWindow::UpdateShopMenu()
+void MainWindow::updateShopMenu()
 {
     QString title = "Forum shop thread...";
     if (!m_shop.threads().empty()) {
         title += " [" + m_shop.threads().join(",") + "]";
     }
     ui->actionSetShopThreads->setText(title);
-    ui->actionSetAutomaticallyShopUpdate->setChecked(m_shop.auto_update());
+    ui->actionSetAutomaticallyShopUpdate->setChecked(m_shop.autoUpdate());
 }
 
-void MainWindow::OnUpdateAvailable(bool available)
+void MainWindow::onUpdateAvailable(bool available)
 {
     m_update_button->setVisible(available);
 }
 
-void MainWindow::OnCopyShopToClipboard()
+void MainWindow::onCopyShopToClipboard()
 {
     // A price still being typed is part of the shop being copied.
     ui->buyoutPanel->finishEditing();
-    m_shop.CopyToClipboard();
+    m_shop.copyToClipboard();
 }
 
-void MainWindow::OnSetTabRefreshInterval()
+void MainWindow::onSetTabRefreshInterval()
 {
     // The maximum is a day, raised to the current value if that is larger so
     // that accepting the dialog unchanged never lowers it.
     constexpr int kMaximumMinutes = 24 * 60;
-    const int current = m_items_manager.AutoUpdateInterval();
+    const int current = m_items_manager.autoUpdateInterval();
     bool ok = false;
     const int interval = QInputDialog::getInt(this,
                                               "Auto refresh items",
@@ -1840,38 +1840,38 @@ void MainWindow::OnSetTabRefreshInterval()
                                               1,
                                               &ok);
     if (ok) {
-        m_items_manager.SetAutoUpdateInterval(interval);
+        m_items_manager.setAutoUpdateInterval(interval);
     }
 }
 
-void MainWindow::OnFetchTabsList()
+void MainWindow::onFetchTabsList()
 {
-    m_items_manager.Update(TabSelection::TabsOnly);
+    m_items_manager.update(TabSelection::TabsOnly);
 }
 
-void MainWindow::OnRefreshAllTabs()
+void MainWindow::onRefreshAllTabs()
 {
-    m_items_manager.Update(TabSelection::All);
+    m_items_manager.update(TabSelection::All);
 }
 
-void MainWindow::OnRefreshCheckedTabs()
+void MainWindow::onRefreshCheckedTabs()
 {
-    m_items_manager.Update(TabSelection::Checked);
+    m_items_manager.update(TabSelection::Checked);
 }
 
-void MainWindow::OnSetAutomaticTabRefresh()
+void MainWindow::onSetAutomaticTabRefresh()
 {
-    m_items_manager.SetAutoUpdate(ui->actionSetAutomaticTabRefresh->isChecked());
+    m_items_manager.setAutoUpdate(ui->actionSetAutomaticTabRefresh->isChecked());
 }
 
-void MainWindow::OnUpdateShops()
+void MainWindow::onUpdateShops()
 {
     // A price still being typed is part of what the user is publishing.
     ui->buyoutPanel->finishEditing();
-    m_shop.SubmitShopToForum(true);
+    m_shop.submitShopToForum(true);
 }
 
-void MainWindow::OnShopUpdateHistory()
+void MainWindow::onShopUpdateHistory()
 {
     if (m_shop_history_dialog == nullptr) {
         m_shop_history_dialog = new ShopHistoryDialog(m_shop, this);
@@ -1881,53 +1881,53 @@ void MainWindow::OnShopUpdateHistory()
     m_shop_history_dialog->activateWindow();
 }
 
-void MainWindow::OnEditShopTemplate()
+void MainWindow::onEditShopTemplate()
 {
     bool ok;
     QString text = QInputDialog::getMultiLineText(
         this,
         "Shop template",
         "Enter shop template. [items] will be replaced with the list of items you marked for sale.",
-        m_shop.shop_template(),
+        m_shop.shopTemplate(),
         &ok);
     if (ok && !text.isEmpty()) {
-        m_shop.SetShopTemplate(text);
+        m_shop.setShopTemplate(text);
     }
 }
 
-void MainWindow::OnSetAutomaticShopUpdate()
+void MainWindow::onSetAutomaticShopUpdate()
 {
-    m_shop.SetAutoUpdate(ui->actionSetAutomaticallyShopUpdate->isChecked());
+    m_shop.setAutoUpdate(ui->actionSetAutomaticallyShopUpdate->isChecked());
 }
 
-void MainWindow::OnSetDarkTheme(bool toggle)
+void MainWindow::onSetDarkTheme(bool toggle)
 {
     if (toggle) {
-        emit SetTheme("dark");
+        emit setTheme("dark");
         m_settings.theme.set("dark");
     }
 }
 
-void MainWindow::OnSetLightTheme(bool toggle)
+void MainWindow::onSetLightTheme(bool toggle)
 {
     if (toggle) {
-        emit SetTheme("light");
+        emit setTheme("light");
         m_settings.theme.set("light");
     }
 }
 
-void MainWindow::OnSetDefaultTheme(bool toggle)
+void MainWindow::onSetDefaultTheme(bool toggle)
 {
     if (toggle) {
-        emit SetTheme("default");
+        emit setTheme("default");
         m_settings.theme.set("default");
     }
 }
 
-void MainWindow::OnSetLogging(spdlog::level::level_enum level)
+void MainWindow::onSetLogging(spdlog::level::level_enum level)
 {
     spdlog::set_level(level);
-    const QString level_name = to_qstring(level);
+    const QString level_name = toQString(level);
     spdlog::info("Logging level set to {}", level_name);
     m_settings.logLevel.set(level_name);
 }
@@ -1936,7 +1936,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
 {
     if (m_quitting) {
         ui->buyoutPanel->finishEditing(); // a price still being typed is kept
-        SaveSearches();
+        saveSearches();
         event->accept();
         return;
     }
@@ -1950,25 +1950,25 @@ void MainWindow::closeEvent(QCloseEvent *event)
     const auto button = msgbox.exec();
     if (button == QMessageBox::Yes) {
         ui->buyoutPanel->finishEditing(); // a price still being typed is kept
-        SaveSearches();
+        saveSearches();
         event->accept();
     } else {
         event->ignore();
     }
 }
 
-void MainWindow::OpenBackupsFolder()
+void MainWindow::openBackupsFolder()
 {
     // Made when it is not there yet (no backup made since #292), so that
     // there is a folder to open.
-    const QString folder = BackupsFolder(m_app_data_dir);
+    const QString folder = backupsFolder(m_app_data_dir);
     QDir().mkpath(folder);
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(folder))) {
         spdlog::warn("MainWindow: could not open the backups folder '{}'", folder);
     }
 }
 
-void MainWindow::OfferGameArtwork(GameArtwork &game_artwork)
+void MainWindow::offerGameArtwork(GameArtwork &game_artwork)
 {
     // After a change of the artwork: what shows it is drawn again.
     const auto update = [this, artwork = &game_artwork] {
@@ -2008,7 +2008,7 @@ void MainWindow::OfferGameArtwork(GameArtwork &game_artwork)
     });
 }
 
-void MainWindow::ShowBackupNotice(const QString &line)
+void MainWindow::showBackupNotice(const QString &line)
 {
     m_backup_notice->setText(line);
     m_backup_notice->show();

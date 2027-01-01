@@ -36,7 +36,7 @@ their first 10 chars (`ItemLocation::FixUid`), which is what the old
 `items.loc` keys and master's `ItemLocation::id()` both use — but the
 serialized tab JSON keeps the untruncated id. Importing a legacy-API-era
 file therefore writes tab buyouts under a 64-char key that
-`BuyoutManager::GetTab()` (10-char) can never find: unreachable dead
+`BuyoutManager::getTab()` (10-char) can never find: unreachable dead
 rows, reported as imported, and idempotent against the wrong key so
 re-running never heals it. Fix shape: apply the same first-10 truncation
 when the id is longer than 10 hex chars.
@@ -66,9 +66,9 @@ nonzero, and split "already present" from "skipped".
 
 `convertBuyout` copies `legacy.inherited` through. Pre-0.16 persisted
 inherited item rows (`IsSavable` filtered only on type). On the next
-refresh `PropagateTabBuyouts` sees `IsInherited()` and either overwrites
+refresh `PropagateTabBuyouts` sees `isInherited()` and either overwrites
 the recovered price with the current tab price or — likely, given R1-2/
-R1-3 orphan the tab buyouts — clears it via `Set(item, Buyout())`, which
+R1-3 orphan the tab buyouts — clears it via `set(item, Buyout())`, which
 deletes the row. Recovered prices vanish silently. Decision needed on
 the fix: drop `inherited` on import, skip inherited rows, or import them
 only when the owning tab buyout also imported.
@@ -100,9 +100,9 @@ existing rows; everything else keeps skip-existing.
 
 ### R1-8. The import result never reaches items, shop, or refresh state — agreed
 
-`OnImportLegacyBuyouts` only calls `ReloadBuyouts()`. Unlike
+`onImportLegacyBuyouts` only calls `reloadBuyouts()`. Unlike
 `OnBuyoutChange` it never runs `PropagateTabBuyouts` (items under an
-imported tab price stay blank — `BuyoutManager::Get` has no tab
+imported tab price stay blank — `BuyoutManager::get` has no tab
 fallback), never sets refresh locks, and never expires shop data (a shop
 post right after import uses pre-import prices). The user's rational
 read is that the import did nothing. Fix shape: after a successful
@@ -123,7 +123,7 @@ No test covers a characters row lacking `id`.
 The whole import runs in the GUI slot: full parse of a potentially
 27 MB file, ~20k MD5 hashes, then 1,200+ autocommit INSERTs each
 re-preparing constant SQL. The window stops repainting (no wait cursor,
-unlike `OnExpandAll`/`OnCollapseAll`), and a force-quit leaves a partial
+unlike `onExpandAll`/`onCollapseAll`), and a force-quit leaves a partial
 import with no rollback. Fix shape: wrap the save loops in
 `m_db.transaction()`/`commit()` (the `userstore.cpp` migrate pattern),
 hoist one prepared query per loop, and set a wait cursor.
@@ -166,12 +166,12 @@ plan/apply split around an editable XLSX plan file; full detail in
 
 - R1-C1. The four `INSERT_*`/`UPSERT_*` SQL constants in `buyoutrepo.cpp`
   could collapse to one guarded upsert (`DO UPDATE … WHERE :overwrite`).
-- R1-C2. `convertBuyout` re-implements `BuyoutManager::Deserialize` over
+- R1-C2. `convertBuyout` re-implements `BuyoutManager::deserialize` over
   a struct twin of `SerializedBuyout`.
 - R1-C3. The item and location apply loops in the importer share ~20
   duplicated lines.
-- R1-C4. `BuyoutManager::ReloadBuyouts()` duplicates the head of
-  `Load()`.
+- R1-C4. `BuyoutManager::reloadBuyouts()` duplicates the head of
+  `load()`.
 - R1-C5. The `std::function` recursion in `add_stash` should be a plain
   helper (cf. `flattenStashList`, `stashrepo.cpp`).
 - R1-C6. `item_targets` is built for every stored item (~19.6k hashes on
@@ -213,7 +213,7 @@ was already manual, or re-read and demote conflicting rows to a
 
 ### R2-2. Post-apply propagation destroys imported inherited rows — fixed
 
-`OnLegacyBuyoutsImported()` runs `PropagateTabBuyouts()` (per R1-8),
+`onLegacyBuyoutsImported()` runs `PropagateTabBuyouts()` (per R1-8),
 which deletes or overwrites any imported item buyout whose `inherited`
 flag survived — the prefill only *defaults* inherited rows to skip; a
 user can flip one to import and applyPlan writes the flag through. The
@@ -227,7 +227,7 @@ row is by definition no longer derived), or refuse `import` +
 `applyPlan` commits the DB transaction, then saves the annotated
 workbook; if the save fails (file open in Excel on Windows, network
 share, disk full) `success` stays false and both callers skip
-`OnLegacyBuyoutsImported()`, leaving BuyoutManager/model/shop stale
+`onLegacyBuyoutsImported()`, leaving BuyoutManager/model/shop stale
 against an already-mutated database — and later edits write back from
 the stale cache. Fix shape: after a successful commit, always reload and
 propagate; report the workbook-save failure as a warning, not a failed

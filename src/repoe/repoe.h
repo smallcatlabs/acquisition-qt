@@ -30,12 +30,12 @@ public:
     // and a newer export is installed for the next start (ruled in #644).
     // Without usable ones the export is downloaded first. The game data
     // never changes once it is there.
-    void Init(const QString &data_dir, poe::Game game);
+    void init(const QString &data_dir, poe::Game game);
     // The game data, once finished() is emitted; null before. It holds
     // whatever could be loaded, fresh or local, and its tables may be empty
     // if neither was available.
     std::shared_ptr<const GameData> game_data() const { return m_game_data; }
-    bool IsInitialized() const { return m_game_data != nullptr; }
+    bool isInitialized() const { return m_game_data != nullptr; }
 signals:
     // Emitted exactly once per Init, whether or not the update succeeded.
     void finished();
@@ -46,29 +46,29 @@ signals:
 private:
     // Where one game's export is, and where it is kept (repoe.cpp).
     struct Source;
-    static const Source &SourceOf(poe::Game game);
+    static const Source &sourceOf(poe::Game game);
 
-    static QNetworkRequest MakeRequest(const QString &url);
-    static bool ReplySucceeded(QNetworkReply *reply, const QString &what, QString &reason);
-    void OnVersionReceived(QNetworkReply *reply);
-    void BeginUpdate();
-    void RequestNextFile();
-    void OnFileReceived(QNetworkReply *reply);
-    void DiscardDownloads();
-    void InstallDownloads();
-    void FinishWithLocalFiles(const QString &reason);
-    void Finish(std::shared_ptr<const GameData> data);
+    static QNetworkRequest makeRequest(const QString &url);
+    static bool replySucceeded(QNetworkReply *reply, const QString &what, QString &reason);
+    void onVersionReceived(QNetworkReply *reply);
+    void beginUpdate();
+    void requestNextFile();
+    void onFileReceived(QNetworkReply *reply);
+    void discardDownloads();
+    void installDownloads();
+    void finishWithLocalFiles(const QString &reason);
+    void finish(std::shared_ptr<const GameData> data);
     // Whether every file is saved, and the version, which is recorded last:
     // without it the files can be of two exports.
-    bool HaveCompleteExport() const;
+    bool haveCompleteExport() const;
     // Builds the game data from the files on disk: those in use, or with
     // PART_SUFFIX those just downloaded.
-    std::shared_ptr<const GameData> Build(const QString &suffix = {});
-    QByteArray ReadFile(const QString &filename);
+    std::shared_ptr<const GameData> build(const QString &suffix = {});
+    QByteArray readFile(const QString &filename);
     // The files of the game's export, by their names there.
-    QStringList Filenames() const;
+    QStringList filenames() const;
     // Where a file of the export is kept.
-    QString LocalPath(const QString &filename) const;
+    QString localPath(const QString &filename) const;
 
     std::shared_ptr<const GameData> m_game_data;
     NetworkManager &m_network_manager;

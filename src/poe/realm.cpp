@@ -25,7 +25,7 @@ namespace {
     //     asked. Neither has been observed, and nobody on the project has
     //     the hardware to observe one. A console user's report can overturn
     //     the rule; until one does, each of their rows is pc's under another
-    //     name (FollowsPc), so it cannot come to differ from pc's unnoticed.
+    //     name (followsPc), so it cannot come to differ from pc's unnoticed.
     // (b) Nobody has asked. The documentation heads its stash endpoints
     //     "(PoE1 only)" (read 2026-12-26) and does not cover the website's
     //     stash index. Neither is an observation; when one is made and
@@ -55,16 +55,16 @@ namespace {
     // clang-format on
 
     // The row of a console realm: pc's, cell for cell, under its own name (a).
-    constexpr KnownRealm FollowsPc(QStringView realm)
+    constexpr KnownRealm followsPc(QStringView realm)
     {
         KnownRealm row = kPc;
         row.realm = realm;
         return row;
     }
 
-    constexpr std::array kKnownRealms{kPc, FollowsPc(u"sony"), FollowsPc(u"xbox"), kPoe2};
+    constexpr std::array kKnownRealms{kPc, followsPc(u"sony"), followsPc(u"xbox"), kPoe2};
 
-    const KnownRealm *Find(QStringView realm)
+    const KnownRealm *find(QStringView realm)
     {
         for (const KnownRealm &known : kKnownRealms) {
             if (known.realm == realm) {
@@ -76,18 +76,18 @@ namespace {
 
 } // namespace
 
-std::optional<poe::Game> poe::GameOfRealm(QStringView realm)
+std::optional<poe::Game> poe::gameOfRealm(QStringView realm)
 {
-    const KnownRealm *known = Find(realm);
+    const KnownRealm *known = find(realm);
     if (!known) {
         return std::nullopt;
     }
     return known->game;
 }
 
-bool poe::RealmServes(QStringView realm, RealmService service)
+bool poe::realmServes(QStringView realm, RealmService service)
 {
-    const KnownRealm *known = Find(realm);
+    const KnownRealm *known = find(realm);
     if (!known) {
         return false;
     }

@@ -98,7 +98,7 @@ namespace {
     // A price set in Acquisition, by the tag its currency is stored under.
     Buyout price(Buyout::BuyoutType type, double amount, const char *tag)
     {
-        return Buyout(amount, type, Currency::FromTag(tag), QDateTime::fromSecsSinceEpoch(1));
+        return Buyout(amount, type, Currency::fromTag(tag), QDateTime::fromSecsSinceEpoch(1));
     }
 
     // The price in force of a row, by where it comes from.
@@ -115,14 +115,14 @@ namespace {
 
     EffectivePrice tabNamesPrice(const char *name)
     {
-        Buyout buyout = ParseGamePrice(name);
+        Buyout buyout = parseGamePrice(name);
         buyout.inherited = true;
         return EffectivePrice{.buyout = buyout, .source = PriceSource::TabName};
     }
 
     EffectivePrice notesPrice(const char *note)
     {
-        return EffectivePrice{.buyout = ParseGamePrice(note), .source = PriceSource::Note};
+        return EffectivePrice{.buyout = parseGamePrice(note), .source = PriceSource::Note};
     }
 
     EffectivePrice cannotBeListed()
@@ -132,7 +132,7 @@ namespace {
 
     Currency tagged(const char *tag)
     {
-        return Currency::FromTag(tag);
+        return Currency::fromTag(tag);
     }
 
 } // namespace
@@ -143,12 +143,12 @@ void ApplyBuyoutTest::appliesToTabsAndItems()
     const ItemLocation tab = makeTestStashLocation("stash-a", "Dump", 0);
     const auto own = makeItem("item-own", tab);
     const auto other = makeItem("item-other", tab);
-    f.items.OnItemsRefreshed({own, other}, {tab}, false);
+    f.items.onItemsRefreshed({own, other}, {tab}, false);
 
     BuyoutTargets targets;
     targets.tabs.push_back(tab);
     targets.items.push_back(own.get());
-    const ApplyBuyoutResult result = ApplyBuyout(*f.buyouts.manager,
+    const ApplyBuyoutResult result = applyBuyout(*f.buyouts.manager,
                                                  f.items,
                                                  targets,
                                                  makeChaosEdit(7.0));
@@ -156,12 +156,12 @@ void ApplyBuyoutTest::appliesToTabsAndItems()
     QCOMPARE(result.applied, 2);
     QCOMPARE(result.locked, 0);
     QCOMPARE(result.not_saved, 0);
-    QCOMPARE(f.buyouts.manager->GetTab(tab).value, 7.0);
-    QCOMPARE(f.buyouts.manager->Get(*own).value, 7.0);
-    QVERIFY(!f.buyouts.manager->Get(*own).IsInherited());
+    QCOMPARE(f.buyouts.manager->getTab(tab).value, 7.0);
+    QCOMPARE(f.buyouts.manager->get(*own).value, 7.0);
+    QVERIFY(!f.buyouts.manager->get(*own).isInherited());
     // The item without its own price shows the tab's.
-    QCOMPARE(f.buyouts.manager->Effective(*other).buyout.value, 7.0);
-    QVERIFY(f.buyouts.manager->Effective(*other).buyout.IsInherited());
+    QCOMPARE(f.buyouts.manager->effective(*other).buyout.value, 7.0);
+    QVERIFY(f.buyouts.manager->effective(*other).buyout.isInherited());
 }
 
 void ApplyBuyoutTest::leavesGamePricedTargetsAlone()
@@ -171,12 +171,12 @@ void ApplyBuyoutTest::leavesGamePricedTargetsAlone()
     const ItemLocation priced = makeTestStashLocation("stash-priced", "~price 2 chaos", 1);
     const auto noted = makeItem("item-noted", dump, "~b/o 5 chaos");
     const auto inside = makeItem("item-inside", priced);
-    f.items.OnItemsRefreshed({noted, inside}, {dump, priced}, false);
+    f.items.onItemsRefreshed({noted, inside}, {dump, priced}, false);
 
     BuyoutTargets targets;
     targets.tabs.push_back(priced);
     targets.items = {noted.get(), inside.get()};
-    const ApplyBuyoutResult result = ApplyBuyout(*f.buyouts.manager,
+    const ApplyBuyoutResult result = applyBuyout(*f.buyouts.manager,
                                                  f.items,
                                                  targets,
                                                  makeChaosEdit(7.0));
@@ -186,10 +186,10 @@ void ApplyBuyoutTest::leavesGamePricedTargetsAlone()
     QCOMPARE(result.applied, 1);
     QCOMPARE(result.locked, 2);
     QCOMPARE(result.not_saved, 0);
-    QCOMPARE(f.buyouts.manager->Effective(*noted).buyout.value, 5.0);
-    QCOMPARE(f.buyouts.manager->EffectiveTab(priced).buyout.value, 2.0);
-    QCOMPARE(f.buyouts.manager->Effective(*inside).source, PriceSource::ManualItem);
-    QCOMPARE(f.buyouts.manager->Effective(*inside).buyout.value, 7.0);
+    QCOMPARE(f.buyouts.manager->effective(*noted).buyout.value, 5.0);
+    QCOMPARE(f.buyouts.manager->effectiveTab(priced).buyout.value, 2.0);
+    QCOMPARE(f.buyouts.manager->effective(*inside).source, PriceSource::ManualItem);
+    QCOMPARE(f.buyouts.manager->effective(*inside).buyout.value, 7.0);
 }
 
 void ApplyBuyoutTest::countsWhatWasNotSaved()
@@ -197,7 +197,7 @@ void ApplyBuyoutTest::countsWhatWasNotSaved()
     Fixture f;
     const ItemLocation tab = makeTestStashLocation("stash-b", "Dump", 0);
     const auto item = makeItem("item-b", tab);
-    f.items.OnItemsRefreshed({item}, {tab}, false);
+    f.items.onItemsRefreshed({item}, {tab}, false);
 
     QSqlQuery q(*f.buyouts.db);
     QVERIFY(q.exec("CREATE TRIGGER block_item_insert BEFORE INSERT ON item_buyouts "
@@ -205,14 +205,14 @@ void ApplyBuyoutTest::countsWhatWasNotSaved()
     BuyoutTargets targets;
     targets.tabs.push_back(tab);
     targets.items.push_back(item.get());
-    const ApplyBuyoutResult result = ApplyBuyout(*f.buyouts.manager,
+    const ApplyBuyoutResult result = applyBuyout(*f.buyouts.manager,
                                                  f.items,
                                                  targets,
                                                  makeChaosEdit(7.0));
 
     QCOMPARE(result.applied, 1);
     QCOMPARE(result.not_saved, 1);
-    QVERIFY(f.buyouts.manager->Get(*item).IsInherited());
+    QVERIFY(f.buyouts.manager->get(*item).isInherited());
 }
 
 // One command is one model update (M3 D1), the propagation pass included.
@@ -222,13 +222,13 @@ void ApplyBuyoutTest::isOneBatch()
     const ItemLocation tab = makeTestStashLocation("stash-c", "Dump", 0);
     const auto first = makeItem("item-c1", tab);
     const auto second = makeItem("item-c2", tab);
-    f.items.OnItemsRefreshed({first, second}, {tab}, false);
+    f.items.onItemsRefreshed({first, second}, {tab}, false);
 
-    QSignalSpy changes(f.buyouts.manager.get(), &BuyoutManager::BuyoutsChanged);
+    QSignalSpy changes(f.buyouts.manager.get(), &BuyoutManager::buyoutsChanged);
     BuyoutTargets targets;
     targets.tabs.push_back(tab);
     targets.items.push_back(first.get());
-    ApplyBuyout(*f.buyouts.manager, f.items, targets, makeChaosEdit(7.0));
+    applyBuyout(*f.buyouts.manager, f.items, targets, makeChaosEdit(7.0));
 
     QCOMPARE(changes.count(), 1);
 }
@@ -239,29 +239,29 @@ void ApplyBuyoutTest::noticeNamesTheCause()
     ApplyBuyoutResult gone;
     gone.applied = 1;
     gone.missing = 2;
-    const QString missing = ApplyBuyoutNotice(gone, true);
+    const QString missing = applyBuyoutNotice(gone, true);
     QVERIFY2(missing.contains("2 row(s)") && missing.contains("no longer there"),
              qPrintable(missing));
     // Which, for an item, is its tab: it may well be in another.
     QVERIFY2(missing.contains("no longer in that tab"), qPrintable(missing));
     QVERIFY(
-        ApplyBuyoutNotice(ApplyBuyoutResult{.applied = 2, .locked = 0, .not_saved = 0, .missing = 0},
+        applyBuyoutNotice(ApplyBuyoutResult{.applied = 2, .locked = 0, .not_saved = 0, .missing = 0},
                           true)
             .isEmpty());
     // Rows priced in the game are left alone, and the user is told why.
-    const QString locked = ApplyBuyoutNotice(ApplyBuyoutResult{.applied = 2,
+    const QString locked = applyBuyoutNotice(ApplyBuyoutResult{.applied = 2,
                                                                .locked = 1,
                                                                .not_saved = 0,
                                                                .missing = 0},
                                              true);
     QVERIFY2(locked.contains("in the game"), qPrintable(locked));
-    const QString rejected = ApplyBuyoutNotice(ApplyBuyoutResult{.applied = 0,
+    const QString rejected = applyBuyoutNotice(ApplyBuyoutResult{.applied = 0,
                                                                  .locked = 0,
                                                                  .not_saved = 1,
                                                                  .missing = 0},
                                                true);
     QVERIFY(rejected.contains("log file"));
-    const QString unloaded = ApplyBuyoutNotice(ApplyBuyoutResult{.applied = 0,
+    const QString unloaded = applyBuyoutNotice(ApplyBuyoutResult{.applied = 0,
                                                                  .locked = 0,
                                                                  .not_saved = 1,
                                                                  .missing = 0},
@@ -279,11 +279,11 @@ void ApplyBuyoutTest::targetsCompareAsSets()
     const auto a = makeItem("a", tab);
     const auto b = makeItem("b", tab);
     PriceTargets first;
-    first.rows = {PriceTarget::ForItem(a), PriceTarget::ForItem(b), PriceTarget::ForLocation(tab)};
+    first.rows = {PriceTarget::forItem(a), PriceTarget::forItem(b), PriceTarget::forLocation(tab)};
     PriceTargets second;
-    second.rows = {PriceTarget::ForLocation(makeTestStashLocation("stash-x", "After", 0)),
-                   PriceTarget::ForItem(makeItem("b", tab)),
-                   PriceTarget::ForItem(a)};
+    second.rows = {PriceTarget::forLocation(makeTestStashLocation("stash-x", "After", 0)),
+                   PriceTarget::forItem(makeItem("b", tab)),
+                   PriceTarget::forItem(a)};
     QVERIFY(first == second);
 
     second.rows.pop_back();
@@ -295,14 +295,14 @@ void ApplyBuyoutTest::targetsCompareAsSets()
     // other.
     const ItemLocation other = makeTestStashLocation("stash-y", "Other", 1);
     PriceTargets shown_here;
-    shown_here.rows = {PriceTarget::ForItem(a)};
+    shown_here.rows = {PriceTarget::forItem(a)};
     PriceTargets shown_there;
-    shown_there.rows = {PriceTarget::ForItem(makeItem("a", other))};
+    shown_there.rows = {PriceTarget::forItem(makeItem("a", other))};
     QVERIFY(!(shown_here == shown_there));
     // Where it is in its tab is no part of that.
     PriceTargets renamed_tab;
     renamed_tab.rows = {
-        PriceTarget::ForItem(makeItem("a", makeTestStashLocation("stash-x", "After", 3)))};
+        PriceTarget::forItem(makeItem("a", makeTestStashLocation("stash-x", "After", 3)))};
     QVERIFY(shown_here == renamed_tab);
 }
 
@@ -315,16 +315,16 @@ void ApplyBuyoutTest::resolvesTargetsThatAreStillThere()
     const ItemLocation gone_tab = makeTestStashLocation("stash-gone", "Gone", 1);
     const auto kept = makeItem("item-kept", tab);
     const auto gone = makeItem("item-gone", tab);
-    f.items.OnItemsRefreshed({kept, gone}, {tab, gone_tab}, false);
+    f.items.onItemsRefreshed({kept, gone}, {tab, gone_tab}, false);
     const auto replacement = makeItem("item-kept", tab);
-    f.items.OnItemsRefreshed({replacement}, {tab}, false);
+    f.items.onItemsRefreshed({replacement}, {tab}, false);
 
     PriceTargets targets;
-    targets.rows = {PriceTarget::ForItem(kept),
-                    PriceTarget::ForItem(gone),
-                    PriceTarget::ForLocation(tab),
-                    PriceTarget::ForLocation(gone_tab)};
-    const ResolvedTargets resolved = ResolvePriceTargets(targets,
+    targets.rows = {PriceTarget::forItem(kept),
+                    PriceTarget::forItem(gone),
+                    PriceTarget::forLocation(tab),
+                    PriceTarget::forLocation(gone_tab)};
+    const ResolvedTargets resolved = resolvePriceTargets(targets,
                                                          f.items.items(),
                                                          f.items.locationInventory());
 
@@ -347,19 +347,19 @@ void ApplyBuyoutTest::resolvesToTheCopyWhereItWasShown()
     const ItemLocation plain = makeTestStashLocation("stash-plain", "Dump", 1);
     const auto in_priced = makeItem("item-twice", priced);
     const auto in_plain = makeItem("item-twice", plain);
-    f.items.OnItemsRefreshed({in_priced, in_plain}, {priced, plain}, false);
+    f.items.onItemsRefreshed({in_priced, in_plain}, {priced, plain}, false);
 
     PriceTargets shown_plain;
-    shown_plain.rows = {PriceTarget::ForItem(in_plain)};
-    const ResolvedTargets resolved = ResolvePriceTargets(shown_plain,
+    shown_plain.rows = {PriceTarget::forItem(in_plain)};
+    const ResolvedTargets resolved = resolvePriceTargets(shown_plain,
                                                          f.items.items(),
                                                          f.items.locationInventory());
     QCOMPARE(resolved.targets.items.size(), size_t(1));
     QCOMPARE(resolved.targets.items.front(), in_plain.get());
 
     PriceTargets shown_priced;
-    shown_priced.rows = {PriceTarget::ForItem(in_priced)};
-    QCOMPARE(ResolvePriceTargets(shown_priced, f.items.items(), f.items.locationInventory())
+    shown_priced.rows = {PriceTarget::forItem(in_priced)};
+    QCOMPARE(resolvePriceTargets(shown_priced, f.items.items(), f.items.locationInventory())
                  .targets.items.front(),
              in_priced.get());
 }
@@ -374,11 +374,11 @@ void ApplyBuyoutTest::anItemNoLongerWhereItWasShownIsMissing()
     const ItemLocation left = makeTestStashLocation("stash-left", "Dump", 0);
     const ItemLocation shop = makeTestStashLocation("stash-shop", "Shop", 1);
     const auto shown = makeItem("item-moved", left);
-    f.items.OnItemsRefreshed({makeItem("item-moved", shop)}, {left, shop}, false);
+    f.items.onItemsRefreshed({makeItem("item-moved", shop)}, {left, shop}, false);
 
     PriceTargets targets;
-    targets.rows = {PriceTarget::ForItem(shown)};
-    const ResolvedTargets resolved = ResolvePriceTargets(targets,
+    targets.rows = {PriceTarget::forItem(shown)};
+    const ResolvedTargets resolved = resolvePriceTargets(targets,
                                                          f.items.items(),
                                                          f.items.locationInventory());
 
@@ -403,16 +403,16 @@ void ApplyBuyoutTest::copiesInTwoChildrenOfOneTabAreTwoTargets()
     went.setFetchId("child-went");
     const auto in_left = makeItem("item-twice", left);
     const auto in_went = makeItem("item-twice", went, "~b/o 5 chaos");
-    QCOMPARE(in_left->location().fetch_id(), QString("child-left"));
+    QCOMPARE(in_left->location().fetchId(), QString("child-left"));
     QCOMPARE(in_went->location().id(), in_left->location().id());
-    f.items.OnItemsRefreshed({in_left, in_went}, {maps}, false);
+    f.items.onItemsRefreshed({in_left, in_went}, {maps}, false);
 
     PriceTargets shown_left;
-    shown_left.rows = {PriceTarget::ForItem(in_left)};
+    shown_left.rows = {PriceTarget::forItem(in_left)};
     PriceTargets shown_went;
-    shown_went.rows = {PriceTarget::ForItem(in_went)};
+    shown_went.rows = {PriceTarget::forItem(in_went)};
     const auto resolve = [&f](const PriceTargets &targets) {
-        return ResolvePriceTargets(targets, f.items.items(), f.items.locationInventory());
+        return resolvePriceTargets(targets, f.items.items(), f.items.locationInventory());
     };
     QCOMPARE(resolve(shown_left).targets.items, std::vector<const Item *>{in_left.get()});
     QCOMPARE(resolve(shown_went).targets.items, std::vector<const Item *>{in_went.get()});
@@ -420,11 +420,11 @@ void ApplyBuyoutTest::copiesInTwoChildrenOfOneTabAreTwoTargets()
 
     // A reply that replaces the object in the same child leaves the target.
     PriceTargets read_again;
-    read_again.rows = {PriceTarget::ForItem(makeItem("item-twice", went))};
+    read_again.rows = {PriceTarget::forItem(makeItem("item-twice", went))};
     QVERIFY(shown_went == read_again);
     // And the copy a reply took out of its child is gone, though the other
     // child, under the same tab, has one.
-    f.items.OnTabRefreshed(left, {});
+    f.items.onTabRefreshed(left, {});
     QCOMPARE(resolve(shown_left).missing, 1);
     QVERIFY(resolve(shown_left).targets.items.empty());
 }
@@ -437,7 +437,7 @@ void ApplyBuyoutTest::noticeStatesEveryReason()
     result.locked = 2;
     result.not_saved = 3;
     result.missing = 4;
-    const QString notice = ApplyBuyoutNotice(result, true);
+    const QString notice = applyBuyoutNotice(result, true);
     QVERIFY2(notice.contains("saved for 1 row"), qPrintable(notice));
     QVERIFY2(notice.contains("2 row(s) are priced in the game"), qPrintable(notice));
     QVERIFY2(notice.contains("not saved for 3 row"), qPrintable(notice));
@@ -450,24 +450,24 @@ void ApplyBuyoutTest::aRowsPriceIsComposedFromTheEditAndItsOwn()
 {
     const EffectivePrice row = ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "chaos"));
 
-    const auto typed = ComposePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_FIXED});
+    const auto typed = composePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_FIXED});
     QVERIFY(typed.has_value());
     QCOMPARE(typed->type, Buyout::BUYOUT_TYPE_FIXED);
     QCOMPARE(typed->value, 5.0);
-    QCOMPARE(typed->currency.AsTag(), QString("chaos"));
+    QCOMPARE(typed->currency.asTag(), QString("chaos"));
 
-    const auto amount = ComposePrice(row, PriceEdit{.amount = 2.5});
+    const auto amount = composePrice(row, PriceEdit{.amount = 2.5});
     QVERIFY(amount.has_value());
     QCOMPARE(amount->type, Buyout::BUYOUT_TYPE_BUYOUT);
     QCOMPARE(amount->value, 2.5);
-    QCOMPARE(amount->currency.AsTag(), QString("chaos"));
+    QCOMPARE(amount->currency.asTag(), QString("chaos"));
 
     // A row with no price takes one whose three fields are all the edit's.
     const PriceEdit whole{.type = Buyout::BUYOUT_TYPE_FIXED,
                           .currency = tagged("divine"),
                           .amount = 3.0};
     for (const EffectivePrice &any : {EffectivePrice{}, row}) {
-        const auto all = ComposePrice(any, whole);
+        const auto all = composePrice(any, whole);
         QVERIFY(all.has_value());
         QCOMPARE(*all, price(Buyout::BUYOUT_TYPE_FIXED, 3.0, "divine"));
     }
@@ -481,9 +481,9 @@ void ApplyBuyoutTest::aCurrencyAloneLeavesEachRowItsAmount()
 {
     const PriceEdit edit{.currency = tagged("divine")};
 
-    const auto dear = ComposePrice(ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 150.0, "chaos")),
+    const auto dear = composePrice(ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 150.0, "chaos")),
                                    edit);
-    const auto cheap = ComposePrice(ownPrice(price(Buyout::BUYOUT_TYPE_FIXED, 12.0, "alch")), edit);
+    const auto cheap = composePrice(ownPrice(price(Buyout::BUYOUT_TYPE_FIXED, 12.0, "alch")), edit);
 
     QVERIFY(dear.has_value() && cheap.has_value());
     QCOMPARE(*dear, price(Buyout::BUYOUT_TYPE_BUYOUT, 150.0, "divine"));
@@ -500,26 +500,26 @@ void ApplyBuyoutTest::noPriceIgnoreAndInheritAreATypeAndNothingElse()
         for (const PriceEdit &edit :
              {PriceEdit{.type = type},
               PriceEdit{.type = type, .currency = tagged("divine"), .amount = 9.0}}) {
-            const auto composed = ComposePrice(row, edit);
+            const auto composed = composePrice(row, edit);
             QVERIFY(composed.has_value());
             QCOMPARE(composed->type, type);
             QCOMPARE(composed->value, 0.0);
-            QVERIFY(composed->currency.IsNone());
-            QVERIFY(composed->IsValid());
+            QVERIFY(composed->currency.isNone());
+            QVERIFY(composed->isValid());
         }
     }
     // Back on a priced type, the row has no amount to keep.
-    const auto none = ComposePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_NO_PRICE});
-    const auto back = ComposePrice(ownPrice(*none), PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT});
+    const auto none = composePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_NO_PRICE});
+    const auto back = composePrice(ownPrice(*none), PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT});
     QVERIFY(!back.has_value());
     QCOMPARE(back.error(), PriceRefusal::NoAmount);
 
     // A row an earlier version stored as No price with an amount and a
     // currency is read as what it is, and keeps neither.
     const EffectivePrice old = ownPrice(price(Buyout::BUYOUT_TYPE_NO_PRICE, 5.0, "chaos"));
-    QCOMPARE(ReadHeldPrice({old}).type, Held<Buyout::BuyoutType>(Buyout::BUYOUT_TYPE_NO_PRICE));
-    QVERIFY(std::holds_alternative<std::monostate>(ReadHeldPrice({old}).amount));
-    QCOMPARE(ComposePrice(old, PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT}).error(),
+    QCOMPARE(readHeldPrice({old}).type, Held<Buyout::BuyoutType>(Buyout::BUYOUT_TYPE_NO_PRICE));
+    QVERIFY(std::holds_alternative<std::monostate>(readHeldPrice({old}).amount));
+    QCOMPARE(composePrice(old, PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT}).error(),
              PriceRefusal::NoAmount);
 }
 
@@ -531,30 +531,30 @@ void ApplyBuyoutTest::aRowThatLacksAFieldTakesNoPrice()
     const EffectivePrice none = ownPrice(price(Buyout::BUYOUT_TYPE_NO_PRICE, 0.0, ""));
 
     for (const EffectivePrice &row : {unpriced, none}) {
-        QCOMPARE(ComposePrice(row, PriceEdit{.amount = 5.0}).error(), PriceRefusal::NoType);
-        QCOMPARE(ComposePrice(row, PriceEdit{.currency = tagged("chaos")}).error(),
+        QCOMPARE(composePrice(row, PriceEdit{.amount = 5.0}).error(), PriceRefusal::NoType);
+        QCOMPARE(composePrice(row, PriceEdit{.currency = tagged("chaos")}).error(),
                  PriceRefusal::NoType);
-        QCOMPARE(ComposePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT}).error(),
+        QCOMPARE(composePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT}).error(),
                  PriceRefusal::NoAmount);
-        QCOMPARE(ComposePrice(row,
+        QCOMPARE(composePrice(row,
                               PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT,
                                         .currency = tagged("chaos")})
                      .error(),
                  PriceRefusal::NoAmount);
-        QCOMPARE(ComposePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT, .amount = 5.0})
+        QCOMPARE(composePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT, .amount = 5.0})
                      .error(),
                  PriceRefusal::NoCurrency);
     }
     for (const PriceRefusal lack :
          {PriceRefusal::NoType, PriceRefusal::NoAmount, PriceRefusal::NoCurrency}) {
-        QVERIFY(LacksAField(lack));
+        QVERIFY(lacksAField(lack));
     }
 
     // No currency chosen (the blank entry of the list) is no currency, and
     // an amount of nothing is no amount.
     const EffectivePrice row = ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "chaos"));
-    QCOMPARE(ComposePrice(row, PriceEdit{.currency = Currency()}).error(), PriceRefusal::NoCurrency);
-    QCOMPARE(ComposePrice(row, PriceEdit{.amount = 0.0}).error(), PriceRefusal::NoAmount);
+    QCOMPARE(composePrice(row, PriceEdit{.currency = Currency()}).error(), PriceRefusal::NoCurrency);
+    QCOMPARE(composePrice(row, PriceEdit{.amount = 0.0}).error(), PriceRefusal::NoAmount);
 }
 
 // #568, #590: what is retired is shown and never written again. A row on
@@ -564,20 +564,20 @@ void ApplyBuyoutTest::aRowThatLacksAFieldTakesNoPrice()
 void ApplyBuyoutTest::aRetiredTypeOrCurrencyIsNotKept()
 {
     const EffectivePrice offer = ownPrice(price(Buyout::BUYOUT_TYPE_CURRENT_OFFER, 5.0, "chaos"));
-    QCOMPARE(ComposePrice(offer, PriceEdit{.amount = 7.0}).error(), PriceRefusal::NoType);
-    QCOMPARE(ComposePrice(offer, PriceEdit{.type = Buyout::BUYOUT_TYPE_CURRENT_OFFER}).error(),
+    QCOMPARE(composePrice(offer, PriceEdit{.amount = 7.0}).error(), PriceRefusal::NoType);
+    QCOMPARE(composePrice(offer, PriceEdit{.type = Buyout::BUYOUT_TYPE_CURRENT_OFFER}).error(),
              PriceRefusal::NoType);
-    QCOMPARE(*ComposePrice(offer, PriceEdit{.type = Buyout::BUYOUT_TYPE_FIXED}),
+    QCOMPARE(*composePrice(offer, PriceEdit{.type = Buyout::BUYOUT_TYPE_FIXED}),
              price(Buyout::BUYOUT_TYPE_FIXED, 5.0, "chaos"));
 
     for (const char *tag : {"chisel", "coin", "silver"}) {
         const EffectivePrice row = ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, tag));
-        QCOMPARE(ComposePrice(row, PriceEdit{.amount = 7.0}).error(), PriceRefusal::NoCurrency);
-        QCOMPARE(ComposePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_FIXED}).error(),
+        QCOMPARE(composePrice(row, PriceEdit{.amount = 7.0}).error(), PriceRefusal::NoCurrency);
+        QCOMPARE(composePrice(row, PriceEdit{.type = Buyout::BUYOUT_TYPE_FIXED}).error(),
                  PriceRefusal::NoCurrency);
-        QCOMPARE(ComposePrice(row, PriceEdit{.currency = tagged(tag)}).error(),
+        QCOMPARE(composePrice(row, PriceEdit{.currency = tagged(tag)}).error(),
                  PriceRefusal::NoCurrency);
-        QCOMPARE(*ComposePrice(row, PriceEdit{.currency = tagged("vaal")}),
+        QCOMPARE(*composePrice(row, PriceEdit{.currency = tagged("vaal")}),
                  price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "vaal"));
     }
 }
@@ -589,15 +589,15 @@ void ApplyBuyoutTest::aRowPricedInTheGameTakesNoPrice()
     const PriceEdit whole{.type = Buyout::BUYOUT_TYPE_FIXED,
                           .currency = tagged("divine"),
                           .amount = 3.0};
-    QCOMPARE(ComposePrice(notesPrice("~b/o 5 chaos"), whole).error(), PriceRefusal::PricedInGame);
+    QCOMPARE(composePrice(notesPrice("~b/o 5 chaos"), whole).error(), PriceRefusal::PricedInGame);
     // A tab's own row, priced by its name.
-    const Buyout named = ParseGamePrice("~price 2 chaos");
-    QCOMPARE(ComposePrice(EffectivePrice{.buyout = named, .source = PriceSource::TabName}, whole)
+    const Buyout named = parseGamePrice("~price 2 chaos");
+    QCOMPARE(composePrice(EffectivePrice{.buyout = named, .source = PriceSource::TabName}, whole)
                  .error(),
              PriceRefusal::PricedInGame);
-    QCOMPARE(ComposePrice(cannotBeListed(), whole).error(), PriceRefusal::CannotBeListed);
-    QVERIFY(!LacksAField(PriceRefusal::PricedInGame));
-    QVERIFY(!LacksAField(PriceRefusal::CannotBeListed));
+    QCOMPARE(composePrice(cannotBeListed(), whole).error(), PriceRefusal::CannotBeListed);
+    QVERIFY(!lacksAField(PriceRefusal::PricedInGame));
+    QVERIFY(!lacksAField(PriceRefusal::CannotBeListed));
 }
 
 // Ruling 5 of #638: an item that shows its tab's price keeps that price's
@@ -605,13 +605,13 @@ void ApplyBuyoutTest::aRowPricedInTheGameTakesNoPrice()
 void ApplyBuyoutTest::anItemShowingItsTabsPriceKeepsThatPricesOtherFields()
 {
     const EffectivePrice set = tabsPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 3.0, "chaos"));
-    const auto own = ComposePrice(set, PriceEdit{.currency = tagged("divine")});
+    const auto own = composePrice(set, PriceEdit{.currency = tagged("divine")});
     QVERIFY(own.has_value());
     QCOMPARE(*own, price(Buyout::BUYOUT_TYPE_BUYOUT, 3.0, "divine"));
     QVERIFY(!own->inherited);
 
     // The tab's name, as the game sends it.
-    const auto named = ComposePrice(tabNamesPrice("~price 2 chaos"), PriceEdit{.amount = 4.0});
+    const auto named = composePrice(tabNamesPrice("~price 2 chaos"), PriceEdit{.amount = 4.0});
     QVERIFY(named.has_value());
     QCOMPARE(*named, price(Buyout::BUYOUT_TYPE_FIXED, 4.0, "chaos"));
 }
@@ -623,29 +623,29 @@ void ApplyBuyoutTest::anItemShowingItsTabsPriceKeepsThatPricesOtherFields()
 void ApplyBuyoutTest::aComposedPriceNeverCarriesTheGamesSourceOrALot()
 {
     const EffectivePrice named = tabNamesPrice("~price 2 chaos");
-    QVERIFY(named.buyout.IsGameSet());
-    const auto typed = ComposePrice(named, PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT});
+    QVERIFY(named.buyout.isGameSet());
+    const auto typed = composePrice(named, PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT});
     QVERIFY(typed.has_value());
     QCOMPARE(typed->source, Buyout::BUYOUT_SOURCE_MANUAL);
-    QVERIFY(!typed->IsGameSet());
+    QVERIFY(!typed->isGameSet());
     QVERIFY(!typed->inherited);
-    QVERIFY(typed->IsPostable());
+    QVERIFY(typed->isPostable());
 
     // The text is from a real store (#563).
     const EffectivePrice ratio = tabNamesPrice("~price 22/10 chaos");
-    QVERIFY(ratio.buyout.IsRatio());
-    QCOMPARE(ComposePrice(ratio, PriceEdit{.currency = tagged("divine")}).error(),
+    QVERIFY(ratio.buyout.isRatio());
+    QCOMPARE(composePrice(ratio, PriceEdit{.currency = tagged("divine")}).error(),
              PriceRefusal::NoAmount);
-    const auto whole = ComposePrice(ratio, PriceEdit{.amount = 3.0});
+    const auto whole = composePrice(ratio, PriceEdit{.amount = 3.0});
     QVERIFY(whole.has_value());
-    QVERIFY(!whole->IsRatio());
-    QCOMPARE(whole->AmountAsText(), QString("3"));
-    QCOMPARE(whole->UnitValue(), 3.0);
+    QVERIFY(!whole->isRatio());
+    QCOMPARE(whole->amountAsText(), QString("3"));
+    QCOMPARE(whole->unitValue(), 3.0);
 
     const EffectivePrice annul = tabNamesPrice("~b/o 5 annul");
-    QVERIFY(!annul.buyout.currency.IsNone());
-    QCOMPARE(ComposePrice(annul, PriceEdit{.amount = 3.0}).error(), PriceRefusal::NoCurrency);
-    QCOMPARE(*ComposePrice(annul, PriceEdit{.currency = tagged("chaos")}),
+    QVERIFY(!annul.buyout.currency.isNone());
+    QCOMPARE(composePrice(annul, PriceEdit{.amount = 3.0}).error(), PriceRefusal::NoCurrency);
+    QCOMPARE(*composePrice(annul, PriceEdit{.currency = tagged("chaos")}),
              price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "chaos"));
 }
 
@@ -658,19 +658,19 @@ void ApplyBuyoutTest::heldPriceIsReadFieldByField()
     const EffectivePrice fixed = ownPrice(price(Buyout::BUYOUT_TYPE_FIXED, 5.0, "divine"));
     const EffectivePrice unpriced;
 
-    const HeldPrice one = ReadHeldPrice({five});
+    const HeldPrice one = readHeldPrice({five});
     QCOMPARE(one.type, Held<Buyout::BuyoutType>(Buyout::BUYOUT_TYPE_BUYOUT));
     QCOMPARE(one.currency, Held<Currency>(tagged("chaos")));
     QCOMPARE(one.amount, Held<PriceAmount>(PriceAmount{.value = 5.0}));
     QVERIFY(one.editable);
     QVERIFY(one.asks_an_amount);
 
-    const HeldPrice amounts = ReadHeldPrice({five, twelve});
+    const HeldPrice amounts = readHeldPrice({five, twelve});
     QCOMPARE(amounts.type, one.type);
     QCOMPARE(amounts.currency, one.currency);
     QCOMPARE(amounts.amount, Held<PriceAmount>(RowsDiffer{}));
 
-    const HeldPrice others = ReadHeldPrice({five, fixed});
+    const HeldPrice others = readHeldPrice({five, fixed});
     QCOMPARE(others.type, Held<Buyout::BuyoutType>(RowsDiffer{}));
     QCOMPARE(others.currency, Held<Currency>(RowsDiffer{}));
     QCOMPARE(others.amount, one.amount);
@@ -679,28 +679,28 @@ void ApplyBuyoutTest::heldPriceIsReadFieldByField()
     // row that has them, the rows differ, in either order.
     for (const std::vector<EffectivePrice> &rows :
          {std::vector{five, unpriced}, std::vector{unpriced, five}}) {
-        const HeldPrice mixed = ReadHeldPrice(rows);
+        const HeldPrice mixed = readHeldPrice(rows);
         QCOMPARE(mixed.type, Held<Buyout::BuyoutType>(RowsDiffer{}));
         QCOMPARE(mixed.currency, Held<Currency>(RowsDiffer{}));
         QCOMPARE(mixed.amount, Held<PriceAmount>(RowsDiffer{}));
         QVERIFY(mixed.asks_an_amount);
     }
 
-    const HeldPrice none = ReadHeldPrice({unpriced, unpriced});
+    const HeldPrice none = readHeldPrice({unpriced, unpriced});
     QCOMPARE(none.type, Held<Buyout::BuyoutType>(Buyout::BUYOUT_TYPE_INHERIT));
     QVERIFY(std::holds_alternative<std::monostate>(none.currency));
     QVERIFY(std::holds_alternative<std::monostate>(none.amount));
     QVERIFY(none.editable);
     QVERIFY(!none.asks_an_amount);
 
-    QCOMPARE(ReadHeldPrice({}), HeldPrice());
+    QCOMPARE(readHeldPrice({}), HeldPrice());
     QVERIFY(!HeldPrice().editable);
 
     // A ratio is shown as the game wrote it. The retired type asks an
     // amount, and is none a price can be given.
-    QCOMPARE(ReadHeldPrice({tabNamesPrice("~price 22/10 chaos")}).amount,
+    QCOMPARE(readHeldPrice({tabNamesPrice("~price 22/10 chaos")}).amount,
              Held<PriceAmount>(PriceAmount{.value = 22.0, .lot = 10.0}));
-    const HeldPrice offer = ReadHeldPrice(
+    const HeldPrice offer = readHeldPrice(
         {ownPrice(price(Buyout::BUYOUT_TYPE_CURRENT_OFFER, 5.0, "chaos"))});
     QCOMPARE(offer.amount, Held<PriceAmount>(PriceAmount{.value = 5.0}));
     QVERIFY(!offer.asks_an_amount);
@@ -720,31 +720,31 @@ void ApplyBuyoutTest::amountsWrittenAlikeAreOneAmountOnlyWhenEqual()
     const EffectivePrice nearly = ownPrice(
         price(Buyout::BUYOUT_TYPE_BUYOUT, 1.000000000000001, "chaos"));
     QVERIFY(one.buyout.value != nearly.buyout.value);
-    QCOMPARE(one.buyout.AmountAsText(), nearly.buyout.AmountAsText());
+    QCOMPARE(one.buyout.amountAsText(), nearly.buyout.amountAsText());
 
-    const HeldPrice held = ReadHeldPrice({one, nearly});
+    const HeldPrice held = readHeldPrice({one, nearly});
     QVERIFY(std::holds_alternative<RowsDiffer>(held.amount));
     QCOMPARE(held.currency, Held<Currency>(tagged("chaos")));
 
     // The game's ratios likewise, by both of their numbers.
     QVERIFY(std::holds_alternative<RowsDiffer>(
-        ReadHeldPrice({tabNamesPrice("~price 22/10 chaos"),
+        readHeldPrice({tabNamesPrice("~price 22/10 chaos"),
                        tabNamesPrice("~price 22/10.000000000000002 chaos")})
             .amount));
     QVERIFY(!std::holds_alternative<RowsDiffer>(
-        ReadHeldPrice({tabNamesPrice("~price 22/10 chaos"), tabNamesPrice("~price 22/10 chaos")})
+        readHeldPrice({tabNamesPrice("~price 22/10 chaos"), tabNamesPrice("~price 22/10 chaos")})
             .amount));
 }
 
 void ApplyBuyoutTest::rowsPricedInTheGameStayOutOfWhatIsHeld()
 {
     const EffectivePrice five = ownPrice(price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "chaos"));
-    const HeldPrice alone = ReadHeldPrice({five});
+    const HeldPrice alone = readHeldPrice({five});
     for (const std::vector<EffectivePrice> &rows :
          {std::vector{notesPrice("~price 9 divine"), five, cannotBeListed()},
           std::vector{five, notesPrice("~price 9 divine")},
           std::vector{cannotBeListed(), five}}) {
-        QCOMPARE(ReadHeldPrice(rows), alone);
+        QCOMPARE(readHeldPrice(rows), alone);
     }
 }
 
@@ -752,18 +752,18 @@ void ApplyBuyoutTest::rowsPricedInTheGameStayOutOfWhatIsHeld()
 // edits nothing.
 void ApplyBuyoutTest::withNoRowToPriceEveryRowIsRead()
 {
-    const HeldPrice noted = ReadHeldPrice({notesPrice("~b/o 5 chaos")});
+    const HeldPrice noted = readHeldPrice({notesPrice("~b/o 5 chaos")});
     QVERIFY(!noted.editable);
     QVERIFY(!noted.asks_an_amount);
     QCOMPARE(noted.type, Held<Buyout::BuyoutType>(Buyout::BUYOUT_TYPE_BUYOUT));
     QCOMPARE(noted.currency, Held<Currency>(tagged("chaos")));
     QCOMPARE(noted.amount, Held<PriceAmount>(PriceAmount{.value = 5.0}));
 
-    const HeldPrice two = ReadHeldPrice({notesPrice("~b/o 5 chaos"), notesPrice("~b/o 6 chaos")});
+    const HeldPrice two = readHeldPrice({notesPrice("~b/o 5 chaos"), notesPrice("~b/o 6 chaos")});
     QVERIFY(!two.editable);
     QCOMPARE(two.amount, Held<PriceAmount>(RowsDiffer{}));
 
-    const HeldPrice unlistable = ReadHeldPrice({cannotBeListed()});
+    const HeldPrice unlistable = readHeldPrice({cannotBeListed()});
     QVERIFY(!unlistable.editable);
     QVERIFY(std::holds_alternative<std::monostate>(unlistable.amount));
 }
@@ -778,15 +778,15 @@ void ApplyBuyoutTest::aTabAndItsItemAreComposedBeforeEitherIsWritten()
     Fixture f;
     const ItemLocation tab = makeTestStashLocation("stash-both", "Dump", 0);
     const auto item = makeItem("item-both", tab);
-    f.items.OnItemsRefreshed({item}, {tab}, false);
+    f.items.onItemsRefreshed({item}, {tab}, false);
     auto &manager = *f.buyouts.manager;
-    QVERIFY(manager.SetTab(tab, makeChaosBuyout(3.0)));
-    QCOMPARE(manager.Effective(*item).source, PriceSource::ManualTab);
+    QVERIFY(manager.setTab(tab, makeChaosBuyout(3.0)));
+    QCOMPARE(manager.effective(*item).source, PriceSource::ManualTab);
 
     BuyoutTargets targets;
     targets.tabs.push_back(tab);
     targets.items.push_back(item.get());
-    const ApplyBuyoutResult result = ApplyBuyout(manager,
+    const ApplyBuyoutResult result = applyBuyout(manager,
                                                  f.items,
                                                  targets,
                                                  PriceEdit{.currency = tagged("divine")});
@@ -794,12 +794,12 @@ void ApplyBuyoutTest::aTabAndItsItemAreComposedBeforeEitherIsWritten()
     QCOMPARE(result.applied, 2);
     QCOMPARE(result.skipped, 0);
     const Buyout expected = price(Buyout::BUYOUT_TYPE_BUYOUT, 3.0, "divine");
-    QCOMPARE(manager.GetTab(tab), expected);
-    QCOMPARE(manager.Get(*item), expected);
-    QCOMPARE(manager.Effective(*item).source, PriceSource::ManualItem);
-    QVERIFY(manager.Get(*item).last_update.isValid());
-    QCOMPARE(manager.Get(*item).last_update, manager.GetTab(tab).last_update);
-    QVERIFY(manager.GetTab(tab).last_update > makeChaosBuyout(3.0).last_update);
+    QCOMPARE(manager.getTab(tab), expected);
+    QCOMPARE(manager.get(*item), expected);
+    QCOMPARE(manager.effective(*item).source, PriceSource::ManualItem);
+    QVERIFY(manager.get(*item).last_update.isValid());
+    QCOMPARE(manager.get(*item).last_update, manager.getTab(tab).last_update);
+    QVERIFY(manager.getTab(tab).last_update > makeChaosBuyout(3.0).last_update);
 }
 
 // Ruling 3 of #638: a row that lacks a field the edit does not supply is
@@ -811,15 +811,15 @@ void ApplyBuyoutTest::rowsThatLackAFieldAreSkippedCountedAndLogged()
     const ItemLocation tab = makeTestStashLocation("stash-lack", "Dump", 0);
     const auto priced = makeItem("item-priced", tab);
     const auto unpriced = makeItem("item-unpriced", tab);
-    f.items.OnItemsRefreshed({priced, unpriced}, {tab}, false);
+    f.items.onItemsRefreshed({priced, unpriced}, {tab}, false);
     auto &manager = *f.buyouts.manager;
-    QVERIFY(manager.Set(*priced, makeChaosBuyout(5.0)));
+    QVERIFY(manager.set(*priced, makeChaosBuyout(5.0)));
 
     BuyoutTargets targets;
     targets.tabs.push_back(tab);
     targets.items = {priced.get(), unpriced.get()};
     LogCapture log(spdlog::level::warn);
-    const ApplyBuyoutResult result = ApplyBuyout(manager,
+    const ApplyBuyoutResult result = applyBuyout(manager,
                                                  f.items,
                                                  targets,
                                                  PriceEdit{.amount = 7.0});
@@ -828,19 +828,19 @@ void ApplyBuyoutTest::rowsThatLackAFieldAreSkippedCountedAndLogged()
     QCOMPARE(result.skipped, 2);
     QCOMPARE(result.locked, 0);
     QCOMPARE(result.not_saved, 0);
-    QCOMPARE(manager.Get(*priced), makeChaosBuyout(7.0));
-    QVERIFY(manager.Get(*unpriced).IsNull());
-    QVERIFY(manager.GetTab(tab).IsNull());
+    QCOMPARE(manager.get(*priced), makeChaosBuyout(7.0));
+    QVERIFY(manager.get(*unpriced).isNull());
+    QVERIFY(manager.getTab(tab).isNull());
     const QStringList warnings = LogCapture::withLevels(log.take());
     QCOMPARE(warnings.size(), 1);
     QVERIFY2(warnings.front().startsWith("[warning]") && warnings.front().contains("2 row(s)"),
              qPrintable(warnings.front()));
-    const QString notice = ApplyBuyoutNotice(result, true);
+    const QString notice = applyBuyoutNotice(result, true);
     QVERIFY2(notice.contains("saved for 1 row"), qPrintable(notice));
     QVERIFY2(notice.contains("2 row(s) need a type, a currency or an amount"), qPrintable(notice));
 
     // An edit every row takes says nothing.
-    QCOMPARE(ApplyBuyout(manager, f.items, targets, makeChaosEdit(9.0)).skipped, 0);
+    QCOMPARE(applyBuyout(manager, f.items, targets, makeChaosEdit(9.0)).skipped, 0);
     QVERIFY(log.take().empty());
 }
 
@@ -852,7 +852,7 @@ void ApplyBuyoutTest::aTypeThatAsksNoAmountIsStoredAlone()
     Fixture f;
     const ItemLocation tab = makeTestStashLocation("stash-none", "Dump", 0);
     const auto item = makeItem("item-none", tab);
-    f.items.OnItemsRefreshed({item}, {tab}, false);
+    f.items.onItemsRefreshed({item}, {tab}, false);
     auto &manager = *f.buyouts.manager;
     BuyoutTargets targets;
     targets.tabs.push_back(tab);
@@ -860,24 +860,24 @@ void ApplyBuyoutTest::aTypeThatAsksNoAmountIsStoredAlone()
 
     for (const Buyout::BuyoutType type :
          {Buyout::BUYOUT_TYPE_NO_PRICE, Buyout::BUYOUT_TYPE_IGNORE}) {
-        QCOMPARE(ApplyBuyout(manager, f.items, targets, makeChaosEdit(5.0)).applied, 2);
+        QCOMPARE(applyBuyout(manager, f.items, targets, makeChaosEdit(5.0)).applied, 2);
         PriceEdit edit = makeChaosEdit(6.0);
         edit.type = type;
-        QCOMPARE(ApplyBuyout(manager, f.items, targets, edit).applied, 2);
-        manager.ReloadBuyouts();
-        for (const Buyout &stored : {manager.Get(*item), manager.GetTab(tab)}) {
+        QCOMPARE(applyBuyout(manager, f.items, targets, edit).applied, 2);
+        manager.reloadBuyouts();
+        for (const Buyout &stored : {manager.get(*item), manager.getTab(tab)}) {
             QCOMPARE(stored.type, type);
             QCOMPARE(stored.value, 0.0);
-            QVERIFY2(stored.currency.IsNone(), qPrintable(stored.currency.AsTag()));
-            QVERIFY(stored.IsValid());
+            QVERIFY2(stored.currency.isNone(), qPrintable(stored.currency.asTag()));
+            QVERIFY(stored.isValid());
         }
     }
 
     PriceEdit inherit = makeChaosEdit(6.0);
     inherit.type = Buyout::BUYOUT_TYPE_INHERIT;
-    QCOMPARE(ApplyBuyout(manager, f.items, targets, inherit).applied, 2);
-    QVERIFY(manager.Get(*item).IsNull());
-    QVERIFY(manager.GetTab(tab).IsNull());
+    QCOMPARE(applyBuyout(manager, f.items, targets, inherit).applied, 2);
+    QVERIFY(manager.get(*item).isNull());
+    QVERIFY(manager.getTab(tab).isNull());
 }
 
 // An id can sit in two tabs (resolvesToTheCopyWhereItWasShown),
@@ -891,14 +891,14 @@ void ApplyBuyoutTest::twoCopiesSelectedResolveEachToItsOwn()
     const ItemLocation to = makeTestStashLocation("stash-to", "To", 1);
     const auto in_from = makeItem("item-twice", from);
     const auto in_to = makeItem("item-twice", to);
-    f.items.OnItemsRefreshed({in_from, in_to}, {from, to}, false);
+    f.items.onItemsRefreshed({in_from, in_to}, {from, to}, false);
 
     for (const bool reversed : {false, true}) {
         const auto &first = reversed ? in_to : in_from;
         const auto &second = reversed ? in_from : in_to;
         PriceTargets targets;
-        targets.rows = {PriceTarget::ForItem(first), PriceTarget::ForItem(second)};
-        const ResolvedTargets resolved = ResolvePriceTargets(targets,
+        targets.rows = {PriceTarget::forItem(first), PriceTarget::forItem(second)};
+        const ResolvedTargets resolved = resolvePriceTargets(targets,
                                                              f.items.items(),
                                                              f.items.locationInventory());
         QCOMPARE(resolved.missing, 0);
@@ -934,23 +934,23 @@ void ApplyBuyoutTest::rowsOfOneItemSelectedTogetherAreNotWritten()
     const auto in_from = makeItem("item-twice", from);
     const auto in_to = makeItem("item-twice", to);
     const auto once = makeItem("item-once", from);
-    f.items.OnItemsRefreshed({in_from, in_to, once}, {from, to}, false);
+    f.items.onItemsRefreshed({in_from, in_to, once}, {from, to}, false);
     auto &manager = *f.buyouts.manager;
-    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
-    QVERIFY(manager.SetTab(to, makeChaosBuyout(9.0)));
-    QVERIFY(manager.Set(*once, makeChaosBuyout(5.0)));
+    QVERIFY(manager.setTab(from, makeChaosBuyout(3.0)));
+    QVERIFY(manager.setTab(to, makeChaosBuyout(9.0)));
+    QVERIFY(manager.set(*once, makeChaosBuyout(5.0)));
 
     BuyoutTargets targets;
     targets.items = reversed ? std::vector<const Item *>{in_to.get(), once.get(), in_from.get()}
                              : std::vector<const Item *>{in_from.get(), once.get(), in_to.get()};
     const PriceEdit edit = whole ? makeChaosEdit(7.0) : PriceEdit{.currency = tagged("divine")};
     LogCapture log(spdlog::level::warn);
-    const ApplyBuyoutResult result = ApplyBuyout(manager, f.items, targets, edit);
+    const ApplyBuyoutResult result = applyBuyout(manager, f.items, targets, edit);
 
-    QVERIFY2(manager.Get(*in_from).IsNull(), qPrintable(manager.Get(*in_from).AsText()));
-    QCOMPARE(manager.Effective(*in_from).buyout.AsText(), QString("b/o 3 chaos"));
-    QCOMPARE(manager.Effective(*in_to).buyout.AsText(), QString("b/o 9 chaos"));
-    QCOMPARE(manager.Get(*once),
+    QVERIFY2(manager.get(*in_from).isNull(), qPrintable(manager.get(*in_from).asText()));
+    QCOMPARE(manager.effective(*in_from).buyout.asText(), QString("b/o 3 chaos"));
+    QCOMPARE(manager.effective(*in_to).buyout.asText(), QString("b/o 9 chaos"));
+    QCOMPARE(manager.get(*once),
              whole ? makeChaosBuyout(7.0) : price(Buyout::BUYOUT_TYPE_BUYOUT, 5.0, "divine"));
     QCOMPARE(result.applied, 1);
     QCOMPARE(result.copies, 2);
@@ -960,7 +960,7 @@ void ApplyBuyoutTest::rowsOfOneItemSelectedTogetherAreNotWritten()
     QVERIFY2(warnings.front().startsWith("[warning]") && warnings.front().contains("2 row(s)")
                  && warnings.front().contains("copies of one item"),
              qPrintable(warnings.front()));
-    const QString notice = ApplyBuyoutNotice(result, true);
+    const QString notice = applyBuyoutNotice(result, true);
     QVERIFY2(notice.contains("saved for 1 row"), qPrintable(notice));
     QVERIFY2(notice.contains("2 row(s) are copies of one item shown in two places"),
              qPrintable(notice));
@@ -969,8 +969,8 @@ void ApplyBuyoutTest::rowsOfOneItemSelectedTogetherAreNotWritten()
     // One of the two rows alone is priced as any row is.
     BuyoutTargets alone;
     alone.items = {in_to.get()};
-    QCOMPARE(ApplyBuyout(manager, f.items, alone, makeChaosEdit(4.0)).applied, 1);
-    QCOMPARE(manager.Get(*in_from), makeChaosBuyout(4.0));
+    QCOMPARE(applyBuyout(manager, f.items, alone, makeChaosEdit(4.0)).applied, 1);
+    QCOMPARE(manager.get(*in_from), makeChaosBuyout(4.0));
 }
 
 // Ruling 6 of #638: a row with no price shows the currency last used, and
@@ -985,36 +985,36 @@ void ApplyBuyoutTest::theCurrencyLastUsedIsForRowsThatHaveNone()
     const PriceEdit edit{.type = Buyout::BUYOUT_TYPE_BUYOUT, .amount = 8.0};
     const Currency chaos = tagged("chaos");
 
-    QCOMPARE(ComposePrice(unpriced, edit, chaos)->AsText(), QString("b/o 8 chaos"));
-    QCOMPARE(ComposePrice(divine, edit, chaos)->AsText(), QString("b/o 8 divine"));
+    QCOMPARE(composePrice(unpriced, edit, chaos)->asText(), QString("b/o 8 chaos"));
+    QCOMPARE(composePrice(divine, edit, chaos)->asText(), QString("b/o 8 divine"));
     PriceEdit chosen = edit;
     chosen.currency = tagged("vaal");
-    QCOMPARE(ComposePrice(unpriced, chosen, chaos)->AsText(), QString("b/o 8 vaal"));
+    QCOMPARE(composePrice(unpriced, chosen, chaos)->asText(), QString("b/o 8 vaal"));
     // A currency that can no longer be chosen is still the row's own.
-    QCOMPARE(ComposePrice(retired, edit, chaos).error(), PriceRefusal::NoCurrency);
+    QCOMPARE(composePrice(retired, edit, chaos).error(), PriceRefusal::NoCurrency);
     // With none last used, and by default, the row lacks one.
-    QCOMPARE(ComposePrice(unpriced, edit, Currency()).error(), PriceRefusal::NoCurrency);
-    QCOMPARE(ComposePrice(unpriced, edit).error(), PriceRefusal::NoCurrency);
+    QCOMPARE(composePrice(unpriced, edit, Currency()).error(), PriceRefusal::NoCurrency);
+    QCOMPARE(composePrice(unpriced, edit).error(), PriceRefusal::NoCurrency);
 
     const auto item = [](const EffectivePrice &price, const char *id) {
         return PriceRow{.price = price, .item_id = QString(id)};
     };
     // No row has a currency: each takes the one last used. A row the game
     // prices has no say, as it has none in what the editor shows.
-    const PricePlan none = PlanPriceEdit({item(unpriced, "a"),
+    const PricePlan none = planPriceEdit({item(unpriced, "a"),
                                           item(unpriced, "b"),
                                           item(notesPrice("~b/o 5 divine"), "c")},
                                          edit,
                                          chaos);
-    QCOMPARE(none.rows[0].price.AsText(), QString("b/o 8 chaos"));
-    QCOMPARE(none.rows[1].price.AsText(), QString("b/o 8 chaos"));
+    QCOMPARE(none.rows[0].price.asText(), QString("b/o 8 chaos"));
+    QCOMPARE(none.rows[1].price.asText(), QString("b/o 8 chaos"));
     QCOMPARE(none.rows[2].plan, RowPlan::PricedInGame);
     // Beside a row that has one, the editor does not show the one last
     // used, and a row with none is not given it: it lacks a currency.
-    const PricePlan some = PlanPriceEdit({item(unpriced, "a"), item(divine, "b")}, edit, chaos);
+    const PricePlan some = planPriceEdit({item(unpriced, "a"), item(divine, "b")}, edit, chaos);
     QCOMPARE(some.rows[0].plan, RowPlan::LacksAField);
     QCOMPARE(some.lack, std::optional(PriceRefusal::NoCurrency));
-    QCOMPARE(some.rows[1].price.AsText(), QString("b/o 8 divine"));
+    QCOMPARE(some.rows[1].price.asText(), QString("b/o 8 divine"));
 }
 
 // The plan of an edit, which the writer writes and a price editor goes by:
@@ -1035,7 +1035,7 @@ void ApplyBuyoutTest::thePlanSaysWhatAnEditDoesToEachRow()
     const PriceEdit divine{.currency = tagged("divine")};
     const PriceEdit buyout{.type = Buyout::BUYOUT_TYPE_BUYOUT};
 
-    const PricePlan apart = PlanPriceEdit({tab(three),
+    const PricePlan apart = planPriceEdit({tab(three),
                                            item(nine, "a"),
                                            item(unpriced, "b"),
                                            item(noted, "c"),
@@ -1043,9 +1043,9 @@ void ApplyBuyoutTest::thePlanSaysWhatAnEditDoesToEachRow()
                                           divine);
     QCOMPARE(apart.rows.size(), size_t(5));
     QCOMPARE(apart.rows[0].plan, RowPlan::Write);
-    QCOMPARE(apart.rows[0].price.AsText(), QString("b/o 3 divine"));
+    QCOMPARE(apart.rows[0].price.asText(), QString("b/o 3 divine"));
     QCOMPARE(apart.rows[1].plan, RowPlan::Write);
-    QCOMPARE(apart.rows[1].price.AsText(), QString("b/o 9 divine"));
+    QCOMPARE(apart.rows[1].price.asText(), QString("b/o 9 divine"));
     QCOMPARE(apart.rows[2].plan, RowPlan::LacksAField);
     QCOMPARE(apart.rows[3].plan, RowPlan::PricedInGame);
     QCOMPARE(apart.rows[4].plan, RowPlan::CannotBeListed);
@@ -1054,42 +1054,42 @@ void ApplyBuyoutTest::thePlanSaysWhatAnEditDoesToEachRow()
     QCOMPARE(apart.missing, 0);
     // Sent, for the rows that take it, and kept for the one that lacks a
     // field.
-    QVERIFY(!apart.NothingToSendYet());
-    QVERIFY(apart.LeavesRowsToComplete());
+    QVERIFY(!apart.nothingToSendYet());
+    QVERIFY(apart.leavesRowsToComplete());
 
     // Rows of one item are copies, wherever they stand among the rows and
     // whatever the edit would make of each: a whole price included.
     for (const PriceEdit &edit : {divine, makeChaosEdit(7.0)}) {
-        const PricePlan copies = PlanPriceEdit({item(three, "x"), tab(three), item(noted, "x")},
+        const PricePlan copies = planPriceEdit({item(three, "x"), tab(three), item(noted, "x")},
                                                edit);
         QCOMPARE(copies.rows[0].plan, RowPlan::Copy);
         QCOMPARE(copies.rows[1].plan, RowPlan::Write);
         QCOMPARE(copies.rows[2].plan, RowPlan::Copy);
         QVERIFY(!copies.lack);
-        QVERIFY(!copies.LeavesRowsToComplete());
+        QVERIFY(!copies.leavesRowsToComplete());
     }
 
     // Buyout chosen for a row with no price is a first step: it lacks an
     // amount, and nothing else would happen. Beside a row the game prices
     // too.
-    const PricePlan step = PlanPriceEdit({item(noted, "y"), item(unpriced, "x")}, buyout);
+    const PricePlan step = planPriceEdit({item(noted, "y"), item(unpriced, "x")}, buyout);
     QCOMPARE(step.lack, std::optional(PriceRefusal::NoAmount));
-    QVERIFY(step.NothingToSendYet());
+    QVERIFY(step.nothingToSendYet());
     // With a row that is no longer there it is sent, for that to be said.
     PricePlan gone = step;
     gone.missing = 1;
-    QVERIFY(!gone.NothingToSendYet());
+    QVERIFY(!gone.nothingToSendYet());
     // For two rows of one item it is none: no amount entered next would be
     // written. It is sent, for the copies to be said, and is not kept.
-    const PricePlan both = PlanPriceEdit({item(unpriced, "x"), item(unpriced, "x")}, buyout);
+    const PricePlan both = planPriceEdit({item(unpriced, "x"), item(unpriced, "x")}, buyout);
     QCOMPARE(both.count(RowPlan::Copy), 2);
-    QVERIFY(!both.NothingToSendYet());
-    QVERIFY(!both.LeavesRowsToComplete());
+    QVERIFY(!both.nothingToSendYet());
+    QVERIFY(!both.leavesRowsToComplete());
     // An edit every row takes is sent and dropped; so is one for no rows.
-    const PricePlan all = PlanPriceEdit({item(unpriced, "a")}, makeChaosEdit(7.0));
-    QVERIFY(!all.NothingToSendYet());
-    QVERIFY(!all.LeavesRowsToComplete());
-    QVERIFY(!PlanPriceEdit({}, buyout).NothingToSendYet());
+    const PricePlan all = planPriceEdit({item(unpriced, "a")}, makeChaosEdit(7.0));
+    QVERIFY(!all.nothingToSendYet());
+    QVERIFY(!all.leavesRowsToComplete());
+    QVERIFY(!planPriceEdit({}, buyout).nothingToSendYet());
 }
 
 ACQ_TEST_GUILESS_MAIN(ApplyBuyoutTest)

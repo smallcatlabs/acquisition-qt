@@ -24,35 +24,35 @@ namespace {
     };
 
     // The table of kinds: a line for each, in the order of the enum.
-    const std::vector<KindRow> &Table()
+    const std::vector<KindRow> &table()
     {
         static const std::vector<KindRow> table{
-            {LegacyKind::Crucible, QStringLiteral("Crucible"), &CrucibleLegacy},
-            {LegacyKind::Scourged, QStringLiteral("Scourged"), &ScourgedLegacy},
-            {LegacyKind::Synthesised, QStringLiteral("Synthesised"), &SynthesisedLegacy},
+            {LegacyKind::Crucible, QStringLiteral("Crucible"), &crucibleLegacy},
+            {LegacyKind::Scourged, QStringLiteral("Scourged"), &scourgedLegacy},
+            {LegacyKind::Synthesised, QStringLiteral("Synthesised"), &synthesisedLegacy},
             {LegacyKind::FracturedUnique,
              QStringLiteral("Fractured unique"),
-             &FracturedUniqueLegacy},
+             &fracturedUniqueLegacy},
             {LegacyKind::LabyrinthEnchantment,
              QStringLiteral("Labyrinth enchantment"),
-             &LabyrinthEnchantmentLegacy},
-            {LegacyKind::Incubated, QStringLiteral("Incubated"), &IncubatedLegacy},
+             &labyrinthEnchantmentLegacy},
+            {LegacyKind::Incubated, QStringLiteral("Incubated"), &incubatedLegacy},
             {LegacyKind::HarvestFlaskEnchantment,
              QStringLiteral("Harvest flask enchantment"),
-             &HarvestFlaskEnchantmentLegacy},
-            {LegacyKind::Discontinued, QStringLiteral("Discontinued"), &DiscontinuedLegacy},
-            {LegacyKind::RenamedUnique, QStringLiteral("Renamed"), &RenamedUniqueLegacy},
-            {LegacyKind::UniqueVariant, QStringLiteral("Old variant"), &UniqueVariantLegacy},
-            {LegacyKind::RetiredMod, QStringLiteral("Retired modifier"), &RetiredModLegacy},
-            {LegacyKind::OldValue, QStringLiteral("Old modifier value"), &OldValueLegacy},
-            {LegacyKind::BaseImplicit, QStringLiteral("Base implicit"), &BaseImplicitLegacy},
+             &harvestFlaskEnchantmentLegacy},
+            {LegacyKind::Discontinued, QStringLiteral("Discontinued"), &discontinuedLegacy},
+            {LegacyKind::RenamedUnique, QStringLiteral("Renamed"), &renamedUniqueLegacy},
+            {LegacyKind::UniqueVariant, QStringLiteral("Old variant"), &uniqueVariantLegacy},
+            {LegacyKind::RetiredMod, QStringLiteral("Retired modifier"), &retiredModLegacy},
+            {LegacyKind::OldValue, QStringLiteral("Old modifier value"), &oldValueLegacy},
+            {LegacyKind::BaseImplicit, QStringLiteral("Base implicit"), &baseImplicitLegacy},
         };
         return table;
     }
 
-    const KindRow &RowOf(LegacyKind kind)
+    const KindRow &rowOf(LegacyKind kind)
     {
-        const auto &table = Table();
+        const auto &table = ::table();
         const auto row = std::ranges::find(table, kind, &KindRow::kind);
         Q_ASSERT(row != table.end());
         return *row;
@@ -60,11 +60,11 @@ namespace {
 
 } // namespace
 
-std::span<const LegacyKind> LegacyKinds()
+std::span<const LegacyKind> legacyKinds()
 {
     static const std::vector<LegacyKind> kinds = [] {
         std::vector<LegacyKind> all;
-        for (const KindRow &row : Table()) {
+        for (const KindRow &row : table()) {
             all.push_back(row.kind);
         }
         return all;
@@ -72,12 +72,12 @@ std::span<const LegacyKind> LegacyKinds()
     return kinds;
 }
 
-const QString &LegacyKindName(LegacyKind kind)
+const QString &legacyKindName(LegacyKind kind)
 {
-    return RowOf(kind).name;
+    return rowOf(kind).name;
 }
 
-bool IsPermanentLeague(QStringView league)
+bool isPermanentLeague(QStringView league)
 {
     static constexpr std::array<QStringView, 8>
         words{u"Standard", u"Hardcore", u"HC", u"SSF", u"Solo", u"Self-Found", u"Ruthless", u"R"};
@@ -87,15 +87,15 @@ bool IsPermanentLeague(QStringView league)
     });
 }
 
-bool LegacyGate(QStringView realm, QStringView league)
+bool legacyGate(QStringView realm, QStringView league)
 {
-    return (poe::GameOfRealm(realm) != poe::Game::PathOfExile2) && IsPermanentLeague(league);
+    return (poe::gameOfRealm(realm) != poe::Game::PathOfExile2) && isPermanentLeague(league);
 }
 
-std::vector<ItemLegacy> LegacyOf(const LegacySubject &subject)
+std::vector<ItemLegacy> legacyOf(const LegacySubject &subject)
 {
     std::vector<ItemLegacy> legacy;
-    for (const KindRow &row : Table()) {
+    for (const KindRow &row : table()) {
         if (auto reason = row.rule(subject)) {
             legacy.push_back({row.kind, std::move(*reason)});
         }

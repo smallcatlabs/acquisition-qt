@@ -50,24 +50,24 @@ struct RowKey
 };
 
 // The word for a kind, as `help` says it of a key: `text`, `number`.
-QString RowKindWord(RowKeyKind kind);
+QString rowKindWord(RowKeyKind kind);
 
 // The keys by their kind, each kind with what it takes: what a refusal says
 // of an argument, and what the list of the tools can.
-QString RowKeysListed(const std::vector<RowKey> &keys);
+QString rowKeysListed(const std::vector<RowKey> &keys);
 
 // What one argument asks of rows.
 class RowSelector
 {
 public:
     // Reads `argument`, which a tool takes under `name`, as one that asks of
-    // rows with `keys`. Where the call does not give it (IsGiven), nothing is
+    // rows with `keys`. Where the call does not give it (isGiven), nothing is
     // asked, and a key of it that is not given says nothing. An argument
     // that cannot be read, for a key that is not among `keys` or a value
     // that is not of the key's kind, is refused: the error is the sentence
     // that says what is wrong and names the keys there are, with what each
     // takes.
-    static std::expected<RowSelector, QString> Read(const QString &name,
+    static std::expected<RowSelector, QString> read(const QString &name,
                                                     const std::vector<RowKey> &keys,
                                                     const QJsonValue &argument);
 
@@ -117,8 +117,8 @@ private:
         QSet<QString> matched = {};
     };
 
-    static std::expected<Asked, QString> Ask(const RowKey &key, const QJsonValue &value);
-    static bool Answers(const Asked &asked, const QJsonValue &said);
+    static std::expected<Asked, QString> ask(const RowKey &key, const QJsonValue &value);
+    static bool answers(const Asked &asked, const QJsonValue &said);
 
     std::vector<Asked> m_asked;
 };

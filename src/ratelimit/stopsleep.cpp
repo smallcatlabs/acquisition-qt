@@ -19,13 +19,13 @@ namespace {
     // Shared between the deadline callback and the stop callback: whichever
     // settles first wins, the other is a no-op. The shared_ptr keeps the
     // state alive for a deadline callback that fires after a stop already
-    // won (the scheduler has no cancellation — see Scheduler::CallAt).
+    // won (the scheduler has no cancellation — see Scheduler::callAt).
     struct SleepState
     {
         QPromise<RateLimit::SleepResult> promise;
         std::atomic_flag settled;
 
-        void Settle(RateLimit::SleepResult result)
+        void settle(RateLimit::SleepResult result)
         {
             if (!settled.test_and_set()) {
                 promise.addResult(result);
@@ -38,7 +38,7 @@ namespace {
 
 namespace RateLimit {
 
-    QCoro::Task<SleepResult> SleepUntil(Scheduler &scheduler,
+    QCoro::Task<SleepResult> sleepUntil(Scheduler &scheduler,
                                         std::chrono::milliseconds deadline,
                                         std::stop_token token)
     {
@@ -52,13 +52,13 @@ namespace RateLimit {
         QFuture<SleepResult> future = state->promise.future();
 
         // Null context: the shared state guards the callback's lifetime.
-        scheduler.CallAt(deadline, nullptr, [state] { state->Settle(SleepResult::Deadline); });
+        scheduler.callAt(deadline, nullptr, [state] { state->settle(SleepResult::Deadline); });
 
         // Settling the promise here is safe on the request_stop() stack: the
         // only consumer is the QCoro QFuture awaiter below, which resumes
         // through the event loop (QFutureWatcher), so request_stop() returns
         // before the waiter resumes (D2).
-        std::stop_callback wake(token, [state] { state->Settle(SleepResult::Stopped); });
+        std::stop_callback wake(token, [state] { state->settle(SleepResult::Stopped); });
 
         co_return co_await future;
     }

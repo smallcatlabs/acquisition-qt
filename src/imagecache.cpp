@@ -91,5 +91,5 @@ QImage ImageCache::load(const QString &url) const
 
 QString ImageCache::getImagePath(const QString &url) const
 {
-    return m_directory + QDir::separator() + Util::Md5(url) + ".png";
+    return m_directory + QDir::separator() + Util::md5(url) + ".png";
 }

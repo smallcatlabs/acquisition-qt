@@ -175,11 +175,11 @@ namespace {
 
     void bindPrice(QSqlQuery &query, const Buyout &buyout)
     {
-        query.bindValue(":currency", buyout.CurrencyAsTag());
+        query.bindValue(":currency", buyout.currencyAsTag());
         query.bindValue(":inherited", buyout.inherited);
         query.bindValue(":last_update", buyout.last_update);
-        query.bindValue(":source", buyout.BuyoutSourceAsTag());
-        query.bindValue(":type", buyout.BuyoutTypeAsTag());
+        query.bindValue(":source", buyout.buyoutSourceAsTag());
+        query.bindValue(":type", buyout.buyoutTypeAsTag());
         query.bindValue(":value", buyout.value);
     }
 
@@ -213,11 +213,11 @@ namespace {
     Buyout readPrice(const QSqlQuery &query)
     {
         Buyout buyout;
-        buyout.currency = Currency::FromTag(query.value(1).toString());
+        buyout.currency = Currency::fromTag(query.value(1).toString());
         buyout.inherited = query.value(2).toBool();
         buyout.last_update = query.value(3).toDateTime();
-        buyout.source = Buyout::TagAsBuyoutSource(query.value(4).toString());
-        buyout.type = Buyout::TagAsBuyoutType(query.value(5).toString());
+        buyout.source = Buyout::tagAsBuyoutSource(query.value(4).toString());
+        buyout.type = Buyout::tagAsBuyoutType(query.value(5).toString());
         buyout.value = query.value(6).toDouble();
         return buyout;
     }
@@ -267,7 +267,7 @@ namespace {
     template<typename Row>
     bool refusesGamePrice(const PriceTable &table, const Row &row)
     {
-        if (!row.buyout.IsGameSet()) {
+        if (!row.buyout.isGameSet()) {
             return false;
         }
         spdlog::error("BuyoutRepo: refusing to store a price set in the game for {} {}",
@@ -336,7 +336,7 @@ namespace {
                         .arg(table.name, idOf(row), compare.lastError().text());
                 }
                 if (compare.next()
-                    && (Buyout::TagAsBuyoutSource(compare.value(0).toString())
+                    && (Buyout::tagAsBuyoutSource(compare.value(0).toString())
                         == Buyout::BUYOUT_SOURCE_MANUAL)) {
                     results.push_back(compare.value(1).toBool()
                                           ? BuyoutSaveResult::Existing
@@ -394,10 +394,10 @@ std::optional<std::unordered_map<QString, Buyout>> BuyoutRepo::loadLocationBuyou
 
 bool BuyoutRepo::saveItemBuyout(const Buyout &buyout, const Item &item)
 {
-    spdlog::debug("BuyoutRepo: saving item buyout: PrettyName='{}' ({}), buyout='{}'",
-                  item.PrettyName(),
+    spdlog::debug("BuyoutRepo: saving item buyout: prettyName='{}' ({}), buyout='{}'",
+                  item.prettyName(),
                   item.id(),
-                  buyout.AsText());
+                  buyout.asText());
 
     const ItemLocation &location = item.location();
     return saveItemBuyout(buyout, item.id(), location.id(), location.type());
@@ -419,9 +419,9 @@ bool BuyoutRepo::saveItemBuyout(const Buyout &buyout,
 bool BuyoutRepo::saveLocationBuyout(const Buyout &buyout, const ItemLocation &location)
 {
     spdlog::debug("BuyoutRepo: saving location buyout: location='{}' ({}), buyout='{}'",
-                  location.GetHeader(),
+                  location.getHeader(),
                   location.id(),
-                  buyout.AsText());
+                  buyout.asText());
 
     return saveLocationBuyout(buyout, location.id(), location.type());
 }
@@ -482,8 +482,8 @@ BuyoutBatchSaveResult BuyoutRepo::saveImportBatch(const std::vector<ItemBuyoutWr
 
 bool BuyoutRepo::removeItemBuyout(const Item &item)
 {
-    spdlog::debug("BuyoutRepo: removing item buyout: PrettyName='{}' ({})",
-                  item.PrettyName(),
+    spdlog::debug("BuyoutRepo: removing item buyout: prettyName='{}' ({})",
+                  item.prettyName(),
                   item.id());
     return removePrice(m_db, kItems, item.id());
 }
@@ -491,7 +491,7 @@ bool BuyoutRepo::removeItemBuyout(const Item &item)
 bool BuyoutRepo::removeLocationBuyout(const ItemLocation &location)
 {
     spdlog::debug("BuyoutRepo: removing location buyout: '{}' ({})",
-                  location.GetHeader(),
+                  location.getHeader(),
                   location.id());
     return removePrice(m_db, kLocations, location.id());
 }

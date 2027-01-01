@@ -169,7 +169,7 @@ namespace {
             , worker(appSettings, identity, *buyouts.manager, api)
         {
             QObject::connect(&worker,
-                             &RefreshWorker::ItemsRefreshed,
+                             &RefreshWorker::itemsRefreshed,
                              &worker,
                              [this](const Items &refreshed,
                                     const std::vector<ItemLocation> &listed,
@@ -178,19 +178,19 @@ namespace {
                                  tabs = listed;
                              });
             QObject::connect(&worker,
-                             &RefreshWorker::TabRefreshed,
+                             &RefreshWorker::tabRefreshed,
                              &worker,
                              [this](const ItemLocation &location, const Items &) {
                                  deltas.push_back(location);
                              });
             QObject::connect(&worker,
-                             &RefreshWorker::RefreshFinished,
+                             &RefreshWorker::refreshFinished,
                              &worker,
                              [this](const RefreshOutcome &outcome) { outcomes.push_back(outcome); });
             // The children of a map tab are asked for only if the user says so.
             settings.setValue("get_map_stashes", true);
             // A session with nothing stored.
-            worker.Seed(std::make_shared<const GameData>(),
+            worker.seed(std::make_shared<const GameData>(),
                         CachedItems{.status = CachedItems::Status::Complete});
         }
 
@@ -331,7 +331,7 @@ void RealmTest::gameOfARealm()
     QFETCH(QString, realm);
     QFETCH(QString, game);
 
-    QCOMPARE(nameOf(poe::GameOfRealm(realm)), game);
+    QCOMPARE(nameOf(poe::gameOfRealm(realm)), game);
 }
 
 // A realm the table does not name is of neither game: not Path of Exile 1
@@ -354,7 +354,7 @@ void RealmTest::unknownRealmHasNoGame()
 {
     QFETCH(QString, realm);
 
-    QCOMPARE(nameOf(poe::GameOfRealm(realm)), QString("none"));
+    QCOMPARE(nameOf(poe::gameOfRealm(realm)), QString("none"));
 }
 
 void RealmTest::refreshMakesLocationsOfTheSessionsRealm_data()
@@ -377,7 +377,7 @@ void RealmTest::refreshMakesLocationsOfTheSessionsRealm()
     const QString map_tab_id = objectOf(readScene(kMapTab)).value("id").toString();
     const QString map_child_id = objectOf(readScene(kMapChild)).value("id").toString();
 
-    rig.worker.Update(TabSelection::All);
+    rig.worker.update(TabSelection::All);
     QVERIFY(rig.answer("/" + QString(kLeague), stashListOf({kTab, kMapTab})));
     QVERIFY(rig.answer("/character" + QString(realm == "pc" ? "" : "/" + realm),
                        characterListOf(character)));
@@ -396,7 +396,7 @@ void RealmTest::refreshMakesLocationsOfTheSessionsRealm()
     QCOMPARE(rig.deltas.size(), size_t(4));
     const auto tab_item = [&](const ItemLocation &location) { return location.id() == tab_id; };
     const auto map_child_item = [&](const ItemLocation &location) {
-        return (location.id() == map_tab_id) && (location.fetch_id() == map_child_id);
+        return (location.id() == map_tab_id) && (location.fetchId() == map_child_id);
     };
     const auto socketed_item = [](const ItemLocation &location) { return location.socketed(); };
     const auto guardian_item = [&](const ItemLocation &location) {
@@ -450,13 +450,13 @@ void RealmTest::startUpLoadMakesLocationsOfTheSessionsRealm()
         QVERIFY(store->characters().saveCharacter(*character, character_bytes));
     }
 
-    const CachedItems loaded = LoadCachedItems(emptyGameData(), data_dir, identity, {});
+    const CachedItems loaded = loadCachedItems(emptyGameData(), data_dir, identity, {});
     QCOMPARE(loaded.status, CachedItems::Status::Complete);
 
     // Two stash tabs and one character, with their items.
     QCOMPARE(loaded.tabs.size(), size_t(3));
     const auto map_child_item = [&](const ItemLocation &location) {
-        return (location.id() == map_tab->id) && (location.fetch_id() == map_child->id);
+        return (location.id() == map_tab->id) && (location.fetchId() == map_child->id);
     };
     const auto socketed_item = [](const ItemLocation &location) { return location.socketed(); };
     const auto guardian_item = [&](const ItemLocation &location) {
@@ -496,11 +496,11 @@ void RealmTest::whatARealmServes()
 {
     QFETCH(QString, realm);
 
-    QTEST(poe::RealmServes(realm, poe::RealmService::Characters), "characters");
-    QTEST(poe::RealmServes(realm, poe::RealmService::Stashes), "stashes");
-    QTEST(poe::RealmServes(realm, poe::RealmService::LeagueList), "league_list");
-    QTEST(poe::RealmServes(realm, poe::RealmService::LegacyStashIndex), "legacy_stash_index");
-    QTEST(poe::RealmServes(realm, poe::RealmService::PathOfBuildingCopy), "path_of_building_copy");
+    QTEST(poe::realmServes(realm, poe::RealmService::Characters), "characters");
+    QTEST(poe::realmServes(realm, poe::RealmService::Stashes), "stashes");
+    QTEST(poe::realmServes(realm, poe::RealmService::LeagueList), "league_list");
+    QTEST(poe::realmServes(realm, poe::RealmService::LegacyStashIndex), "legacy_stash_index");
+    QTEST(poe::realmServes(realm, poe::RealmService::PathOfBuildingCopy), "path_of_building_copy");
 }
 
 void RealmTest::consoleRealmsFollowPc_data()
@@ -519,17 +519,17 @@ void RealmTest::consoleRealmsFollowPc()
     QFETCH(QString, realm);
 
     const QString pc = "pc";
-    QCOMPARE(nameOf(poe::GameOfRealm(realm)), nameOf(poe::GameOfRealm(pc)));
-    QCOMPARE(poe::RealmServes(realm, poe::RealmService::Characters),
-             poe::RealmServes(pc, poe::RealmService::Characters));
-    QCOMPARE(poe::RealmServes(realm, poe::RealmService::Stashes),
-             poe::RealmServes(pc, poe::RealmService::Stashes));
-    QCOMPARE(poe::RealmServes(realm, poe::RealmService::LeagueList),
-             poe::RealmServes(pc, poe::RealmService::LeagueList));
-    QCOMPARE(poe::RealmServes(realm, poe::RealmService::LegacyStashIndex),
-             poe::RealmServes(pc, poe::RealmService::LegacyStashIndex));
-    QCOMPARE(poe::RealmServes(realm, poe::RealmService::PathOfBuildingCopy),
-             poe::RealmServes(pc, poe::RealmService::PathOfBuildingCopy));
+    QCOMPARE(nameOf(poe::gameOfRealm(realm)), nameOf(poe::gameOfRealm(pc)));
+    QCOMPARE(poe::realmServes(realm, poe::RealmService::Characters),
+             poe::realmServes(pc, poe::RealmService::Characters));
+    QCOMPARE(poe::realmServes(realm, poe::RealmService::Stashes),
+             poe::realmServes(pc, poe::RealmService::Stashes));
+    QCOMPARE(poe::realmServes(realm, poe::RealmService::LeagueList),
+             poe::realmServes(pc, poe::RealmService::LeagueList));
+    QCOMPARE(poe::realmServes(realm, poe::RealmService::LegacyStashIndex),
+             poe::realmServes(pc, poe::RealmService::LegacyStashIndex));
+    QCOMPARE(poe::realmServes(realm, poe::RealmService::PathOfBuildingCopy),
+             poe::realmServes(pc, poe::RealmService::PathOfBuildingCopy));
 }
 
 void RealmTest::requestsOfPathOfExile1AreAsTheyWere_data()
@@ -556,45 +556,45 @@ void RealmTest::requestsOfPathOfExile1AreAsTheyWere()
     };
     const QString api = "https://api.pathofexile.com";
 
-    const auto stash_list = poe::MakeStashListRequest(realm, "Standard");
+    const auto stash_list = poe::makeStashListRequest(realm, "Standard");
     QVERIFY(stash_list.has_value());
     QCOMPARE(stash_list->first, QString("List Stashes"));
     QCOMPARE(text(stash_list->second), api + "/stash" + segment + "/Standard");
     QCOMPARE(stash_list->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
-    const auto stash = poe::MakeStashRequest(realm, "Standard", "0123456789");
+    const auto stash = poe::makeStashRequest(realm, "Standard", "0123456789");
     QVERIFY(stash.has_value());
     QCOMPARE(stash->first, QString("Get Stash"));
     QCOMPARE(text(stash->second), api + "/stash" + segment + "/Standard/0123456789");
     QCOMPARE(stash->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
-    const auto child = poe::MakeStashRequest(realm, "Standard", "0123456789", "abcdef0123");
+    const auto child = poe::makeStashRequest(realm, "Standard", "0123456789", "abcdef0123");
     QVERIFY(child.has_value());
     QCOMPARE(child->first, QString("Get Stash"));
     QCOMPARE(text(child->second), api + "/stash" + segment + "/Standard/0123456789/abcdef0123");
     QCOMPARE(child->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
-    const auto character_list = poe::MakeCharacterListRequest(realm);
+    const auto character_list = poe::makeCharacterListRequest(realm);
     QVERIFY(character_list.has_value());
     QCOMPARE(character_list->first, QString("List Characters"));
     QCOMPARE(text(character_list->second), api + "/character" + segment);
     QCOMPARE(character_list->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
-    const auto character = poe::MakeCharacterRequest(realm, "Someone");
+    const auto character = poe::makeCharacterRequest(realm, "Someone");
     QVERIFY(character.has_value());
     QCOMPARE(character->first, QString("Get Character"));
     QCOMPARE(text(character->second), api + "/character" + segment + "/Someone");
     QCOMPARE(character->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     const QString website = "https://www.pathofexile.com/character-window/get-stash-items";
-    const auto index = poe::MakeLegacyStashIndexRequest("someone", realm, "Standard");
+    const auto index = poe::makeLegacyStashIndexRequest("someone", realm, "Standard");
     QVERIFY(index.has_value());
     QCOMPARE(index->first, website);
     QCOMPARE(text(index->second),
              website + "?accountName=someone&realm=" + realm + "&league=Standard&tabs=1&tabIndex=0");
     QCOMPARE(index->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
-    const auto leagues = poe::MakeLeagueListRequest(realm);
+    const auto leagues = poe::makeLeagueListRequest(realm);
     QVERIFY(leagues.has_value());
     QCOMPARE(text(*leagues), api + "/leagues?type=main&compact=1&realm=" + realm);
     QCOMPARE(leagues->transferTimeoutAsDuration(), kPoeApiTimeout);
@@ -606,14 +606,14 @@ void RealmTest::requestsOfPathOfExile1AreAsTheyWere()
 // policy for a label.
 void RealmTest::characterRequestsOfPoe2CanBeBuilt()
 {
-    const auto list = poe::MakeCharacterListRequest("poe2");
+    const auto list = poe::makeCharacterListRequest("poe2");
     QVERIFY(list.has_value());
     QCOMPARE(list->first, QString("List Characters (poe2)"));
     QCOMPARE(list->second.url().toString(QUrl::FullyEncoded),
              QString("https://api.pathofexile.com/character/poe2"));
     QCOMPARE(list->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
-    const auto character = poe::MakeCharacterRequest("poe2", "Someone");
+    const auto character = poe::makeCharacterRequest("poe2", "Someone");
     QVERIFY(character.has_value());
     QCOMPARE(character->first, QString("Get Character (poe2)"));
     QCOMPARE(character->second.url().toString(QUrl::FullyEncoded),
@@ -621,8 +621,8 @@ void RealmTest::characterRequestsOfPoe2CanBeBuilt()
     QCOMPARE(character->second.transferTimeoutAsDuration(), kPoeApiTimeout);
 
     // A limiter handed both realms' requests keeps them apart.
-    QVERIFY(list->first != poe::MakeCharacterListRequest("pc")->first);
-    QVERIFY(character->first != poe::MakeCharacterRequest("pc", "Someone")->first);
+    QVERIFY(list->first != poe::makeCharacterListRequest("pc")->first);
+    QVERIFY(character->first != poe::makeCharacterRequest("pc", "Someone")->first);
 }
 
 void RealmTest::noRequestForWhatARealmDoesNotServe_data()
@@ -645,14 +645,14 @@ void RealmTest::noRequestForWhatARealmDoesNotServe()
     QFETCH(QString, realm);
     QFETCH(bool, characters);
 
-    QVERIFY(!poe::MakeStashListRequest(realm, "Standard").has_value());
-    QVERIFY(!poe::MakeStashRequest(realm, "Standard", "0123456789").has_value());
-    QVERIFY(!poe::MakeStashRequest(realm, "Standard", "0123456789", "abcdef0123").has_value());
-    QVERIFY(!poe::MakeLegacyStashIndexRequest("someone", realm, "Standard").has_value());
-    QVERIFY(!poe::MakeLeagueListRequest(realm).has_value());
+    QVERIFY(!poe::makeStashListRequest(realm, "Standard").has_value());
+    QVERIFY(!poe::makeStashRequest(realm, "Standard", "0123456789").has_value());
+    QVERIFY(!poe::makeStashRequest(realm, "Standard", "0123456789", "abcdef0123").has_value());
+    QVERIFY(!poe::makeLegacyStashIndexRequest("someone", realm, "Standard").has_value());
+    QVERIFY(!poe::makeLeagueListRequest(realm).has_value());
 
-    QCOMPARE(poe::MakeCharacterListRequest(realm).has_value(), characters);
-    QCOMPARE(poe::MakeCharacterRequest(realm, "Someone").has_value(), characters);
+    QCOMPARE(poe::makeCharacterListRequest(realm).has_value(), characters);
+    QCOMPARE(poe::makeCharacterRequest(realm, "Someone").has_value(), characters);
 }
 
 void RealmTest::nothingReachesTheLimiterForWhatARealmDoesNotServe_data()
@@ -699,7 +699,7 @@ void RealmTest::refreshOfARealmWithoutStashesAsksForNone()
 {
     RefreshRig rig("poe2");
 
-    rig.worker.Update(TabSelection::All);
+    rig.worker.update(TabSelection::All);
     QVERIFY(QTest::qWaitFor([&] { return rig.limiter.futureCount() > 0; }));
     for (int i = 0; i < 20; ++i) {
         QCoreApplication::processEvents();

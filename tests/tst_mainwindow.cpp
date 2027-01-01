@@ -394,7 +394,7 @@ static std::shared_ptr<Item> makeMainWindowItem(const QString &id,
                                 .arg(id, name, typeLine)
                                 .toUtf8();
     return std::make_shared<Item>(
-        makeTestItem(*MainWindowTestGameData(), json.constData(), location));
+        makeTestItem(*mainWindowTestGameData(), json.constData(), location));
 }
 
 static std::shared_ptr<Item> makeMainWindowItemWithNote(const QString &id,
@@ -423,7 +423,7 @@ static std::shared_ptr<Item> makeMainWindowItemWithNote(const QString &id,
                                 .arg(id, name, typeLine, note)
                                 .toUtf8();
     return std::make_shared<Item>(
-        makeTestItem(*MainWindowTestGameData(), json.constData(), location));
+        makeTestItem(*mainWindowTestGameData(), json.constData(), location));
 }
 
 // The dataChanged emissions a spy saw, less the checkbox repaints: a price
@@ -538,7 +538,7 @@ static void applyBuyoutCommand(MainWindowFixture &fixture,
                                Currency currency,
                                const QString &value)
 {
-    enterPrice(*fixture.window, type, currency.AsTag(), value);
+    enterPrice(*fixture.window, type, currency.asTag(), value);
 }
 
 // The list of the search form's Priced filter, found beside its caption.
@@ -613,7 +613,7 @@ void MainWindowTest::legacyImportPropagationRefreshesPricingState()
 {
     MainWindowFixture fixture;
     const ItemLocation tab = makeTestStashLocation("priced-tab", "Priced", 0);
-    const auto item = std::make_shared<Item>(makeTestItem(*MainWindowTestGameData(),
+    const auto item = std::make_shared<Item>(makeTestItem(*mainWindowTestGameData(),
                                                           R"json({
         "verified":true,"w":1,"h":1,"icon":"","id":"propagated-item",
         "name":"","typeLine":"Test Sword","baseType":"Test Sword",
@@ -622,12 +622,12 @@ void MainWindowTest::legacyImportPropagationRefreshesPricingState()
                                                           tab));
     Items items;
     items.push_back(item);
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
 
     int change_count = 0;
     std::set<QString> changed_tabs;
     connect(fixture.buyoutFixture.manager.get(),
-            &BuyoutManager::BuyoutsChanged,
+            &BuyoutManager::buyoutsChanged,
             this,
             [&](const BuyoutChangeSet &changes) {
                 ++change_count;
@@ -642,21 +642,21 @@ void MainWindowTest::legacyImportPropagationRefreshesPricingState()
                                         .location_id = tab.id(),
                                         .location_type = tab.type(),
                                         .allow_manual_overwrite = false};
-        QCOMPARE(fixture.buyoutFixture.manager->Import({}, {write}).status,
+        QCOMPARE(fixture.buyoutFixture.manager->importBuyouts({}, {write}).status,
                  BuyoutImportResult::Status::Imported);
         QVERIFY(QMetaObject::invokeMethod(fixture.window.get(),
-                                          "OnLegacyBuyoutsImported",
+                                          "onLegacyBuyoutsImported",
                                           Qt::DirectConnection));
         QCOMPARE(change_count, 0);
     }
 
     QCOMPARE(change_count, 1);
     QCOMPARE(changed_tabs, std::set<QString>{tab.id()});
-    QCOMPARE(fixture.buyoutFixture.manager->GetTab(tab).value, 12.0);
-    const Buyout propagated = fixture.buyoutFixture.manager->Effective(*item).buyout;
+    QCOMPARE(fixture.buyoutFixture.manager->getTab(tab).value, 12.0);
+    const Buyout propagated = fixture.buyoutFixture.manager->effective(*item).buyout;
     QCOMPARE(propagated.value, 12.0);
     QVERIFY(propagated.inherited);
-    QVERIFY(fixture.buyoutFixture.manager->GetRefreshLocked(tab));
+    QVERIFY(fixture.buyoutFixture.manager->getRefreshLocked(tab));
 }
 
 // The import changes what the shop would post, so it drops an automatic
@@ -678,22 +678,22 @@ void MainWindowTest::legacyImportDropsAWaitingShopCapture()
         return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
     };
     fixture.settings->setValue("session_id", "fake-poesessid");
-    fixture.shop->SetThread({"3445874"});
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setThread({"3445874"});
+    fixture.shop->setAutoUpdate(true);
     const auto item = std::make_shared<Item>(makeTestItem("import-capture"));
-    fixture.itemsManager->OnItemsRefreshed({item}, {item->location()}, false);
-    QVERIFY(fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(1)));
+    fixture.itemsManager->onItemsRefreshed({item}, {item->location()}, false);
+    QVERIFY(fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(1)));
 
     // An automatic submission goes active, and a second clean refresh's
     // capture waits behind it.
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(limiter.futureCount(), size_t(1));
-    QVERIFY(fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(2)));
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    QVERIFY(fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(2)));
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(limiter.futureCount(), size_t(1));
 
     QVERIFY(QMetaObject::invokeMethod(fixture.window.get(),
-                                      "OnLegacyBuyoutsImported",
+                                      "onLegacyBuyoutsImported",
                                       Qt::DirectConnection));
 
     // The running submission completes; nothing was waiting behind it.
@@ -704,7 +704,7 @@ void MainWindowTest::legacyImportDropsAWaitingShopCapture()
     drain();
     // The shop posts after a pause, on the fixture's clock.
     QCOMPARE(network.count(), 1);
-    fixture.shopScheduler.AdvanceBy(std::chrono::seconds{1});
+    fixture.shopScheduler.advanceBy(std::chrono::seconds{1});
     drain();
     QCOMPARE(network.count(), 2);
     network.sent(1).reply->finish({},
@@ -744,34 +744,34 @@ void MainWindowTest::onlyAPriceEditThatWritesDropsAWaitingShopCapture()
         return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
     };
     fixture.settings->setValue("session_id", "fake-poesessid");
-    fixture.shop->SetThread({"3445874"});
-    fixture.shop->SetAutoUpdate(true);
+    fixture.shop->setThread({"3445874"});
+    fixture.shop->setAutoUpdate(true);
     const std::shared_ptr<Item> item = std::make_shared<Item>(makeTestItem("edit-capture"));
     const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 1);
     const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 2);
     const auto in_from = makeMainWindowItem("item-x", "Mover", "Sword", from);
     const auto in_to = makeMainWindowItem("item-x", "Mover", "Sword", to);
-    fixture.itemsManager->OnItemsRefreshed({item, in_from, in_to},
+    fixture.itemsManager->onItemsRefreshed({item, in_from, in_to},
                                            {item->location(), from, to},
                                            false);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.Set(*item, makeChaosBuyout(1)));
+    QVERIFY(manager.set(*item, makeChaosBuyout(1)));
 
     // An automatic submission goes active, and a second clean refresh's
     // capture waits behind it.
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(limiter.futureCount(), size_t(1));
-    QVERIFY(manager.Set(*item, makeChaosBuyout(2)));
-    fixture.shop->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    QVERIFY(manager.set(*item, makeChaosBuyout(2)));
+    fixture.shop->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(limiter.futureCount(), size_t(1));
 
     PriceTargets targets;
     if (writes) {
-        targets.rows = {PriceTarget::ForItem(item)};
+        targets.rows = {PriceTarget::forItem(item)};
     } else {
-        targets.rows = {PriceTarget::ForItem(in_from), PriceTarget::ForItem(in_to)};
+        targets.rows = {PriceTarget::forItem(in_from), PriceTarget::forItem(in_to)};
     }
-    const ApplyBuyoutResult result = fixture.window->OnBuyoutCommitted(targets, makeChaosEdit(7.0));
+    const ApplyBuyoutResult result = fixture.window->onBuyoutCommitted(targets, makeChaosEdit(7.0));
     QCOMPARE(result.applied, writes ? 1 : 0);
     QCOMPARE(result.copies, writes ? 0 : 2);
 
@@ -784,7 +784,7 @@ void MainWindowTest::onlyAPriceEditThatWritesDropsAWaitingShopCapture()
     drain();
     // The shop posts after a pause, on the fixture's clock.
     QCOMPARE(network.count(), 1);
-    fixture.shopScheduler.AdvanceBy(std::chrono::seconds{1});
+    fixture.shopScheduler.advanceBy(std::chrono::seconds{1});
     drain();
     QCOMPARE(network.count(), 2);
     network.sent(1).reply->finish({},
@@ -801,9 +801,9 @@ static void unloadBuyouts(MainWindowFixture &fixture)
 {
     QSqlQuery q(*fixture.buyoutFixture.db);
     QVERIFY(q.exec("ALTER TABLE item_buyouts RENAME TO item_buyouts_hidden"));
-    fixture.buyoutFixture.manager->ReloadBuyouts();
+    fixture.buyoutFixture.manager->reloadBuyouts();
     QVERIFY(q.exec("ALTER TABLE item_buyouts_hidden RENAME TO item_buyouts"));
-    QVERIFY(!fixture.buyoutFixture.manager->BuyoutsLoaded());
+    QVERIFY(!fixture.buyoutFixture.manager->buyoutsLoaded());
 }
 
 #ifdef ACQ_LEGACY_IMPORT
@@ -826,7 +826,7 @@ void MainWindowTest::legacyImportRefusedWhenBuyoutsNotLoaded()
     MainWindowFixture fixture;
     unloadBuyouts(fixture);
 
-    for (const char *action : {"OnImportLegacyBuyouts", "OnImportLegacyBuyoutPlan"}) {
+    for (const char *action : {"onImportLegacyBuyouts", "onImportLegacyBuyoutPlan"}) {
         QString text;
         closeNextMessageBox(text);
         QVERIFY(QMetaObject::invokeMethod(fixture.window.get(), action, Qt::DirectConnection));
@@ -861,7 +861,7 @@ void MainWindowTest::startupWarnsWhenBuyoutsNotLoaded()
 
     const auto boxes = window.findChildren<QMessageBox *>();
     QCOMPARE(boxes.size(), 1);
-    // True however BuyoutsLoaded() became false: a store written by a newer
+    // True however buyoutsLoaded() became false: a store written by a newer
     // build loads and shows its prices, it only cannot be written.
     QVERIFY2(boxes.front()->text().contains("cannot save prices in this session"),
              qPrintable(boxes.front()->text()));
@@ -878,11 +878,11 @@ static void selectOneItem(MainWindowFixture &fixture)
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     QVERIFY(tree);
     const ItemLocation tab = makeTestStashLocation("stash-257", "Dump", 0);
-    fixture.itemsManager->OnItemsRefreshed({makeMainWindowItem("item-257", "Alpha", "Sword", tab)},
+    fixture.itemsManager->onItemsRefreshed({makeMainWindowItem("item-257", "Alpha", "Sword", tab)},
                                            {tab},
                                            false);
     auto *model = tree->model();
-    const QModelIndex bucket = findBucket(*model, tab.GetHeader());
+    const QModelIndex bucket = findBucket(*model, tab.getHeader());
     QVERIFY(bucket.isValid());
     tree->expand(bucket);
     tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucket, "Alpha Sword"),
@@ -958,7 +958,7 @@ void MainWindowTest::tabChangeActivatesSelectedSearch()
     Items items;
     items.push_back(makeMainWindowItem("alpha-item", "Alpha", "Sword", alphaTab));
     items.push_back(makeMainWindowItem("beta-item", "Beta", "Shield", betaTab));
-    fixture.itemsManager->OnItemsRefreshed(items, {alphaTab, betaTab}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {alphaTab, betaTab}, false);
 
     name->setFocus();
     QTest::keyClicks(name, "alpha");
@@ -1009,7 +1009,7 @@ void MainWindowTest::clearEmptiesTheFiltersOfTheShownSearch()
     Items items;
     items.push_back(makeMainWindowItem("alpha-item", "Alpha", "Sword", alphaTab));
     items.push_back(makeMainWindowItem("beta-item", "Beta", "Shield", betaTab));
-    fixture.itemsManager->OnItemsRefreshed(items, {alphaTab, betaTab}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {alphaTab, betaTab}, false);
 
     QTest::keyClicks(name, "alpha");
     tabs->setCurrentIndex(1);
@@ -1064,7 +1064,7 @@ static std::shared_ptr<const GameData> realGameData()
         }
         return file.readAll();
     };
-    return GameData::Build({.item_classes = read("item_classes.min.json"),
+    return GameData::build({.item_classes = read("item_classes.min.json"),
                             .base_items = read("base_items.json"),
                             .stat_translations = {read("stat_translations.json")},
                             .mods = "{}"});
@@ -1152,7 +1152,7 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
     const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
 
     MainWindowFixture fixture;
-    fixture.window->OnGameDataLoaded(realGameData());
+    fixture.window->onGameDataLoaded(realGameData());
     fixture.window->show();
     QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
     auto *tabs = findSearchTabs(*fixture.window);
@@ -1169,7 +1169,7 @@ void MainWindowTest::aTradeLinkOpensAsANewSearch()
     Items items;
     items.push_back(makeMainWindowItem("alpha-item", "Alpha", "Sword", tab));
     items.push_back(makeMainWindowItem("beta-item", "Beta", "Shield", tab));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
     QTest::keyClicks(name, "alpha");
 
     // The button beside Clear makes the form's column no wider.
@@ -1311,7 +1311,7 @@ static void renameSearch(MainWindow &window, int index, const QString &name)
             prompt->accept();
         }
     });
-    window.OnRenameTabClicked(index);
+    window.onRenameTabClicked(index);
 }
 
 // The search tabs of one session are those of the next: their order, names,
@@ -1319,7 +1319,7 @@ static void renameSearch(MainWindow &window, int index, const QString &name)
 void MainWindowTest::searchTabsComeBack()
 {
     MainWindowFixture fixture;
-    fixture.window->OnGameDataLoaded(realGameData());
+    fixture.window->onGameDataLoaded(realGameData());
     auto *tabs = findSearchTabs(*fixture.window);
     QVERIFY(tabs);
     // A Type, a Rarity and stats with their source.
@@ -1366,7 +1366,7 @@ void MainWindowTest::searchTabsComeBack()
              (QStringList{"Search 1 [0]", "My Rings [0]", "Search 2 [0]", "+"}));
 }
 
-// #985: MainWindow::OpenSearch is how a search tab comes to hold filters the
+// #985: MainWindow::openSearch is how a search tab comes to hold filters the
 // search form did not write, for Import Trade Link and for the local
 // control's `open_search`. Without a tab it makes one, under the name given;
 // with one it replaces that tab's filters, and the tab keeps its name, its
@@ -1394,11 +1394,11 @@ void MainWindowTest::openSearchMakesATabOrReplacesTheFiltersOfOne()
     Items items;
     items.push_back(makeMainWindowItem("alpha-item", "Alpha", "Sword", alphaTab));
     items.push_back(makeMainWindowItem("beta-item", "Beta", "Shield", betaTab));
-    fixture.itemsManager->OnItemsRefreshed(items, {alphaTab, betaTab}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {alphaTab, betaTab}, false);
 
     // A search that asks for a name, as a caller writes one.
     const auto named = [&fixture](const QString &query) {
-        const auto read = fixture.window->ReadSearchFilters(
+        const auto read = fixture.window->readSearchFilters(
             QString(R"({"filters":{"acquisition.name":{"query":"%1"}}})").arg(query));
         if (!read) {
             qFatal("the search is not read: %s", qPrintable(read.error()));
@@ -1409,7 +1409,7 @@ void MainWindowTest::openSearchMakesATabOrReplacesTheFiltersOfOne()
     // A new tab under the name given, after the others. What was typed a
     // moment ago is applied to the tab it was typed in.
     QTest::keyClicks(name, "alpha");
-    fixture.window->OpenSearch(named("beta"), "Shields");
+    fixture.window->openSearch(named("beta"), "Shields");
     QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [1]", "Shields [1]", "+"}));
     QCOMPARE(tabs->currentIndex(), 1);
     QCOMPARE(name->text(), QString("beta"));
@@ -1428,7 +1428,7 @@ void MainWindowTest::openSearchMakesATabOrReplacesTheFiltersOfOne()
     probes.reset();
     probes.enabled = true;
     const auto stop = qScopeGuard([&probes] { probes.enabled = false; });
-    fixture.window->OpenSearch(named("alpha"), {}, 1);
+    fixture.window->openSearch(named("alpha"), {}, 1);
     QCOMPARE(probes.refilters, 1);
     QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [1]", "Shields [1]", "+"}));
     QCOMPARE(tabs->currentIndex(), 1);
@@ -1444,7 +1444,7 @@ void MainWindowTest::openSearchMakesATabOrReplacesTheFiltersOfOne()
     // shows it, so what was typed into the tab that is left is applied to
     // that one.
     QTest::keyClicks(name, "z");
-    fixture.window->OpenSearch(named("beta"), {}, 0);
+    fixture.window->openSearch(named("beta"), {}, 0);
     QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [1]", "Shields [0]", "+"}));
     QCOMPARE(tabs->currentIndex(), 0);
     QCOMPARE(name->text(), QString("beta"));
@@ -1456,8 +1456,8 @@ void MainWindowTest::openSearchMakesATabOrReplacesTheFiltersOfOne()
     QCOMPARE(stored.at(1), storedNameSearch("Shields", "alphaz").replace("by_tab", "by_item"));
 
     // A tab that is not one of the window's takes nothing, and none is made.
-    fixture.window->OpenSearch(named("alpha"), "Swords", 2);
-    fixture.window->OpenSearch(named("alpha"), "Swords", -1);
+    fixture.window->openSearch(named("alpha"), "Swords", 2);
+    fixture.window->openSearch(named("alpha"), "Swords", -1);
     QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [1]", "Shields [0]", "+"}));
     QCOMPARE(storedSearches(fixture), stored);
 
@@ -1487,8 +1487,8 @@ void MainWindowTest::aStoredSearchIsShownBeforeTheGameData()
     tabs->setCurrentIndex(0);
     QCOMPARE(storedSearches(fixture), stored);
 
-    fixture.window->OnGameDataLoaded(fixture.gameData);
-    fixture.itemsManager->OnItemsRefreshed({}, {}, true);
+    fixture.window->onGameDataLoaded(fixture.gameData);
+    fixture.itemsManager->onItemsRefreshed({}, {}, true);
     tabs->setCurrentIndex(1);
     QCOMPARE(storedSearches(fixture), stored);
 }
@@ -1503,7 +1503,7 @@ void MainWindowTest::onlyTheTabShownIsFilteredAtStart()
                                       R"("filters":{}})"}));
     fixture.openWindow(fixture.identity, fixture.gameData);
     const ItemLocation tab = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
-    fixture.itemsManager->OnItemsRefreshed({makeMainWindowItem("alpha", "Alpha", "Sword", tab),
+    fixture.itemsManager->onItemsRefreshed({makeMainWindowItem("alpha", "Alpha", "Sword", tab),
                                             makeMainWindowItem("alpha-2", "Alpha Two", "Axe", tab),
                                             makeMainWindowItem("beta", "Beta", "Shield", tab)},
                                            {tab},
@@ -1543,15 +1543,15 @@ void MainWindowTest::everyChangeOfTheTabsIsSaved()
     QVERIFY(storedSearches(fixture).at(1).contains(R"("view":"by_item")"));
     openTradeLink(*fixture.window, kTradeLink);
     QCOMPARE(names(), (QStringList{"Belts", "Search 2", "Search 3"}));
-    fixture.window->OnGameDataLoaded(realGameData());
+    fixture.window->onGameDataLoaded(realGameData());
 
     // Closing a tab deletes its search: one that is not shown, the one that
     // is, and the last, whose place an empty one takes.
-    fixture.window->OnDeleteTabClicked(0);
+    fixture.window->onDeleteTabClicked(0);
     QCOMPARE(names(), (QStringList{"Search 2", "Search 3"}));
-    fixture.window->OnDeleteTabClicked(1);
+    fixture.window->onDeleteTabClicked(1);
     QCOMPARE(names(), QStringList{"Search 2"});
-    fixture.window->OnDeleteTabClicked(0);
+    fixture.window->onDeleteTabClicked(0);
     QCOMPARE(names(), QStringList{"Search 4"});
     fixture.openWindow(fixture.identity, fixture.gameData);
     QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 4 [0]", "+"}));
@@ -1592,7 +1592,7 @@ void MainWindowTest::aSearchThatCannotBeReadIsKept()
     fixture.openWindow(fixture.identity, fixture.gameData);
     QCOMPARE(LogCapture::withLevels(log.lines()).filter("a stored search is not shown").size(), 2);
     QCOMPARE(tabTexts(*fixture.window), (QStringList{"A [0]", "+"}));
-    fixture.window->OnDeleteTabClicked(0);
+    fixture.window->onDeleteTabClicked(0);
     QCOMPARE(tabTexts(*fixture.window), (QStringList{"Search 1 [0]", "+"}));
     const QStringList stored = storedSearches(fixture);
     QCOMPARE(stored.size(), 3);
@@ -1651,7 +1651,7 @@ void MainWindowTest::aGroupThatIsOffFiltersNothing()
     const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
 
     MainWindowFixture fixture;
-    fixture.window->OnGameDataLoaded(realGameData());
+    fixture.window->onGameDataLoaded(realGameData());
     fixture.window->show();
     QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
     ScreenshotOnFailure screenshot{*fixture.window};
@@ -1671,7 +1671,7 @@ void MainWindowTest::aGroupThatIsOffFiltersNothing()
     QVERIFY(misc && requirements);
 
     const ItemLocation tab = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
-    fixture.itemsManager->OnItemsRefreshed({makeMainWindowItem("alpha-item", "Alpha", "Sword", tab)},
+    fixture.itemsManager->onItemsRefreshed({makeMainWindowItem("alpha-item", "Alpha", "Sword", tab)},
                                            {tab},
                                            false);
     settleEvents();
@@ -1786,8 +1786,8 @@ void MainWindowTest::theSearchIsCopiedAsATradeLink()
     const auto restore = qScopeGuard([] { qApp->setStyleSheet({}); });
 
     MainWindowFixture fixture;
-    fixture.window->OnGameDataLoaded(realGameData());
-    fixture.window->OfferTradeLeagues({"Covens", "Hardcore Covens", "Standard", "Hardcore"});
+    fixture.window->onGameDataLoaded(realGameData());
+    fixture.window->offerTradeLeagues({"Covens", "Hardcore Covens", "Standard", "Hardcore"});
     fixture.window->show();
     QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
     auto *button = fixture.window->findChild<QPushButton *>("exportTradeLinkButton");
@@ -1809,7 +1809,7 @@ void MainWindowTest::theSearchIsCopiedAsATradeLink()
     const QString copied = QGuiApplication::clipboard()->text();
     QVERIFY2(copied.startsWith(address + "Standard/"), qPrintable(copied));
     const auto queryOf = [](const QString &link) {
-        return Util::Gunzip(QByteArray::fromBase64(link.section('/', -1).toLatin1(),
+        return Util::gunzip(QByteArray::fromBase64(link.section('/', -1).toLatin1(),
                                                    QByteArray::Base64UrlEncoding));
     };
     QVERIFY(queryOf(copied));
@@ -1849,12 +1849,12 @@ void MainWindowTest::whatATradeLinkLeavesOutIsSaid()
              QString("The trade link for Standard is on the clipboard. Some of the search is left "
                      "out of it, or is read differently there:\n\n"
                      "- The site has no filter \"Priced\"."));
-    const auto read = ReadTradeLink(QGuiApplication::clipboard()->text(),
-                                    BuildFilterCatalog(*fixture.buyoutFixture.manager,
+    const auto read = readTradeLink(QGuiApplication::clipboard()->text(),
+                                    buildFilterCatalog(*fixture.buyoutFixture.manager,
                                                        *fixture.gameData),
                                     *fixture.gameData);
     QVERIFY(read);
-    QCOMPARE(std::ranges::count_if(read->states, IsActive), 1);
+    QCOMPARE(std::ranges::count_if(read->states, isActive), 1);
     QCOMPARE(std::ranges::count(read->states, FilterState(TextState{"alpha"})), 1);
 }
 
@@ -1872,10 +1872,10 @@ void MainWindowTest::theLeagueOfATradeLinkIsChosen()
         return texts;
     };
     QCOMPARE(listed(), QStringList{"Standard"});
-    fixture.window->OfferTradeLeagues({"Covens", "Standard"});
+    fixture.window->offerTradeLeagues({"Covens", "Standard"});
     QCOMPARE(listed(), (QStringList{"Covens", "Standard"}));
     QCOMPARE(leagues->currentText(), QString("Standard"));
-    fixture.window->OfferTradeLeagues({"Covens", "Hardcore Covens"});
+    fixture.window->offerTradeLeagues({"Covens", "Hardcore Covens"});
     QCOMPARE(listed(), (QStringList{"Standard", "Covens", "Hardcore Covens"}));
     QCOMPARE(leagues->currentText(), QString("Standard"));
 
@@ -2281,7 +2281,7 @@ void MainWindowTest::refreshedItemsNamesJoinTheModsList()
         return false;
     };
     // Before any refresh, what the game data names (its pseudo-mods).
-    const QStringList named = fixture.gameData->mod_names();
+    const QStringList named = fixture.gameData->modNames();
     QVERIFY(!named.isEmpty());
     QVERIFY(offered(named.front()));
     QVERIFY(offered(named.back()));
@@ -2291,7 +2291,7 @@ void MainWindowTest::refreshedItemsNamesJoinTheModsList()
     const auto belt = [&fixture, &tab](const QString &id, const QString &lines) {
         return makeBeltWithMods(*fixture.gameData, tab, id, lines);
     };
-    fixture.itemsManager->OnItemsRefreshed(
+    fixture.itemsManager->onItemsRefreshed(
         {belt("whole",
               R"json("enchantMods": ["Allocates [totem_ranged_notable2670|Watchtowers]"])json")},
         {tab},
@@ -2301,7 +2301,7 @@ void MainWindowTest::refreshedItemsNamesJoinTheModsList()
 
     const auto delta = belt("delta",
                             R"json("explicitMods": [{"description": "9% reduced Hiring Fee"}])json");
-    fixture.itemsManager->OnTabRefreshed(tab, {delta});
+    fixture.itemsManager->onTabRefreshed(tab, {delta});
     QVERIFY(offered("#% reduced Hiring Fee"));
     QVERIFY(offered("Allocates Watchtowers"));
     QCOMPARE(held->text(), "Free typed mod");
@@ -2335,16 +2335,16 @@ void MainWindowTest::modRowIsMarkedWhileNoListHasItsName()
         return makeBeltWithMods(*fixture.gameData, tab, id, lines);
     };
     fixture.itemsManager
-        ->OnItemsRefreshed({belt("whole", R"json("enchantMods": ["Allocates Watchtowers"])json")},
+        ->onItemsRefreshed({belt("whole", R"json("enchantMods": ["Allocates Watchtowers"])json")},
                            {tab},
                            false);
     QCOMPARE(marked(), QList<bool>({false, true}));
-    fixture.itemsManager->OnTabRefreshed(
+    fixture.itemsManager->onTabRefreshed(
         tab,
         {belt("delta", R"json("explicitMods": [{"description": "9% reduced Hiring Fee"}])json")});
     QCOMPARE(marked(), QList<bool>({false, false}));
 
-    fixture.window->OnGameDataLoaded(fixture.gameData);
+    fixture.window->onGameDataLoaded(fixture.gameData);
     QCOMPARE(marked(), QList<bool>({true, true}));
 }
 
@@ -2374,7 +2374,7 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
         QStringList names;
         for (int row = 0; list->isVisible() && row < list->model()->rowCount(); ++row) {
             const QString name = list->model()->index(row, 0).data().toString();
-            if (!fixture.gameData->IsModName(name)) {
+            if (!fixture.gameData->isModName(name)) {
                 names << name;
             }
         }
@@ -2408,7 +2408,7 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
 
     // The start-up snapshot: two items regenerate, one has the other two.
     fixture.itemsManager
-        ->OnItemsRefreshed({belt("regen-1", {"Regenerate 30 Life per second"}),
+        ->onItemsRefreshed({belt("regen-1", {"Regenerate 30 Life per second"}),
                             belt("regen-2", {"Regenerate 12.5 Life per second"}),
                             belt("life-1", {"+92 to maximum Life", "8% increased maximum Life"})},
                            {tab},
@@ -2417,7 +2417,7 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
 
     // A refresh's delta leaves the tab with other items. The order waits
     // for the refresh's end.
-    fixture.itemsManager->OnTabRefreshed(tab,
+    fixture.itemsManager->onTabRefreshed(tab,
                                          {belt("increased-1", {"8% increased maximum Life"}),
                                           belt("increased-2", {"10% increased maximum Life"}),
                                           belt("life-2", {"+75 to maximum Life"})});
@@ -2425,16 +2425,16 @@ void MainWindowTest::modsListIsInTheOrderOfTheLoadedItems()
 
     // The refresh fails, so no snapshot follows: the items the delta left
     // are counted.
-    fixture.window->OnRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
+    fixture.window->onRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
     QCOMPARE(offered(), inOrder({increased, life, regen}));
 
     // A refresh that completes ends with its snapshot.
-    fixture.itemsManager->OnItemsRefreshed({belt("life-3", {"+61 to maximum Life"}),
+    fixture.itemsManager->onItemsRefreshed({belt("life-3", {"+61 to maximum Life"}),
                                             belt("life-4", {"+75 to maximum Life"}),
                                             belt("regen-3", {"Regenerate 7.2 Life per second"})},
                                            {tab},
                                            false);
-    fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.window->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(offered(), inOrder({life, regen, increased}));
 }
 
@@ -2470,7 +2470,7 @@ void MainWindowTest::eachSearchKeepsItsOwnSelectionModel()
     QTRY_COMPARE_WITH_TIMEOUT(viewsOwn(), 0, 500);
 
     // Search 2 is deleted while shown: Search 1 is shown with its own.
-    fixture.window->OnDeleteTabClicked(1);
+    fixture.window->onDeleteTabClicked(1);
     QVERIFY(second.isNull());
     QCOMPARE(tabs->currentIndex(), 0);
     QCOMPARE(tree->selectionModel(), first.data());
@@ -2479,7 +2479,7 @@ void MainWindowTest::eachSearchKeepsItsOwnSelectionModel()
     tabs->setCurrentIndex(1); // "+": Search 3
     QPointer<QItemSelectionModel> third = tree->selectionModel();
     QVERIFY(third && (third != first));
-    fixture.window->OnDeleteTabClicked(0);
+    fixture.window->onDeleteTabClicked(0);
     QVERIFY(first.isNull());
     QCOMPARE(tree->selectionModel(), third.data());
     QTRY_COMPARE_WITH_TIMEOUT(viewsOwn(), 0, 500);
@@ -2492,13 +2492,13 @@ void MainWindowTest::missingItemImageShowsNoImage()
     auto *label = fixture.window->findChild<QLabel *>("imageLabel");
     QVERIFY(tree);
     QVERIFY(label);
-    QSignalSpy requested(fixture.window.get(), &MainWindow::GetImage);
+    QSignalSpy requested(fixture.window.get(), &MainWindow::getImage);
 
     const ItemLocation tab = makeTestStashLocation("stash-image", "Image Tab", 0);
     Items items;
     items.push_back(makeMainWindowItem("image-item", "Pictured", "Sword", tab));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
-    const QModelIndex bucket = findBucket(*tree->model(), tab.GetHeader());
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
+    const QModelIndex bucket = findBucket(*tree->model(), tab.getHeader());
     const QModelIndex row = findItemRow(*tree->model(), bucket, "Pictured Sword");
     QVERIFY(row.isValid());
     tree->selectionModel()->setCurrentIndex(row,
@@ -2508,7 +2508,7 @@ void MainWindowTest::missingItemImageShowsNoImage()
     QCOMPARE(label->text(), QString("Loading..."));
 
     // The cache finished without an image (a failed or undecodable fetch).
-    fixture.window->OnImageFetched(requested.at(0).at(0).toString());
+    fixture.window->onImageFetched(requested.at(0).at(0).toString());
     QCOMPARE(label->text(), QString("No image"));
 }
 
@@ -2523,7 +2523,7 @@ void MainWindowTest::relativeIconShowsFetchedImage()
     auto *label = fixture.window->findChild<QLabel *>("imageLabel");
     QVERIFY(tree);
     QVERIFY(label);
-    QSignalSpy requested(fixture.window.get(), &MainWindow::GetImage);
+    QSignalSpy requested(fixture.window.get(), &MainWindow::getImage);
 
     const ItemLocation tab = makeTestStashLocation("stash-relative", "Relative Tab", 0);
     const QByteArray json = R"json({
@@ -2544,9 +2544,9 @@ void MainWindowTest::relativeIconShowsFetchedImage()
     })json";
     Items items;
     items.push_back(
-        std::make_shared<Item>(makeTestItem(*MainWindowTestGameData(), json.constData(), tab)));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
-    const QModelIndex bucket = findBucket(*tree->model(), tab.GetHeader());
+        std::make_shared<Item>(makeTestItem(*mainWindowTestGameData(), json.constData(), tab)));
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
+    const QModelIndex bucket = findBucket(*tree->model(), tab.getHeader());
     const QModelIndex row = findItemRow(*tree->model(), bucket, "Relative Ring");
     QVERIFY(row.isValid());
     tree->selectionModel()->setCurrentIndex(row,
@@ -2559,9 +2559,9 @@ void MainWindowTest::relativeIconShowsFetchedImage()
     // Put the image where ImageCache keeps it, then report the fetch done.
     QImage image(47, 47, QImage::Format_ARGB32);
     image.fill(Qt::red);
-    QVERIFY(image.save(fixture.tempDir.filePath("cache/" + Util::Md5(url) + ".png")));
+    QVERIFY(image.save(fixture.tempDir.filePath("cache/" + Util::md5(url) + ".png")));
     QVERIFY(fixture.imageCache->contains(url));
-    fixture.window->OnImageFetched(url);
+    fixture.window->onImageFetched(url);
     QVERIFY(!label->pixmap().isNull());
 }
 
@@ -2575,15 +2575,15 @@ static Items publishGuardianCharacter(MainWindowFixture &fixture, ItemLocation &
     }
     location = ItemLocation(*character, "pc");
     Items items;
-    AppendWireItems(*MainWindowTestGameData(), *character, location, items);
-    fixture.itemsManager->OnItemsRefreshed(items, {location}, false);
+    appendWireItems(*mainWindowTestGameData(), *character, location, items);
+    fixture.itemsManager->onItemsRefreshed(items, {location}, false);
     return items;
 }
 
 static std::shared_ptr<Item> findPublishedItem(const Items &items, const QString &pretty_name)
 {
     for (const auto &item : items) {
-        if (item->PrettyName() == pretty_name) {
+        if (item->prettyName() == pretty_name) {
             return item;
         }
     }
@@ -2623,8 +2623,8 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
                && !pob->isEnabled();
     };
     const auto infoFor = [](const Item &item, bool fancy) {
-        const QString key = ItemFrameStyleFor(item.frameType(), item.name().isEmpty()).separator_key;
-        return GenerateItemInfo(item, key, fancy);
+        const QString key = itemFrameStyleFor(item.frameType(), item.name().isEmpty()).separator_key;
+        return generateItemInfo(item, key, fancy);
     };
 
     QCOMPARE(nameLabel->text(), QString("Select an item"));
@@ -2632,7 +2632,7 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
 
     ItemLocation location;
     const Items items = publishGuardianCharacter(fixture, location);
-    const QModelIndex bucket = findBucket(*tree->model(), location.GetHeader());
+    const QModelIndex bucket = findBucket(*tree->model(), location.getHeader());
     QVERIFY(bucket.isValid());
     tree->expand(bucket);
     const auto select = [&](const QModelIndex &index) {
@@ -2644,8 +2644,8 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
     // A unique belt, which Path of Building takes: its details follow it
     // after the selection settles.
     const auto belt = findPublishedItem(items, "Darkness Enthroned Stygian Vise");
-    QVERIFY(belt->Wearable());
-    select(findItemRow(*tree->model(), bucket, belt->PrettyName()));
+    QVERIFY(belt->wearable());
+    select(findItemRow(*tree->model(), bucket, belt->prettyName()));
     QVERIFY(!showsItem()); // deferred: a run of selections renders once
     QTRY_VERIFY_WITH_TIMEOUT(showsItem(), 1000);
     QVERIFY(!firstLine->isHidden());
@@ -2653,7 +2653,7 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
     QCOMPARE(secondLine->text(), belt->typeLine());
     QCOMPARE(properties->text(), infoFor(*belt, true));
     QCOMPARE(text->text(), infoFor(*belt, false));
-    QCOMPARE(locationLabel->text(), location.GetHeader());
+    QCOMPARE(locationLabel->text(), location.getHeader());
     QCOMPARE(imageLabel->text(), QString("Loading..."));
     QCOMPARE(imageLabel->size(), QSize(belt->w(), belt->h()) * PIXELS_PER_SLOT);
     QVERIFY(!minimapLabel->pixmap().isNull());
@@ -2661,12 +2661,12 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
 
     QApplication::clipboard()->clear();
     pob->click();
-    QCOMPARE(QApplication::clipboard()->text(), belt->GameText());
+    QCOMPARE(QApplication::clipboard()->text(), belt->gameText());
 
     // A magic map: one name line, and nothing for Path of Building.
     const auto map = findPublishedItem(items, "Map of Venom (Tier 16)");
-    QVERIFY(!map->Wearable());
-    select(findItemRow(*tree->model(), bucket, map->PrettyName()));
+    QVERIFY(!map->wearable());
+    select(findItemRow(*tree->model(), bucket, map->prettyName()));
     QTRY_COMPARE_WITH_TIMEOUT(secondLine->text(), map->typeLine(), 1000);
     QVERIFY(showsItem());
     QVERIFY(firstLine->isHidden());
@@ -2676,26 +2676,26 @@ void MainWindowTest::itemDetailsFollowTheCurrentRow()
 
     // The bucket header: its name only.
     select(bucket);
-    QCOMPARE(nameLabel->text(), location.GetHeader());
+    QCOMPARE(nameLabel->text(), location.getHeader());
     QVERIFY(showsNameOnly());
 
     // An item selected and then a header before the item's details were
     // drawn: the header stays.
-    select(findItemRow(*tree->model(), bucket, belt->PrettyName()));
+    select(findItemRow(*tree->model(), bucket, belt->prettyName()));
     select(bucket);
     // Past the details pane's timer, were it running.
     settleEvents();
-    QCOMPARE(nameLabel->text(), location.GetHeader());
+    QCOMPARE(nameLabel->text(), location.getHeader());
     QVERIFY(showsNameOnly());
 
     // The selected item leaves the results: nothing is selected.
-    select(findItemRow(*tree->model(), bucket, belt->PrettyName()));
+    select(findItemRow(*tree->model(), bucket, belt->prettyName()));
     QTRY_VERIFY_WITH_TIMEOUT(showsItem(), 1000);
     auto *name = findNameFilter(window);
     QVERIFY(name);
     name->setFocus();
     QTest::keyClicks(name, "Map of Venom");
-    window.OnSearchFormChange();
+    window.onSearchFormChange();
     QCOMPARE(nameLabel->text(), QString("Select an item"));
     QVERIFY(showsNameOnly());
     // Past the details pane's timer, were it running.
@@ -2729,7 +2729,7 @@ void MainWindowTest::contextMenuCopiesTheItemForPathOfBuilding()
 
     ItemLocation location;
     const Items items = publishGuardianCharacter(fixture, location);
-    const QModelIndex bucket = findBucket(*tree->model(), location.GetHeader());
+    const QModelIndex bucket = findBucket(*tree->model(), location.getHeader());
     QVERIFY(bucket.isValid());
     tree->expand(bucket);
     // Shown, so that the rows are where a click lands.
@@ -2743,17 +2743,17 @@ void MainWindowTest::contextMenuCopiesTheItemForPathOfBuilding()
     };
 
     const auto belt = findPublishedItem(items, "Darkness Enthroned Stygian Vise");
-    QVERIFY(belt->Wearable());
-    rightClick(findItemRow(*tree->model(), bucket, belt->PrettyName()));
+    QVERIFY(belt->wearable());
+    rightClick(findItemRow(*tree->model(), bucket, belt->prettyName()));
     QVERIFY(copy.isEnabled());
     QApplication::clipboard()->clear();
     copy.trigger();
-    QCOMPARE(QApplication::clipboard()->text(), belt->GameText());
+    QCOMPARE(QApplication::clipboard()->text(), belt->gameText());
 
     // A map: nothing for Path of Building.
     const auto map = findPublishedItem(items, "Map of Venom (Tier 16)");
-    QVERIFY(!map->Wearable());
-    rightClick(findItemRow(*tree->model(), bucket, map->PrettyName()));
+    QVERIFY(!map->wearable());
+    rightClick(findItemRow(*tree->model(), bucket, map->prettyName()));
     QVERIFY(!copy.isEnabled());
 
     // A bucket header: no item.
@@ -2776,7 +2776,7 @@ void MainWindowTest::itemDetailsTabIsASetting()
     QCOMPARE(fixture.settings->value("tooltip_tab").toInt(), 2);
 
     fixture.settings->setValue("tooltip_tab", 1);
-    fixture.window->LoadSettings();
+    fixture.window->loadSettings();
     QCOMPARE(tabs->currentIndex(), 1);
 }
 
@@ -2802,7 +2802,7 @@ void MainWindowTest::aTooltipIsShownWholeAtTheDefaultSize()
 
     ItemLocation location;
     publishGuardianCharacter(fixture, location);
-    const QModelIndex bucket = findBucket(*tree->model(), location.GetHeader());
+    const QModelIndex bucket = findBucket(*tree->model(), location.getHeader());
     tree->expand(bucket);
     int shown_whole = 0;
     for (int r = 0; r < tree->model()->rowCount(bucket); ++r) {
@@ -2848,7 +2848,7 @@ void MainWindowTest::itemDetailsUploadToImgur()
 
     ItemLocation location;
     const Items items = publishGuardianCharacter(fixture, location);
-    const QModelIndex bucket = findBucket(*tree->model(), location.GetHeader());
+    const QModelIndex bucket = findBucket(*tree->model(), location.getHeader());
     tree->expand(bucket);
     const QModelIndex row = findItemRow(*tree->model(), bucket, "Darkness Enthroned Stygian Vise");
     QVERIFY(row.isValid());
@@ -2894,7 +2894,7 @@ void MainWindowTest::itemsRefreshDefersBackgroundSearchesToActivation()
     Items initialItems;
     initialItems.push_back(makeMainWindowItem("alpha-one", "Alpha One", "Sword", alphaTab));
     initialItems.push_back(makeMainWindowItem("beta-one", "Beta One", "Shield", betaTab));
-    fixture.itemsManager->OnItemsRefreshed(initialItems, {alphaTab, betaTab}, false);
+    fixture.itemsManager->onItemsRefreshed(initialItems, {alphaTab, betaTab}, false);
 
     name->setFocus();
     QTest::keyClicks(name, "alpha");
@@ -2902,7 +2902,7 @@ void MainWindowTest::itemsRefreshDefersBackgroundSearchesToActivation()
 
     Items changedItems = initialItems;
     changedItems.push_back(makeMainWindowItem("alpha-two", "Alpha Two", "Axe", alphaTab));
-    fixture.itemsManager->OnItemsRefreshed(changedItems, {alphaTab, betaTab}, false);
+    fixture.itemsManager->onItemsRefreshed(changedItems, {alphaTab, betaTab}, false);
 
     // The snapshot does not refilter background searches (D3): Search 1 keeps
     // its last-rendered caption while the active search reconciles.
@@ -2929,11 +2929,11 @@ void MainWindowTest::pendingEditFollowsOutgoingSearch()
     Items items;
     items.push_back(makeMainWindowItem("alpha-item", "Alpha", "Sword", alphaTab));
     items.push_back(makeMainWindowItem("beta-item", "Beta", "Shield", betaTab));
-    fixture.itemsManager->OnItemsRefreshed(items, {alphaTab, betaTab}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {alphaTab, betaTab}, false);
 
     name->setFocus();
     QTest::keyClicks(name, "alpha");
-    // No elapsed-time wait: OnTabChange synchronously flushes the 350ms
+    // No elapsed-time wait: onTabChange synchronously flushes the 350ms
     // debounce while Search 1 is still the outgoing search, and the flushed
     // caption targets Search 1's own tab (F41).
     tabs->setCurrentIndex(1);
@@ -2997,9 +2997,9 @@ void MainWindowTest::currentViewStatePins()
         Items items;
         items.push_back(makeMainWindowItem("alpha-item", "Alpha", "Sword", alphaTab));
         items.push_back(makeMainWindowItem("beta-item", "Beta", "Shield", betaTab));
-        fixture.itemsManager->OnItemsRefreshed(items, {alphaTab, betaTab}, false);
+        fixture.itemsManager->onItemsRefreshed(items, {alphaTab, betaTab}, false);
 
-        const QModelIndex bucket = findBucket(*tree->model(), alphaTab.GetHeader());
+        const QModelIndex bucket = findBucket(*tree->model(), alphaTab.getHeader());
         QVERIFY(bucket.isValid());
         tree->expand(bucket);
         QVERIFY(tree->isExpanded(bucket));
@@ -3013,7 +3013,7 @@ void MainWindowTest::currentViewStatePins()
         name->setFocus();
         QTest::keyClicks(name, "beta");
         tabs->setCurrentIndex(0);
-        const QModelIndex restoredBucket = findBucket(*tree->model(), alphaTab.GetHeader());
+        const QModelIndex restoredBucket = findBucket(*tree->model(), alphaTab.getHeader());
         QVERIFY(restoredBucket.isValid());
         QVERIFY(tree->isExpanded(restoredBucket));
         const QModelIndexList selectedRows = tree->selectionModel()->selectedRows();
@@ -3044,26 +3044,26 @@ void MainWindowTest::currentViewStatePins()
         Items items;
         items.push_back(makeMainWindowItem("alpha-item", "Alpha", "Sword", alphaTab));
         items.push_back(makeMainWindowItem("beta-item", "Beta", "Shield", betaTab));
-        fixture.itemsManager->OnItemsRefreshed(items, {alphaTab, betaTab}, false);
+        fixture.itemsManager->onItemsRefreshed(items, {alphaTab, betaTab}, false);
 
         name->setFocus();
         QTest::keyClicks(name, "alpha");
         tabs->setCurrentIndex(1);
         QTest::keyClicks(name, "beta");
         tabs->setCurrentIndex(0);
-        fixture.buyoutFixture.manager->SetTab(alphaTab, makeChaosBuyout(7));
+        fixture.buyoutFixture.manager->setTab(alphaTab, makeChaosBuyout(7));
 
-        const QModelIndex alphaBucket = findBucket(*tree->model(), alphaTab.GetHeader());
+        const QModelIndex alphaBucket = findBucket(*tree->model(), alphaTab.getHeader());
         QVERIFY(alphaBucket.isValid());
         tree->selectionModel()->setCurrentIndex(alphaBucket,
                                                 QItemSelectionModel::ClearAndSelect
                                                     | QItemSelectionModel::Rows);
-        QCOMPARE(nameLabel->text(), alphaTab.GetHeader());
+        QCOMPARE(nameLabel->text(), alphaTab.getHeader());
         QCOMPARE(buyoutValue->text(), "7");
 
         tabs->setCurrentIndex(1);
-        QVERIFY(!findBucket(*tree->model(), alphaTab.GetHeader()).isValid());
-        QVERIFY(findBucket(*tree->model(), betaTab.GetHeader()).isValid());
+        QVERIFY(!findBucket(*tree->model(), alphaTab.getHeader()).isValid());
+        QVERIFY(findBucket(*tree->model(), betaTab.getHeader()).isValid());
         QCOMPARE(nameLabel->text(), "Select an item");
         // No row, no type: not [Inherit] either, which is a row's (#638).
         QCOMPARE(buyoutType->shownEntry(), -1);
@@ -3076,11 +3076,11 @@ void MainWindowTest::currentViewStatePins()
         QVERIFY(!buyoutValue->isEnabled());
 
         tabs->setCurrentIndex(0);
-        QCOMPARE(nameLabel->text(), alphaTab.GetHeader());
+        QCOMPARE(nameLabel->text(), alphaTab.getHeader());
         QCOMPARE(buyoutValue->text(), "7");
         // The restored bucket is highlighted in the tree, not just named in
         // the panel (F43).
-        const QModelIndex restoredBucket = findBucket(*tree->model(), alphaTab.GetHeader());
+        const QModelIndex restoredBucket = findBucket(*tree->model(), alphaTab.getHeader());
         QVERIFY(restoredBucket.isValid());
         const QModelIndexList selectedRows = tree->selectionModel()->selectedRows();
         QCOMPARE(selectedRows.size(), 1);
@@ -3097,7 +3097,7 @@ void MainWindowTest::currentViewStatePins()
         items.push_back(makeMainWindowItem("zulu-item", "Zulu", "Sword", alphaTab));
         items.push_back(makeMainWindowItem("alpha-item", "Alpha", "Sword", alphaTab));
         items.push_back(makeMainWindowItem("middle-item", "Middle", "Sword", alphaTab));
-        fixture.itemsManager->OnItemsRefreshed(items, {alphaTab}, false);
+        fixture.itemsManager->onItemsRefreshed(items, {alphaTab}, false);
 
         auto *model = tree->model();
         const QModelIndex bucket = model->index(0, 0);
@@ -3158,7 +3158,7 @@ void MainWindowTest::bucketsKeyOnStableIdDuringRefresh()
     items.push_back(makeMainWindowItem("item-b", "BetaItem", "Shield", tabB));
     items.push_back(makeMainWindowItem("item-c", "GammaItem", "Axe", tabC));
     items.push_back(makeMainWindowItem("item-d", "DeltaItem", "Wand", tabD));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB, tabC, tabD}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB, tabC, tabD}, false);
 
     // Mid-refresh deltas: A moves to position 5, B is renamed in place, and
     // C's fresh position collides with unrefreshed D's stale position 3.
@@ -3166,15 +3166,15 @@ void MainWindowTest::bucketsKeyOnStableIdDuringRefresh()
     const ItemLocation renamedB = makeTestStashLocation("stash-bbbb", "Beta Renamed", 1);
     const ItemLocation collidedC = makeTestStashLocation("stash-cccc", "Gamma", 3);
     fixture.itemsManager
-        ->OnTabRefreshed(movedA, {makeMainWindowItem("item-a2", "AlphaItem", "Sword", movedA)});
+        ->onTabRefreshed(movedA, {makeMainWindowItem("item-a2", "AlphaItem", "Sword", movedA)});
     fixture.itemsManager
-        ->OnTabRefreshed(renamedB, {makeMainWindowItem("item-b2", "BetaItem", "Shield", renamedB)});
+        ->onTabRefreshed(renamedB, {makeMainWindowItem("item-b2", "BetaItem", "Shield", renamedB)});
     fixture.itemsManager
-        ->OnTabRefreshed(collidedC, {makeMainWindowItem("item-c2", "GammaItem", "Axe", collidedC)});
+        ->onTabRefreshed(collidedC, {makeMainWindowItem("item-c2", "GammaItem", "Axe", collidedC)});
 
     // Force a refilter of the current search mid-refresh (the delta path
     // lands separately; any refilter must bucket soundly).
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
 
     const QAbstractItemModel *model = tree->model();
     QVERIFY(model);
@@ -3213,7 +3213,7 @@ void MainWindowTest::backgroundDeltaLeavesModelUntouched()
     Items items;
     items.push_back(makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b", "BetaItem", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     // Search 2 unfiltered in the background; search 1 current, filtered to
     // alpha so tab B contributes nothing visible.
@@ -3231,7 +3231,7 @@ void MainWindowTest::backgroundDeltaLeavesModelUntouched()
     // A delta for tab B: no visible source, no filter match — no model
     // operation on the current search, immediately or later.
     fixture.itemsManager
-        ->OnTabRefreshed(tabB, {makeMainWindowItem("item-b2", "BetaItem Two", "Shield", tabB)});
+        ->onTabRefreshed(tabB, {makeMainWindowItem("item-b2", "BetaItem Two", "Shield", tabB)});
     QCOMPARE(resets.count(), 0);
     QCOMPARE(visibleItemNames(*tree), QStringList({"AlphaItem Sword"}));
 
@@ -3260,14 +3260,14 @@ void MainWindowTest::removalOnlyDeltaIntersects()
     const ItemLocation tabA = makeTestStashLocation("stash-aaaa", "Alpha", 0);
     Items items;
     items.push_back(makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
     QCOMPARE(visibleItemNames(*tree), QStringList({"AlphaItem Sword"}));
 
     QSignalSpy resets(tree->model(), &QAbstractItemModel::modelReset);
     QSignalSpy removals(tree->model(), &QAbstractItemModel::rowsRemoved);
     // The empty delta also carries a fresh anchor (renamed in place):
     // both halves of the intersection contract apply at once.
-    fixture.itemsManager->OnTabRefreshed(makeTestStashLocation("stash-aaaa", "Alpha Renamed", 0),
+    fixture.itemsManager->onTabRefreshed(makeTestStashLocation("stash-aaaa", "Alpha Renamed", 0),
                                          {});
 
     // The rows leave now, by row operations; the bucket stays (deletion
@@ -3277,10 +3277,10 @@ void MainWindowTest::removalOnlyDeltaIntersects()
     QCOMPARE(visibleItemNames(*tree), QStringList());
     QCOMPARE(tree->model()->rowCount(), 1);
     const ItemLocation renamed = makeTestStashLocation("stash-aaaa", "Alpha Renamed", 0);
-    QVERIFY(findBucket(*tree->model(), renamed.GetHeader()).isValid());
+    QVERIFY(findBucket(*tree->model(), renamed.getHeader()).isValid());
 }
 
-// A ChildrenReconciled whose expected set excludes visible ghost children
+// A childrenReconciled whose expected set excludes visible ghost children
 // applies immediately as row removals scoped to the parent's bucket (D3) — no
 // timer, no reset — and the applied state persists through a terminal failure
 // (no final snapshot).
@@ -3298,7 +3298,7 @@ void MainWindowTest::childReconciliationIntersectsVisibleGhosts()
     Items items;
     items.push_back(makeMainWindowItem("item-p", "ParentItem", "Sword", parent));
     items.push_back(makeMainWindowItem("item-m", "GhostItem", "Shield", child_fetch));
-    fixture.itemsManager->OnItemsRefreshed(items, {parent}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {parent}, false);
     QCOMPARE(visibleItemNames(*tree).size(), 2);
 
     QSignalSpy resets(tree->model(), &QAbstractItemModel::modelReset);
@@ -3306,7 +3306,7 @@ void MainWindowTest::childReconciliationIntersectsVisibleGhosts()
 
     // The reconciliation's expected set is the parent alone: the visible
     // ghost leaves now, by row removals scoped to the parent's bucket.
-    fixture.itemsManager->OnChildrenReconciled(parent,
+    fixture.itemsManager->onChildrenReconciled(parent,
                                                {FetchSourceKey{ItemLocationType::STASH,
                                                                "stash-pppp"}});
     QCOMPARE(resets.count(), 0);
@@ -3315,7 +3315,7 @@ void MainWindowTest::childReconciliationIntersectsVisibleGhosts()
 
     // A terminal failure follows — no final snapshot. The applied state
     // persists; nothing resurrects the ghost.
-    fixture.window->OnRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
+    fixture.window->onRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
     QCOMPARE(resets.count(), 0);
     QCOMPARE(visibleItemNames(*tree), QStringList({"ParentItem Sword"}));
 }
@@ -3335,9 +3335,9 @@ void MainWindowTest::expansionSurvivesRenameByStableKey()
     Items items;
     items.push_back(makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b", "BetaItem", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
-    const QModelIndex bucket = findBucket(*tree->model(), tabA.GetHeader());
+    const QModelIndex bucket = findBucket(*tree->model(), tabA.getHeader());
     QVERIFY(bucket.isValid());
     tree->expand(bucket);
     QVERIFY(tree->isExpanded(bucket));
@@ -3349,7 +3349,7 @@ void MainWindowTest::expansionSurvivesRenameByStableKey()
     probes.reset();
     probes.enabled = true;
     fixture.itemsManager
-        ->OnTabRefreshed(renamed, {makeMainWindowItem("item-a", "AlphaItem", "Sword", renamed)});
+        ->onTabRefreshed(renamed, {makeMainWindowItem("item-a", "AlphaItem", "Sword", renamed)});
 
     // The bucket renders the fresh metadata immediately and is still
     // expanded; no reset ran and no restore machinery was needed (the
@@ -3358,8 +3358,8 @@ void MainWindowTest::expansionSurvivesRenameByStableKey()
     QCOMPARE(probes.expansion_captures, 0);
     QCOMPARE(probes.expansion_restores, 0);
     probes.enabled = false;
-    QVERIFY(!findBucket(*tree->model(), tabA.GetHeader()).isValid());
-    const QModelIndex renamedBucket = findBucket(*tree->model(), renamed.GetHeader());
+    QVERIFY(!findBucket(*tree->model(), tabA.getHeader()).isValid());
+    const QModelIndex renamedBucket = findBucket(*tree->model(), renamed.getHeader());
     QVERIFY(renamedBucket.isValid());
     QVERIFY(tree->isExpanded(renamedBucket));
 }
@@ -3380,9 +3380,9 @@ void MainWindowTest::selectionSurvivesReplacementByStableIdentity()
     Items items;
     items.push_back(makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-z", "ZuluItem", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
 
-    const QModelIndex bucket = findBucket(*tree->model(), tabA.GetHeader());
+    const QModelIndex bucket = findBucket(*tree->model(), tabA.getHeader());
     QVERIFY(bucket.isValid());
     tree->expand(bucket);
     QModelIndex selected;
@@ -3401,7 +3401,7 @@ void MainWindowTest::selectionSurvivesReplacementByStableIdentity()
     // a different rendered name, applied immediately as row operations.
     QSignalSpy resets(tree->model(), &QAbstractItemModel::modelReset);
     fixture.itemsManager
-        ->OnTabRefreshed(tabA,
+        ->onTabRefreshed(tabA,
                          {makeMainWindowItem("item-a", "AlphaItem Two", "Sword", tabA),
                           makeMainWindowItem("item-z", "ZuluItem", "Sword", tabA)});
     QCOMPARE(resets.count(), 0);
@@ -3413,7 +3413,7 @@ void MainWindowTest::selectionSurvivesReplacementByStableIdentity()
 
     // The details panel re-rendered from the adopted object (the deferred
     // update path a user selection takes).
-    QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), tabA.GetHeader(), 2000);
+    QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), tabA.getHeader(), 2000);
 }
 
 // #418, #643: an item on a guardian or the Wickerman, or a skill gem, sits
@@ -3454,13 +3454,13 @@ void MainWindowTest::containerItemSaysWhereItIs()
     QVERIFY(character);
     const ItemLocation location(*character);
     Items items;
-    AppendWireItems(*MainWindowTestGameData(), *character, location, items);
-    fixture.itemsManager->OnItemsRefreshed(items, {location}, false);
+    appendWireItems(*mainWindowTestGameData(), *character, location, items);
+    fixture.itemsManager->onItemsRefreshed(items, {location}, false);
 
-    QVERIFY(findBucket(*tree->model(), location.GetHeader()).isValid());
-    tree->expand(findBucket(*tree->model(), location.GetHeader()));
+    QVERIFY(findBucket(*tree->model(), location.getHeader()).isValid());
+    tree->expand(findBucket(*tree->model(), location.getHeader()));
     const auto select = [&](const QString &name) {
-        const QModelIndex bucket = findBucket(*tree->model(), location.GetHeader());
+        const QModelIndex bucket = findBucket(*tree->model(), location.getHeader());
         for (int row = 0; row < tree->model()->rowCount(bucket); ++row) {
             const QModelIndex index = tree->model()->index(row, 0, bucket);
             if (index.data().toString() == name) {
@@ -3478,17 +3478,17 @@ void MainWindowTest::containerItemSaysWhereItIs()
 
     // The reply again: the selection follows the replacement object.
     Items delta;
-    AppendWireItems(*MainWindowTestGameData(), *character, location, delta);
-    fixture.itemsManager->OnTabRefreshed(location, delta);
+    appendWireItems(*mainWindowTestGameData(), *character, location, delta);
+    fixture.itemsManager->onTabRefreshed(location, delta);
     QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), line, 2000);
     // Another tab's delta: the selected row survives, and the line is
     // rendered again from the row's current metadata.
-    fixture.itemsManager->OnTabRefreshed(makeTestStashLocation("stash-418", "Other", 0), {});
+    fixture.itemsManager->onTabRefreshed(makeTestStashLocation("stash-418", "Other", 0), {});
     QCoreApplication::processEvents();
     QCOMPARE(locationLabel->text(), line);
 
     QVERIFY(select(own));
-    QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), location.GetHeader(), 2000);
+    QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), location.getHeader(), 2000);
 }
 
 // The view box has room for its longest entry, closed and open, under each
@@ -3673,7 +3673,7 @@ void MainWindowTest::scrollAndCaptureSurviveUserRefilter()
                                            "Sword",
                                            tabA));
     }
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
     switchToByItemView(fixture);
     QTRY_VERIFY_WITH_TIMEOUT(tree->verticalScrollBar()->maximum() > 0, 2000);
 
@@ -3690,7 +3690,7 @@ void MainWindowTest::scrollAndCaptureSurviveUserRefilter()
     // A user refilter that keeps every row: the same item is back on top
     // after the reset (anchor restore, not raw-value coincidence).
     QSignalSpy resets(tree->model(), &QAbstractItemModel::modelReset);
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
     QCOMPARE(resets.count(), 1);
     const QModelIndex topAfter = tree->indexAt(QPoint(0, 0));
     QVERIFY(topAfter.isValid());
@@ -3702,7 +3702,7 @@ void MainWindowTest::scrollAndCaptureSurviveUserRefilter()
     const int valueBefore = tree->verticalScrollBar()->value();
     name->setFocus();
     QTest::keyClicks(name, "item");
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
     QCOMPARE(resets.count(), 2);
     QVERIFY(!findItemRow(*tree->model(), tree->model()->index(0, 0), "Middle Row Sword").isValid());
     QCOMPARE(tree->verticalScrollBar()->value(), valueBefore);
@@ -3728,7 +3728,7 @@ void MainWindowTest::probeCountersTrackCaptureRestore()
     probes.enabled = true;
     // Initial population (D6) is the refresh boundary that runs the
     // capture/restore reset machinery; every other snapshot reconciles.
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, true);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, true);
 
     QCOMPARE(probes.expansion_captures, 1);
     QCOMPARE(probes.scroll_captures, 1);
@@ -3740,7 +3740,7 @@ void MainWindowTest::probeCountersTrackCaptureRestore()
 
     // A non-initial snapshot enters the row reconciliation and none of the
     // reset-path machinery.
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
     QCOMPARE(probes.final_reconciliations, 1);
     QCOMPARE(probes.expansion_captures, 1);
     QCOMPARE(probes.scroll_captures, 1);
@@ -3763,12 +3763,12 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
         items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tabA));
         items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tabA));
         items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", tabA));
-        fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+        fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
 
         // Price ascending: unpriced (currency rank 0) sorts before priced.
         tree->header()->setSortIndicator(1, Qt::AscendingOrder);
         auto *model = tree->model();
-        const QModelIndex bucket = findBucket(*model, tabA.GetHeader());
+        const QModelIndex bucket = findBucket(*model, tabA.getHeader());
         QVERIFY(bucket.isValid());
         tree->expand(bucket);
         QCOMPARE(bucketItemNames(*model, bucket),
@@ -3792,7 +3792,7 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
         // Tab-level set: the propagated inherited prices (9c on Bravo and
         // Charlie) reorder against Alpha's manual 7c, one update for the
         // whole command including the nested propagation pass.
-        tree->selectionModel()->setCurrentIndex(findBucket(*model, tabA.GetHeader()),
+        tree->selectionModel()->setCurrentIndex(findBucket(*model, tabA.getHeader()),
                                                 QItemSelectionModel::ClearAndSelect
                                                     | QItemSelectionModel::Rows);
         probes.reset();
@@ -3802,7 +3802,7 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
                  QStringList({"Alpha Sword", "Bravo Sword", "Charlie Sword"}));
 
         // Tab-level clear: the inherited prices vanish at command end.
-        tree->selectionModel()->setCurrentIndex(findBucket(*model, tabA.GetHeader()),
+        tree->selectionModel()->setCurrentIndex(findBucket(*model, tabA.getHeader()),
                                                 QItemSelectionModel::ClearAndSelect
                                                     | QItemSelectionModel::Rows);
         probes.reset();
@@ -3840,7 +3840,7 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
 
 // With Price active in By-Item, one buyout command over a many-row selection
 // produces exactly one reorder / model update at command end — the trailing
-// RecomputeRefreshLocks pass included — never one per selected row (D1 rule 4).
+// recomputeRefreshLocks pass included — never one per selected row (D1 rule 4).
 void MainWindowTest::multiSelectionBuyoutEditReordersOnce()
 {
     MainWindowFixture fixture;
@@ -3856,7 +3856,7 @@ void MainWindowTest::multiSelectionBuyoutEditReordersOnce()
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", tabB));
     items.push_back(makeMainWindowItem("item-d", "Delta", "Sword", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     tree->header()->setSortIndicator(1, Qt::AscendingOrder);
     viewCombo->setCurrentIndex(1);
@@ -3908,7 +3908,7 @@ void MainWindowTest::pricingPassYieldsSingleModelUpdate()
     items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-d", "Delta", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-e", "Echo", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
     tree->header()->setSortIndicator(1, Qt::AscendingOrder);
 
     auto &probes = ModelProbes::instance();
@@ -3925,17 +3925,17 @@ void MainWindowTest::pricingPassYieldsSingleModelUpdate()
     delta.push_back(makeMainWindowItem("item-d", "Delta", "Sword", tabA));
     delta.push_back(makeMainWindowItem("item-e", "Echo", "Sword", tabA));
     probes.reset();
-    fixture.itemsManager->OnTabRefreshed(tabA, delta);
+    fixture.itemsManager->onTabRefreshed(tabA, delta);
     QCOMPARE(probes.model_updates, 0);
 
     // A tab price reaches the two items without their own price as one
     // change to the tab (#293: nothing is copied onto them), one batch; the
     // final pass then writes nothing and updates nothing.
     probes.reset();
-    fixture.buyoutFixture.manager->SetTab(tabA, makeChaosBuyout(2));
+    fixture.buyoutFixture.manager->setTab(tabA, makeChaosBuyout(2));
     QCOMPARE(probes.model_updates, 1);
     probes.reset();
-    fixture.itemsManager->RecomputeRefreshLocks();
+    fixture.itemsManager->recomputeRefreshLocks();
     QCOMPARE(probes.model_updates, 0);
     probes.enabled = false;
 }
@@ -3960,14 +3960,14 @@ void MainWindowTest::snapshotPricingSequenceEmitsOneModelBatch()
     auto &probes = ModelProbes::instance();
     probes.reset();
     probes.enabled = true;
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
     QCOMPARE(probes.model_updates, 1);
     probes.enabled = false;
 
     // The prices are in force, and none of them is stored.
     auto &manager = *fixture.buyoutFixture.manager;
-    QCOMPARE(manager.Effective(*items[0]).source, PriceSource::Note);
-    QCOMPARE(manager.Effective(*items[1]).source, PriceSource::TabName);
+    QCOMPARE(manager.effective(*items[0]).source, PriceSource::Note);
+    QCOMPARE(manager.effective(*items[1]).source, PriceSource::TabName);
     QVERIFY(fixture.buyoutFixture.repo->loadItemBuyouts().value().empty());
     QVERIFY(fixture.buyoutFixture.repo->loadLocationBuyouts().value().empty());
 }
@@ -4000,9 +4000,9 @@ void MainWindowTest::notePriceFollowsTheDelta()
     items.push_back(withNote("item-a", "Alpha", "~b/o 1 chaos"));
     items.push_back(withNote("item-b", "Bravo", "~b/o 2 chaos"));
     items.push_back(withNote("item-c", "Charlie", "~b/o 3 chaos"));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
     // Alpha also has a price of its own, set in Acquisition, under its note.
-    QVERIFY(fixture.buyoutFixture.manager->Set(*items[0], makeChaosBuyout(2.5)));
+    QVERIFY(fixture.buyoutFixture.manager->set(*items[0], makeChaosBuyout(2.5)));
 
     tree->header()->setSortIndicator(1, Qt::AscendingOrder);
     auto *model = tree->model();
@@ -4012,7 +4012,7 @@ void MainWindowTest::notePriceFollowsTheDelta()
         emit viewCombo->activated(1);
         bucket = model->index(0, 0);
     } else {
-        bucket = findBucket(*model, tabA.GetHeader());
+        bucket = findBucket(*model, tabA.getHeader());
         tree->expand(bucket);
     }
     QVERIFY(bucket.isValid());
@@ -4024,7 +4024,7 @@ void MainWindowTest::notePriceFollowsTheDelta()
     changed.push_back(withNote("item-a", "Alpha", "~b/o 9 chaos"));
     changed.push_back(withNote("item-b", "Bravo", "~b/o 2 chaos"));
     changed.push_back(withNote("item-c", "Charlie", "~b/o 3 chaos"));
-    fixture.itemsManager->OnTabRefreshed(tabA, changed);
+    fixture.itemsManager->onTabRefreshed(tabA, changed);
     QCOMPARE(bucketItemNames(*model, bucket),
              QStringList({"Bravo Sword", "Charlie Sword", "Alpha Sword"}));
     QVERIFY(
@@ -4035,7 +4035,7 @@ void MainWindowTest::notePriceFollowsTheDelta()
     removed.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tabA));
     removed.push_back(withNote("item-b", "Bravo", "~b/o 2 chaos"));
     removed.push_back(withNote("item-c", "Charlie", "~b/o 3 chaos"));
-    fixture.itemsManager->OnTabRefreshed(tabA, removed);
+    fixture.itemsManager->onTabRefreshed(tabA, removed);
     QCOMPARE(bucketItemNames(*model, bucket),
              QStringList({"Bravo Sword", "Alpha Sword", "Charlie Sword"}));
     QVERIFY(findItemRow(*model, bucket, "Alpha Sword")
@@ -4080,9 +4080,9 @@ void MainWindowTest::pricedFilterFollowsAPriceCommit()
     items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tab));
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tab));
     items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", tab));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
-    QVERIFY(fixture.buyoutFixture.manager->Set(*items[0], makeChaosBuyout(5)));
-    QVERIFY(fixture.buyoutFixture.manager->Set(*items[1], makeChaosBuyout(6)));
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
+    QVERIFY(fixture.buyoutFixture.manager->set(*items[0], makeChaosBuyout(5)));
+    QVERIFY(fixture.buyoutFixture.manager->set(*items[1], makeChaosBuyout(6)));
     if (by_item) {
         viewCombo->setCurrentIndex(1);
         emit viewCombo->activated(1);
@@ -4091,7 +4091,7 @@ void MainWindowTest::pricedFilterFollowsAPriceCommit()
 
     auto *model = tree->model();
     const auto bucket = [&] {
-        return by_item ? model->index(0, 0) : findBucket(*model, tab.GetHeader());
+        return by_item ? model->index(0, 0) : findBucket(*model, tab.getHeader());
     };
     QVERIFY(bucket().isValid());
     tree->expand(bucket());
@@ -4130,13 +4130,13 @@ void MainWindowTest::pricedNoFollowsAPriceCommit()
     items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tab));
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tab));
     items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", tab));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.Set(*items[0], makeChaosBuyout(5)));
+    QVERIFY(manager.set(*items[0], makeChaosBuyout(5)));
     pick(*priced, "No");
 
     auto *model = tree->model();
-    const auto bucket = [&] { return findBucket(*model, tab.GetHeader()); };
+    const auto bucket = [&] { return findBucket(*model, tab.getHeader()); };
     QCOMPARE(sortedItemNames(*model, bucket()), QStringList({"Bravo Sword", "Charlie Sword"}));
     tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucket(), "Bravo Sword"),
                                             QItemSelectionModel::ClearAndSelect
@@ -4149,10 +4149,10 @@ void MainWindowTest::pricedNoFollowsAPriceCommit()
     const Items noted{items[0],
                       items[1],
                       makeMainWindowItemWithNote("item-c", "Charlie", "Sword", tab, "~b/o 3 chaos")};
-    fixture.itemsManager->OnTabRefreshed(tab, noted);
+    fixture.itemsManager->onTabRefreshed(tab, noted);
     QCoreApplication::processEvents();
     QVERIFY(!bucket().isValid());
-    fixture.itemsManager->OnTabRefreshed(tab, items);
+    fixture.itemsManager->onTabRefreshed(tab, items);
     QCoreApplication::processEvents();
     QCOMPARE(sortedItemNames(*model, bucket()), QStringList({"Charlie Sword"}));
 }
@@ -4177,17 +4177,17 @@ void MainWindowTest::pricedFilterFollowsATabPrice()
     items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tab));
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tab));
     items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", other));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab, other}, false);
-    QVERIFY(fixture.buyoutFixture.manager->Set(*items[0], makeChaosBuyout(5)));
-    QVERIFY(fixture.buyoutFixture.manager->Set(*items[2], makeChaosBuyout(7)));
+    fixture.itemsManager->onItemsRefreshed(items, {tab, other}, false);
+    QVERIFY(fixture.buyoutFixture.manager->set(*items[0], makeChaosBuyout(5)));
+    QVERIFY(fixture.buyoutFixture.manager->set(*items[2], makeChaosBuyout(7)));
     pick(*priced, "Yes");
 
     auto *model = tree->model();
-    QVERIFY(findBucket(*model, tab.GetHeader()).isValid());
-    QCOMPARE(sortedItemNames(*model, findBucket(*model, tab.GetHeader())),
+    QVERIFY(findBucket(*model, tab.getHeader()).isValid());
+    QCOMPARE(sortedItemNames(*model, findBucket(*model, tab.getHeader())),
              QStringList({"Alpha Sword"}));
-    tree->collapse(findBucket(*model, other.GetHeader()));
-    tree->selectionModel()->setCurrentIndex(findBucket(*model, tab.GetHeader()),
+    tree->collapse(findBucket(*model, other.getHeader()));
+    tree->selectionModel()->setCurrentIndex(findBucket(*model, tab.getHeader()),
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
     const QStringList before = viewTranscript(*tree);
@@ -4196,7 +4196,7 @@ void MainWindowTest::pricedFilterFollowsATabPrice()
     // Bravo arrives under the priced tab; the tab's header shows the price.
     applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "2");
     QCoreApplication::processEvents();
-    QCOMPARE(sortedItemNames(*model, findBucket(*model, tab.GetHeader())),
+    QCOMPARE(sortedItemNames(*model, findBucket(*model, tab.getHeader())),
              QStringList({"Alpha Sword", "Bravo Sword"}));
     const QStringList tabPriced = viewTranscript(*tree);
     saveTestScreenshot(*fixture.window, "tab-priced");
@@ -4205,12 +4205,12 @@ void MainWindowTest::pricedFilterFollowsATabPrice()
     QCOMPARE(tabPriced.front(), QString("*>[-] #1, \"Dump\" [b/o 2 chaos]"));
 
     // Clearing the tab's price shows the tree as it was before.
-    tree->selectionModel()->setCurrentIndex(findBucket(*model, tab.GetHeader()),
+    tree->selectionModel()->setCurrentIndex(findBucket(*model, tab.getHeader()),
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
     applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_INHERIT, Currency::CURRENCY_NONE, "");
     QCoreApplication::processEvents();
-    QCOMPARE(sortedItemNames(*model, findBucket(*model, tab.GetHeader())),
+    QCOMPARE(sortedItemNames(*model, findBucket(*model, tab.getHeader())),
              QStringList({"Alpha Sword"}));
     changes = viewTranscriptChanges(before, viewTranscript(*tree), {});
     QVERIFY2(changes.isEmpty(), qPrintable(changes.join('\n')));
@@ -4227,11 +4227,11 @@ void MainWindowTest::priceCommitReconcilesNothingWithoutThePricedFilter()
     Items items;
     items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tab));
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tab));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
-    QVERIFY(fixture.buyoutFixture.manager->Set(*items[0], makeChaosBuyout(5)));
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
+    QVERIFY(fixture.buyoutFixture.manager->set(*items[0], makeChaosBuyout(5)));
 
     auto *model = tree->model();
-    const QModelIndex bucket = findBucket(*model, tab.GetHeader());
+    const QModelIndex bucket = findBucket(*model, tab.getHeader());
     tree->expand(bucket);
     tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucket, "Alpha Sword"),
                                             QItemSelectionModel::ClearAndSelect
@@ -4263,19 +4263,19 @@ void MainWindowTest::pricedFilterMarksBackgroundSearches()
     Items items;
     items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tab));
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tab));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
-    QVERIFY(fixture.buyoutFixture.manager->Set(*items[0], makeChaosBuyout(5)));
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
+    QVERIFY(fixture.buyoutFixture.manager->set(*items[0], makeChaosBuyout(5)));
 
     // Search 1 shows priced items; Search 2 shows everything.
     pick(*priced, "Yes");
-    fixture.window->OnTabChange(1);
+    fixture.window->onTabChange(1);
     QCOMPARE(priced->currentText(), QString("Any"));
 
     // In Search 2, Bravo is priced; Search 1 is marked and re-filters when
     // shown again.
     auto *model = tree->model();
     tree->selectionModel()
-        ->setCurrentIndex(findItemRow(*model, findBucket(*model, tab.GetHeader()), "Bravo Sword"),
+        ->setCurrentIndex(findItemRow(*model, findBucket(*model, tab.getHeader()), "Bravo Sword"),
                           QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
     auto &probes = ModelProbes::instance();
     probes.reset();
@@ -4284,21 +4284,21 @@ void MainWindowTest::pricedFilterMarksBackgroundSearches()
     QCoreApplication::processEvents();
     QCOMPARE(probes.final_reconciliations, 0);
     QCOMPARE(probes.refilters, 0);
-    fixture.window->OnTabChange(0);
+    fixture.window->onTabChange(0);
     QCOMPARE(probes.refilters, 1);
     model = tree->model();
-    QCOMPARE(sortedItemNames(*model, findBucket(*model, tab.GetHeader())),
+    QCOMPARE(sortedItemNames(*model, findBucket(*model, tab.getHeader())),
              QStringList({"Alpha Sword", "Bravo Sword"}));
 
     // A change made in Search 1 does not mark Search 2, which uses no
     // price filter: showing it again re-filters nothing.
     tree->selectionModel()
-        ->setCurrentIndex(findItemRow(*model, findBucket(*model, tab.GetHeader()), "Alpha Sword"),
+        ->setCurrentIndex(findItemRow(*model, findBucket(*model, tab.getHeader()), "Alpha Sword"),
                           QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
     applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_INHERIT, Currency::CURRENCY_NONE, "");
     QCoreApplication::processEvents();
     probes.reset();
-    fixture.window->OnTabChange(1);
+    fixture.window->onTabChange(1);
     probes.enabled = false;
     QCOMPARE(probes.refilters, 0);
 }
@@ -4319,12 +4319,12 @@ void MainWindowTest::pricedFilterFollowsTheGameAndAReload()
     Items items;
     items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tab));
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tab));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
-    QVERIFY(fixture.buyoutFixture.manager->Set(*items[0], makeChaosBuyout(5)));
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
+    QVERIFY(fixture.buyoutFixture.manager->set(*items[0], makeChaosBuyout(5)));
     pick(*priced, "Yes");
     auto *model = tree->model();
     const auto names = [&] {
-        const QModelIndex bucket = findBucket(*model, tab.GetHeader());
+        const QModelIndex bucket = findBucket(*model, tab.getHeader());
         tree->expand(bucket);
         return sortedItemNames(*model, bucket);
     };
@@ -4333,18 +4333,18 @@ void MainWindowTest::pricedFilterFollowsTheGameAndAReload()
     QSignalSpy resets(model, &QAbstractItemModel::modelReset);
     Items noted{items[0],
                 makeMainWindowItemWithNote("item-b", "Bravo", "Sword", tab, "~b/o 3 chaos")};
-    fixture.itemsManager->OnTabRefreshed(tab, noted);
+    fixture.itemsManager->onTabRefreshed(tab, noted);
     QCoreApplication::processEvents();
     QCOMPARE(names(), QStringList({"Alpha Sword", "Bravo Sword"}));
-    fixture.itemsManager->OnTabRefreshed(tab, items);
+    fixture.itemsManager->onTabRefreshed(tab, items);
     QCoreApplication::processEvents();
     QCOMPARE(names(), QStringList({"Alpha Sword"}));
 
-    fixture.itemsManager->OnItemsRefreshed(items, {named}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {named}, false);
     QCoreApplication::processEvents();
-    QCOMPARE(sortedItemNames(*model, findBucket(*model, named.GetHeader())),
+    QCOMPARE(sortedItemNames(*model, findBucket(*model, named.getHeader())),
              QStringList({"Alpha Sword", "Bravo Sword"}));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
     QCoreApplication::processEvents();
     QCOMPARE(names(), QStringList({"Alpha Sword"}));
     QCOMPARE(resets.count(), 0);
@@ -4353,7 +4353,7 @@ void MainWindowTest::pricedFilterFollowsTheGameAndAReload()
                                                        "item-b",
                                                        tab.id(),
                                                        tab.type()));
-    fixture.buyoutFixture.manager->ReloadBuyouts();
+    fixture.buyoutFixture.manager->reloadBuyouts();
     QCoreApplication::processEvents();
     QCOMPARE(names(), QStringList({"Alpha Sword", "Bravo Sword"}));
 }
@@ -4381,9 +4381,9 @@ void MainWindowTest::priceCommitKeepsTheRemainingSelection()
     items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tab));
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tab));
     items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", named));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab, named}, false);
-    QVERIFY(fixture.buyoutFixture.manager->Set(*items[0], makeChaosBuyout(5)));
-    QVERIFY(fixture.buyoutFixture.manager->Set(*items[1], makeChaosBuyout(6)));
+    fixture.itemsManager->onItemsRefreshed(items, {tab, named}, false);
+    QVERIFY(fixture.buyoutFixture.manager->set(*items[0], makeChaosBuyout(5)));
+    QVERIFY(fixture.buyoutFixture.manager->set(*items[1], makeChaosBuyout(6)));
     viewCombo->setCurrentIndex(1);
     emit viewCombo->activated(1);
     pick(*priced, "Yes");
@@ -4456,15 +4456,15 @@ namespace {
                                                    "Sword",
                                                    tabs[n]));
             }
-            fixture.itemsManager->OnItemsRefreshed(items, tabs, false);
+            fixture.itemsManager->onItemsRefreshed(items, tabs, false);
             for (const auto &item : items) {
-                fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(5));
+                fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(5));
             }
             pick(*pricedList(fixture), "Yes");
             model = tree->model();
         }
 
-        QModelIndex header(int n) const { return findBucket(*model, tabs[n].GetHeader()); }
+        QModelIndex header(int n) const { return findBucket(*model, tabs[n].getHeader()); }
         QModelIndex row(int n, const char *name) const
         {
             return findItemRow(*model, header(n), QString("%1%2 Sword").arg(name).arg(n));
@@ -4594,7 +4594,7 @@ void MainWindowTest::priceCommitDuringARefreshWaitsForItsEnd()
     f.tree->expand(f.header(0));
     QSignalSpy resets(f.model, &QAbstractItemModel::modelReset);
     // A delta opens the refresh.
-    f.fixture.itemsManager->OnTabRefreshed(f.tabs[2], {f.items[4], f.items[5]});
+    f.fixture.itemsManager->onTabRefreshed(f.tabs[2], {f.items[4], f.items[5]});
     f.tree->selectionModel()->setCurrentIndex(f.row(0, "Alpha"),
                                               QItemSelectionModel::ClearAndSelect
                                                   | QItemSelectionModel::Rows);
@@ -4603,7 +4603,7 @@ void MainWindowTest::priceCommitDuringARefreshWaitsForItsEnd()
     QVERIFY(f.row(0, "Alpha").isValid());
     QCOMPARE(resets.count(), 0);
 
-    f.fixture.window->OnRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
+    f.fixture.window->onRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
     QCoreApplication::processEvents();
     QVERIFY(!f.row(0, "Alpha").isValid());
     QVERIFY(f.row(0, "Bravo").isValid());
@@ -4624,11 +4624,11 @@ void MainWindowTest::priceCellsRepaintUnderAnySortColumn()
     items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
 
     // Name (column 0) stays the active sort column.
     auto *model = tree->model();
-    const QModelIndex bucket = findBucket(*model, tabA.GetHeader());
+    const QModelIndex bucket = findBucket(*model, tabA.getHeader());
     QVERIFY(bucket.isValid());
     tree->expand(bucket);
     const QStringList namesBefore = bucketItemNames(*model, bucket);
@@ -4682,12 +4682,12 @@ void MainWindowTest::buyoutRepaintCoversEveryVisibleOccurrence()
     items.push_back(makeMainWindowItem("item-x", "MoverTwo", "Sword", tabB));
     items.push_back(makeMainWindowItem("", "Ghost", "Sword", tabB));
     items.push_back(makeMainWindowItem("item-d", "Delta", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     // Name stays the active sort column: pure repaint, no reordering.
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     QVERIFY(bucketA.isValid());
     QVERIFY(bucketB.isValid());
     tree->expand(bucketA);
@@ -4751,7 +4751,7 @@ void MainWindowTest::collapsedBucketsDeferSorting()
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-e", "Echo", "Sword", tabB));
     items.push_back(makeMainWindowItem("item-d", "Delta", "Sword", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     auto &probes = ModelProbes::instance();
     probes.reset();
@@ -4759,13 +4759,13 @@ void MainWindowTest::collapsedBucketsDeferSorting()
 
     // The user refilter of the default-collapsed unfiltered view: the
     // whole sort toll disappears, not merely cheapens.
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
     QCOMPARE(probes.refilters, 1);
     QCOMPARE(probes.bucket_sorts, 0);
 
     // Arrival order, deterministically, until expansion sorts.
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
     QVERIFY(bucketA.isValid());
     QCOMPARE(bucketItemNames(*model, bucketA),
              QStringList({"Alpha Sword", "Charlie Sword", "Bravo Sword"}));
@@ -4774,8 +4774,8 @@ void MainWindowTest::collapsedBucketsDeferSorting()
     // Name descending).
     tree->expand(bucketA);
     QCOMPARE(probes.bucket_sorts, 1);
-    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabA)], 1);
-    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabB)], 0);
+    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::keyFor(tabA)], 1);
+    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::keyFor(tabB)], 0);
     probes.enabled = false;
     QCOMPARE(bucketItemNames(*model, bucketA),
              QStringList({"Charlie Sword", "Bravo Sword", "Alpha Sword"}));
@@ -4800,28 +4800,28 @@ void MainWindowTest::restoredExpansionSortsRestoredBucketsOnly()
     items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", tabB));
     items.push_back(makeMainWindowItem("item-e", "Echo", "Sword", tabC));
     items.push_back(makeMainWindowItem("item-f", "Foxtrot", "Sword", tabC));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB, tabC}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB, tabC}, false);
 
     auto *model = tree->model();
-    tree->expand(findBucket(*model, tabA.GetHeader()));
-    tree->expand(findBucket(*model, tabC.GetHeader()));
+    tree->expand(findBucket(*model, tabA.getHeader()));
+    tree->expand(findBucket(*model, tabC.getHeader()));
 
     auto &probes = ModelProbes::instance();
     probes.reset();
     probes.enabled = true;
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
     QCOMPARE(probes.refilters, 1);
     QCOMPARE(probes.bucket_sorts, 2);
-    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabA)], 1);
-    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabB)], 0);
-    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabC)], 1);
+    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::keyFor(tabA)], 1);
+    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::keyFor(tabB)], 0);
+    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::keyFor(tabC)], 1);
     probes.enabled = false;
 
     // The restored buckets are sorted; the collapsed one keeps arrival
     // order.
-    QCOMPARE(bucketItemNames(*model, findBucket(*model, tabA.GetHeader())),
+    QCOMPARE(bucketItemNames(*model, findBucket(*model, tabA.getHeader())),
              QStringList({"Bravo Sword", "Alpha Sword"}));
-    QCOMPARE(bucketItemNames(*model, findBucket(*model, tabB.GetHeader())),
+    QCOMPARE(bucketItemNames(*model, findBucket(*model, tabB.getHeader())),
              QStringList({"Delta Sword", "Charlie Sword"}));
 }
 
@@ -4844,21 +4844,21 @@ void MainWindowTest::filteredSearchSortsAllVisibleBuckets()
     items.push_back(makeMainWindowItem("item-z", "Zulu", "Axe", tabA));
     items.push_back(makeMainWindowItem("item-e", "Echo", "Sword", tabB));
     items.push_back(makeMainWindowItem("item-d", "Delta", "Sword", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     name->setFocus();
     QTest::keyClicks(name, "sword");
     auto &probes = ModelProbes::instance();
     probes.reset();
     probes.enabled = true;
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
     QCOMPARE(probes.refilters, 1);
     QCOMPARE(probes.bucket_sorts, 2);
     probes.enabled = false;
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     QVERIFY(bucketA.isValid());
     QVERIFY(bucketB.isValid());
     QVERIFY(tree->isExpanded(bucketA));
@@ -4882,10 +4882,10 @@ void MainWindowTest::sortedOrderSurvivesCollapse()
     items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
     QVERIFY(bucketA.isValid());
     tree->expand(bucketA);
     QCOMPARE(bucketItemNames(*model, bucketA),
@@ -4916,10 +4916,10 @@ void MainWindowTest::directionFlipSortsExpandedBucketOnce()
     items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
     QVERIFY(bucketA.isValid());
     tree->expand(bucketA);
 
@@ -4962,11 +4962,11 @@ void MainWindowTest::sortColumnSwitchResortsVisibleBucketsOnly()
     items.push_back(makeMainWindowItem("item-d", "Delta", "Sword", tabB));
     items.push_back(makeMainWindowItem("item-f", "Foxtrot", "Sword", tabC));
     items.push_back(makeMainWindowItem("item-e", "Echo", "Sword", tabC));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB, tabC}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB, tabC}, false);
 
     auto *model = tree->model();
-    tree->expand(findBucket(*model, tabA.GetHeader()));
-    tree->expand(findBucket(*model, tabB.GetHeader()));
+    tree->expand(findBucket(*model, tabA.getHeader()));
+    tree->expand(findBucket(*model, tabB.getHeader()));
 
     // The switch (Name -> Quality): the materialized set
     // re-sorts; the collapsed bucket is untouched.
@@ -4975,7 +4975,7 @@ void MainWindowTest::sortColumnSwitchResortsVisibleBucketsOnly()
     probes.enabled = true;
     tree->header()->setSortIndicator(3, Qt::AscendingOrder);
     QCOMPARE(probes.bucket_sorts, 2);
-    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabC)], 0);
+    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::keyFor(tabC)], 0);
 
     // The flip after the switch sorts the same buckets again.
     tree->header()->setSortIndicator(3, Qt::DescendingOrder);
@@ -4983,9 +4983,9 @@ void MainWindowTest::sortColumnSwitchResortsVisibleBucketsOnly()
 
     // The collapsed bucket pays at its next expansion, under the new
     // column, exactly once.
-    tree->expand(findBucket(*model, tabC.GetHeader()));
+    tree->expand(findBucket(*model, tabC.getHeader()));
     QCOMPARE(probes.bucket_sorts, 5);
-    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabC)], 1);
+    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::keyFor(tabC)], 1);
     probes.enabled = false;
 }
 
@@ -5002,8 +5002,8 @@ void MainWindowTest::reactivatedCleanSearchSortsNothing()
     Items items;
     items.push_back(makeMainWindowItem("item-a", "Alpha", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
-    tree->expand(findBucket(*tree->model(), tabA.GetHeader()));
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
+    tree->expand(findBucket(*tree->model(), tabA.getHeader()));
     tabs->setCurrentIndex(1);
 
     auto &probes = ModelProbes::instance();
@@ -5013,7 +5013,7 @@ void MainWindowTest::reactivatedCleanSearchSortsNothing()
     QCOMPARE(probes.refilters, 0);
     QCOMPARE(probes.bucket_sorts, 0);
     probes.enabled = false;
-    const QModelIndex bucketA = findBucket(*tree->model(), tabA.GetHeader());
+    const QModelIndex bucketA = findBucket(*tree->model(), tabA.getHeader());
     QVERIFY(bucketA.isValid());
     QVERIFY(tree->isExpanded(bucketA));
     QCOMPARE(bucketItemNames(*tree->model(), bucketA), QStringList({"Bravo Sword", "Alpha Sword"}));
@@ -5040,12 +5040,12 @@ void MainWindowTest::buyoutReorderScopedToAffectedMaterializedBuckets()
     items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", tabA));
     items.push_back(delta);
     items.push_back(makeMainWindowItem("item-e", "Echo", "Sword", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     // Price ascending; only bucket A is materialized.
     tree->header()->setSortIndicator(1, Qt::AscendingOrder);
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
     QVERIFY(bucketA.isValid());
     tree->expand(bucketA);
     QCOMPARE(bucketItemNames(*model, bucketA), QStringList({"Alpha Sword", "Bravo Sword"}));
@@ -5058,7 +5058,7 @@ void MainWindowTest::buyoutReorderScopedToAffectedMaterializedBuckets()
     // A direct manager mutation (the scoped pricing pass's shape) pricing
     // an item in collapsed B: one batch, cells repaint, but nothing
     // materialized is affected — no layout operation at all.
-    fixture.buyoutFixture.manager->Set(*delta, makeChaosBuyout(5));
+    fixture.buyoutFixture.manager->set(*delta, makeChaosBuyout(5));
     QCOMPARE(probes.model_updates, 1);
     QCOMPARE(probes.bucket_sorts, 0);
     QCOMPARE(layouts.count(), 0);
@@ -5066,7 +5066,7 @@ void MainWindowTest::buyoutReorderScopedToAffectedMaterializedBuckets()
     // The deferred sort pays at expansion, with the new price in the
     // order: Echo (unpriced, rank 0) now precedes Delta's 5c under Price
     // ascending — the tie-break order would have been Delta first.
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     QVERIFY(bucketB.isValid());
     tree->expand(bucketB);
     QCOMPARE(probes.bucket_sorts, 1);
@@ -5076,11 +5076,11 @@ void MainWindowTest::buyoutReorderScopedToAffectedMaterializedBuckets()
     // one layoutChanged naming A's subtree, one sort, and B's sort count is untouched.
     probes.reset();
     layouts.clear();
-    fixture.buyoutFixture.manager->Set(*alpha, makeChaosBuyout(7));
+    fixture.buyoutFixture.manager->set(*alpha, makeChaosBuyout(7));
     QCOMPARE(probes.model_updates, 1);
     QCOMPARE(probes.bucket_sorts, 1);
-    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabA)], 1);
-    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabB)], 0);
+    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::keyFor(tabA)], 1);
+    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::keyFor(tabB)], 0);
     QCOMPARE(layouts.count(), 1);
     const auto layout_parents = layouts.at(0).at(0).value<QList<QPersistentModelIndex>>();
     QCOMPARE(layout_parents.size(), 1);
@@ -5104,11 +5104,11 @@ void MainWindowTest::unrelatedDeltaLeavesOtherBucketsUntouched()
     items.push_back(makeMainWindowItem("item-a2", "AlphaTwo", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b1", "BravoOne", "Sword", tabB));
     items.push_back(makeMainWindowItem("item-b2", "BravoTwo", "Sword", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     QVERIFY(bucketA.isValid());
     QVERIFY(bucketB.isValid());
     tree->expand(bucketA);
@@ -5130,7 +5130,7 @@ void MainWindowTest::unrelatedDeltaLeavesOtherBucketsUntouched()
     QSignalSpy resets(model, &QAbstractItemModel::modelReset);
 
     // Refresh tab A: a full replacement with fresh objects.
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a3", "AlphaThree", "Sword", tabA),
                                           makeMainWindowItem("item-a1", "AlphaOne", "Sword", tabA)});
 
@@ -5145,11 +5145,11 @@ void MainWindowTest::unrelatedDeltaLeavesOtherBucketsUntouched()
     QCOMPARE(probes.reselects, 0);
     QCOMPARE(probes.refilters, 0);
     probes.enabled = false;
-    QVERIFY(tree->isExpanded(findBucket(*model, tabB.GetHeader())));
+    QVERIFY(tree->isExpanded(findBucket(*model, tabB.getHeader())));
     QVERIFY(persistentBucketB.isValid());
     QVERIFY(persistentRowB.isValid());
     QCOMPARE(persistentRowB.data().toString(), "BravoOne Sword");
-    QCOMPARE(bucketItemNames(*model, findBucket(*model, tabB.GetHeader())), namesB);
+    QCOMPARE(bucketItemNames(*model, findBucket(*model, tabB.getHeader())), namesB);
     const QModelIndexList selectedRows = tree->selectionModel()->selectedRows();
     QCOMPARE(selectedRows.size(), 1);
     QCOMPARE(selectedRows.front().data().toString(), "BravoOne Sword");
@@ -5172,18 +5172,18 @@ void MainWindowTest::deltaReplacesExactlyItsSourceRows()
     items.push_back(makeMainWindowItem("item-a1", "AlphaItem One", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-a2", "AlphaItem Two", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b1", "BetaItem", "Sword", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     // An active filter, so filtered membership is exercised: "item"
     // matches every seeded name (the arrivals include one it rejects).
     name->setFocus();
     QTest::keyClicks(name, "item");
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
     tree->header()->setSortIndicator(0, Qt::AscendingOrder);
 
     auto *model = tree->model();
     // Expand A so the delta takes the visible-bucket merge path.
-    tree->expand(findBucket(*model, tabA.GetHeader()));
+    tree->expand(findBucket(*model, tabA.getHeader()));
     QSignalSpy resets(model, &QAbstractItemModel::modelReset);
     QSignalSpy removals(model, &QAbstractItemModel::rowsRemoved);
     QSignalSpy insertions(model, &QAbstractItemModel::rowsInserted);
@@ -5191,7 +5191,7 @@ void MainWindowTest::deltaReplacesExactlyItsSourceRows()
     // The delta replaces tab A: one retained id under a fresh object, one
     // new item, and one arrival the active filter rejects.
     fixture.itemsManager
-        ->OnTabRefreshed(tabA,
+        ->onTabRefreshed(tabA,
                          {makeMainWindowItem("item-a4", "AlphaItem Zed", "Sword", tabA),
                           makeMainWindowItem("item-a2", "AlphaItem Two", "Sword", tabA),
                           makeMainWindowItem("item-a5", "NomatchAxe", "Sword", tabA)});
@@ -5201,11 +5201,11 @@ void MainWindowTest::deltaReplacesExactlyItsSourceRows()
     QCOMPARE(resets.count(), 0);
     QCOMPARE(removals.count(), 1);
     QVERIFY(insertions.count() >= 1);
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
     QVERIFY(bucketA.isValid());
     QCOMPARE(bucketItemNames(*model, bucketA),
              QStringList({"AlphaItem Two Sword", "AlphaItem Zed Sword"}));
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     QVERIFY(bucketB.isValid());
     QCOMPARE(bucketItemNames(*model, bucketB), QStringList({"BetaItem Sword"}));
 }
@@ -5235,11 +5235,11 @@ void MainWindowTest::childDeltaPreservesSiblingSourcesInParentBucket()
     items.push_back(makeMainWindowItem("item-p2", "Echo", "Sword", parent));
     items.push_back(makeMainWindowItem("item-c1b", "Foxtrot", "Sword", child1));
     items.push_back(makeMainWindowItem("item-c2b", "Golf", "Sword", child2));
-    fixture.itemsManager->OnItemsRefreshed(items, {parent}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {parent}, false);
 
     auto *model = tree->model();
     tree->header()->setSortIndicator(0, Qt::AscendingOrder);
-    const QModelIndex bucket = findBucket(*model, parent.GetHeader());
+    const QModelIndex bucket = findBucket(*model, parent.getHeader());
     QVERIFY(bucket.isValid());
     tree->expand(bucket);
     QCOMPARE(bucketItemNames(*model, bucket),
@@ -5259,14 +5259,14 @@ void MainWindowTest::childDeltaPreservesSiblingSourcesInParentBucket()
     QSignalSpy resets(model, &QAbstractItemModel::modelReset);
     // Child 1's delta: Bravo and Foxtrot leave; Delta and Hotel arrive,
     // interleaving with the retained rows under the sort.
-    fixture.itemsManager->OnTabRefreshed(child1,
+    fixture.itemsManager->onTabRefreshed(child1,
                                          {makeMainWindowItem("item-c1c", "Hotel", "Sword", child1),
                                           makeMainWindowItem("item-c1d", "Delta", "Sword", child1)});
 
     QCOMPARE(resets.count(), 0);
     // Globally sorted: the merge interleaved the arrivals; an append or a
     // separate arrivals-only sort would leave Delta and Hotel at the end.
-    QCOMPARE(bucketItemNames(*model, findBucket(*model, parent.GetHeader())),
+    QCOMPARE(bucketItemNames(*model, findBucket(*model, parent.getHeader())),
              QStringList({"Alpha Sword",
                           "Charlie Sword",
                           "Delta Sword",
@@ -5296,17 +5296,17 @@ void MainWindowTest::emptyDeltaEmptiesBucketWithoutRemovingIt()
     Items items;
     items.push_back(makeMainWindowItem("item-a1", "AlphaItem", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b1", "BetaItem", "Sword", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     auto *model = tree->model();
     const int top_level_rows = model->rowCount();
     QSignalSpy resets(model, &QAbstractItemModel::modelReset);
 
-    fixture.itemsManager->OnTabRefreshed(tabA, {});
+    fixture.itemsManager->onTabRefreshed(tabA, {});
 
     QCOMPARE(resets.count(), 0);
     QCOMPARE(model->rowCount(), top_level_rows);
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
     QVERIFY(bucketA.isValid());
     QCOMPARE(model->rowCount(bucketA), 0);
     QCOMPARE(visibleItemNames(*tree), QStringList({"BetaItem Sword"}));
@@ -5326,10 +5326,10 @@ void MainWindowTest::deltaUpdatesVisibleIndexesIncrementally()
     Items items;
     items.push_back(makeMainWindowItem("item-x", "Mover", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b1", "BetaItem", "Sword", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
     QVERIFY(bucketA.isValid());
     tree->expand(bucketA);
     const QModelIndex mover = findItemRow(*model, bucketA, "Mover Sword");
@@ -5346,18 +5346,18 @@ void MainWindowTest::deltaUpdatesVisibleIndexesIncrementally()
 
     // Replacement adoption: the same id under a fresh object — selection
     // follows by id to the new object.
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-x", "Mover Two", "Sword", tabA)});
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 1);
     QCOMPARE(tree->selectionModel()->selectedRows().front().data().toString(), "Mover Two Sword");
 
     // Cross-tab move: removal then insertion in another bucket; the
     // re-adoption looks the id up among the visible items.
-    fixture.itemsManager->OnTabRefreshed(tabA, {});
-    fixture.itemsManager->OnTabRefreshed(tabB,
+    fixture.itemsManager->onTabRefreshed(tabA, {});
+    fixture.itemsManager->onTabRefreshed(tabB,
                                          {makeMainWindowItem("item-x", "Mover Two", "Sword", tabB),
                                           makeMainWindowItem("item-b1", "BetaItem", "Sword", tabB)});
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     QVERIFY(bucketB.isValid());
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 1);
     QCOMPARE(tree->selectionModel()->selectedRows().front().parent(), bucketB);
@@ -5368,7 +5368,7 @@ void MainWindowTest::deltaUpdatesVisibleIndexesIncrementally()
     // M2 D9 source-index sets are deleted; source scoping is answered by
     // the items' own fetch keys during application.)
     const int removals_before = removals.count();
-    fixture.itemsManager->OnTabRefreshed(tabA, {});
+    fixture.itemsManager->onTabRefreshed(tabA, {});
     QCOMPARE(removals.count(), removals_before);
 
     // All of it without a single whole-collection rebuild or refilter.
@@ -5392,10 +5392,10 @@ void MainWindowTest::bucketRepositionsByMoveOnMetadataDelta()
     items.push_back(makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b", "BetaItem", "Sword", tabB));
     items.push_back(makeMainWindowItem("item-c", "GammaItem", "Sword", tabC));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB, tabC}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB, tabC}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     QVERIFY(bucketB.isValid());
     tree->expand(bucketB);
     const QModelIndex selected = model->index(0, 0, bucketB);
@@ -5412,7 +5412,7 @@ void MainWindowTest::bucketRepositionsByMoveOnMetadataDelta()
     // empty one would also empty the tab).
     const ItemLocation movedB = makeTestStashLocation("stash-bbbb", "Beta", 5);
     fixture.itemsManager
-        ->OnTabRefreshed(movedB, {makeMainWindowItem("item-b", "BetaItem", "Sword", movedB)});
+        ->onTabRefreshed(movedB, {makeMainWindowItem("item-b", "BetaItem", "Sword", movedB)});
 
     QCOMPARE(resets.count(), 0);
     QCOMPARE(moves.count(), 1);
@@ -5423,7 +5423,7 @@ void MainWindowTest::bucketRepositionsByMoveOnMetadataDelta()
     QCOMPARE(headers, QStringList({"#1, \"Alpha\"", "#3, \"Gamma\"", "#6, \"Beta\""}));
 
     // Expansion and selection followed the stable key through the move.
-    const QModelIndex movedBucket = findBucket(*model, movedB.GetHeader());
+    const QModelIndex movedBucket = findBucket(*model, movedB.getHeader());
     QVERIFY(movedBucket.isValid());
     QCOMPARE(movedBucket.row(), 2);
     QVERIFY(tree->isExpanded(movedBucket));
@@ -5449,7 +5449,7 @@ void MainWindowTest::metadataDeltaAppliesWithoutItemIntersection()
     const ItemLocation tabC = makeTestStashLocation("stash-cccc", "Gamma", 2);
     Items items;
     items.push_back(makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB, tabC}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB, tabC}, false);
 
     auto *model = tree->model();
     auto &probes = ModelProbes::instance();
@@ -5460,9 +5460,9 @@ void MainWindowTest::metadataDeltaAppliesWithoutItemIntersection()
 
     // Empty deltas: B renamed in place, C moved, E newly discovered
     // (never in the published tab list).
-    fixture.itemsManager->OnTabRefreshed(makeTestStashLocation("stash-bbbb", "Beta Renamed", 1), {});
-    fixture.itemsManager->OnTabRefreshed(makeTestStashLocation("stash-cccc", "Gamma", 5), {});
-    fixture.itemsManager->OnTabRefreshed(makeTestStashLocation("stash-eeee", "Epsilon", 4), {});
+    fixture.itemsManager->onTabRefreshed(makeTestStashLocation("stash-bbbb", "Beta Renamed", 1), {});
+    fixture.itemsManager->onTabRefreshed(makeTestStashLocation("stash-cccc", "Gamma", 5), {});
+    fixture.itemsManager->onTabRefreshed(makeTestStashLocation("stash-eeee", "Epsilon", 4), {});
 
     // Everything rendered now: no reset, no refilter, no waiting for the
     // next user action or the final snapshot.
@@ -5483,7 +5483,7 @@ void MainWindowTest::metadataDeltaAppliesWithoutItemIntersection()
     // A terminal failure emits no final snapshot; the applied state
     // persists — the M2 "invisible until user action after terminal
     // failure" caveat is gone.
-    fixture.window->OnRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
+    fixture.window->onRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
     QCOMPARE(readHeaders(), expected);
     QCOMPARE(resets.count(), 0);
     QCOMPARE(probes.refilters, 0);
@@ -5504,11 +5504,11 @@ void MainWindowTest::collapsedInvalidBucketResortsOnReexpand()
     Items items;
     items.push_back(makeMainWindowItem("item-a1", "Charlie", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-a2", "Alpha", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
 
     auto *model = tree->model();
     tree->header()->setSortIndicator(0, Qt::AscendingOrder);
-    const QModelIndex bucket = findBucket(*model, tabA.GetHeader());
+    const QModelIndex bucket = findBucket(*model, tabA.getHeader());
     QVERIFY(bucket.isValid());
     tree->expand(bucket);
     QCOMPARE(bucketItemNames(*model, bucket), QStringList({"Alpha Sword", "Charlie Sword"}));
@@ -5519,18 +5519,18 @@ void MainWindowTest::collapsedInvalidBucketResortsOnReexpand()
     auto &probes = ModelProbes::instance();
     probes.reset();
     probes.enabled = true;
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a3", "Zulu", "Sword", tabA),
                                           makeMainWindowItem("item-a4", "Bravo", "Sword", tabA),
                                           makeMainWindowItem("item-a5", "Yankee", "Sword", tabA)});
     QCOMPARE(probes.bucket_sorts, 0);
 
     // Re-expansion sorts exactly that bucket, exactly once, correctly.
-    tree->expand(findBucket(*model, tabA.GetHeader()));
+    tree->expand(findBucket(*model, tabA.getHeader()));
     QCOMPARE(probes.bucket_sorts, 1);
-    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabA)], 1);
+    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::keyFor(tabA)], 1);
     probes.enabled = false;
-    QCOMPARE(bucketItemNames(*model, findBucket(*model, tabA.GetHeader())),
+    QCOMPARE(bucketItemNames(*model, findBucket(*model, tabA.getHeader())),
              QStringList({"Bravo Sword", "Yankee Sword", "Zulu Sword"}));
 }
 
@@ -5549,12 +5549,12 @@ void MainWindowTest::staleOrderNeverSurvivesDelta()
     items.push_back(makeMainWindowItem("item-a1", "Charlie", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-a2", "Alpha", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b1", "BetaItem", "Sword", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     auto *model = tree->model();
     tree->header()->setSortIndicator(0, Qt::AscendingOrder);
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     QVERIFY(bucketA.isValid());
     QVERIFY(bucketB.isValid());
     tree->expand(bucketA);
@@ -5567,19 +5567,19 @@ void MainWindowTest::staleOrderNeverSurvivesDelta()
 
     // Arrival order (Zulu, Bravo, Mike) deliberately disagrees with the
     // sort; the application must present keyed order immediately.
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a3", "Zulu", "Sword", tabA),
                                           makeMainWindowItem("item-a4", "Bravo", "Sword", tabA),
                                           makeMainWindowItem("item-a5", "Mike", "Sword", tabA)});
 
     QCOMPARE(resets.count(), 0);
-    QCOMPARE(bucketItemNames(*model, findBucket(*model, tabA.GetHeader())),
+    QCOMPARE(bucketItemNames(*model, findBucket(*model, tabA.getHeader())),
              QStringList({"Bravo Sword", "Mike Sword", "Zulu Sword"}));
     // The order refresh was counted for A alone; B's order never moved.
-    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabA)], 1);
-    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::KeyFor(tabB)], 0);
+    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::keyFor(tabA)], 1);
+    QCOMPARE(probes.bucket_sorts_by_location[LocationInventory::keyFor(tabB)], 0);
     probes.enabled = false;
-    QCOMPARE(bucketItemNames(*model, findBucket(*model, tabB.GetHeader())),
+    QCOMPARE(bucketItemNames(*model, findBucket(*model, tabB.getHeader())),
              QStringList({"BetaItem Sword"}));
 }
 
@@ -5605,10 +5605,10 @@ void MainWindowTest::selectionIntentSurvivesCrossTabMoveAcrossDeltas()
         items.push_back(makeMainWindowItem("item-x", "Mover", "Sword", tabA));
         items.push_back(makeMainWindowItem("item-b", "BetaItem", "Shield", tabB));
         items.push_back(makeMainWindowItem("item-c", "GammaItem", "Axe", tabC));
-        fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB, tabC}, false);
+        fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB, tabC}, false);
 
         auto *model = tree->model();
-        const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
+        const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
         QVERIFY(bucketA.isValid());
         tree->expand(bucketA);
         const QModelIndex mover = model->index(0, 0, bucketA);
@@ -5621,29 +5621,29 @@ void MainWindowTest::selectionIntentSurvivesCrossTabMoveAcrossDeltas()
         QSignalSpy resets(model, &QAbstractItemModel::modelReset);
 
         // The removal delta: the visual selection lapses, the intent lives.
-        fixture.itemsManager->OnTabRefreshed(tabA, {});
+        fixture.itemsManager->onTabRefreshed(tabA, {});
         QCOMPARE(resets.count(), 0);
         QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
 
         // Several deltas later — an unrelated one in between.
         fixture.itemsManager
-            ->OnTabRefreshed(tabC, {makeMainWindowItem("item-c", "GammaItem", "Axe", tabC)});
+            ->onTabRefreshed(tabC, {makeMainWindowItem("item-c", "GammaItem", "Axe", tabC)});
         QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
 
         // The insertion in another tab: re-adoption by stable id.
         fixture.itemsManager
-            ->OnTabRefreshed(tabB,
+            ->onTabRefreshed(tabB,
                              {makeMainWindowItem("item-x", "Mover", "Sword", tabB),
                               makeMainWindowItem("item-b", "BetaItem", "Shield", tabB)});
         QCOMPARE(resets.count(), 0);
         const QModelIndexList selectedRows = tree->selectionModel()->selectedRows();
         QCOMPARE(selectedRows.size(), 1);
         QCOMPARE(selectedRows.front().data().toString(), "Mover Sword");
-        const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+        const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
         QVERIFY(bucketB.isValid());
         QCOMPARE(selectedRows.front().parent(), bucketB);
         // The details panel adopted the replacement object.
-        QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), tabB.GetHeader(), 2000);
+        QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), tabB.getHeader(), 2000);
     }
 
     // Clause 2: the refresh ends without the id reappearing — the final
@@ -5658,10 +5658,10 @@ void MainWindowTest::selectionIntentSurvivesCrossTabMoveAcrossDeltas()
         Items items;
         items.push_back(makeMainWindowItem("item-x", "Mover", "Sword", tabA));
         items.push_back(makeMainWindowItem("item-y", "Stayer", "Sword", tabA));
-        fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+        fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
 
         auto *model = tree->model();
-        const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
+        const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
         tree->expand(bucketA);
         const QModelIndex mover = findItemRow(*model, bucketA, "Mover Sword");
         QVERIFY(mover.isValid());
@@ -5670,7 +5670,7 @@ void MainWindowTest::selectionIntentSurvivesCrossTabMoveAcrossDeltas()
                                                     | QItemSelectionModel::Rows);
 
         const auto stayer = makeMainWindowItem("item-y", "Stayer", "Sword", tabA);
-        fixture.itemsManager->OnTabRefreshed(tabA, {stayer});
+        fixture.itemsManager->onTabRefreshed(tabA, {stayer});
         QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
 
         // The refresh completes; the id never reappeared. The probes must show
@@ -5682,8 +5682,8 @@ void MainWindowTest::selectionIntentSurvivesCrossTabMoveAcrossDeltas()
         probes.enabled = true;
         Items final_items;
         final_items.push_back(stayer);
-        fixture.itemsManager->OnItemsRefreshed(final_items, {tabA}, false);
-        fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        fixture.itemsManager->onItemsRefreshed(final_items, {tabA}, false);
+        fixture.window->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
         QCOMPARE(final_resets.count(), 0);
         QCOMPARE(probes.final_reconciliations, 1);
         QCOMPARE(probes.refilters, 0);
@@ -5691,7 +5691,7 @@ void MainWindowTest::selectionIntentSurvivesCrossTabMoveAcrossDeltas()
         QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
 
         // A later refresh reinserting the id must not reselect it.
-        fixture.itemsManager->OnTabRefreshed(tabA,
+        fixture.itemsManager->onTabRefreshed(tabA,
                                              {makeMainWindowItem("item-x", "Mover", "Sword", tabA),
                                               stayer});
         QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
@@ -5708,11 +5708,11 @@ void MainWindowTest::selectionIntentSurvivesCrossTabMoveAcrossDeltas()
         Items items;
         items.push_back(makeMainWindowItem("item-x", "Mover", "Sword", tabA));
         items.push_back(makeMainWindowItem("item-b", "BetaItem", "Shield", tabB));
-        fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+        fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
         auto *model = tree->model();
-        const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-        const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+        const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
+        const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
         tree->expand(bucketA);
         tree->expand(bucketB);
         tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucketA, "Mover Sword"),
@@ -5720,15 +5720,15 @@ void MainWindowTest::selectionIntentSurvivesCrossTabMoveAcrossDeltas()
                                                     | QItemSelectionModel::Rows);
 
         // Removal lapses the selection; the user then picks another item.
-        fixture.itemsManager->OnTabRefreshed(tabA, {});
+        fixture.itemsManager->onTabRefreshed(tabA, {});
         tree->selectionModel()->setCurrentIndex(findItemRow(*model,
-                                                            findBucket(*model, tabB.GetHeader()),
+                                                            findBucket(*model, tabB.getHeader()),
                                                             "BetaItem Shield"),
                                                 QItemSelectionModel::ClearAndSelect
                                                     | QItemSelectionModel::Rows);
 
         // The old id reappears: the user's selection stands.
-        fixture.itemsManager->OnTabRefreshed(tabA,
+        fixture.itemsManager->onTabRefreshed(tabA,
                                              {makeMainWindowItem("item-x", "Mover", "Sword", tabA)});
         const QModelIndexList selectedRows = tree->selectionModel()->selectedRows();
         QCOMPARE(selectedRows.size(), 1);
@@ -5749,10 +5749,10 @@ void MainWindowTest::selectionIntentClearsOnTerminalFailure()
     Items items;
     items.push_back(makeMainWindowItem("item-x", "Mover", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-y", "Stayer", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
     QVERIFY(bucketA.isValid());
     tree->expand(bucketA);
     const QModelIndex mover = findItemRow(*model, bucketA, "Mover Sword");
@@ -5762,16 +5762,16 @@ void MainWindowTest::selectionIntentClearsOnTerminalFailure()
                                                 | QItemSelectionModel::Rows);
 
     // The removal delta lapses the selection; the intent is alive.
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-y", "Stayer", "Sword", tabA)});
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
 
     // Terminal failure: no final snapshot, and the intent window closes
     // with an absence check against the visible result.
-    fixture.window->OnRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
+    fixture.window->onRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
 
     // A later refresh reinserts the id: no reselection.
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-x", "Mover", "Sword", tabA),
                                           makeMainWindowItem("item-y", "Stayer", "Sword", tabA)});
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
@@ -5792,7 +5792,7 @@ void MainWindowTest::appliedDeltasLeaveActiveSearchClean()
     Items items;
     items.push_back(makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b", "BetaItem", "Sword", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
     // A second search to switch through.
     tabs->setCurrentIndex(1);
     tabs->setCurrentIndex(0);
@@ -5806,9 +5806,9 @@ void MainWindowTest::appliedDeltasLeaveActiveSearchClean()
     // A series the active By-Tab search processes: a content replacement,
     // an empty (removal) delta, and a metadata-only delta.
     fixture.itemsManager
-        ->OnTabRefreshed(tabA, {makeMainWindowItem("item-a2", "AlphaItem Two", "Sword", tabA)});
-    fixture.itemsManager->OnTabRefreshed(tabB, {});
-    fixture.itemsManager->OnTabRefreshed(makeTestStashLocation("stash-bbbb", "Beta Renamed", 1), {});
+        ->onTabRefreshed(tabA, {makeMainWindowItem("item-a2", "AlphaItem Two", "Sword", tabA)});
+    fixture.itemsManager->onTabRefreshed(tabB, {});
+    fixture.itemsManager->onTabRefreshed(makeTestStashLocation("stash-bbbb", "Beta Renamed", 1), {});
     QCOMPARE(first_resets.count(), 0);
 
     // Switching away and back triggers no refilter: the deltas left the
@@ -5824,7 +5824,7 @@ void MainWindowTest::appliedDeltasLeaveActiveSearchClean()
     switchToByItemView(fixture);
     const int resets_after_switch = first_resets.count();
     fixture.itemsManager
-        ->OnTabRefreshed(tabA, {makeMainWindowItem("item-a3", "AlphaItem Three", "Sword", tabA)});
+        ->onTabRefreshed(tabA, {makeMainWindowItem("item-a3", "AlphaItem Three", "Sword", tabA)});
     QCOMPARE(first_resets.count(), resets_after_switch);
     QVERIFY(visibleItemNames(*tree).contains("AlphaItem Three Sword"));
     tabs->setCurrentIndex(1);
@@ -5837,7 +5837,7 @@ void MainWindowTest::appliedDeltasLeaveActiveSearchClean()
     // nothing.
     Items final_items;
     final_items.push_back(makeMainWindowItem("item-a3", "AlphaItem Three", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(final_items,
+    fixture.itemsManager->onItemsRefreshed(final_items,
                                            {tabA,
                                             makeTestStashLocation("stash-bbbb", "Beta Renamed", 1)},
                                            false);
@@ -5867,48 +5867,48 @@ void MainWindowTest::filteredSearchDropsEmptiedBucket()
     items.push_back(makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b", "BetaItem", "Sword", tabB));
     items.push_back(makeMainWindowItem("item-c", "NomatchThing", "Sword", tabC));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB, tabC}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB, tabC}, false);
 
     // Filter "item": C's only item is rejected, so the search is filtered
     // and C's empty bucket is hidden — two buckets visible.
     name->setFocus();
     QTest::keyClicks(name, "item");
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
     auto *model = tree->model();
     QCOMPARE(model->rowCount(), 2);
 
     // Select A's header so the drop also clears the details pane.
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
     QVERIFY(bucketA.isValid());
     tree->selectionModel()->setCurrentIndex(bucketA,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    QCOMPARE(nameLabel->text(), tabA.GetHeader());
+    QCOMPARE(nameLabel->text(), tabA.getHeader());
 
     QSignalSpy resets(model, &QAbstractItemModel::modelReset);
     QSignalSpy removals(model, &QAbstractItemModel::rowsRemoved);
 
     // The empty delta empties A: its rows leave, then its bucket row.
-    fixture.itemsManager->OnTabRefreshed(tabA, {});
+    fixture.itemsManager->onTabRefreshed(tabA, {});
     QCOMPARE(resets.count(), 0);
     QCOMPARE(removals.count(), 2); // the child-row run, then the bucket row
     QCOMPARE(model->rowCount(), 1);
-    QVERIFY(!findBucket(*model, tabA.GetHeader()).isValid());
+    QVERIFY(!findBucket(*model, tabA.getHeader()).isValid());
     QCOMPARE(nameLabel->text(), "Select an item");
 
     // Matching arrivals bring the bucket back at its display position.
     fixture.itemsManager
-        ->OnTabRefreshed(tabA, {makeMainWindowItem("item-a2", "AlphaItem Two", "Sword", tabA)});
+        ->onTabRefreshed(tabA, {makeMainWindowItem("item-a2", "AlphaItem Two", "Sword", tabA)});
     QCOMPARE(resets.count(), 0);
     QCOMPARE(model->rowCount(), 2);
-    QCOMPARE(model->index(0, 0).data().toString(), tabA.GetHeader());
+    QCOMPARE(model->index(0, 0).data().toString(), tabA.getHeader());
 
     // A replacement whose arrivals all fail the filter empties too.
     fixture.itemsManager
-        ->OnTabRefreshed(tabB, {makeMainWindowItem("item-b2", "NomatchAxe", "Sword", tabB)});
+        ->onTabRefreshed(tabB, {makeMainWindowItem("item-b2", "NomatchAxe", "Sword", tabB)});
     QCOMPARE(resets.count(), 0);
     QCOMPARE(model->rowCount(), 1);
-    QVERIFY(!findBucket(*model, tabB.GetHeader()).isValid());
+    QVERIFY(!findBucket(*model, tabB.getHeader()).isValid());
 
     // "Filtered" means ANY filter is active (D2 rule 5), not "something was
     // rejected", which one delta could change. An active filter that happens to
@@ -5924,13 +5924,13 @@ void MainWindowTest::filteredSearchDropsEmptiedBucket()
         const ItemLocation tabE = makeTestStashLocation("stash-eeee", "Echo", 1);
         Items all_match;
         all_match.push_back(makeMainWindowItem("item-d", "DeltaItem", "Sword", tabD));
-        fixture2.itemsManager->OnItemsRefreshed(all_match, {tabD, tabE}, false);
+        fixture2.itemsManager->onItemsRefreshed(all_match, {tabD, tabE}, false);
 
         // The filter matches every visible item: the search is filtered
         // regardless, so E's empty bucket is hidden.
         name2->setFocus();
         QTest::keyClicks(name2, "item");
-        fixture2.window->OnSearchFormChange();
+        fixture2.window->onSearchFormChange();
         auto *model2 = tree2->model();
         QCOMPARE(model2->rowCount(), 1);
 
@@ -5938,7 +5938,7 @@ void MainWindowTest::filteredSearchDropsEmptiedBucket()
         // emptied bucket leaves — the flag cannot be flipped by a delta.
         QSignalSpy resets2(model2, &QAbstractItemModel::modelReset);
         fixture2.itemsManager
-            ->OnTabRefreshed(tabD, {makeMainWindowItem("item-d2", "Nomatch", "Sword", tabD)});
+            ->onTabRefreshed(tabD, {makeMainWindowItem("item-d2", "Nomatch", "Sword", tabD)});
         QCOMPARE(resets2.count(), 0);
         QCOMPARE(model2->rowCount(), 0);
     }
@@ -5964,26 +5964,26 @@ void MainWindowTest::metadataDeltaRefreshesSelectedPresentation()
     items.push_back(makeMainWindowItem("item-p", "ParentItem", "Sword", parent));
     items.push_back(makeMainWindowItem("item-m", "ChildItem", "Shield", child));
     items.push_back(makeMainWindowItem("item-b", "BetaItem", "Sword", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {parent, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {parent, tabB}, false);
 
     auto *model = tree->model();
 
     // A selected bucket header follows a rename in place.
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     QVERIFY(bucketB.isValid());
     tree->selectionModel()->setCurrentIndex(bucketB,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    QCOMPARE(nameLabel->text(), tabB.GetHeader());
+    QCOMPARE(nameLabel->text(), tabB.getHeader());
     const ItemLocation renamedB = makeTestStashLocation("stash-bbbb", "Beta Renamed", 1);
     fixture.itemsManager
-        ->OnTabRefreshed(renamedB, {makeMainWindowItem("item-b", "BetaItem", "Sword", renamedB)});
-    QCOMPARE(nameLabel->text(), renamedB.GetHeader());
+        ->onTabRefreshed(renamedB, {makeMainWindowItem("item-b", "BetaItem", "Sword", renamedB)});
+    QCOMPARE(nameLabel->text(), renamedB.getHeader());
 
     // A retained item renders the canonical header: the child delta
     // renames the parent's anchor without touching the parent-source
     // rows, and the selected ParentItem's location line follows.
-    const QModelIndex parentBucket = findBucket(*model, parent.GetHeader());
+    const QModelIndex parentBucket = findBucket(*model, parent.getHeader());
     QVERIFY(parentBucket.isValid());
     tree->expand(parentBucket);
     const QModelIndex parentItem = findItemRow(*model, parentBucket, "ParentItem Sword");
@@ -5991,15 +5991,15 @@ void MainWindowTest::metadataDeltaRefreshesSelectedPresentation()
     tree->selectionModel()->setCurrentIndex(parentItem,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), parent.GetHeader(), 2000);
+    QTRY_COMPARE_WITH_TIMEOUT(locationLabel->text(), parent.getHeader(), 2000);
 
     ItemLocation renamedChild = makeTestStashLocation("stash-pppp", "Maps Renamed", 0);
     renamedChild.setFetchId("child-0001");
     fixture.itemsManager
-        ->OnTabRefreshed(renamedChild,
+        ->onTabRefreshed(renamedChild,
                          {makeMainWindowItem("item-m2", "ChildItem Two", "Shield", renamedChild)});
     const ItemLocation renamedParent = makeTestStashLocation("stash-pppp", "Maps Renamed", 0);
-    QCOMPARE(locationLabel->text(), renamedParent.GetHeader());
+    QCOMPARE(locationLabel->text(), renamedParent.getHeader());
     // The selection never lapsed: the retained row was untouched.
     const QModelIndexList selectedRows = tree->selectionModel()->selectedRows();
     QCOMPARE(selectedRows.size(), 1);
@@ -6023,7 +6023,7 @@ void MainWindowTest::byItemMergeMatchesFullSort()
     items.push_back(makeMainWindowItem("item-a2", "Mike One", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b1", "Bravo One", "Shield", tabB));
     items.push_back(makeMainWindowItem("item-b2", "Zulu One", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
     switchToByItemView(fixture);
 
     QSignalSpy resets(tree->model(), &QAbstractItemModel::modelReset);
@@ -6031,20 +6031,20 @@ void MainWindowTest::byItemMergeMatchesFullSort()
     // A content replacement whose arrivals interleave with the retained
     // rows under the sort.
     fixture.itemsManager
-        ->OnTabRefreshed(tabA,
+        ->onTabRefreshed(tabA,
                          {makeMainWindowItem("item-a1", "Alpha One", "Sword", tabA),
                           makeMainWindowItem("item-a3", "November One", "Sword", tabA)});
     // A replacement that also moves an item cross-tab into this source
     // (item-a2 left tabA in the previous delta and arrives in tabB).
-    fixture.itemsManager->OnTabRefreshed(tabB,
+    fixture.itemsManager->onTabRefreshed(tabB,
                                          {makeMainWindowItem("item-b2", "Zulu One", "Shield", tabB),
                                           makeMainWindowItem("item-a2", "Mike One", "Shield", tabB)});
     // A tab discovered mid-refresh.
     const ItemLocation tabC = makeTestStashLocation("stash-cccc", "Gamma", 2);
-    fixture.itemsManager->OnTabRefreshed(tabC,
+    fixture.itemsManager->onTabRefreshed(tabC,
                                          {makeMainWindowItem("item-c1", "Quebec One", "Axe", tabC)});
     // A removal-only replacement.
-    fixture.itemsManager->OnTabRefreshed(tabA, {});
+    fixture.itemsManager->onTabRefreshed(tabA, {});
 
     QCOMPARE(resets.count(), 0);
     const QStringList merged = visibleItemNames(*tree);
@@ -6052,7 +6052,7 @@ void MainWindowTest::byItemMergeMatchesFullSort()
 
     // The from-scratch comparison: a full user refilter (D6) rebuilds and
     // keyed-sorts the same collection; the merged order must equal it.
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
     QCOMPARE(visibleItemNames(*tree), merged);
 }
 
@@ -6065,7 +6065,7 @@ static Items readSceneStash(const QString &file, ItemLocation &location)
     }
     location = ItemLocation(*stash);
     Items items;
-    AppendWireItems(*MainWindowTestGameData(), *stash, location, items);
+    appendWireItems(*mainWindowTestGameData(), *stash, location, items);
     return items;
 }
 
@@ -6090,22 +6090,22 @@ void MainWindowTest::byItemTabPriceReordersItemsArrivedByDelta()
     Items items = itemsA;
     items.push_back(itemsB[0]);
     items.push_back(itemsB[1]);
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
     switchToByItemView(fixture);
     tree->header()->setSortIndicator(1, Qt::AscendingOrder);
 
     // A refresh of B in By-Item brings the rest of its items.
-    fixture.itemsManager->OnTabRefreshed(tabB, itemsB);
+    fixture.itemsManager->onTabRefreshed(tabB, itemsB);
     const auto shown = static_cast<qsizetype>(itemsA.size() + itemsB.size());
     QCOMPARE(visibleItemNames(*tree).size(), shown);
 
     // The user prices tab B: every item in it now costs 7 chaos, and under
     // Price ascending they all follow A's unpriced items.
-    fixture.buyoutFixture.manager->SetTab(tabB, makeChaosBuyout(7));
+    fixture.buyoutFixture.manager->setTab(tabB, makeChaosBuyout(7));
     const QStringList reordered = visibleItemNames(*tree);
     QStringList unpriced;
     for (const auto &item : itemsA) {
-        unpriced.append(item->PrettyName());
+        unpriced.append(item->prettyName());
     }
     QStringList leading = reordered.first(unpriced.size());
     leading.sort();
@@ -6114,7 +6114,7 @@ void MainWindowTest::byItemTabPriceReordersItemsArrivedByDelta()
 
     // The from-scratch comparison: a full refilter keyed-sorts the same
     // collection; the reordered view must equal it.
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
     QCOMPARE(reordered, visibleItemNames(*tree));
 }
 
@@ -6137,7 +6137,7 @@ void MainWindowTest::byItemRemovalOnlyDeltaErasesInPlace()
     items.push_back(makeMainWindowItem("item-a3", "Zeta One", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b1", "Echo One", "Shield", tabB));
     items.push_back(makeMainWindowItem("item-b2", "Yankee One", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
     switchToByItemView(fixture);
     QCOMPARE(visibleItemNames(*tree),
              QStringList({"Zeta One Sword",
@@ -6152,7 +6152,7 @@ void MainWindowTest::byItemRemovalOnlyDeltaErasesInPlace()
     QSignalSpy resets(tree->model(), &QAbstractItemModel::modelReset);
     QSignalSpy removals(tree->model(), &QAbstractItemModel::rowsRemoved);
 
-    fixture.itemsManager->OnTabRefreshed(tabA, {});
+    fixture.itemsManager->onTabRefreshed(tabA, {});
 
     // Three scattered rows leave as three contiguous runs; nothing else
     // runs — the in-place erase preserved order.
@@ -6179,7 +6179,7 @@ void MainWindowTest::byItemSelectionSurvivesMerge()
     items.push_back(makeMainWindowItem("item-x", "Mover", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-y", "Stayer", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b", "BetaItem", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
     switchToByItemView(fixture);
 
     auto *model = tree->model();
@@ -6193,7 +6193,7 @@ void MainWindowTest::byItemSelectionSurvivesMerge()
 
     // A merge that inserts a row above the selection moves its row; the
     // selection follows.
-    fixture.itemsManager->OnTabRefreshed(tabB,
+    fixture.itemsManager->onTabRefreshed(tabB,
                                          {makeMainWindowItem("item-b", "BetaItem", "Shield", tabB),
                                           makeMainWindowItem("item-z", "Zebra", "Shield", tabB)});
     QCOMPARE(resets.count(), 0);
@@ -6203,10 +6203,10 @@ void MainWindowTest::byItemSelectionSurvivesMerge()
 
     // The removal lapses the visual selection; the intent stays alive
     // mid-refresh, and a cross-tab reinsertion re-adopts by stable id.
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-y", "Stayer", "Sword", tabA)});
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
-    fixture.itemsManager->OnTabRefreshed(tabB,
+    fixture.itemsManager->onTabRefreshed(tabB,
                                          {makeMainWindowItem("item-b", "BetaItem", "Shield", tabB),
                                           makeMainWindowItem("item-z", "Zebra", "Shield", tabB),
                                           makeMainWindowItem("item-x", "Mover", "Shield", tabB)});
@@ -6217,7 +6217,7 @@ void MainWindowTest::byItemSelectionSurvivesMerge()
     // Absent at the final reconciliation: the intent clears, and a later
     // refresh reinserting the id does not reselect. The probes show that the
     // reconciliation ran and that nothing was reset.
-    fixture.itemsManager->OnTabRefreshed(tabB,
+    fixture.itemsManager->onTabRefreshed(tabB,
                                          {makeMainWindowItem("item-b", "BetaItem", "Shield", tabB),
                                           makeMainWindowItem("item-z", "Zebra", "Shield", tabB)});
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
@@ -6228,12 +6228,12 @@ void MainWindowTest::byItemSelectionSurvivesMerge()
     final_items.push_back(makeMainWindowItem("item-y", "Stayer", "Sword", tabA));
     final_items.push_back(makeMainWindowItem("item-b", "BetaItem", "Shield", tabB));
     final_items.push_back(makeMainWindowItem("item-z", "Zebra", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(final_items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(final_items, {tabA, tabB}, false);
     QCOMPARE(resets.count(), 0);
     QCOMPARE(probes.final_reconciliations, 1);
     QCOMPARE(probes.refilters, 0);
     probes.enabled = false;
-    fixture.itemsManager->OnTabRefreshed(tabB,
+    fixture.itemsManager->onTabRefreshed(tabB,
                                          {makeMainWindowItem("item-b", "BetaItem", "Shield", tabB),
                                           makeMainWindowItem("item-z", "Zebra", "Shield", tabB),
                                           makeMainWindowItem("item-x", "Mover", "Shield", tabB)});
@@ -6254,7 +6254,7 @@ void MainWindowTest::byItemActivationDecidesDirtinessFirst()
     Items items;
     items.push_back(makeMainWindowItem("item-a1", "Alpha One", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-a2", "Bravo One", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
     switchToByItemView(fixture);
     // A second search to switch through.
     tabs->setCurrentIndex(1);
@@ -6271,7 +6271,7 @@ void MainWindowTest::byItemActivationDecidesDirtinessFirst()
     // The first delta merges into the kept order, and lands immediately.
     probes.reset();
     fixture.itemsManager
-        ->OnTabRefreshed(tabA,
+        ->onTabRefreshed(tabA,
                          {makeMainWindowItem("item-a1", "Alpha One", "Sword", tabA),
                           makeMainWindowItem("item-a3", "Charlie One", "Sword", tabA)});
     QCOMPARE(probes.refilters, 0);
@@ -6280,7 +6280,7 @@ void MainWindowTest::byItemActivationDecidesDirtinessFirst()
     // Dirty reactivation: the background delta marked this search dirty;
     // activation refilters exactly once and sorts exactly once.
     tabs->setCurrentIndex(1);
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a1", "Alpha One", "Sword", tabA),
                                           makeMainWindowItem("item-a4", "Delta One", "Sword", tabA)});
     probes.reset();
@@ -6307,12 +6307,12 @@ void MainWindowTest::modeSwitchRendersAppliedDeltas()
         const ItemLocation tabA = makeTestStashLocation("stash-aaaa", "Alpha", 0);
         Items items;
         items.push_back(makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA));
-        fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+        fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
         switchToByItemView(fixture);
 
         // The delta applies immediately (no fallback, no staleness).
         fixture.itemsManager
-            ->OnTabRefreshed(tabA, {makeMainWindowItem("item-a2", "AlphaItem Two", "Sword", tabA)});
+            ->onTabRefreshed(tabA, {makeMainWindowItem("item-a2", "AlphaItem Two", "Sword", tabA)});
         QVERIFY(visibleItemNames(*tree).contains("AlphaItem Two Sword"));
         QVERIFY(!visibleItemNames(*tree).contains("AlphaItem Sword"));
 
@@ -6340,20 +6340,20 @@ void MainWindowTest::modeSwitchRendersAppliedDeltas()
         const ItemLocation tabB = makeTestStashLocation("stash-bbbb", "Beta", 1);
         Items items;
         items.push_back(makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA));
-        fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+        fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
         switchToByItemView(fixture);
 
         const ItemLocation renamedB = makeTestStashLocation("stash-bbbb", "Beta Renamed", 1);
-        fixture.itemsManager->OnTabRefreshed(renamedB, {});
-        fixture.window->OnRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
+        fixture.itemsManager->onTabRefreshed(renamedB, {});
+        fixture.window->onRefreshFinished(RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
 
         auto *model = tree->model();
         QSignalSpy resets(model, &QAbstractItemModel::modelReset);
         viewCombo->setCurrentIndex(0);
         emit viewCombo->activated(0);
         QCOMPARE(resets.count(), 1);
-        QVERIFY(findBucket(*tree->model(), renamedB.GetHeader()).isValid());
-        QVERIFY(!findBucket(*tree->model(), tabB.GetHeader()).isValid());
+        QVERIFY(findBucket(*tree->model(), renamedB.getHeader()).isValid());
+        QVERIFY(!findBucket(*tree->model(), tabB.getHeader()).isValid());
     }
 }
 
@@ -6380,7 +6380,7 @@ void MainWindowTest::buyoutRepaintScopesToAffectedRuns()
                 a3,
                 makeMainWindowItem("item-b1", "Echo One", "Shield", tabB),
                 makeMainWindowItem("item-b2", "Yankee One", "Shield", tabB)};
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
     switchToByItemView(fixture);
 
     auto *model = tree->model();
@@ -6413,9 +6413,9 @@ void MainWindowTest::buyoutRepaintScopesToAffectedRuns()
     // covering the interleaved B rows.
     {
         const BuyoutBatch batch(*fixture.buyoutFixture.manager);
-        fixture.buyoutFixture.manager->Set(*a1, makeChaosBuyout(3));
-        fixture.buyoutFixture.manager->Set(*a2, makeChaosBuyout(4));
-        fixture.buyoutFixture.manager->Set(*a3, makeChaosBuyout(5));
+        fixture.buyoutFixture.manager->set(*a1, makeChaosBuyout(3));
+        fixture.buyoutFixture.manager->set(*a2, makeChaosBuyout(4));
+        fixture.buyoutFixture.manager->set(*a3, makeChaosBuyout(5));
     }
     QCOMPARE(repaints.count(), 3);
     for (int n = 0; n < repaints.count(); ++n) {
@@ -6428,7 +6428,7 @@ void MainWindowTest::buyoutRepaintScopesToAffectedRuns()
     // exactly tab B's two scattered rows, no whole-bucket rectangle and
     // no header emission (the flat header renders no tab buyout).
     repaints.clear();
-    fixture.buyoutFixture.manager->SetTab(tabB, makeChaosBuyout(7));
+    fixture.buyoutFixture.manager->setTab(tabB, makeChaosBuyout(7));
     QCOMPARE(repaints.count(), 2);
     for (int n = 0; n < repaints.count(); ++n) {
         QVERIFY(repaints.at(n).at(0).toModelIndex().parent() == flat);
@@ -6439,7 +6439,7 @@ void MainWindowTest::buyoutRepaintScopesToAffectedRuns()
     // `everything` is the one shape that repaints the full bucket, as a
     // single rectangle.
     repaints.clear();
-    fixture.buyoutFixture.manager->ReloadBuyouts();
+    fixture.buyoutFixture.manager->reloadBuyouts();
     QCOMPARE(repaints.count(), 1);
     QCOMPARE(repaints.at(0).at(0).toModelIndex().row(), 0);
     QCOMPARE(repaints.at(0).at(1).toModelIndex().row(), 4);
@@ -6467,7 +6467,7 @@ void MainWindowTest::byItemReplaceSatisfiesModelTester()
     items.push_back(makeMainWindowItem("item-b1", "Echo One", "Shield", tabB));
     items.push_back(makeMainWindowItem("item-b2", "Yankee One", "Shield", tabB));
     items.push_back(makeMainWindowItem("item-g", "Ghost One", "Shield", child_fetch));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
     switchToByItemView(fixture);
 
     auto *model = tree->model();
@@ -6498,7 +6498,7 @@ void MainWindowTest::byItemReplaceSatisfiesModelTester()
 
     // Grow: 3 -> 5, arrivals interleaving above, between, and below the
     // retained tab-B rows.
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a1", "Alpha One", "Sword", tabA),
                                           makeMainWindowItem("item-a4", "Bravo One", "Sword", tabA),
                                           makeMainWindowItem("item-a5", "Hotel One", "Sword", tabA),
@@ -6508,7 +6508,7 @@ void MainWindowTest::byItemReplaceSatisfiesModelTester()
 
     // Equal cardinality, fully different rows.
     fixture.itemsManager
-        ->OnTabRefreshed(tabA,
+        ->onTabRefreshed(tabA,
                          {makeMainWindowItem("item-a7", "Charlie One", "Sword", tabA),
                           makeMainWindowItem("item-a8", "Foxtrot One", "Sword", tabA),
                           makeMainWindowItem("item-a9", "India One", "Sword", tabA),
@@ -6518,28 +6518,28 @@ void MainWindowTest::byItemReplaceSatisfiesModelTester()
 
     // Shrink: 5 -> 2.
     fixture.itemsManager
-        ->OnTabRefreshed(tabA,
+        ->onTabRefreshed(tabA,
                          {makeMainWindowItem("item-a12", "Delta One", "Sword", tabA),
                           makeMainWindowItem("item-a13", "Uniform One", "Sword", tabA)});
     QVERIFY2(stillCoherent(), "shrink");
 
     // Removal-only via the aggregate reconciliation: the ghost's child
     // source leaves tab B's rows in place.
-    fixture.itemsManager->OnChildrenReconciled(tabB,
+    fixture.itemsManager->onChildrenReconciled(tabB,
                                                {FetchSourceKey{ItemLocationType::STASH,
                                                                "stash-bbbb"}});
     QVERIFY(!findItemRow(*model, model->index(0, 0), "Ghost One Shield").isValid());
     QVERIFY2(stillCoherent(), "reconcile");
 
     // Empty replacement.
-    fixture.itemsManager->OnTabRefreshed(tabA, {});
+    fixture.itemsManager->onTabRefreshed(tabA, {});
     QVERIFY2(stillCoherent(), "empty");
     QCOMPARE(visibleItemNames(*tree), QStringList({"Yankee One Shield", "Echo One Shield"}));
 
     // The end state equals a from-scratch refilter of the same
     // collection.
     const QStringList applied = visibleItemNames(*tree);
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
     QCOMPARE(visibleItemNames(*tree), applied);
 }
 
@@ -6557,10 +6557,10 @@ void MainWindowTest::noModelResetDuringRefresh()
     items.push_back(makeMainWindowItem("item-b", "BetaItem", "Shield", tabB));
     items.push_back(makeMainWindowItem("item-c", "GammaItem", "Axe", tabC));
     // Initial population takes the one legitimate refresh-boundary reset.
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB, tabC}, true);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB, tabC}, true);
 
     auto *model = tree->model();
-    tree->expand(findBucket(*model, tabA.GetHeader()));
+    tree->expand(findBucket(*model, tabA.getHeader()));
 
     QSignalSpy resets(model, &QAbstractItemModel::modelReset);
     QSignalSpy moves(model, &QAbstractItemModel::rowsMoved);
@@ -6575,17 +6575,17 @@ void MainWindowTest::noModelResetDuringRefresh()
     // the worker publishes them.
     const auto alpha_fresh = makeMainWindowItem("item-a2", "AlphaItem Two", "Sword", tabA);
     const auto beta_fresh = makeMainWindowItem("item-b", "BetaItem", "Shield", tabB);
-    fixture.itemsManager->OnTabRefreshed(tabA, {alpha_fresh});
-    fixture.itemsManager->OnTabRefreshed(tabB, {beta_fresh});
-    fixture.itemsManager->OnTabRefreshed(tabC, {});
+    fixture.itemsManager->onTabRefreshed(tabA, {alpha_fresh});
+    fixture.itemsManager->onTabRefreshed(tabB, {beta_fresh});
+    fixture.itemsManager->onTabRefreshed(tabC, {});
     const ItemLocation tabB_renamed = makeTestStashLocation("stash-bbbb", "Beta Renamed", 1);
-    fixture.itemsManager->OnTabRefreshed(tabB_renamed, {});
-    fixture.itemsManager->OnChildrenReconciled(tabA, {FetchSourceKey::ForLocation(tabA)});
+    fixture.itemsManager->onTabRefreshed(tabB_renamed, {});
+    fixture.itemsManager->onChildrenReconciled(tabA, {FetchSourceKey::forLocation(tabA)});
     Items final_items;
     final_items.push_back(alpha_fresh);
     final_items.push_back(beta_fresh);
-    fixture.itemsManager->OnItemsRefreshed(final_items, {tabA, tabB_renamed}, false);
-    fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.itemsManager->onItemsRefreshed(final_items, {tabA, tabB_renamed}, false);
+    fixture.window->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
 
     // Zero resets on the current search's model — and none anywhere in the
     // window (probes.model_resets counts every beginResetModel); the final
@@ -6601,8 +6601,8 @@ void MainWindowTest::noModelResetDuringRefresh()
 
     // The refresh's whole effect landed through row operations.
     QCOMPARE(visibleItemNames(*tree), QStringList({"AlphaItem Two Sword", "BetaItem Shield"}));
-    QVERIFY(findBucket(*model, tabB_renamed.GetHeader()).isValid());
-    QVERIFY(!findBucket(*model, tabC.GetHeader()).isValid());
+    QVERIFY(findBucket(*model, tabB_renamed.getHeader()).isValid());
+    QVERIFY(!findBucket(*model, tabC.getHeader()).isValid());
 }
 
 void MainWindowTest::finalReconciliationRemovesDeletedTabs()
@@ -6617,10 +6617,10 @@ void MainWindowTest::finalReconciliationRemovesDeletedTabs()
     Items items;
     items.push_back(makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b", "BetaItem", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, true);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, true);
 
     auto *model = tree->model();
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     tree->expand(bucketB);
     // Select the doomed tab's item, so the boundary's index answer is
     // observable through the selection contract.
@@ -6636,15 +6636,15 @@ void MainWindowTest::finalReconciliationRemovesDeletedTabs()
     // The refresh fetches tab A only; no delta ever removes tab B — its
     // deletion is snapshot-boundary work (M2 D6).
     const auto alpha_fresh = makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA);
-    fixture.itemsManager->OnTabRefreshed(tabA, {alpha_fresh});
-    fixture.itemsManager->OnItemsRefreshed({alpha_fresh}, {tabA}, false);
-    fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.itemsManager->onTabRefreshed(tabA, {alpha_fresh});
+    fixture.itemsManager->onItemsRefreshed({alpha_fresh}, {tabA}, false);
+    fixture.window->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
 
     // The reconciliation — not a reset — removed the bucket and its rows.
     QCOMPARE(resets.count(), 0);
     QCOMPARE(probes.final_reconciliations, 1);
     probes.enabled = false;
-    QVERIFY(!findBucket(*model, tabB.GetHeader()).isValid());
+    QVERIFY(!findBucket(*model, tabB.getHeader()).isValid());
     QCOMPARE(model->rowCount(), 1);
 
     // Its items left the visible result: the maintained count renders,
@@ -6652,7 +6652,7 @@ void MainWindowTest::finalReconciliationRemovesDeletedTabs()
     // later refresh reinserts it.
     QCOMPARE(tabs->tabText(0), "Search 1 [1]");
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {alpha_fresh,
                                           makeMainWindowItem("item-b", "BetaItem", "Shield", tabA)});
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 0);
@@ -6671,7 +6671,7 @@ void MainWindowTest::finalReconciliationInsertsNewlyListedEmptyTabs()
     Items items;
     items.push_back(makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-c", "GammaItem", "Sword", tabC));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabC}, true);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabC}, true);
 
     auto *model = tree->model();
     QCOMPARE(model->rowCount(), 2);
@@ -6685,27 +6685,27 @@ void MainWindowTest::finalReconciliationInsertsNewlyListedEmptyTabs()
     // snapshot's published list: the unfiltered search shows it as an
     // empty bucket at its display position.
     const ItemLocation tabB = makeTestStashLocation("stash-bbbb", "Beta", 1);
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB, tabC}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB, tabC}, false);
     QCOMPARE(resets.count(), 0);
     QCOMPARE(probes.final_reconciliations, 1);
     probes.enabled = false;
     QCOMPARE(model->rowCount(), 3);
-    QVERIFY(model->index(1, 0).data().toString().startsWith(tabB.GetHeader()));
+    QVERIFY(model->index(1, 0).data().toString().startsWith(tabB.getHeader()));
     QCOMPARE(model->rowCount(model->index(1, 0)), 0);
 
     // A filtered search continues to hide empty buckets — the known
     // empty tab and a newly listed one alike.
     name->setFocus();
     QTest::keyClicks(name, "sword");
-    fixture.window->OnSearchFormChange();
-    QVERIFY(!findBucket(*model, tabB.GetHeader()).isValid());
+    fixture.window->onSearchFormChange();
+    QVERIFY(!findBucket(*model, tabB.getHeader()).isValid());
 
     QSignalSpy filtered_resets(model, &QAbstractItemModel::modelReset);
     const ItemLocation tabD = makeTestStashLocation("stash-dddd", "Delta", 3);
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB, tabC, tabD}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB, tabC, tabD}, false);
     QCOMPARE(filtered_resets.count(), 0);
-    QVERIFY(!findBucket(*model, tabB.GetHeader()).isValid());
-    QVERIFY(!findBucket(*model, tabD.GetHeader()).isValid());
+    QVERIFY(!findBucket(*model, tabB.getHeader()).isValid());
+    QVERIFY(!findBucket(*model, tabD.getHeader()).isValid());
     QCOMPARE(visibleItemNames(*tree), QStringList({"AlphaItem Sword", "GammaItem Sword"}));
 }
 
@@ -6768,7 +6768,7 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
                 makeStormItem(QString("it-%1").arg(item_counter++), world.back()));
         }
     }
-    fixture.itemsManager->OnItemsRefreshed(flatten(), tabList(), true);
+    fixture.itemsManager->onItemsRefreshed(flatten(), tabList(), true);
 
     // The tester rides the current search's model through the whole
     // storm; FailureReportingMode::QtTest turns any protocol violation
@@ -6804,14 +6804,14 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
                 }
             }
             tab.items = fresh;
-            fixture.itemsManager->OnTabRefreshed(locationFor(tab), fresh);
+            fixture.itemsManager->onTabRefreshed(locationFor(tab), fresh);
             break;
         }
         case 3: {
             // Empty delta: the fetch source empties, nothing else.
             TabState &tab = world[static_cast<size_t>(pick(static_cast<int>(world.size())))];
             tab.items.clear();
-            fixture.itemsManager->OnTabRefreshed(locationFor(tab), {});
+            fixture.itemsManager->onTabRefreshed(locationFor(tab), {});
             break;
         }
         case 4: {
@@ -6824,7 +6824,7 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
             } else {
                 tab.position = pick(10);
             }
-            fixture.itemsManager->OnTabRefreshed(locationFor(tab), tab.items);
+            fixture.itemsManager->onTabRefreshed(locationFor(tab), tab.items);
             break;
         }
         case 5: {
@@ -6832,12 +6832,12 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
             // stable key — the no-op form and the erase-everything form.
             TabState &tab = world[static_cast<size_t>(pick(static_cast<int>(world.size())))];
             if (pick(2) == 0) {
-                fixture.itemsManager->OnChildrenReconciled(locationFor(tab),
-                                                           {FetchSourceKey::ForLocation(
+                fixture.itemsManager->onChildrenReconciled(locationFor(tab),
+                                                           {FetchSourceKey::forLocation(
                                                                locationFor(tab))});
             } else {
                 tab.items.clear();
-                fixture.itemsManager->OnChildrenReconciled(locationFor(tab), {});
+                fixture.itemsManager->onChildrenReconciled(locationFor(tab), {});
             }
             break;
         }
@@ -6846,7 +6846,7 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
             // anchor no search has seen.
             if (world.size() < 9) {
                 world.push_back(newTab());
-                fixture.itemsManager->OnTabRefreshed(locationFor(world.back()), {});
+                fixture.itemsManager->onTabRefreshed(locationFor(world.back()), {});
             }
             break;
         }
@@ -6864,8 +6864,8 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
             if ((pick(4) == 0) && (world.size() < 9)) {
                 world.push_back(newTab());
             }
-            fixture.itemsManager->OnItemsRefreshed(flatten(), tabList(), false);
-            fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+            fixture.itemsManager->onItemsRefreshed(flatten(), tabList(), false);
+            fixture.window->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
             break;
         }
         case 9: {
@@ -6909,8 +6909,8 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
     // membership, not sequence.
     viewCombo->setCurrentIndex(0);
     emit viewCombo->activated(0);
-    fixture.itemsManager->OnItemsRefreshed(flatten(), tabList(), false);
-    fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.itemsManager->onItemsRefreshed(flatten(), tabList(), false);
+    fixture.window->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
 
     const auto structuralSignature = [&tree] {
         const QAbstractItemModel *model = tree->model();
@@ -6933,14 +6933,14 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
     QVERIFY2(probes.final_reconciliations >= 10, "snapshot boundary underexercised");
     QCOMPARE(probes.refilters, 0);
 
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
     QCOMPARE(probes.refilters, 1);
     probes.enabled = false;
     QCOMPARE(structuralSignature(), applied);
 }
 
 // The delta path arms a non-resetting single-shot debounce, because one
-// ResizeTreeColumns pass costs ~10 ms. Two clauses: a burst of applied deltas
+// resizeTreeColumns pass costs ~10 ms. Two clauses: a burst of applied deltas
 // within the interval yields exactly ONE resize pass, and an immediate resize
 // (user action or final reconciliation) supersedes a pending debounced one
 // instead of being followed by a redundant second pass.
@@ -6966,7 +6966,7 @@ void MainWindowTest::deltaResizeDebounceCoalescesBurst()
     Items items;
     items.push_back(makeMainWindowItem("item-a", "AlphaItem", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b", "BetaItem", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
     // The seeding reconciliation schedules an immediate resize (0 ms
     // coalescer); let it fire before counting.
     settleEvents();
@@ -6981,10 +6981,10 @@ void MainWindowTest::deltaResizeDebounceCoalescesBurst()
     // the interval neither has resized yet; then exactly one debounced
     // pass, and no second one after another full interval.
     fixture.itemsManager
-        ->OnTabRefreshed(tabA, {makeMainWindowItem("item-a2", "AlphaItem Two", "Sword", tabA)});
+        ->onTabRefreshed(tabA, {makeMainWindowItem("item-a2", "AlphaItem Two", "Sword", tabA)});
     settleEvents();
     fixture.itemsManager
-        ->OnTabRefreshed(tabB, {makeMainWindowItem("item-b2", "BetaItem Two", "Shield", tabB)});
+        ->onTabRefreshed(tabB, {makeMainWindowItem("item-b2", "BetaItem Two", "Shield", tabB)});
     settleEvents();
     QCOMPARE(probes.column_resizes, 0);
     QTRY_COMPARE_WITH_TIMEOUT(probes.column_resizes, 1, 2000);
@@ -6995,9 +6995,9 @@ void MainWindowTest::deltaResizeDebounceCoalescesBurst()
     // immediate resize runs first and supersedes it — the debounce
     // deadline passes with no third pass.
     fixture.itemsManager
-        ->OnTabRefreshed(tabA, {makeMainWindowItem("item-a3", "AlphaItem Three", "Sword", tabA)});
+        ->onTabRefreshed(tabA, {makeMainWindowItem("item-a3", "AlphaItem Three", "Sword", tabA)});
     QCOMPARE(probes.column_resizes, 1);
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
     QTRY_COMPARE_WITH_TIMEOUT(probes.column_resizes, 2, 2000);
     QTest::qWait(past);
     QCOMPARE(probes.column_resizes, 2);
@@ -7005,13 +7005,13 @@ void MainWindowTest::deltaResizeDebounceCoalescesBurst()
     // Clause 3 (the queued-timeout race): the debounce deadline expires
     // while the event loop is blocked (qSleep processes nothing), so its
     // timeout is queued when the immediate schedule happens. Supersession
-    // must act at scheduling time — a stop only inside ResizeTreeColumns
+    // must act at scheduling time — a stop only inside resizeTreeColumns
     // runs after the queued timeout already fired, two passes.
     fixture.itemsManager
-        ->OnTabRefreshed(tabA, {makeMainWindowItem("item-a4", "AlphaItem Four", "Sword", tabA)});
+        ->onTabRefreshed(tabA, {makeMainWindowItem("item-a4", "AlphaItem Four", "Sword", tabA)});
     QCOMPARE(probes.column_resizes, 2);
     QTest::qSleep(past); // deadline passes unprocessed
-    fixture.window->ScheduleResizeTreeColumns();
+    fixture.window->scheduleResizeTreeColumns();
     settleEvents(); // both timers are due, and would fire here without the fix
     QCOMPARE(probes.column_resizes, 3);
     probes.enabled = false;
@@ -7101,7 +7101,7 @@ void MainWindowTest::refreshIntervalBelowAMinuteIsTheDefault()
     fixture.settings->setValue("autoupdate_interval", stored);
 
     ItemsManager started(*fixture.appSettings, *fixture.buyoutFixture.manager);
-    QSignalSpy asked(&started, &ItemsManager::AutoUpdateSignal);
+    QSignalSpy asked(&started, &ItemsManager::autoUpdateSignal);
     QTest::qWait(50);
     QCOMPARE(asked.count(), 0);
 
@@ -7120,7 +7120,7 @@ void MainWindowTest::sessionIdDialogLeavesNothingBehind()
     auto *action = fixture.window->findChild<QAction *>("actionShowPOESESSID");
     QVERIFY(action);
     fixture.settings->setValue("session_id", "stored-session-id");
-    QSignalSpy changes(fixture.window.get(), &MainWindow::SetSessionId);
+    QSignalSpy changes(fixture.window.get(), &MainWindow::setSessionId);
 
     // Types `text` over what the dialog shows, and gives what it showed.
     const auto answer = [action](const QString &text, bool accept) {
@@ -7160,9 +7160,9 @@ void MainWindowTest::rateLimitButtonReturnsToItsLabelAfterAPause()
     }
     QVERIFY(button);
 
-    emit fixture.rateLimiter->Paused(30, "test-request-limit");
+    emit fixture.rateLimiter->paused(30, "test-request-limit");
     QCOMPARE(button->text(), QString("Rate limited for 30 seconds"));
-    emit fixture.rateLimiter->Paused(0, QString());
+    emit fixture.rateLimiter->paused(0, QString());
     QCOMPARE(button->text(), QString("Rate Limit Status"));
     QVERIFY(button->styleSheet().isEmpty());
 }
@@ -7227,8 +7227,8 @@ static std::shared_ptr<Item> selectItemForPricing(MainWindowFixture &fixture)
     auto item = makeMainWindowItem("price-item", "Priced", "Sword", tab);
     Items items;
     items.push_back(item);
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
-    const QModelIndex bucket = findBucket(*tree->model(), tab.GetHeader());
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
+    const QModelIndex bucket = findBucket(*tree->model(), tab.getHeader());
     const QModelIndex row = findItemRow(*tree->model(), bucket, "Priced Sword");
     if (!row.isValid()) {
         qFatal("selectItemForPricing: the item row is missing");
@@ -7264,14 +7264,14 @@ void MainWindowTest::priceBoxIgnoresTextThatIsNotAPrice()
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     QVERIFY(value);
     QVERIFY(value->isEnabled());
-    QVERIFY(fixture.buyoutFixture.manager->Get(*item).IsNull());
+    QVERIFY(fixture.buyoutFixture.manager->get(*item).isNull());
 
-    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
+    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::buyoutsChanged);
     QTest::keyClicks(value, text);
     QTest::keyClick(value, Qt::Key_Return);
 
     QCOMPARE(value->text(), text);
-    QVERIFY(fixture.buyoutFixture.manager->Get(*item).IsNull());
+    QVERIFY(fixture.buyoutFixture.manager->get(*item).isNull());
     QCOMPARE(changes.count(), 0);
 }
 
@@ -7293,7 +7293,7 @@ void MainWindowTest::priceBoxAcceptsDecimalPointOrComma()
     QTest::keyClicks(value, text);
     QTest::keyClick(value, Qt::Key_Return);
 
-    const Buyout stored = fixture.buyoutFixture.manager->Get(*item);
+    const Buyout stored = fixture.buyoutFixture.manager->get(*item);
     QCOMPARE(stored.type, Buyout::BUYOUT_TYPE_BUYOUT);
     QCOMPARE(stored.currency.type, Currency::CURRENCY_CHAOS_ORB);
     QCOMPARE(stored.value, 2.5);
@@ -7319,11 +7319,11 @@ void MainWindowTest::removedSelectionResetsPriceEditor()
     const auto item = makeMainWindowItem("gone-item", "Gone", "Sword", tab);
     Items items;
     items.push_back(item);
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
-    fixture.buyoutFixture.manager->Set(*item, makeChaosBuyout(5));
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
+    fixture.buyoutFixture.manager->set(*item, makeChaosBuyout(5));
 
     const QModelIndex row = findItemRow(*tree->model(),
-                                        findBucket(*tree->model(), tab.GetHeader()),
+                                        findBucket(*tree->model(), tab.getHeader()),
                                         "Gone Sword");
     QVERIFY(row.isValid());
     tree->selectionModel()->setCurrentIndex(row,
@@ -7332,7 +7332,7 @@ void MainWindowTest::removedSelectionResetsPriceEditor()
     QCOMPARE(buyoutValue->text(), "5");
     QVERIFY(buyoutValue->isEnabled());
 
-    fixture.itemsManager->OnTabRefreshed(tab, {});
+    fixture.itemsManager->onTabRefreshed(tab, {});
 
     QCOMPARE(nameLabel->text(), "Select an item");
     QCOMPARE(buyoutValue->text(), "");
@@ -7341,7 +7341,7 @@ void MainWindowTest::removedSelectionResetsPriceEditor()
 }
 
 // #282: the single header row of the By-Item view has no location
-// (ItemLocation::IsValid() is false; the model labels it "All Items"). It
+// (ItemLocation::isValid() is false; the model labels it "All Items"). It
 // cannot be priced, and Check All / Uncheck All skip it, so nothing is
 // stored under an empty id.
 void MainWindowTest::byItemHeaderIsNotPriceable()
@@ -7355,7 +7355,7 @@ void MainWindowTest::byItemHeaderIsNotPriceable()
     const ItemLocation tab = makeTestStashLocation("stash-flat", "Flat", 0);
     Items items;
     items.push_back(makeMainWindowItem("flat-item", "Flat", "Sword", tab));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
     switchToByItemView(fixture);
 
     const QModelIndex header = tree->model()->index(0, 0);
@@ -7368,10 +7368,10 @@ void MainWindowTest::byItemHeaderIsNotPriceable()
     // Nobody can open the menu of a disabled button. An entry of it
     // triggered all the same, by code, prices nothing.
     buyoutType->menu()->actions().at(buyoutType->findData(Buyout::BUYOUT_TYPE_BUYOUT))->trigger();
-    QVERIFY(fixture.buyoutFixture.manager->GetTab(ItemLocation()).IsNull());
+    QVERIFY(fixture.buyoutFixture.manager->getTab(ItemLocation()).isNull());
 
-    fixture.window->OnUncheckAll();
-    QVERIFY(fixture.buyoutFixture.manager->GetRefreshChecked(ItemLocation()));
+    fixture.window->onUncheckAll();
+    QVERIFY(fixture.buyoutFixture.manager->getRefreshChecked(ItemLocation()));
 }
 
 // A price edit over a selection leaves every row priced in the game alone:
@@ -7388,11 +7388,11 @@ void MainWindowTest::priceEditSkipsGamePricedRows()
     const auto noted = makeMainWindowItemWithNote("noted", "Noted", "Sword", dump, "~b/o 5 chaos");
     const auto plain = makeMainWindowItem("plain", "Plain", "Sword", dump);
     const auto inside = makeMainWindowItem("inside", "Inside", "Sword", priced);
-    fixture.itemsManager->OnItemsRefreshed({noted, plain, inside}, {dump, priced}, false);
+    fixture.itemsManager->onItemsRefreshed({noted, plain, inside}, {dump, priced}, false);
 
     auto *model = tree->model();
-    const QModelIndex dumpBucket = findBucket(*model, dump.GetHeader());
-    const QModelIndex pricedBucket = findBucket(*model, priced.GetHeader());
+    const QModelIndex dumpBucket = findBucket(*model, dump.getHeader());
+    const QModelIndex pricedBucket = findBucket(*model, priced.getHeader());
     QVERIFY(dumpBucket.isValid());
     QVERIFY(pricedBucket.isValid());
     tree->expand(dumpBucket);
@@ -7411,16 +7411,16 @@ void MainWindowTest::priceEditSkipsGamePricedRows()
     applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "7");
 
     const auto &manager = *fixture.buyoutFixture.manager;
-    QCOMPARE(manager.Get(*plain).value, 7.0);
-    QVERIFY(!manager.Get(*plain).IsGameSet());
-    QCOMPARE(manager.Effective(*noted).buyout.value, 5.0);
-    QVERIFY(manager.Effective(*noted).IsGameSet());
-    QCOMPARE(manager.EffectiveTab(priced).buyout.value, 2.0);
-    QVERIFY(manager.EffectiveTab(priced).IsGameSet());
+    QCOMPARE(manager.get(*plain).value, 7.0);
+    QVERIFY(!manager.get(*plain).isGameSet());
+    QCOMPARE(manager.effective(*noted).buyout.value, 5.0);
+    QVERIFY(manager.effective(*noted).isGameSet());
+    QCOMPARE(manager.effectiveTab(priced).buyout.value, 2.0);
+    QVERIFY(manager.effectiveTab(priced).isGameSet());
     // The item inside only showed its tab's name price, so it takes its
     // own (#459).
-    QCOMPARE(manager.Effective(*inside).buyout.value, 7.0);
-    QCOMPARE(manager.Effective(*inside).source, PriceSource::ManualItem);
+    QCOMPARE(manager.effective(*inside).buyout.value, 7.0);
+    QCOMPARE(manager.effective(*inside).source, PriceSource::ManualItem);
 }
 
 // Selects two unpriced items of one tab and returns them, the value box
@@ -7432,9 +7432,9 @@ static std::pair<std::shared_ptr<Item>, std::shared_ptr<Item>> selectTwoItemsFor
     const ItemLocation tab = makeTestStashLocation("stash-pair", "Pair", 0);
     auto first = makeMainWindowItem("pair-first", "First", "Sword", tab);
     auto second = makeMainWindowItem("pair-second", "Second", "Sword", tab);
-    fixture.itemsManager->OnItemsRefreshed({first, second}, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed({first, second}, {tab}, false);
     auto *model = tree->model();
-    const QModelIndex bucket = findBucket(*model, tab.GetHeader());
+    const QModelIndex bucket = findBucket(*model, tab.getHeader());
     tree->expand(bucket);
     tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucket, "First Sword"),
                                             QItemSelectionModel::ClearAndSelect
@@ -7459,16 +7459,16 @@ void MainWindowTest::typedPriceCommitsOnceToMultiSelection()
     QVERIFY(value && value->isEnabled());
     const auto &manager = *fixture.buyoutFixture.manager;
 
-    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
+    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::buyoutsChanged);
     QTest::keyClicks(value, "150");
     QCOMPARE(changes.count(), 0);
-    QVERIFY(manager.Get(*first).IsNull());
-    QVERIFY(manager.Get(*second).IsNull());
+    QVERIFY(manager.get(*first).isNull());
+    QVERIFY(manager.get(*second).isNull());
 
     QTest::keyClick(value, Qt::Key_Return);
     QCOMPARE(changes.count(), 1);
-    QCOMPARE(manager.Get(*first).value, 150.0);
-    QCOMPARE(manager.Get(*second).value, 150.0);
+    QCOMPARE(manager.get(*first).value, 150.0);
+    QCOMPARE(manager.get(*second).value, 150.0);
 }
 
 // #252: a click on another row while a price is being typed commits the
@@ -7488,9 +7488,9 @@ void MainWindowTest::clickOnAnotherRowCommitsToTheRowsTypedFor()
     const ItemLocation tab = makeTestStashLocation("stash-click", "Click", 0);
     auto typed = makeMainWindowItem("click-typed", "Typed", "Sword", tab);
     auto clicked = makeMainWindowItem("click-clicked", "Clicked", "Sword", tab);
-    fixture.itemsManager->OnItemsRefreshed({typed, clicked}, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed({typed, clicked}, {tab}, false);
     auto *model = tree->model();
-    const QModelIndex bucket = findBucket(*model, tab.GetHeader());
+    const QModelIndex bucket = findBucket(*model, tab.getHeader());
     tree->expand(bucket);
     const QModelIndex typedRow = findItemRow(*model, bucket, "Typed Sword");
     const QModelIndex clickedRow = findItemRow(*model, bucket, "Clicked Sword");
@@ -7507,15 +7507,15 @@ void MainWindowTest::clickOnAnotherRowCommitsToTheRowsTypedFor()
     QTRY_VERIFY(value->hasFocus());
     QTest::keyClicks(value, "150");
     const auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.Get(*typed).IsNull());
+    QVERIFY(manager.get(*typed).isNull());
 
     const QRect rect = tree->visualRect(clickedRow);
     QVERIFY(rect.isValid());
     QTest::mouseClick(tree->viewport(), Qt::LeftButton, Qt::NoModifier, rect.center());
 
     QCOMPARE(tree->selectionModel()->selectedRows(), QModelIndexList({clickedRow}));
-    QCOMPARE(manager.Get(*typed).value, 150.0);
-    QVERIFY(manager.Get(*clicked).IsNull());
+    QCOMPARE(manager.get(*typed).value, 150.0);
+    QVERIFY(manager.get(*clicked).isNull());
 }
 
 // A price edit over a selection that holds a row priced in the game says
@@ -7529,9 +7529,9 @@ void MainWindowTest::gamePricedRowsLeftAloneAreNamedInStatusLine()
     const ItemLocation tab = makeTestStashLocation("stash-mixed", "Mixed", 0);
     const auto noted = makeMainWindowItemWithNote("m-noted", "Noted", "Sword", tab, "~b/o 5 chaos");
     const auto plain = makeMainWindowItem("m-plain", "Plain", "Sword", tab);
-    fixture.itemsManager->OnItemsRefreshed({noted, plain}, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed({noted, plain}, {tab}, false);
     auto *model = tree->model();
-    const QModelIndex bucket = findBucket(*model, tab.GetHeader());
+    const QModelIndex bucket = findBucket(*model, tab.getHeader());
     tree->expand(bucket);
     tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucket, "Plain Sword"),
                                             QItemSelectionModel::ClearAndSelect
@@ -7541,8 +7541,8 @@ void MainWindowTest::gamePricedRowsLeftAloneAreNamedInStatusLine()
 
     applyBuyoutCommand(fixture, Buyout::BUYOUT_TYPE_BUYOUT, Currency::CURRENCY_CHAOS_ORB, "7");
 
-    QCOMPARE(fixture.buyoutFixture.manager->Get(*plain).value, 7.0);
-    QCOMPARE(fixture.buyoutFixture.manager->Effective(*noted).buyout.value, 5.0);
+    QCOMPARE(fixture.buyoutFixture.manager->get(*plain).value, 7.0);
+    QCOMPARE(fixture.buyoutFixture.manager->effective(*noted).buyout.value, 5.0);
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("in the game"), qPrintable(status));
     QVERIFY2(!status.contains("Price not saved"), qPrintable(status));
@@ -7575,13 +7575,13 @@ void MainWindowTest::refreshOfSelectedItemsTabKeepsTypedPrice()
     QTest::keyClicks(value, "150");
 
     const ItemLocation tab = item->location();
-    fixture.itemsManager->OnTabRefreshed(tab,
+    fixture.itemsManager->onTabRefreshed(tab,
                                          {makeMainWindowItem("price-item", "Priced", "Sword", tab),
                                           makeMainWindowItem("new-item", "Newer", "Sword", tab)});
     QCOMPARE(value->text(), "150");
 
     QTest::keyClick(value, Qt::Key_Return);
-    QCOMPARE(fixture.buyoutFixture.manager->Get(*item).value, 150.0);
+    QCOMPARE(fixture.buyoutFixture.manager->get(*item).value, 150.0);
 }
 
 // A metadata delta that renames the selected tab redraws the editor (the
@@ -7593,10 +7593,10 @@ void MainWindowTest::renameOfSelectedTabKeepsTypedPrice()
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     QVERIFY(tree);
     const ItemLocation tab = makeTestStashLocation("stash-rename", "Before", 0);
-    fixture.itemsManager->OnItemsRefreshed({makeMainWindowItem("r-item", "Kept", "Sword", tab)},
+    fixture.itemsManager->onItemsRefreshed({makeMainWindowItem("r-item", "Kept", "Sword", tab)},
                                            {tab},
                                            false);
-    const QModelIndex bucket = findBucket(*tree->model(), tab.GetHeader());
+    const QModelIndex bucket = findBucket(*tree->model(), tab.getHeader());
     QVERIFY(bucket.isValid());
     tree->selectionModel()->setCurrentIndex(bucket,
                                             QItemSelectionModel::ClearAndSelect
@@ -7609,13 +7609,13 @@ void MainWindowTest::renameOfSelectedTabKeepsTypedPrice()
     QTest::keyClicks(value, "150");
 
     const ItemLocation renamed = makeTestStashLocation("stash-rename", "After", 0);
-    fixture.itemsManager->OnTabRefreshed(renamed,
+    fixture.itemsManager->onTabRefreshed(renamed,
                                          {makeMainWindowItem("r-item", "Kept", "Sword", renamed)});
-    QVERIFY(findBucket(*tree->model(), renamed.GetHeader()).isValid());
+    QVERIFY(findBucket(*tree->model(), renamed.getHeader()).isValid());
     QCOMPARE(value->text(), "150");
 
     QTest::keyClick(value, Qt::Key_Return);
-    QCOMPARE(fixture.buyoutFixture.manager->GetTab(renamed).value, 150.0);
+    QCOMPARE(fixture.buyoutFixture.manager->getTab(renamed).value, 150.0);
 }
 
 // Selects one row of the current search's tree.
@@ -7642,11 +7642,11 @@ static std::pair<std::shared_ptr<Item>, std::shared_ptr<Item>> twoSearchesTwoSel
     const ItemLocation tab = makeTestStashLocation("stash-two", "Two", 0);
     auto alpha = makeMainWindowItem("two-alpha", "Alpha", "Sword", tab);
     auto bravo = makeMainWindowItem("two-bravo", "Bravo", "Sword", tab);
-    fixture.itemsManager->OnItemsRefreshed({alpha, bravo}, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed({alpha, bravo}, {tab}, false);
     QTest::mouseClick(tabs, Qt::LeftButton, Qt::NoModifier, tabs->tabRect(1).center()); // "+"
-    selectRow(fixture, tab.GetHeader(), "Bravo Sword");
+    selectRow(fixture, tab.getHeader(), "Bravo Sword");
     QTest::mouseClick(tabs, Qt::LeftButton, Qt::NoModifier, tabs->tabRect(0).center());
-    selectRow(fixture, tab.GetHeader(), "Alpha Sword");
+    selectRow(fixture, tab.getHeader(), "Alpha Sword");
     return {alpha, bravo};
 }
 
@@ -7674,8 +7674,8 @@ void MainWindowTest::searchTabClickCommitsToTheRowsTypedFor()
     QCOMPARE(tabs->currentIndex(), 1);
 
     const auto &manager = *fixture.buyoutFixture.manager;
-    QCOMPARE(manager.Get(*alpha).value, 150.0);
-    QVERIFY(manager.Get(*bravo).IsNull());
+    QCOMPARE(manager.get(*alpha).value, 150.0);
+    QVERIFY(manager.get(*bravo).isNull());
     // The editor now shows the second search's row, not the typed value.
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     QCOMPARE(value->text(), QString());
@@ -7692,8 +7692,8 @@ void MainWindowTest::newSearchClickCommitsToTheRowsTypedFor()
     QTest::mouseClick(tabs, Qt::LeftButton, Qt::NoModifier, tabs->tabRect(1).center());
     QCOMPARE(tabs->count(), 3);
 
-    QCOMPARE(fixture.buyoutFixture.manager->Get(*item).value, 150.0);
-    QCOMPARE(fixture.buyoutFixture.manager->Get(*item).type, Buyout::BUYOUT_TYPE_BUYOUT);
+    QCOMPARE(fixture.buyoutFixture.manager->get(*item).value, 150.0);
+    QCOMPARE(fixture.buyoutFixture.manager->get(*item).type, Buyout::BUYOUT_TYPE_BUYOUT);
 }
 
 // Switching the view mode keeps the current item selected (#298), so a price
@@ -7713,23 +7713,23 @@ void MainWindowTest::viewModeSwitchCommitsToTheRowsTypedFor()
 
     viewCombo->setCurrentIndex(1);
     emit viewCombo->activated(1);
-    QVERIFY(fixture.buyoutFixture.manager->Get(*item).IsNull());
+    QVERIFY(fixture.buyoutFixture.manager->get(*item).isNull());
     QCOMPARE(value->text(), QString("150"));
     viewCombo->setCurrentIndex(0);
     emit viewCombo->activated(0);
     QCOMPARE(value->text(), QString("150"));
     QTest::keyClick(value, Qt::Key_Return);
-    QCOMPARE(fixture.buyoutFixture.manager->Get(*item).value, 150.0);
+    QCOMPARE(fixture.buyoutFixture.manager->get(*item).value, 150.0);
 
     const ItemLocation tab = item->location();
-    tree->selectionModel()->setCurrentIndex(findBucket(*tree->model(), tab.GetHeader()),
+    tree->selectionModel()->setCurrentIndex(findBucket(*tree->model(), tab.getHeader()),
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
     QVERIFY(value->text().isEmpty());
     typePrice(fixture, "40");
     viewCombo->setCurrentIndex(1);
     emit viewCombo->activated(1);
-    QCOMPARE(fixture.buyoutFixture.manager->GetTab(tab).value, 40.0);
+    QCOMPARE(fixture.buyoutFixture.manager->getTab(tab).value, 40.0);
     QVERIFY(!value->isModified());
 }
 
@@ -7745,8 +7745,8 @@ void MainWindowTest::closingTheSearchCommitsToTheRowsTypedFor()
     QTest::mouseClick(tabs, Qt::MiddleButton, Qt::NoModifier, tabs->tabRect(0).center());
     QCOMPARE(tabs->count(), 2);
 
-    QCOMPARE(fixture.buyoutFixture.manager->Get(*alpha).value, 150.0);
-    QVERIFY(fixture.buyoutFixture.manager->Get(*bravo).IsNull());
+    QCOMPARE(fixture.buyoutFixture.manager->get(*alpha).value, 150.0);
+    QVERIFY(fixture.buyoutFixture.manager->get(*bravo).isNull());
 }
 
 // A refresh delta landing while a price is typed commits nothing: no
@@ -7761,10 +7761,10 @@ void MainWindowTest::refreshRunsNoCommitWhileTyping()
     QVERIFY(panel);
     QSignalSpy committed(panel, SIGNAL(committed(PriceTargets, PriceEdit, Currency)));
     QVERIFY(committed.isValid());
-    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
+    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::buyoutsChanged);
 
     const ItemLocation tab = item->location();
-    fixture.itemsManager->OnTabRefreshed(tab,
+    fixture.itemsManager->onTabRefreshed(tab,
                                          {makeMainWindowItem("price-item", "Priced", "Sword", tab)});
 
     QCOMPARE(committed.count(), 0);
@@ -7782,7 +7782,7 @@ void MainWindowTest::typedPriceForGoneRowSaysSo()
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     QTest::keyClicks(value, "150");
 
-    fixture.itemsManager->OnTabRefreshed(item->location(), {});
+    fixture.itemsManager->onTabRefreshed(item->location(), {});
 
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("no longer there"), qPrintable(status));
@@ -7831,9 +7831,9 @@ static ThreeRows threeRows(MainWindowFixture &fixture)
     r.a = makeMainWindowItem("three-a", "Alpha", "Sword", r.tab);
     r.b = makeMainWindowItem("three-b", "Bravo", "Sword", r.tab);
     r.c = makeMainWindowItem("three-c", "Charlie", "Sword", r.tab);
-    fixture.itemsManager->OnItemsRefreshed({r.a, r.b, r.c}, {r.tab}, false);
+    fixture.itemsManager->onItemsRefreshed({r.a, r.b, r.c}, {r.tab}, false);
     auto *model = tree->model();
-    const QModelIndex bucket = findBucket(*model, r.tab.GetHeader());
+    const QModelIndex bucket = findBucket(*model, r.tab.getHeader());
     tree->expand(bucket);
     r.rowA = findItemRow(*model, bucket, "Alpha Sword");
     r.rowB = findItemRow(*model, bucket, "Bravo Sword");
@@ -7875,18 +7875,18 @@ void MainWindowTest::refreshKeepingMultiSelectionLeavesTypedPricePending()
     clickRow(fixture, r.rowA);
     clickRow(fixture, r.rowB, Qt::ControlModifier);
     auto *value = typeUnfinished(fixture, "150");
-    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
+    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::buyoutsChanged);
 
-    fixture.itemsManager->OnTabRefreshed(r.tab, threeRowsAgain(r));
+    fixture.itemsManager->onTabRefreshed(r.tab, threeRowsAgain(r));
 
     QCOMPARE(changes.count(), 0);
     QCOMPARE(value->text(), "150");
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
     QTest::keyClick(value, Qt::Key_Return);
     const auto &manager = *fixture.buyoutFixture.manager;
-    QCOMPARE(manager.Get(*r.a).value, 150.0);
-    QCOMPARE(manager.Get(*r.b).value, 150.0);
-    QVERIFY(manager.Get(*r.c).IsNull());
+    QCOMPARE(manager.get(*r.a).value, 150.0);
+    QCOMPARE(manager.get(*r.b).value, 150.0);
+    QVERIFY(manager.get(*r.c).isNull());
 }
 
 // The same through the final snapshot's reconciliation.
@@ -7898,18 +7898,18 @@ void MainWindowTest::finalSnapshotKeepingMultiSelectionLeavesTypedPricePending()
     clickRow(fixture, r.rowA);
     clickRow(fixture, r.rowB, Qt::ControlModifier);
     auto *value = typeUnfinished(fixture, "150");
-    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
+    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::buyoutsChanged);
 
-    fixture.itemsManager->OnItemsRefreshed(threeRowsAgain(r), {r.tab}, false);
+    fixture.itemsManager->onItemsRefreshed(threeRowsAgain(r), {r.tab}, false);
 
     QCOMPARE(changes.count(), 0);
     QCOMPARE(value->text(), "150");
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
     QTest::keyClick(value, Qt::Key_Return);
     const auto &manager = *fixture.buyoutFixture.manager;
-    QCOMPARE(manager.Get(*r.a).value, 150.0);
-    QCOMPARE(manager.Get(*r.b).value, 150.0);
-    QVERIFY(manager.Get(*r.c).IsNull());
+    QCOMPARE(manager.get(*r.a).value, 150.0);
+    QCOMPARE(manager.get(*r.b).value, 150.0);
+    QVERIFY(manager.get(*r.c).isNull());
 }
 
 // Click A, ctrl-click B and C, ctrl-click C again: C stays current but is not
@@ -7928,15 +7928,15 @@ void MainWindowTest::refreshReselectingDeselectedRowPricesTheTypedRows()
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
     auto *value = typeUnfinished(fixture, "150");
 
-    fixture.itemsManager->OnTabRefreshed(r.tab, threeRowsAgain(r));
+    fixture.itemsManager->onTabRefreshed(r.tab, threeRowsAgain(r));
     QCOMPARE(tree->selectionModel()->currentIndex().data().toString(), "Charlie Sword");
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 2);
     QTest::keyClick(value, Qt::Key_Return);
 
     const auto &manager = *fixture.buyoutFixture.manager;
-    QCOMPARE(manager.Get(*r.a).value, 150.0);
-    QCOMPARE(manager.Get(*r.b).value, 150.0);
-    QVERIFY(manager.Get(*r.c).IsNull());
+    QCOMPARE(manager.get(*r.a).value, 150.0);
+    QCOMPARE(manager.get(*r.b).value, 150.0);
+    QVERIFY(manager.get(*r.c).isNull());
 }
 
 // #639: a press on another row saves the price being typed, inside the
@@ -7976,14 +7976,14 @@ namespace {
         QModelIndex row(const char *name) const
         {
             const QAbstractItemModel &model = *tree->model();
-            return findItemRow(model, findBucket(model, r.tab.GetHeader()), name);
+            return findItemRow(model, findBucket(model, r.tab.getHeader()), name);
         }
         // The tab's header, then its rows in the order given: "Alpha" for a
         // row, "*Alpha" for the row that is selected and current. Alpha has
         // its price once `priced`.
         QStringList shows(const QStringList &names, bool priced = true) const
         {
-            QStringList lines{"  [-] " + r.tab.GetHeader()};
+            QStringList lines{"  [-] " + r.tab.getHeader()};
             for (QString name : names) {
                 const bool marked = name.startsWith('*');
                 name.remove('*');
@@ -8045,7 +8045,7 @@ void MainWindowTest::rowPressedAfterTypingAPriceStaysUnderThePointer()
     saveTestScreenshot(*s.fixture.window, "settled");
 
     // The press saved the price for the row it was typed for.
-    QCOMPARE(s.fixture.buyoutFixture.manager->Get(*s.r.a).value, 7.0);
+    QCOMPARE(s.fixture.buyoutFixture.manager->get(*s.r.a).value, 7.0);
     // While the button was down, and until the view had handled the
     // release, the rows stayed where they were, Alpha with its new price,
     // and the row pressed was the row selected.
@@ -8076,7 +8076,7 @@ void MainWindowTest::rowsAreNotHeldPastAPressThatLosesTheFocus()
     QCOMPARE(s.shown(), s.shows({"*Bravo", "Charlie", "Alpha"}));
 
     // A price saved now, with no press open, sorts at once, as ever.
-    QVERIFY(s.fixture.buyoutFixture.manager->Set(*s.r.b, makeChaosBuyout(9)));
+    QVERIFY(s.fixture.buyoutFixture.manager->set(*s.r.b, makeChaosBuyout(9)));
     QStringList last = s.shows({"Charlie", "Alpha", "*Bravo"});
     last.back() += " | b/o 9 chaos";
     QCOMPARE(s.shown(), last);
@@ -8084,7 +8084,7 @@ void MainWindowTest::rowsAreNotHeldPastAPressThatLosesTheFocus()
 
 // A drag of items would take the mouse from the tree, release included. The
 // tree starts none, so the press has no way to end for one; a tree that came
-// to allow drags would need one (TreeViewController::EndPress).
+// to allow drags would need one (TreeViewController::endPress).
 void MainWindowTest::pressOnTheRowsStartsNoDrag()
 {
     MainWindowFixture fixture;
@@ -8104,7 +8104,7 @@ void MainWindowTest::refreshDeltaIsAppliedWhileAPressIsOpen()
     s.press();
     QCOMPARE(s.shown(), s.shows({"Alpha", "*Bravo", "Charlie"}));
 
-    s.fixture.itemsManager->OnTabRefreshed(s.r.tab, threeRowsAgain(s.r));
+    s.fixture.itemsManager->onTabRefreshed(s.r.tab, threeRowsAgain(s.r));
     const QStringList sorted = s.shows({"*Bravo", "Charlie", "Alpha"});
     QCOMPARE(s.shown(), sorted);
 
@@ -8133,11 +8133,11 @@ namespace {
             items.push_back(makeMainWindowItem("item-b", "Bravo", "Sword", dump));
             items.push_back(makeMainWindowItem("item-c", "Charlie", "Sword", spare));
             items.push_back(makeMainWindowItem("item-d", "Delta", "Sword", spare));
-            fixture.itemsManager->OnItemsRefreshed(items, {dump, spare}, false);
+            fixture.itemsManager->onItemsRefreshed(items, {dump, spare}, false);
             auto &manager = *fixture.buyoutFixture.manager;
-            if (!manager.Set(*items[0], makeChaosBuyout(5))
-                || !manager.Set(*items[2], makeChaosBuyout(7))
-                || !manager.Set(*items[3], makeChaosBuyout(8))) {
+            if (!manager.set(*items[0], makeChaosBuyout(5))
+                || !manager.set(*items[2], makeChaosBuyout(7))
+                || !manager.set(*items[3], makeChaosBuyout(8))) {
                 qFatal("PricedFilterPress: a price was not set");
             }
             pick(*pricedList(fixture), "Yes");
@@ -8150,11 +8150,11 @@ namespace {
                 qFatal("PricedFilterPress: the window was not shown");
             }
             const QAbstractItemModel &model = *tree->model();
-            tree->selectionModel()->setCurrentIndex(findBucket(model, dump.GetHeader()),
+            tree->selectionModel()->setCurrentIndex(findBucket(model, dump.getHeader()),
                                                     QItemSelectionModel::ClearAndSelect
                                                         | QItemSelectionModel::Rows);
             at = tree->visualRect(
-                         findItemRow(model, findBucket(model, spare.GetHeader()), "Charlie Sword"))
+                         findItemRow(model, findBucket(model, spare.getHeader()), "Charlie Sword"))
                      .center();
         }
         ~PricedFilterPress()
@@ -8170,11 +8170,11 @@ namespace {
             QTest::mouseRelease(tree->viewport(), Qt::LeftButton, Qt::NoModifier, at);
         }
         // A delta that brings Spare's items again, which opens a refresh.
-        void openRefresh() { fixture.itemsManager->OnTabRefreshed(spare, {items[2], items[3]}); }
+        void openRefresh() { fixture.itemsManager->onTabRefreshed(spare, {items[2], items[3]}); }
         // The refresh ends with no final snapshot.
         void failRefresh()
         {
-            fixture.window->OnRefreshFinished(
+            fixture.window->onRefreshFinished(
                 RefreshOutcome{FailedRefresh{RateLimit::FetchError{}}});
         }
 
@@ -8230,7 +8230,7 @@ void MainWindowTest::rowPressedAfterTypingATabPriceStaysUnderThePointer()
     saveTestScreenshot(*s.fixture.window, "settled");
 
     // The press saved the price for the tab it was typed for.
-    QCOMPARE(s.fixture.buyoutFixture.manager->GetTab(s.dump).value, 2.0);
+    QCOMPARE(s.fixture.buyoutFixture.manager->getTab(s.dump).value, 2.0);
     // While the button was down, and until the view had handled the
     // release, no row arrived, and the row pressed was the row selected.
     QCOMPARE(pressed, s.held);
@@ -8303,11 +8303,11 @@ void MainWindowTest::refilterWhileTypingPricesTheTypedRow()
     typeUnfinished(fixture, "150");
 
     name->setText("Bravo");
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
 
     const auto &manager = *fixture.buyoutFixture.manager;
-    QCOMPARE(manager.Get(*r.a).value, 150.0);
-    QVERIFY(manager.Get(*r.b).IsNull());
+    QCOMPARE(manager.get(*r.a).value, 150.0);
+    QVERIFY(manager.get(*r.b).isNull());
 }
 
 // A value typed, the event loop turning, then a currency chosen from its
@@ -8319,7 +8319,7 @@ void MainWindowTest::typedValueThenCurrencyCommitsOnceAcrossEventLoop()
     auto *value = focusPriceBox(fixture);
     auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     QTest::keyClicks(value, "150");
-    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
+    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::buyoutsChanged);
 
     QTest::mouseClick(currency, Qt::LeftButton);
     settleEvents();
@@ -8330,7 +8330,7 @@ void MainWindowTest::typedValueThenCurrencyCommitsOnceAcrossEventLoop()
     settleEvents();
 
     QCOMPARE(changes.count(), 1);
-    const Buyout stored = fixture.buyoutFixture.manager->Get(*item);
+    const Buyout stored = fixture.buyoutFixture.manager->get(*item);
     QCOMPARE(stored.value, 150.0);
     QCOMPARE(stored.currency.type, Currency::CURRENCY_DIVINE_ORB);
 }
@@ -8344,7 +8344,7 @@ void MainWindowTest::invalidTextOnEnterSaysWhy()
     auto *value = typeUnfinished(fixture, "abc");
     QTest::keyClick(value, Qt::Key_Return);
 
-    QVERIFY(fixture.buyoutFixture.manager->Get(*item).IsNull());
+    QVERIFY(fixture.buyoutFixture.manager->get(*item).isNull());
     QCOMPARE(value->text(), "abc");
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("not a price"), qPrintable(status));
@@ -8361,7 +8361,7 @@ void MainWindowTest::invalidTextOnTargetChangeSaysWhy()
 
     clickRow(fixture, r.rowB);
 
-    QVERIFY(fixture.buyoutFixture.manager->Get(*r.a).IsNull());
+    QVERIFY(fixture.buyoutFixture.manager->get(*r.a).isNull());
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("not a price"), qPrintable(status));
 }
@@ -8374,9 +8374,9 @@ void MainWindowTest::clickFromTabToItemShowsTheCommittedPrice()
     MainWindowFixture fixture;
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     const ThreeRows r = threeRows(fixture);
-    QVERIFY(fixture.buyoutFixture.manager->SetTab(r.tab, makeChaosBuyout(1.0)));
-    fixture.itemsManager->RecomputeRefreshLocks();
-    const QModelIndex header = findBucket(*tree->model(), r.tab.GetHeader());
+    QVERIFY(fixture.buyoutFixture.manager->setTab(r.tab, makeChaosBuyout(1.0)));
+    fixture.itemsManager->recomputeRefreshLocks();
+    const QModelIndex header = findBucket(*tree->model(), r.tab.getHeader());
     clickRow(fixture, header);
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     QCOMPARE(value->text(), "1");
@@ -8386,8 +8386,8 @@ void MainWindowTest::clickFromTabToItemShowsTheCommittedPrice()
     clickRow(fixture, r.rowA);
 
     const auto &manager = *fixture.buyoutFixture.manager;
-    QCOMPARE(manager.GetTab(r.tab).value, 5.0);
-    QCOMPARE(manager.Effective(*r.a).buyout.value, 5.0);
+    QCOMPARE(manager.getTab(r.tab).value, 5.0);
+    QCOMPARE(manager.effective(*r.a).buyout.value, 5.0);
     QCOMPARE(value->text(), "5");
 }
 
@@ -8403,30 +8403,30 @@ void MainWindowTest::refreshRemovingOneSelectedRowCommitsToTheTypedRows()
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
     const ThreeRows r = threeRows(fixture);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.Set(*r.a, makeChaosBuyout(1.0)));
-    QVERIFY(manager.Set(*r.b, makeChaosBuyout(2.0)));
+    QVERIFY(manager.set(*r.a, makeChaosBuyout(1.0)));
+    QVERIFY(manager.set(*r.b, makeChaosBuyout(2.0)));
     clickRow(fixture, r.rowA);
     clickRow(fixture, r.rowB, Qt::ControlModifier);
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     value->clear();
     QTest::keyClicks(value, "15");
 
-    fixture.itemsManager->OnTabRefreshed(r.tab,
+    fixture.itemsManager->onTabRefreshed(r.tab,
                                          {makeMainWindowItem("three-b", "Bravo", "Sword", r.tab),
                                           makeMainWindowItem("three-c", "Charlie", "Sword", r.tab)});
     const QModelIndexList selected = tree->selectionModel()->selectedRows();
     QCOMPARE(selected.size(), 1);
     QCOMPARE(selected.front().data().toString(), "Bravo Sword");
-    QCOMPARE(manager.Get(*r.a).value, 1.0);
-    QCOMPARE(manager.Get(*r.b).value, 15.0);
+    QCOMPARE(manager.get(*r.a).value, 1.0);
+    QCOMPARE(manager.get(*r.b).value, 15.0);
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("no longer there"), qPrintable(status));
     QCOMPARE(value->text(), "15");
 
     auto *currency = fixture.window->findChild<MenuChoiceButton *>("buyoutCurrencyButton");
     chooseEntry(currency, QString("divine"));
-    QCOMPARE(manager.Get(*r.b).value, 15.0);
-    QCOMPARE(manager.Get(*r.b).currency.type, Currency::CURRENCY_DIVINE_ORB);
+    QCOMPARE(manager.get(*r.b).value, 15.0);
+    QCOMPARE(manager.get(*r.b).currency.type, Currency::CURRENCY_DIVINE_ORB);
 }
 
 // A is priced and B is not, both are selected, and 15 is typed: an amount
@@ -8439,20 +8439,20 @@ void MainWindowTest::rowsNoLongerThereAreSaidWhenTheRestLacksAField()
     MainWindowFixture fixture;
     const ThreeRows r = threeRows(fixture);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.Set(*r.a, makeChaosBuyout(1.0)));
+    QVERIFY(manager.set(*r.a, makeChaosBuyout(1.0)));
     clickRow(fixture, r.rowA);
     clickRow(fixture, r.rowB, Qt::ControlModifier);
     auto *value = fixture.window->findChild<QLineEdit *>("buyoutValueLineEdit");
     typeAmount(value, "15");
 
     LogCapture log(spdlog::level::warn);
-    fixture.itemsManager->OnTabRefreshed(r.tab,
+    fixture.itemsManager->onTabRefreshed(r.tab,
                                          {makeMainWindowItem("three-b", "Bravo", "Sword", r.tab),
                                           makeMainWindowItem("three-c", "Charlie", "Sword", r.tab)});
     const QStringList warnings = LogCapture::withLevels(log.take());
 
-    QCOMPARE(manager.Get(*r.a), makeChaosBuyout(1.0));
-    QVERIFY(manager.Get(*r.b).IsNull());
+    QCOMPARE(manager.get(*r.a), makeChaosBuyout(1.0));
+    QVERIFY(manager.get(*r.b).isNull());
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("1 row(s) the price was typed for are no longer there"),
              qPrintable(status));
@@ -8475,16 +8475,16 @@ void MainWindowTest::theCurrencyLastUsedReplacesNoCurrencyOfARefreshedRow()
     const auto a = makeMainWindowItem("three-a", "Alpha", "Sword", tab);
     const auto b = makeMainWindowItemWithNote("three-b", "Bravo", "Sword", tab, "~b/o 5 chaos");
     const auto c = makeMainWindowItem("three-c", "Charlie", "Sword", tab);
-    fixture.itemsManager->OnItemsRefreshed({a, b, c}, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed({a, b, c}, {tab}, false);
     auto &manager = *fixture.buyoutFixture.manager;
     const Buyout divine(3.0,
                         Buyout::BUYOUT_TYPE_BUYOUT,
-                        Currency::FromTag("divine"),
+                        Currency::fromTag("divine"),
                         QDateTime::fromSecsSinceEpoch(1));
-    QVERIFY(manager.Set(*b, divine));
-    QVERIFY(manager.Set(*c, makeChaosBuyout(1.0)));
+    QVERIFY(manager.set(*b, divine));
+    QVERIFY(manager.set(*c, makeChaosBuyout(1.0)));
     auto *model = tree->model();
-    const QModelIndex bucket = findBucket(*model, tab.GetHeader());
+    const QModelIndex bucket = findBucket(*model, tab.getHeader());
     tree->expand(bucket);
     clickRow(fixture, findItemRow(*model, bucket, "Charlie Sword"));
     clickRow(fixture, findItemRow(*model, bucket, "Alpha Sword"));
@@ -8495,12 +8495,12 @@ void MainWindowTest::theCurrencyLastUsedReplacesNoCurrencyOfARefreshedRow()
     chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
     QTest::keyClicks(editor.value, "8");
 
-    fixture.itemsManager->OnTabRefreshed(tab,
+    fixture.itemsManager->onTabRefreshed(tab,
                                          {makeMainWindowItem("three-b", "Bravo", "Sword", tab),
                                           makeMainWindowItem("three-c", "Charlie", "Sword", tab)});
     QCOMPARE(tree->selectionModel()->selectedRows().size(), 1);
-    QCOMPARE(manager.Get(*b).AsText(), QString("b/o 8 divine"));
-    QVERIFY(manager.Get(*a).IsNull());
+    QCOMPARE(manager.get(*b).asText(), QString("b/o 8 divine"));
+    QVERIFY(manager.get(*a).isNull());
     QVERIFY2(statusText(fixture).contains("no longer there"), qPrintable(statusText(fixture)));
 }
 
@@ -8514,9 +8514,9 @@ void MainWindowTest::deselectedCurrentRowIsNotShown()
     MainWindowFixture fixture;
     const ThreeRows r = threeRows(fixture);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.Set(*r.a, makeChaosBuyout(3.0)));
-    QVERIFY(manager.Set(*r.b, makeChaosBuyout(3.0)));
-    QVERIFY(manager.Set(*r.c, makeChaosBuyout(9.0)));
+    QVERIFY(manager.set(*r.a, makeChaosBuyout(3.0)));
+    QVERIFY(manager.set(*r.b, makeChaosBuyout(3.0)));
+    QVERIFY(manager.set(*r.c, makeChaosBuyout(9.0)));
     clickRow(fixture, r.rowA);
     clickRow(fixture, r.rowB, Qt::ControlModifier);
     clickRow(fixture, r.rowC, Qt::ControlModifier);
@@ -8570,13 +8570,13 @@ void MainWindowTest::numberWithoutCurrencySaysSo()
     QTest::keyClicks(value, "5");
 
     QTest::keyClick(value, Qt::Key_Return);
-    QVERIFY(fixture.buyoutFixture.manager->Get(*r.a).IsNull());
+    QVERIFY(fixture.buyoutFixture.manager->get(*r.a).isNull());
     QCOMPARE(value->text(), "5");
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("currency"), qPrintable(status));
 
     chooseEntry(currency, QString("alt"));
-    const Buyout stored = fixture.buyoutFixture.manager->Get(*r.a);
+    const Buyout stored = fixture.buyoutFixture.manager->get(*r.a);
     QCOMPARE(stored.value, 5.0);
     QCOMPARE(stored.currency.type, Currency::CURRENCY_ORB_OF_ALTERATION);
 }
@@ -8596,15 +8596,15 @@ void MainWindowTest::typeChoiceSurvivesARefresh()
     chooseEntry(currency, QString("chaos"));
     QVERIFY2(!statusText(fixture).contains("No price"), qPrintable(statusText(fixture)));
 
-    fixture.itemsManager->OnTabRefreshed(r.tab, threeRowsAgain(r));
+    fixture.itemsManager->onTabRefreshed(r.tab, threeRowsAgain(r));
     QCOMPARE(type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
     QVERIFY(value->isEnabled());
 
-    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::BuyoutsChanged);
+    QSignalSpy changes(fixture.buyoutFixture.manager.get(), &BuyoutManager::buyoutsChanged);
     QTest::keyClicks(value, "5");
     QTest::keyClick(value, Qt::Key_Return);
     QCOMPARE(changes.count(), 1);
-    const Buyout stored = fixture.buyoutFixture.manager->Get(*r.a);
+    const Buyout stored = fixture.buyoutFixture.manager->get(*r.a);
     QCOMPARE(stored.value, 5.0);
     QCOMPARE(stored.currency.type, Currency::CURRENCY_CHAOS_ORB);
 }
@@ -8627,7 +8627,7 @@ void MainWindowTest::noPriceAndIgnoreStoreNoCurrencyAndNoAmount()
     MainWindowFixture fixture;
     const ThreeRows r = threeRows(fixture);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.Set(*r.a, makeChaosBuyout(5.0)));
+    QVERIFY(manager.set(*r.a, makeChaosBuyout(5.0)));
     clickRow(fixture, r.rowA);
     const PriceEditorControls editor(*fixture.window);
     QCOMPARE(editor.value->text(), QString("5"));
@@ -8636,13 +8636,13 @@ void MainWindowTest::noPriceAndIgnoreStoreNoCurrencyAndNoAmount()
 
     for (const bool reloaded : {false, true}) {
         if (reloaded) {
-            manager.ReloadBuyouts();
+            manager.reloadBuyouts();
         }
-        const Buyout stored = manager.Get(*r.a);
+        const Buyout stored = manager.get(*r.a);
         QCOMPARE(int(stored.type), type);
         QCOMPARE(stored.value, 0.0);
-        QVERIFY2(stored.currency.IsNone(), qPrintable(stored.currency.AsTag()));
-        QVERIFY(stored.IsValid());
+        QVERIFY2(stored.currency.isNone(), qPrintable(stored.currency.asTag()));
+        QVERIFY(stored.isValid());
     }
     // The row sorts where a row with no price does.
     const PriceColumn column(manager);
@@ -8652,7 +8652,7 @@ void MainWindowTest::noPriceAndIgnoreStoreNoCurrencyAndNoAmount()
     chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
     QCOMPARE(editor.value->text(), QString());
     QVERIFY(editor.value->isEnabled());
-    QCOMPARE(int(manager.Get(*r.a).type), type);
+    QCOMPARE(int(manager.get(*r.a).type), type);
 }
 
 // A No price stored with a currency and an amount, as versions before #638
@@ -8677,9 +8677,9 @@ void MainWindowTest::currencyChoiceOverTwoPricedRowsKeepsEachAmount()
     const ThreeRows r = threeRows(fixture);
     auto &manager = *fixture.buyoutFixture.manager;
     const QDateTime set = QDateTime::fromSecsSinceEpoch(1);
-    QVERIFY(manager.Set(*r.a, makeChaosBuyout(150.0)));
+    QVERIFY(manager.set(*r.a, makeChaosBuyout(150.0)));
     QVERIFY(
-        manager.Set(*r.b, Buyout(12.0, Buyout::BUYOUT_TYPE_FIXED, Currency::FromTag("alch"), set)));
+        manager.set(*r.b, Buyout(12.0, Buyout::BUYOUT_TYPE_FIXED, Currency::fromTag("alch"), set)));
     clickRow(fixture, reversed ? r.rowB : r.rowA);
     clickRow(fixture, reversed ? r.rowA : r.rowB, Qt::ControlModifier);
 
@@ -8687,11 +8687,11 @@ void MainWindowTest::currencyChoiceOverTwoPricedRowsKeepsEachAmount()
     QVERIFY(editor.currency->isEnabled());
     chooseEntry(editor.currency, QString("divine"));
 
-    const Buyout a = manager.Get(*r.a);
+    const Buyout a = manager.get(*r.a);
     QCOMPARE(a.value, 150.0);
     QCOMPARE(a.type, Buyout::BUYOUT_TYPE_BUYOUT);
     QCOMPARE(a.currency.type, Currency::CURRENCY_DIVINE_ORB);
-    const Buyout b = manager.Get(*r.b);
+    const Buyout b = manager.get(*r.b);
     QCOMPARE(b.value, 12.0);
     QCOMPARE(b.type, Buyout::BUYOUT_TYPE_FIXED);
     QCOMPARE(b.currency.type, Currency::CURRENCY_DIVINE_ORB);
@@ -8717,7 +8717,7 @@ void MainWindowTest::aRowThatLacksAFieldIsSkippedAndSaid()
     MainWindowFixture fixture;
     const ThreeRows r = threeRows(fixture);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.Set(*r.a, makeChaosBuyout(5.0)));
+    QVERIFY(manager.set(*r.a, makeChaosBuyout(5.0)));
     clickRow(fixture, r.rowB);
     clickRow(fixture, r.rowA, Qt::ControlModifier);
 
@@ -8732,8 +8732,8 @@ void MainWindowTest::aRowThatLacksAFieldIsSkippedAndSaid()
         warnings = LogCapture::withLevels(log.take());
     }
 
-    QCOMPARE(manager.Get(*r.a), makeChaosBuyout(7.0));
-    QVERIFY(manager.Get(*r.b).IsNull());
+    QCOMPARE(manager.get(*r.a), makeChaosBuyout(7.0));
+    QVERIFY(manager.get(*r.b).isNull());
     QString status = statusText(fixture);
     QVERIFY2(status.contains("Price saved for 1 row(s)"), qPrintable(status));
     QVERIFY2(status.contains("1 row(s) need a type, a currency or an amount that was not entered"),
@@ -8742,10 +8742,10 @@ void MainWindowTest::aRowThatLacksAFieldIsSkippedAndSaid()
     QCOMPARE(editor.value->text(), QString("7"));
 
     chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
-    QVERIFY(manager.Get(*r.b).IsNull());
+    QVERIFY(manager.get(*r.b).isNull());
     chooseEntry(editor.currency, QString("chaos"));
-    QCOMPARE(manager.Get(*r.a), makeChaosBuyout(7.0));
-    QCOMPARE(manager.Get(*r.b), makeChaosBuyout(7.0));
+    QCOMPARE(manager.get(*r.a), makeChaosBuyout(7.0));
+    QCOMPARE(manager.get(*r.b), makeChaosBuyout(7.0));
     status = statusText(fixture);
     QVERIFY2(!status.contains("need a type"), qPrintable(status));
 }
@@ -8760,13 +8760,13 @@ void MainWindowTest::aRowPricedInTheGameStaysOutOfWhatTheEditorShows()
     const ItemLocation tab = makeTestStashLocation("stash-three", "Three", 0);
     auto plain = makeMainWindowItem("three-a", "Alpha", "Sword", tab);
     auto noted = makeMainWindowItemWithNote("three-b", "Bravo", "Sword", tab, "~b/o 9 divine");
-    fixture.itemsManager->OnItemsRefreshed({plain, noted}, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed({plain, noted}, {tab}, false);
     auto *tree = fixture.window->findChild<QTreeView *>("treeView");
-    const QModelIndex bucket = findBucket(*tree->model(), tab.GetHeader());
+    const QModelIndex bucket = findBucket(*tree->model(), tab.getHeader());
     tree->expand(bucket);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.Set(*plain, makeChaosBuyout(5.0)));
-    QVERIFY(!manager.Effective(*noted).Editable());
+    QVERIFY(manager.set(*plain, makeChaosBuyout(5.0)));
+    QVERIFY(!manager.effective(*noted).editable());
 
     clickRow(fixture, findItemRow(*tree->model(), bucket, "Alpha Sword"));
     clickRow(fixture, findItemRow(*tree->model(), bucket, "Bravo Sword"), Qt::ControlModifier);
@@ -8779,8 +8779,8 @@ void MainWindowTest::aRowPricedInTheGameStaysOutOfWhatTheEditorShows()
 
     typeAmount(editor.value, "7");
     QTest::keyClick(editor.value, Qt::Key_Return);
-    QCOMPARE(manager.Get(*plain), makeChaosBuyout(7.0));
-    QCOMPARE(manager.Effective(*noted).buyout.value, 9.0);
+    QCOMPARE(manager.get(*plain), makeChaosBuyout(7.0));
+    QCOMPARE(manager.effective(*noted).buyout.value, 9.0);
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("1 row(s) are priced in the game"), qPrintable(status));
 }
@@ -8806,21 +8806,21 @@ void MainWindowTest::twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows()
     const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 0);
     const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
     const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
-    fixture.itemsManager->OnItemsRefreshed({left,
+    fixture.itemsManager->onItemsRefreshed({left,
                                             makeMainWindowItem("item-b", "Stayer", "Shield", to)},
                                            {from, to},
                                            false);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
-    QVERIFY(manager.SetTab(to, makeChaosBuyout(9.0)));
+    QVERIFY(manager.setTab(from, makeChaosBuyout(3.0)));
+    QVERIFY(manager.setTab(to, makeChaosBuyout(9.0)));
 
     // The refresh reads the tab the item went to, and not yet the other.
-    fixture.itemsManager->OnTabRefreshed(to,
+    fixture.itemsManager->onTabRefreshed(to,
                                          {makeMainWindowItem("item-x", "Mover", "Sword", to),
                                           makeMainWindowItem("item-b", "Stayer", "Shield", to)});
     auto *model = tree->model();
-    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
-    const QModelIndex bucketTo = findBucket(*model, to.GetHeader());
+    const QModelIndex bucketFrom = findBucket(*model, from.getHeader());
+    const QModelIndex bucketTo = findBucket(*model, to.getHeader());
     tree->expand(bucketFrom);
     tree->expand(bucketTo);
     const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
@@ -8837,9 +8837,9 @@ void MainWindowTest::twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows()
 
     chooseEntry(editor.currency, QString("divine"));
 
-    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
-    QCOMPARE(manager.GetTab(from), makeChaosBuyout(3.0));
-    QCOMPARE(manager.GetTab(to), makeChaosBuyout(9.0));
+    QVERIFY2(manager.get(*left).isNull(), qPrintable(manager.get(*left).asText()));
+    QCOMPARE(manager.getTab(from), makeChaosBuyout(3.0));
+    QCOMPARE(manager.getTab(to), makeChaosBuyout(9.0));
     const QString refusal = "2 row(s) are copies of one item shown in two places";
     QVERIFY2(statusText(fixture).contains(refusal), qPrintable(statusText(fixture)));
     QVERIFY2(statusText(fixture).contains("Refresh the tab or character the item left"),
@@ -8850,7 +8850,7 @@ void MainWindowTest::twoCopiesOfAMovedItemAreNotPricedByTheOrderOfTheRows()
     // A whole price is no different: it would be one price, and the rows
     // are still two of one item.
     enterPrice(*fixture.window, Buyout::BUYOUT_TYPE_FIXED, "divine", "5");
-    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
+    QVERIFY2(manager.get(*left).isNull(), qPrintable(manager.get(*left).asText()));
     QVERIFY2(statusText(fixture).contains(refusal), qPrintable(statusText(fixture)));
     QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
     QCOMPARE(editor.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_BUYOUT));
@@ -8870,23 +8870,23 @@ void MainWindowTest::whatIsTypedForOneCopyIsNotCarriedToTheOther()
     const ItemLocation from = makeTestStashLocation("stash-aaaa", "Alpha", 0);
     const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
     const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
-    fixture.itemsManager->OnItemsRefreshed({left,
+    fixture.itemsManager->onItemsRefreshed({left,
                                             makeMainWindowItem("item-b", "Stayer", "Shield", to)},
                                            {from, to},
                                            false);
     auto &manager = *fixture.buyoutFixture.manager;
     const Buyout divine(9.0,
                         Buyout::BUYOUT_TYPE_BUYOUT,
-                        Currency::FromTag("divine"),
+                        Currency::fromTag("divine"),
                         QDateTime::fromSecsSinceEpoch(1));
-    QVERIFY(manager.SetTab(from, makeChaosBuyout(3.0)));
-    QVERIFY(manager.SetTab(to, divine));
-    fixture.itemsManager->OnTabRefreshed(to,
+    QVERIFY(manager.setTab(from, makeChaosBuyout(3.0)));
+    QVERIFY(manager.setTab(to, divine));
+    fixture.itemsManager->onTabRefreshed(to,
                                          {makeMainWindowItem("item-x", "Mover", "Sword", to),
                                           makeMainWindowItem("item-b", "Stayer", "Shield", to)});
     auto *model = tree->model();
-    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
-    const QModelIndex bucketTo = findBucket(*model, to.GetHeader());
+    const QModelIndex bucketFrom = findBucket(*model, from.getHeader());
+    const QModelIndex bucketTo = findBucket(*model, to.getHeader());
     tree->expand(bucketFrom);
     tree->expand(bucketTo);
     const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
@@ -8898,13 +8898,13 @@ void MainWindowTest::whatIsTypedForOneCopyIsNotCarriedToTheOther()
     clickRow(fixture, rowFrom);
     QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
     typeAmount(editor.value, "7");
-    QVERIFY(manager.Get(*left).IsNull());
+    QVERIFY(manager.get(*left).isNull());
 
     clickRow(fixture, rowTo);
     QTest::keyClick(editor.value, Qt::Key_Return);
 
-    QCOMPARE(manager.Get(*left).AsText(), QString("b/o 7 chaos"));
-    QCOMPARE(manager.GetTab(to), divine);
+    QCOMPARE(manager.get(*left).asText(), QString("b/o 7 chaos"));
+    QCOMPARE(manager.getTab(to), divine);
     // Nothing typed is left in the box: it shows the item's price.
     QCOMPARE(editor.value->text(), QString("7"));
     QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
@@ -8924,7 +8924,7 @@ void MainWindowTest::aPriceForACopyARefreshRemovedIsNotWrittenToTheOther()
     const ItemLocation to = makeTestStashLocation("stash-bbbb", "Beta", 1);
     const auto left = makeMainWindowItem("item-x", "Mover", "Sword", from);
     const auto keeper = makeMainWindowItem("item-c", "Keeper", "Axe", from);
-    fixture.itemsManager->OnItemsRefreshed({left,
+    fixture.itemsManager->onItemsRefreshed({left,
                                             keeper,
                                             makeMainWindowItem("item-b", "Stayer", "Shield", to)},
                                            {from, to},
@@ -8932,15 +8932,15 @@ void MainWindowTest::aPriceForACopyARefreshRemovedIsNotWrittenToTheOther()
     auto &manager = *fixture.buyoutFixture.manager;
     const Buyout divine(9.0,
                         Buyout::BUYOUT_TYPE_BUYOUT,
-                        Currency::FromTag("divine"),
+                        Currency::fromTag("divine"),
                         QDateTime::fromSecsSinceEpoch(1));
-    QVERIFY(manager.Set(*keeper, makeChaosBuyout(2.0)));
-    QVERIFY(manager.SetTab(to, divine));
-    fixture.itemsManager->OnTabRefreshed(to,
+    QVERIFY(manager.set(*keeper, makeChaosBuyout(2.0)));
+    QVERIFY(manager.setTab(to, divine));
+    fixture.itemsManager->onTabRefreshed(to,
                                          {makeMainWindowItem("item-x", "Mover", "Sword", to),
                                           makeMainWindowItem("item-b", "Stayer", "Shield", to)});
     auto *model = tree->model();
-    const QModelIndex bucketFrom = findBucket(*model, from.GetHeader());
+    const QModelIndex bucketFrom = findBucket(*model, from.getHeader());
     tree->expand(bucketFrom);
     const QModelIndex rowKeeper = findItemRow(*model, bucketFrom, "Keeper Axe");
     const QModelIndex rowFrom = findItemRow(*model, bucketFrom, "Mover Sword");
@@ -8954,14 +8954,14 @@ void MainWindowTest::aPriceForACopyARefreshRemovedIsNotWrittenToTheOther()
     QCOMPARE(editor.currency->shownData().toString(), QString("chaos"));
     chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
     typeAmount(editor.value, "7");
-    QVERIFY(manager.Get(*left).IsNull());
+    QVERIFY(manager.get(*left).isNull());
 
     LogCapture log(spdlog::level::warn);
-    fixture.itemsManager->OnTabRefreshed(from,
+    fixture.itemsManager->onTabRefreshed(from,
                                          {makeMainWindowItem("item-c", "Keeper", "Axe", from)});
 
-    QVERIFY2(manager.Get(*left).IsNull(), qPrintable(manager.Get(*left).AsText()));
-    QCOMPARE(manager.GetTab(to), divine);
+    QVERIFY2(manager.get(*left).isNull(), qPrintable(manager.get(*left).asText()));
+    QCOMPARE(manager.getTab(to), divine);
     const QString status = statusText(fixture);
     QVERIFY2(status.contains("1 row(s)") && status.contains("no longer in that tab"),
              qPrintable(status));
@@ -8986,23 +8986,23 @@ void MainWindowTest::theRowsOfAnItemInTwoChildrenOfOneTabAreTwoTargets()
     ItemLocation went = maps;
     went.setFetchId("child-went");
     const auto in_left = makeMainWindowItem("item-x", "Mover", "Sword", left);
-    fixture.itemsManager->OnItemsRefreshed({in_left}, {maps}, false);
+    fixture.itemsManager->onItemsRefreshed({in_left}, {maps}, false);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.SetTab(maps, makeChaosBuyout(3.0)));
-    fixture.itemsManager->OnTabRefreshed(went,
+    QVERIFY(manager.setTab(maps, makeChaosBuyout(3.0)));
+    fixture.itemsManager->onTabRefreshed(went,
                                          {makeMainWindowItem("item-x", "Mover", "Sword", went)});
     auto *model = tree->model();
-    const QModelIndex bucket = findBucket(*model, maps.GetHeader());
+    const QModelIndex bucket = findBucket(*model, maps.getHeader());
     tree->expand(bucket);
     QCOMPARE(model->rowCount(bucket), 2);
     const PriceEditorControls editor(*fixture.window);
 
     clickRow(fixture, model->index(0, 0, bucket));
     typeAmount(editor.value, "7");
-    QVERIFY(manager.Get(*in_left).IsNull());
+    QVERIFY(manager.get(*in_left).isNull());
     clickRow(fixture, model->index(1, 0, bucket));
 
-    QCOMPARE(manager.Get(*in_left).AsText(), QString("b/o 7 chaos"));
+    QCOMPARE(manager.get(*in_left).asText(), QString("b/o 7 chaos"));
 }
 
 // Two rows at 1 chaos and 1.0000005 chaos show (mixed): they are two
@@ -9015,8 +9015,8 @@ void MainWindowTest::anAmountEnteredOverTwoNearlyEqualOnesIsStoredForBoth()
     MainWindowFixture fixture;
     const ThreeRows r = threeRows(fixture);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.Set(*r.a, makeChaosBuyout(1.0)));
-    QVERIFY(manager.Set(*r.b, makeChaosBuyout(1.0000005)));
+    QVERIFY(manager.set(*r.a, makeChaosBuyout(1.0)));
+    QVERIFY(manager.set(*r.b, makeChaosBuyout(1.0000005)));
     clickRow(fixture, r.rowA);
     clickRow(fixture, r.rowB, Qt::ControlModifier);
     const PriceEditorControls editor(*fixture.window);
@@ -9025,8 +9025,8 @@ void MainWindowTest::anAmountEnteredOverTwoNearlyEqualOnesIsStoredForBoth()
     typeAmount(editor.value, "1");
     QTest::keyClick(editor.value, Qt::Key_Return);
 
-    QVERIFY2(manager.Get(*r.a).value == 1.0, qPrintable(manager.Get(*r.a).AmountAsText()));
-    QVERIFY2(manager.Get(*r.b).value == 1.0, qPrintable(manager.Get(*r.b).AmountAsText()));
+    QVERIFY2(manager.get(*r.a).value == 1.0, qPrintable(manager.get(*r.a).amountAsText()));
+    QVERIFY2(manager.get(*r.b).value == 1.0, qPrintable(manager.get(*r.b).amountAsText()));
     QCOMPARE(shownValue(editor.value), QString("1"));
 }
 
@@ -9068,11 +9068,11 @@ void MainWindowTest::priceButtonsHaveRoomForEveryText()
     QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
     const ThreeRows r = threeRows(fixture);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.Set(*r.a, makeChaosBuyout(5.0)));
-    QVERIFY(manager.Set(*r.b,
+    QVERIFY(manager.set(*r.a, makeChaosBuyout(5.0)));
+    QVERIFY(manager.set(*r.b,
                         Buyout(12.0,
                                Buyout::BUYOUT_TYPE_FIXED,
-                               Currency::FromTag("divine"),
+                               Currency::fromTag("divine"),
                                QDateTime::fromSecsSinceEpoch(1))));
     clickRow(fixture, r.rowA);
     auto *panel = fixture.window->findChild<BuyoutPanel *>();
@@ -9171,21 +9171,21 @@ void MainWindowTest::noPriceStoredWithAnAmountIsStillRead()
     auto &manager = *fixture.buyoutFixture.manager;
     Buyout old = makeChaosBuyout(5.0);
     old.type = Buyout::BUYOUT_TYPE_NO_PRICE;
-    QVERIFY(manager.Set(*r.a, old));
-    manager.ReloadBuyouts();
-    QCOMPARE(manager.Get(*r.a), old);
-    QCOMPARE(manager.Get(*r.a).value, 5.0);
+    QVERIFY(manager.set(*r.a, old));
+    manager.reloadBuyouts();
+    QCOMPARE(manager.get(*r.a), old);
+    QCOMPARE(manager.get(*r.a).value, 5.0);
 
     clickRow(fixture, r.rowA);
     const PriceEditorControls editor(*fixture.window);
     QCOMPARE(editor.type->shownData().toInt(), int(Buyout::BUYOUT_TYPE_NO_PRICE));
     QCOMPARE(editor.value->text(), QString());
     QVERIFY(!editor.value->isEnabled());
-    QVERIFY(manager.Effective(*r.a).IsPostable());
+    QVERIFY(manager.effective(*r.a).isPostable());
 
     chooseEntry(editor.type, Buyout::BUYOUT_TYPE_BUYOUT);
     QCOMPARE(editor.value->text(), QString());
-    QCOMPARE(manager.Get(*r.a), old);
+    QCOMPARE(manager.get(*r.a), old);
     // A first step, as on any row with no amount: nothing is said.
     QCOMPARE(fixture.window->statusBar()->currentMessage(), QString());
 }
@@ -9209,19 +9209,19 @@ void MainWindowTest::priceReadersInTheWindow()
     const auto own = makeMainWindowItem("w-own", "Own", "Sword", plain);
     const auto own_in_named = makeMainWindowItem("w-own-named", "Owned", "Sword", named);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.SetTab(manual_tab, makeChaosBuyout(3.0)));
+    QVERIFY(manager.setTab(manual_tab, makeChaosBuyout(3.0)));
     const Items items{in_named, in_manual, noted, own, own_in_named};
-    fixture.itemsManager->OnItemsRefreshed(items, {named, manual_tab, plain}, false);
-    QVERIFY(manager.Set(*own, makeChaosBuyout(7.0)));
-    QVERIFY(manager.Set(*own_in_named, makeChaosBuyout(8.0)));
-    fixture.itemsManager->OnItemsRefreshed(items, {named, manual_tab, plain}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {named, manual_tab, plain}, false);
+    QVERIFY(manager.set(*own, makeChaosBuyout(7.0)));
+    QVERIFY(manager.set(*own_in_named, makeChaosBuyout(8.0)));
+    fixture.itemsManager->onItemsRefreshed(items, {named, manual_tab, plain}, false);
 
     auto *model = tree->model();
-    QCOMPARE(findBucket(*model, named.GetHeader()).data().toString(),
-             named.GetHeader() + " [price 2 chaos]");
-    QCOMPARE(findBucket(*model, manual_tab.GetHeader()).data().toString(),
-             manual_tab.GetHeader() + " [b/o 3 chaos]");
-    QCOMPARE(findBucket(*model, plain.GetHeader()).data().toString(), plain.GetHeader());
+    QCOMPARE(findBucket(*model, named.getHeader()).data().toString(),
+             named.getHeader() + " [price 2 chaos]");
+    QCOMPARE(findBucket(*model, manual_tab.getHeader()).data().toString(),
+             manual_tab.getHeader() + " [b/o 3 chaos]");
+    QCOMPARE(findBucket(*model, plain.getHeader()).data().toString(), plain.getHeader());
 
     const struct
     {
@@ -9237,7 +9237,7 @@ void MainWindowTest::priceReadersInTheWindow()
                 // Its own price wins over its tab's name (#365).
                 {named, "Owned Sword", "8", true}};
     for (const auto &row : rows) {
-        selectRow(fixture, row.tab.GetHeader(), row.row);
+        selectRow(fixture, row.tab.getHeader(), row.row);
         QCOMPARE(value->text(), QString(row.shown));
         QCOMPARE(type->isEnabled(), row.editable);
     }
@@ -9255,10 +9255,10 @@ void MainWindowTest::byItemViewResortsOnTabPrice()
     const auto alpha = makeMainWindowItem("flat-alpha", "Alpha", "Sword", tabA);
     const auto bravo = makeMainWindowItem("flat-bravo", "Bravo", "Sword", tabB);
     const auto charlie = makeMainWindowItem("flat-charlie", "Charlie", "Sword", tabA);
-    fixture.itemsManager->OnItemsRefreshed({alpha, bravo, charlie}, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed({alpha, bravo, charlie}, {tabA, tabB}, false);
     auto &manager = *fixture.buyoutFixture.manager;
-    QVERIFY(manager.Set(*alpha, makeChaosBuyout(5.0)));
-    QVERIFY(manager.Set(*charlie, makeChaosBuyout(9.0)));
+    QVERIFY(manager.set(*alpha, makeChaosBuyout(5.0)));
+    QVERIFY(manager.set(*charlie, makeChaosBuyout(9.0)));
     switchToByItemView(fixture);
     auto *model = tree->model();
     const QModelIndex flat = model->index(0, 0);
@@ -9268,7 +9268,7 @@ void MainWindowTest::byItemViewResortsOnTabPrice()
     QCOMPARE(bucketItemNames(*model, flat),
              QStringList({"Bravo Sword", "Alpha Sword", "Charlie Sword"}));
     // Bravo's tab is priced at 7: Bravo moves between Alpha (5) and Charlie (9).
-    QVERIFY(manager.SetTab(tabB, makeChaosBuyout(7.0)));
+    QVERIFY(manager.setTab(tabB, makeChaosBuyout(7.0)));
     QCOMPARE(bucketItemNames(*model, flat),
              QStringList({"Alpha Sword", "Bravo Sword", "Charlie Sword"}));
 
@@ -9276,14 +9276,14 @@ void MainWindowTest::byItemViewResortsOnTabPrice()
     // three (the items' prices are dated 1 s); then the tab price goes and
     // Bravo, now undated, sorts last.
     // (A new value: a price equal but for its date is not a change.)
-    QVERIFY(manager.SetTab(tabB,
+    QVERIFY(manager.setTab(tabB,
                            Buyout(8.0,
                                   Buyout::BUYOUT_TYPE_BUYOUT,
                                   Currency::CURRENCY_CHAOS_ORB,
                                   QDateTime::fromSecsSinceEpoch(1000))));
     tree->header()->setSortIndicator(2, Qt::DescendingOrder);
     QCOMPARE(bucketItemNames(*model, flat).front(), QString("Bravo Sword"));
-    QVERIFY(manager.SetTab(tabB, Buyout()));
+    QVERIFY(manager.setTab(tabB, Buyout()));
     QCOMPARE(bucketItemNames(*model, flat).back(), QString("Bravo Sword"));
 }
 
@@ -9300,9 +9300,9 @@ void MainWindowTest::headerSelectionSurvivesItemDetailsTimer()
     const ItemLocation tab = makeTestStashLocation("stash-head", "Head", 0);
     Items items;
     items.push_back(makeMainWindowItem("head-item", "Head", "Sword", tab));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
 
-    const QModelIndex bucket = findBucket(*tree->model(), tab.GetHeader());
+    const QModelIndex bucket = findBucket(*tree->model(), tab.getHeader());
     const QModelIndex row = findItemRow(*tree->model(), bucket, "Head Sword");
     QVERIFY(row.isValid());
     tree->selectionModel()->setCurrentIndex(row,
@@ -9311,11 +9311,11 @@ void MainWindowTest::headerSelectionSurvivesItemDetailsTimer()
     tree->selectionModel()->setCurrentIndex(bucket,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    QCOMPARE(nameLabel->text(), tab.GetHeader());
+    QCOMPARE(nameLabel->text(), tab.getHeader());
 
     // Past the details pane's timer, were it running.
     settleEvents();
-    QCOMPARE(nameLabel->text(), tab.GetHeader());
+    QCOMPARE(nameLabel->text(), tab.getHeader());
 }
 
 // #282: Check Selected and Uncheck Selected on the By-Item header row store
@@ -9329,7 +9329,7 @@ void MainWindowTest::byItemHeaderSelectionWritesNoRefreshState()
     const ItemLocation tab = makeTestStashLocation("stash-flat", "Flat", 0);
     Items items;
     items.push_back(makeMainWindowItem("flat-item", "Flat", "Sword", tab));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
     switchToByItemView(fixture);
 
     const QModelIndex header = tree->model()->index(0, 0);
@@ -9338,9 +9338,9 @@ void MainWindowTest::byItemHeaderSelectionWritesNoRefreshState()
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
 
-    fixture.window->OnUncheckSelected();
-    QVERIFY(fixture.buyoutFixture.manager->GetRefreshChecked(ItemLocation()));
-    QVERIFY(fixture.buyoutFixture.manager->GetRefreshChecked(tab));
+    fixture.window->onUncheckSelected();
+    QVERIFY(fixture.buyoutFixture.manager->getRefreshChecked(ItemLocation()));
+    QVERIFY(fixture.buyoutFixture.manager->getRefreshChecked(tab));
 }
 
 // #282: Refresh Selected sends only real tabs, and starts no update when
@@ -9356,12 +9356,12 @@ void MainWindowTest::refreshSelectedWithoutTabsStartsNoUpdate()
     const ItemLocation tab = makeTestStashLocation("stash-flat", "Flat", 0);
     Items items;
     items.push_back(makeMainWindowItem("flat-item", "Flat", "Sword", tab));
-    fixture.itemsManager->OnItemsRefreshed(items, {tab}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, false);
     switchToByItemView(fixture);
 
     std::vector<std::vector<ItemLocation>> updates;
     QObject::connect(fixture.itemsManager.get(),
-                     &ItemsManager::UpdateSignal,
+                     &ItemsManager::updateSignal,
                      fixture.itemsManager.get(),
                      [&updates](TabSelection, const std::vector<ItemLocation> &tabs) {
                          updates.push_back(tabs);
@@ -9369,7 +9369,7 @@ void MainWindowTest::refreshSelectedWithoutTabsStartsNoUpdate()
 
     // Nothing selected.
     tree->selectionModel()->clearSelection();
-    fixture.window->OnRefreshSelected();
+    fixture.window->onRefreshSelected();
     QCOMPARE(updates.size(), size_t(0));
 
     // Only the By-Item header, which names no tab.
@@ -9377,13 +9377,13 @@ void MainWindowTest::refreshSelectedWithoutTabsStartsNoUpdate()
     tree->selectionModel()->setCurrentIndex(header,
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
-    fixture.window->OnRefreshSelected();
+    fixture.window->onRefreshSelected();
     QCOMPARE(updates.size(), size_t(0));
 
     // The header and an item: the item's tab alone is sent.
     const QModelIndex item = tree->model()->index(0, 0, header);
     tree->selectionModel()->select(item, QItemSelectionModel::Select | QItemSelectionModel::Rows);
-    fixture.window->OnRefreshSelected();
+    fixture.window->onRefreshSelected();
     QCOMPARE(updates.size(), size_t(1));
     QCOMPARE(updates.front().size(), size_t(1));
     QCOMPARE(updates.front().front().id(), tab.id());
@@ -9413,10 +9413,10 @@ void MainWindowTest::multiSelectionSurvivesDeltaToItsTab()
     items.push_back(makeMainWindowItem("item-a1", "First", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-a2", "Second", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-a3", "Third", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
     QVERIFY(bucketA.isValid());
     tree->expand(bucketA);
     tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucketA, "First Sword"),
@@ -9427,7 +9427,7 @@ void MainWindowTest::multiSelectionSurvivesDeltaToItsTab()
     QCOMPARE(selectedNames(*tree), QStringList({"First Sword", "Second Sword"}));
 
     QSignalSpy resets(model, &QAbstractItemModel::modelReset);
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a1", "First", "Sword", tabA),
                                           makeMainWindowItem("item-a2", "Second", "Sword", tabA),
                                           makeMainWindowItem("item-a3", "Third", "Sword", tabA)});
@@ -9449,11 +9449,11 @@ void MainWindowTest::multiSelectionAcrossTabsSurvivesDeltas()
     Items items;
     items.push_back(makeMainWindowItem("item-a1", "First", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b1", "Other", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     QVERIFY(bucketA.isValid());
     QVERIFY(bucketB.isValid());
     tree->expand(bucketA);
@@ -9468,11 +9468,11 @@ void MainWindowTest::multiSelectionAcrossTabsSurvivesDeltas()
 
     QSignalSpy resets(model, &QAbstractItemModel::modelReset);
     // The other tab's rows are replaced.
-    fixture.itemsManager->OnTabRefreshed(tabB,
+    fixture.itemsManager->onTabRefreshed(tabB,
                                          {makeMainWindowItem("item-b1", "Other", "Shield", tabB)});
     QCOMPARE(selectedNames(*tree), both);
     // The current item's rows are replaced.
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a1", "First", "Sword", tabA)});
     QCOMPARE(selectedNames(*tree), both);
     QCOMPARE(tree->selectionModel()->currentIndex().data().toString(), "First Sword");
@@ -9492,11 +9492,11 @@ void MainWindowTest::multiSelectionKeepsSelectedHeaders()
     Items items;
     items.push_back(makeMainWindowItem("item-a1", "First", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b1", "Other", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     tree->expand(bucketA);
     tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucketA, "First Sword"),
                                             QItemSelectionModel::ClearAndSelect
@@ -9507,7 +9507,7 @@ void MainWindowTest::multiSelectionKeepsSelectedHeaders()
 
     // The current item's row is replaced: the view's selection is cleared
     // and rebuilt around the re-adopted item.
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a1", "First", "Sword", tabA)});
     QCOMPARE(selectedNames(*tree), selected);
 }
@@ -9535,14 +9535,14 @@ void MainWindowTest::moverLosesSelectionWhicheverDeltaComesFirst()
     Items items;
     items.push_back(makeMainWindowItem("item-a1", "First", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-m", "Mover", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB, tabC}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB, tabC}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     tree->expand(bucketA);
     tree->expand(bucketB);
-    tree->expand(findBucket(*model, tabC.GetHeader()));
+    tree->expand(findBucket(*model, tabC.getHeader()));
     tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucketA, "First Sword"),
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
@@ -9551,10 +9551,10 @@ void MainWindowTest::moverLosesSelectionWhicheverDeltaComesFirst()
     QCOMPARE(selectedNames(*tree), QStringList({"First Sword", "Mover Shield"}));
 
     QSignalSpy resets(model, &QAbstractItemModel::modelReset);
-    const auto leaveOldTab = [&] { fixture.itemsManager->OnTabRefreshed(tabB, {}); };
+    const auto leaveOldTab = [&] { fixture.itemsManager->onTabRefreshed(tabB, {}); };
     const auto arriveInNewTab = [&] {
         fixture.itemsManager
-            ->OnTabRefreshed(tabC, {makeMainWindowItem("item-m", "Mover", "Shield", tabC)});
+            ->onTabRefreshed(tabC, {makeMainWindowItem("item-m", "Mover", "Shield", tabC)});
     };
     if (newTabFirst) {
         arriveInNewTab();
@@ -9592,14 +9592,14 @@ void MainWindowTest::currentMoverFollowsWithoutCollapsingSelection()
     Items items;
     items.push_back(makeMainWindowItem("item-a1", "First", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-m", "Mover", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB, tabC}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB, tabC}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     tree->expand(bucketA);
     tree->expand(bucketB);
-    tree->expand(findBucket(*model, tabC.GetHeader()));
+    tree->expand(findBucket(*model, tabC.getHeader()));
     tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucketB, "Mover Shield"),
                                             QItemSelectionModel::ClearAndSelect
                                                 | QItemSelectionModel::Rows);
@@ -9607,10 +9607,10 @@ void MainWindowTest::currentMoverFollowsWithoutCollapsingSelection()
                                    QItemSelectionModel::Select | QItemSelectionModel::Rows);
 
     QSignalSpy resets(model, &QAbstractItemModel::modelReset);
-    const auto leaveOldTab = [&] { fixture.itemsManager->OnTabRefreshed(tabB, {}); };
+    const auto leaveOldTab = [&] { fixture.itemsManager->onTabRefreshed(tabB, {}); };
     const auto arriveInNewTab = [&] {
         fixture.itemsManager
-            ->OnTabRefreshed(tabC, {makeMainWindowItem("item-m", "Mover", "Shield", tabC)});
+            ->onTabRefreshed(tabC, {makeMainWindowItem("item-m", "Mover", "Shield", tabC)});
     };
     if (newTabFirst) {
         arriveInNewTab();
@@ -9624,7 +9624,7 @@ void MainWindowTest::currentMoverFollowsWithoutCollapsingSelection()
     QCOMPARE(selectedNames(*tree), QStringList({"First Sword", "Mover Shield"}));
     const QModelIndex current = tree->selectionModel()->currentIndex();
     QCOMPARE(current.data().toString(), "Mover Shield");
-    QCOMPARE(current.parent(), findBucket(*model, tabC.GetHeader()));
+    QCOMPARE(current.parent(), findBucket(*model, tabC.getHeader()));
 }
 
 // #282: a click on empty space clears the selection, and a later delta does not
@@ -9640,11 +9640,11 @@ void MainWindowTest::emptySpaceClickIsNotUndoneByALaterDelta()
     Items items;
     items.push_back(makeMainWindowItem("item-a1", "First", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-m", "Mover", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     tree->expand(bucketA);
     tree->expand(bucketB);
     tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucketA, "First Sword"),
@@ -9654,7 +9654,7 @@ void MainWindowTest::emptySpaceClickIsNotUndoneByALaterDelta()
                                    QItemSelectionModel::Select | QItemSelectionModel::Rows);
 
     // The mover leaves Beta.
-    fixture.itemsManager->OnTabRefreshed(tabB, {});
+    fixture.itemsManager->onTabRefreshed(tabB, {});
     QCOMPARE(selectedNames(*tree), QStringList({"First Sword"}));
 
     // The user clicks empty space below the rows.
@@ -9668,7 +9668,7 @@ void MainWindowTest::emptySpaceClickIsNotUndoneByALaterDelta()
 
     // The mover arrives in Alpha, whose delta also replaces the current
     // item: nothing comes back selected.
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a1", "First", "Sword", tabA),
                                           makeMainWindowItem("item-m", "Mover", "Shield", tabA)});
     QCOMPARE(selectedNames(*tree), QStringList());
@@ -9703,17 +9703,17 @@ void MainWindowTest::userInputWhileCurrentItemIsAway()
     Items items;
     items.push_back(makeMainWindowItem("item-m", "Mover", "Shield", tabA));
     items.push_back(makeMainWindowItem("item-b1", "Other", "Sword", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     auto *model = tree->model();
-    tree->expand(findBucket(*model, tabA.GetHeader()));
-    tree->expand(findBucket(*model, tabB.GetHeader()));
+    tree->expand(findBucket(*model, tabA.getHeader()));
+    tree->expand(findBucket(*model, tabB.getHeader()));
     fixture.window->show();
     QVERIFY(QTest::qWaitForWindowActive(fixture.window.get()));
     tree->setFocus();
     QTRY_VERIFY(tree->hasFocus());
     tree->selectionModel()
-        ->setCurrentIndex(findItemRow(*model, findBucket(*model, tabA.GetHeader()), "Mover Shield"),
+        ->setCurrentIndex(findItemRow(*model, findBucket(*model, tabA.getHeader()), "Mover Shield"),
                           QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
     if (input == "focusIn") {
         name->setFocus(); // focus leaves the tree before the item does
@@ -9721,7 +9721,7 @@ void MainWindowTest::userInputWhileCurrentItemIsAway()
     }
 
     // The current item leaves its tab.
-    fixture.itemsManager->OnTabRefreshed(tabA, {});
+    fixture.itemsManager->onTabRefreshed(tabA, {});
     QVERIFY(!tree->selectionModel()->currentIndex().isValid());
 
     if (input == "focusIn") {
@@ -9736,7 +9736,7 @@ void MainWindowTest::userInputWhileCurrentItemIsAway()
     }
 
     // The item arrives in Beta.
-    fixture.itemsManager->OnTabRefreshed(tabB,
+    fixture.itemsManager->onTabRefreshed(tabB,
                                          {makeMainWindowItem("item-m", "Mover", "Shield", tabB),
                                           makeMainWindowItem("item-b1", "Other", "Sword", tabB)});
     const bool moverCurrent = (tree->selectionModel()->currentIndex().data().toString()
@@ -9760,12 +9760,12 @@ void MainWindowTest::readoptionUsesSelectionAtTheLatestLapse()
     Items items;
     items.push_back(makeMainWindowItem("item-a1", "First", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b1", "Other", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     auto *model = tree->model();
-    tree->expand(findBucket(*model, tabA.GetHeader()));
+    tree->expand(findBucket(*model, tabA.getHeader()));
     const QModelIndex first = findItemRow(*model,
-                                          findBucket(*model, tabA.GetHeader()),
+                                          findBucket(*model, tabA.getHeader()),
                                           "First Sword");
     tree->selectionModel()->setCurrentIndex(first,
                                             QItemSelectionModel::ClearAndSelect
@@ -9774,9 +9774,9 @@ void MainWindowTest::readoptionUsesSelectionAtTheLatestLapse()
     QCOMPARE(selectedNames(*tree), QStringList());
 
     // Refresh 1 replaces the unselected current row: re-adopted, unselected.
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a1", "First", "Sword", tabA)});
-    fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+    fixture.window->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     QCOMPARE(tree->selectionModel()->currentIndex().data().toString(), "First Sword");
     QCOMPARE(selectedNames(*tree), QStringList());
 
@@ -9786,15 +9786,15 @@ void MainWindowTest::readoptionUsesSelectionAtTheLatestLapse()
     QCOMPARE(selectedNames(*tree), QStringList({"First Sword"}));
 
     // Refresh 2 opens; the user filters the row out and back in.
-    fixture.itemsManager->OnTabRefreshed(tabB,
+    fixture.itemsManager->onTabRefreshed(tabB,
                                          {makeMainWindowItem("item-b1", "Other", "Shield", tabB)});
     name->setFocus();
     QTest::keyClicks(name, "Other");
-    fixture.window->OnSearchFormChange();
-    QVERIFY(!findItemRow(*tree->model(), findBucket(*tree->model(), tabA.GetHeader()), "First Sword")
+    fixture.window->onSearchFormChange();
+    QVERIFY(!findItemRow(*tree->model(), findBucket(*tree->model(), tabA.getHeader()), "First Sword")
                  .isValid());
     name->clear();
-    fixture.window->OnSearchFormChange();
+    fixture.window->onSearchFormChange();
 
     QCOMPARE(tree->selectionModel()->currentIndex().data().toString(), "First Sword");
     QCOMPARE(selectedNames(*tree), QStringList({"First Sword"}));
@@ -9815,7 +9815,7 @@ void MainWindowTest::byItemMoverArrivingFirstLosesSelection()
     Items items;
     items.push_back(makeMainWindowItem("item-a1", "First", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-m", "Mover", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB, tabC}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB, tabC}, false);
     switchToByItemView(fixture);
 
     auto *model = tree->model();
@@ -9826,9 +9826,9 @@ void MainWindowTest::byItemMoverArrivingFirstLosesSelection()
     tree->selectionModel()->select(findItemRow(*model, header, "Mover Shield"),
                                    QItemSelectionModel::Select | QItemSelectionModel::Rows);
 
-    fixture.itemsManager->OnTabRefreshed(tabC,
+    fixture.itemsManager->onTabRefreshed(tabC,
                                          {makeMainWindowItem("item-m", "Mover", "Shield", tabC)});
-    fixture.itemsManager->OnTabRefreshed(tabB, {});
+    fixture.itemsManager->onTabRefreshed(tabB, {});
     QCOMPARE(selectedNames(*tree), QStringList({"First Sword"}));
 }
 
@@ -9845,11 +9845,11 @@ void MainWindowTest::deltaElsewhereLeavesUnselectedCurrentRowUnselected()
     Items items;
     items.push_back(makeMainWindowItem("item-a1", "First", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b1", "Other", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     tree->expand(bucketA);
     tree->expand(bucketB);
     const QModelIndex first = findItemRow(*model, bucketA, "First Sword");
@@ -9861,7 +9861,7 @@ void MainWindowTest::deltaElsewhereLeavesUnselectedCurrentRowUnselected()
     tree->selectionModel()->select(first, QItemSelectionModel::Deselect | QItemSelectionModel::Rows);
     QCOMPARE(selectedNames(*tree), QStringList({"Other Shield"}));
 
-    fixture.itemsManager->OnTabRefreshed(tabB,
+    fixture.itemsManager->onTabRefreshed(tabB,
                                          {makeMainWindowItem("item-b1", "Other", "Shield", tabB)});
     QCOMPARE(tree->selectionModel()->currentIndex().data().toString(), "First Sword");
     QCOMPARE(selectedNames(*tree), QStringList({"Other Shield"}));
@@ -9888,11 +9888,11 @@ void MainWindowTest::deltaWorkIgnoresSelectionInOtherTabs()
                                            "Shield",
                                            tabB));
     }
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     tree->expand(bucketA);
     tree->expand(bucketB);
     QCOMPARE(model->rowCount(bucketB), kOther);
@@ -9907,7 +9907,7 @@ void MainWindowTest::deltaWorkIgnoresSelectionInOtherTabs()
     auto &probes = ModelProbes::instance();
     probes.reset();
     probes.enabled = true;
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a1", "First", "Sword", tabA)});
     probes.enabled = false;
 
@@ -9931,7 +9931,7 @@ void MainWindowTest::byItemMultiSelectionSurvivesDelta()
     items.push_back(makeMainWindowItem("item-a1", "First", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-a2", "Second", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-a3", "Third", "Sword", tabA));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA}, false);
     switchToByItemView(fixture);
 
     auto *model = tree->model();
@@ -9944,7 +9944,7 @@ void MainWindowTest::byItemMultiSelectionSurvivesDelta()
                                    QItemSelectionModel::Select | QItemSelectionModel::Rows);
 
     QSignalSpy resets(model, &QAbstractItemModel::modelReset);
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a1", "First", "Sword", tabA),
                                           makeMainWindowItem("item-a2", "Second", "Sword", tabA),
                                           makeMainWindowItem("item-a3", "Third", "Sword", tabA)});
@@ -9967,11 +9967,11 @@ void MainWindowTest::currentItemLeavingKeepsOtherSelectedRows()
     items.push_back(makeMainWindowItem("item-a1", "First", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-a2", "Second", "Sword", tabA));
     items.push_back(makeMainWindowItem("item-b1", "Other", "Shield", tabB));
-    fixture.itemsManager->OnItemsRefreshed(items, {tabA, tabB}, false);
+    fixture.itemsManager->onItemsRefreshed(items, {tabA, tabB}, false);
 
     auto *model = tree->model();
-    const QModelIndex bucketA = findBucket(*model, tabA.GetHeader());
-    const QModelIndex bucketB = findBucket(*model, tabB.GetHeader());
+    const QModelIndex bucketA = findBucket(*model, tabA.getHeader());
+    const QModelIndex bucketB = findBucket(*model, tabB.getHeader());
     tree->expand(bucketA);
     tree->expand(bucketB);
     tree->selectionModel()->setCurrentIndex(findItemRow(*model, bucketA, "First Sword"),
@@ -9982,7 +9982,7 @@ void MainWindowTest::currentItemLeavingKeepsOtherSelectedRows()
     tree->selectionModel()->select(findItemRow(*model, bucketB, "Other Shield"),
                                    QItemSelectionModel::Select | QItemSelectionModel::Rows);
 
-    fixture.itemsManager->OnTabRefreshed(tabA,
+    fixture.itemsManager->onTabRefreshed(tabA,
                                          {makeMainWindowItem("item-a2", "Second", "Sword", tabA)});
     QCOMPARE(selectedNames(*tree), QStringList({"Other Shield", "Second Sword"}));
 }
@@ -10015,10 +10015,10 @@ namespace {
             items = alphaItems(QString());
             const Items shields = betaItems();
             items.insert(items.end(), shields.begin(), shields.end());
-            fixture.itemsManager->OnItemsRefreshed(items, {alpha, beta}, false);
+            fixture.itemsManager->onItemsRefreshed(items, {alpha, beta}, false);
             auto &buyouts = *fixture.buyoutFixture.manager;
-            if (!buyouts.Set(*item("item-34"), makeChaosBuyout(5))
-                || !buyouts.Set(*item("item-02"), makeChaosBuyout(2))) {
+            if (!buyouts.set(*item("item-34"), makeChaosBuyout(5))
+                || !buyouts.set(*item("item-02"), makeChaosBuyout(2))) {
                 qFatal("ResetScene: the prices were not stored");
             }
             tree->header()->setSortIndicator(0, Qt::AscendingOrder);
@@ -10051,7 +10051,7 @@ namespace {
         }
         QModelIndex header(const ItemLocation &tab) const
         {
-            return findBucket(*tree->model(), tab.GetHeader());
+            return findBucket(*tree->model(), tab.getHeader());
         }
         // The row of the item named `text`, in whichever bucket holds it.
         QModelIndex row(const QString &text) const
@@ -10104,7 +10104,7 @@ namespace {
         void filterByName(const QString &text)
         {
             name->setText(text);
-            fixture.window->OnSearchFormChange();
+            fixture.window->onSearchFormChange();
         }
         // The tree's current row, by its text; empty when there is none.
         QString current() const { return tree->selectionModel()->currentIndex().data().toString(); }
@@ -10167,8 +10167,8 @@ void MainWindowTest::searchSwitchKeepsTheSelection()
     s.tabs->setCurrentIndex(1); // "+": Search 2
     QCOMPARE(s.tabs->currentIndex(), 1);
     if (dirty) {
-        s.fixture.itemsManager->OnTabRefreshed(s.alpha, s.alphaItems("Item 34b"));
-        s.fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        s.fixture.itemsManager->onTabRefreshed(s.alpha, s.alphaItems("Item 34b"));
+        s.fixture.window->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
     }
     s.tabs->setCurrentIndex(0);
 
@@ -10310,7 +10310,7 @@ void MainWindowTest::viewModeSwitchKeepsTheCurrentItem()
 {
     ResetScene s;
     ScreenshotOnFailure screenshot{*s.fixture.window};
-    QVERIFY(s.fixture.buyoutFixture.manager->Set(*s.item("item-70"), makeChaosBuyout(7)));
+    QVERIFY(s.fixture.buyoutFixture.manager->set(*s.item("item-70"), makeChaosBuyout(7)));
     QTRY_VERIFY_WITH_TIMEOUT(s.tree->verticalScrollBar()->maximum() > 0, 2000);
     s.select(s.row("Item 70 Sword"));
     QVERIFY(s.onScreen(s.row("Item 70 Sword")));
@@ -10366,13 +10366,13 @@ void MainWindowTest::viewModeSwitchKeepsARowScrolledSideways()
 
 // #298: By Item has no tab headers, so a current tab header is gone after
 // a switch to it, as after a refilter that hides the tab
-// (ReselectCurrentBucket): nothing is current or selected, the details
+// (reselectCurrentBucket): nothing is current or selected, the details
 // pane and the price editor are cleared, and nothing comes back in By Tab.
 void MainWindowTest::viewModeSwitchDropsACurrentTabHeader()
 {
     ResetScene s;
     s.select(s.header(s.alpha));
-    QCOMPARE(s.nameLabel->text(), s.alpha.GetHeader());
+    QCOMPARE(s.nameLabel->text(), s.alpha.getHeader());
     const QStringList before = viewTranscript(*s.tree, 1);
 
     s.pickMode(1);
@@ -10457,10 +10457,10 @@ void MainWindowTest::currentRowFollowsAMoveAfterAReset()
     // Item 34 leaves Alpha and arrives in Beta.
     Items alpha = s.alphaItems(QString());
     std::erase_if(alpha, [](const auto &item) { return item->id() == "item-34"; });
-    s.fixture.itemsManager->OnTabRefreshed(s.alpha, alpha);
+    s.fixture.itemsManager->onTabRefreshed(s.alpha, alpha);
     Items beta = s.betaItems();
     beta.push_back(makeMainWindowItem("item-34", "Item 34", "Shield", s.beta));
-    s.fixture.itemsManager->OnTabRefreshed(s.beta, beta);
+    s.fixture.itemsManager->onTabRefreshed(s.beta, beta);
 
     QCOMPARE(s.current(), QString("Item 34 Shield"));
     QCOMPARE(selectedNames(*s.tree), QStringList({"Item 34 Shield"}));
@@ -10608,7 +10608,7 @@ void MainWindowTest::detailsPaneShowsWhatIsCurrent()
     };
     const auto pickItem34 = [&] {
         s.select(s.row("Item 34 Sword"));
-        QTRY_COMPARE(shown(), "item: Item 34 @ " + s.alpha.GetHeader());
+        QTRY_COMPARE(shown(), "item: Item 34 @ " + s.alpha.getHeader());
     };
 
     // The state the transition starts from, and what the pane then shows.
@@ -10623,7 +10623,7 @@ void MainWindowTest::detailsPaneShowsWhatIsCurrent()
         s.select(s.header(s.beta));
     } else if (transition == "itemReturns" || transition == "intentCloses") {
         pickItem34();
-        s.fixture.itemsManager->OnTabRefreshed(s.alpha, alphaWithout34());
+        s.fixture.itemsManager->onTabRefreshed(s.alpha, alphaWithout34());
         QCOMPARE(shown(), QString("name: Select an item"));
     } else if (transition != "itemClicked") {
         pickItem34();
@@ -10636,22 +10636,22 @@ void MainWindowTest::detailsPaneShowsWhatIsCurrent()
     } else if (transition == "headerClicked") {
         s.select(s.header(s.alpha));
     } else if (transition == "itemLeaves") {
-        s.fixture.itemsManager->OnTabRefreshed(s.alpha, alphaWithout34());
+        s.fixture.itemsManager->onTabRefreshed(s.alpha, alphaWithout34());
     } else if (transition == "itemReturns") {
         Items beta = s.betaItems();
         beta.push_back(makeMainWindowItem("item-34", "Item 34", "Sword", s.beta));
-        s.fixture.itemsManager->OnTabRefreshed(s.beta, beta);
+        s.fixture.itemsManager->onTabRefreshed(s.beta, beta);
     } else if (transition == "intentCloses") {
-        s.fixture.window->OnRefreshFinished(RefreshOutcome{CompletedRefresh{}});
+        s.fixture.window->onRefreshFinished(RefreshOutcome{CompletedRefresh{}});
         // The next refresh shows the item again: it is not made current.
         Items beta = s.betaItems();
         beta.push_back(makeMainWindowItem("item-34", "Item 34", "Sword", s.beta));
-        s.fixture.itemsManager->OnTabRefreshed(s.beta, beta);
+        s.fixture.itemsManager->onTabRefreshed(s.beta, beta);
     } else if (transition == "itemReplaced") {
-        s.fixture.itemsManager->OnTabRefreshed(s.alpha, s.alphaItems("Item 34 Again"));
+        s.fixture.itemsManager->onTabRefreshed(s.alpha, s.alphaItems("Item 34 Again"));
     } else if (transition == "headerRenamed") {
         s.fixture.itemsManager
-            ->OnTabRefreshed(renamed, {makeMainWindowItem("item-00", "Item 00", "Sword", renamed)});
+            ->onTabRefreshed(renamed, {makeMainWindowItem("item-00", "Item 00", "Sword", renamed)});
     } else if (transition == "filterKeepsItem") {
         s.filterByName("Item 3");
     } else if (transition == "filterHidesItem") {
@@ -10676,9 +10676,9 @@ void MainWindowTest::detailsPaneShowsWhatIsCurrent()
     const auto expand = [&](QString text) {
         text.replace("{alpha row}", s.header(s.alpha).data().toString());
         text.replace("{renamed row}", s.header(renamed).data().toString());
-        text.replace("{alpha}", s.alpha.GetHeader());
-        text.replace("{beta}", s.beta.GetHeader());
-        text.replace("{renamed}", renamed.GetHeader());
+        text.replace("{alpha}", s.alpha.getHeader());
+        text.replace("{beta}", s.beta.getHeader());
+        text.replace("{renamed}", renamed.getHeader());
         return text;
     };
     const QString expected = expand(pane);
@@ -10746,11 +10746,11 @@ void MainWindowTest::viewSignalsWhileRowsMoveAreIgnored()
     Items beta = s.betaItems();
     beta.push_back(makeMainWindowItem("item-81", "Item 81", "Shield", s.beta));
     if (move == "delta") {
-        s.fixture.itemsManager->OnTabRefreshed(s.beta, beta);
+        s.fixture.itemsManager->onTabRefreshed(s.beta, beta);
     } else if (move == "snapshot") {
         Items items = s.items;
         items.push_back(beta.back());
-        s.fixture.itemsManager->OnItemsRefreshed(items, {s.alpha, s.beta}, false);
+        s.fixture.itemsManager->onItemsRefreshed(items, {s.alpha, s.beta}, false);
     } else if (move == "refilter") {
         s.filterByName("Item 3");
     } else {
@@ -10776,7 +10776,7 @@ void MainWindowTest::theArtworkIsNotRemovedWhileItDownloads()
     const QDir data(fixture.tempDir.path());
     QVERIFY(data.mkpath("artwork"));
     GameArtwork artwork(network, data);
-    fixture.window->OfferGameArtwork(artwork);
+    fixture.window->offerGameArtwork(artwork);
     auto *download = fixture.window->findChild<QAction *>("actionDownloadArtwork");
     auto *remove = fixture.window->findChild<QAction *>("actionRemoveArtwork");
     QVERIFY(download && remove);

@@ -181,7 +181,7 @@ namespace corpus {
             }
 
             const QStringList logged = reply.logged.built[at] + reply.logged.written[at];
-            if (item.note().startsWith('~') && !item.HasNotePrice()
+            if (item.note().startsWith('~') && !item.hasNotePrice()
                 && logged.filter(no_price).isEmpty()) {
                 violates("note", item.note());
             }
@@ -297,7 +297,7 @@ namespace corpus {
     //
     // The bounds are the row's number less and more one part in 100,000. A
     // row holds a number that has a fraction to six significant digits
-    // (RowValue, column.h), which moves it by half that at the most, and no
+    // (rowValue, column.h), which moves it by half that at the most, and no
     // filter reads a number so near another that the slack would hide a
     // difference. Where a row has a text under a range's key (`20 (Max)`),
     // its number is the first one written in the text, which is the number
@@ -333,7 +333,7 @@ namespace corpus {
         const bool says = !said.isUndefined();
         const QString text = said.toVariant().toString();
         const auto finds = [&item, &spec](const FilterState &state) {
-            return MatchesFilter(item, spec, state);
+            return matchesFilter(item, spec, state);
         };
         const auto quoted = [](const QString &what) { return "'" + oneLine(what) + "'"; };
 
@@ -419,10 +419,10 @@ namespace corpus {
                 }
                 const FilterSpec &spec = filters[index];
                 // What the row says under the key, as a row reads a column
-                // (ItemRow, src/control): nothing for an empty cell.
+                // (itemRow, src/control): nothing for an empty cell.
                 const QVariant cell = column->value(item);
                 const bool says = !cell.toString().isEmpty();
-                const QJsonValue said = says ? RowValue(column->rowKind(), cell)
+                const QJsonValue said = says ? rowValue(column->rowKind(), cell)
                                              : QJsonValue(QJsonValue::Undefined);
                 const SharedKeyAnswer answer = sharedKeyAnswer(item, spec, said);
                 if (answer.same) {
@@ -488,9 +488,9 @@ namespace corpus {
             }
             for (const auto &[name, sum] : table) {
                 names.insert(name);
-                if (WithoutSource(name).isEmpty()) {
-                    for (const QString &source : StatSources()) {
-                        names.insert(SourcedName(source, name));
+                if (withoutSource(name).isEmpty()) {
+                    for (const QString &source : statSources()) {
+                        names.insert(sourcedName(source, name));
                     }
                 }
             }

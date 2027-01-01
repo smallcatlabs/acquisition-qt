@@ -36,7 +36,7 @@ struct ComboPayload
     ComboMatchKind matchKind;
     QString anySentinel;
     // What the list offers, the sentinel first. The category list follows
-    // the game data (FilterCatalog::SetGameData).
+    // the game data (FilterCatalog::setGameData).
     QStringList choices;
 };
 
@@ -91,7 +91,7 @@ struct FilterSpec
     // and filter ("weapon_filters.dps"), or one of ours ("acquisition.tab").
     QString id;
     // What names the filter to a caller who has not seen a stored search
-    // (ReadFilters, searchjson.h): words in lower case joined by `_`, said
+    // (readFilters, searchjson.h): words in lower case joined by `_`, said
     // once, where the filter is made. Where a row of the local control's
     // `items` says what the filter asks, it is the row's key: that of the
     // column of the item list that shows it (Column::rowKey: `item_level`,
@@ -123,7 +123,7 @@ public:
     // Takes the category choices from the game data, which can arrive after
     // the catalog was built (#386). A form built on the catalog asks for them
     // again (SearchForm::refreshChoices).
-    void SetGameData(const GameData &gameData);
+    void setGameData(const GameData &gameData);
 
     qsizetype size() const { return static_cast<qsizetype>(m_specs.size()); }
     bool empty() const { return m_specs.empty(); }
@@ -145,11 +145,11 @@ private:
     std::vector<qsizetype> m_buyout_dependent_indices;
 };
 
-const QStringList &RarityChoices();
+const QStringList &rarityChoices();
 // The Legacy filter's choice for an item of any kind, and its choices: the
-// sentinel, that one, then the name of each kind (LegacyKindName). A search
+// sentinel, that one, then the name of each kind (legacyKindName). A search
 // is stored with the choice's text, so a kind keeps its name.
 inline const QString kAnyLegacyChoice = QStringLiteral("Any legacy");
-const QStringList &LegacyChoices();
-// The category choices are those of `gameData`; SetGameData replaces them.
-FilterCatalog BuildFilterCatalog(const BuyoutManager &buyoutManager, const GameData &gameData);
+const QStringList &legacyChoices();
+// The category choices are those of `gameData`; setGameData replaces them.
+FilterCatalog buildFilterCatalog(const BuyoutManager &buyoutManager, const GameData &gameData);

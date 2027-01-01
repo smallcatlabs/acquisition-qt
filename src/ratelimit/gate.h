@@ -37,7 +37,7 @@ namespace RateLimit {
     //    promise, but the winner dispatches only after its queued resume,
     //    which a busy main thread can delay — so the floor is measured
     //    from a dispatch stamp, not from grant time: the holder calls
-    //    MarkDispatched() at the actual send site, and a granted-but-
+    //    markDispatched() at the actual send site, and a granted-but-
     //    unstamped permit defers every further grant until its stamp or
     //    release arrives. A permit released without ever dispatching (the
     //    stopped-after-acquire path) charges no spacing interval — nothing
@@ -47,7 +47,7 @@ namespace RateLimit {
     //    never survives into a retry sleep. Release is explicit or RAII.
     //
     // Waits are stop-interruptible with the same queued resume as the sleep
-    // primitive (SleepUntil): request_stop() returns before the waiter resumes,
+    // primitive (sleepUntil): request_stop() returns before the waiter resumes,
     // and a stopped wait yields an invalid Permit without ever holding a slot.
     // Timing runs on the injected Scheduler, so the tests are deterministic and
     // never sleep.
@@ -85,9 +85,9 @@ namespace RateLimit {
             // immediately before dispatching the request this permit
             // covers. Idempotent; further grants stay deferred until the
             // stamp (or a no-send Release) arrives.
-            void MarkDispatched();
+            void markDispatched();
 
-            void Release();
+            void release();
 
         private:
             friend class Gate;
@@ -104,22 +104,22 @@ namespace RateLimit {
         // is deliberately not defaulted: every pump wait carries its
         // entry's token (D2) — a wait that is genuinely non-cancelable
         // passes {} explicitly.
-        QCoro::Task<Permit> Acquire(std::stop_token token);
+        QCoro::Task<Permit> acquire(std::stop_token token);
 
         // Wait for the exclusive HEAD permit (writer preference over
         // ordinary waiters; FIFO among HEADs). The setup path's probe
         // proceeds even when every parked entry cancels (D4), so its wait
         // passes {} explicitly.
-        QCoro::Task<Permit> AcquireHead(std::stop_token token);
+        QCoro::Task<Permit> acquireHead(std::stop_token token);
 
     private:
         struct WaiterState;
 
-        QCoro::Task<Permit> AcquireImpl(bool head, std::stop_token token);
-        void GrantPass();
-        void ScheduleGrantPass(std::chrono::milliseconds when);
-        void RecordDispatch();
-        void ReleasePermit(bool head, bool dispatched);
+        QCoro::Task<Permit> acquireImpl(bool head, std::stop_token token);
+        void grantPass();
+        void scheduleGrantPass(std::chrono::milliseconds when);
+        void recordDispatch();
+        void releasePermit(bool head, bool dispatched);
 
         Scheduler &m_scheduler;
         std::deque<std::shared_ptr<WaiterState>> m_ordinary;

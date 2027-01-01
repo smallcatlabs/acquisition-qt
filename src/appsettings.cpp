@@ -19,6 +19,6 @@ Setting<QString> AppSettings::league(const QString &of_realm)
 {
     // `league` is shared, as earlier versions wrote it.
     return {m_file,
-            poe::RealmServes(of_realm, poe::RealmService::LeagueList) ? "league"
+            poe::realmServes(of_realm, poe::RealmService::LeagueList) ? "league"
                                                                       : "league_" + of_realm};
 }

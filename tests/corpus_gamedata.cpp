@@ -88,7 +88,7 @@ namespace {
     }
 
     // A mod line whose affix side an item asks the game data for, as
-    // Item::LoadModifiers asks: an explicit line the game flags fractured,
+    // Item::loadModifiers asks: an explicit line the game flags fractured,
     // crafted or rare-only. A line of one item is one line, in however many
     // replies the item is: an item is known again by its id. An item the
     // game sent without one is not known again, and each of its lines
@@ -103,7 +103,7 @@ namespace {
     };
 
     // The item class of one item of a reply, by the application's own lookup
-    // (GameData::ClassOf). The base type is read as Item reads it, after any
+    // (GameData::classOf). The base type is read as Item reads it, after any
     // <<set:...>> marker.
     GameData::ItemClass classOf(const GameData &game_data, const poe::Item &item)
     {
@@ -112,7 +112,7 @@ namespace {
         if (marker >= 0) {
             name = name.sliced(marker + 2);
         }
-        return game_data.ClassOf(name, item.frameType, item.properties);
+        return game_data.classOf(name, item.frameType, item.properties);
     }
 
     // What the items of a reply ask of the game data beyond their mod
@@ -129,7 +129,7 @@ namespace {
         // The enchantment lines, without markup: an item's legacy kinds ask
         // the game data where each comes from (#837).
         std::set<QString> enchant_lines;
-        // The keys (AffixTable::KeyOf) whose mods' values an item's legacy
+        // The keys (AffixTable::keyOf) whose mods' values an item's legacy
         // kinds ask for (#845), each with the item class that asks.
         std::map<QString, std::vector<GameData::ItemClass>> valued_keys;
     };
@@ -141,12 +141,12 @@ namespace {
     {
         const bool rolled = (item.frameType == poe::FrameType::Magic)
                             || (item.frameType == poe::FrameType::Rare);
-        if (!rolled || !item.explicitMods || !IsPermanentLeague(item.league.value_or(QString()))) {
+        if (!rolled || !item.explicitMods || !isPermanentLeague(item.league.value_or(QString()))) {
             return;
         }
         for (const poe::ItemMod &mod : *item.explicitMods) {
-            const QString key = AffixTable::KeyOf(Util::WithoutMarkup(mod.description));
-            for (const QString &asks : QStringList{key} + AffixTable::OppositesOf(key)) {
+            const QString key = AffixTable::keyOf(Util::withoutMarkup(mod.description));
+            for (const QString &asks : QStringList{key} + AffixTable::oppositesOf(key)) {
                 auto &classes = asked.valued_keys[asks];
                 if (!std::ranges::contains(classes,
                                            item_class.domain,
@@ -158,7 +158,7 @@ namespace {
     }
 
     // The lines of one item that ask for a side. A line goes where
-    // Item::LoadModifiers files it: fractured before crafted, and a mutated
+    // Item::loadModifiers files it: fractured before crafted, and a mutated
     // or a vestigial line asks nothing.
     void addSidedLines(const poe::Item &item, const GameData::ItemClass &item_class, Asked &asked)
     {
@@ -186,7 +186,7 @@ namespace {
                 .item_id = item.id,
                 .item_name = item.name + " " + item.typeLine,
                 .item_class = item_class,
-                .line = Util::WithoutMarkup(mod.description),
+                .line = Util::withoutMarkup(mod.description),
             };
             if (line.item_id
                 && !asked.seen_lines.emplace(line.kind, *line.item_id, line.line).second) {
@@ -207,7 +207,7 @@ namespace {
         addValuedKeys(item, item_class, asked);
         if (item.enchantMods) {
             for (const auto &[mod] : *item.enchantMods) {
-                asked.enchant_lines.insert(Util::WithoutMarkup(mod.description));
+                asked.enchant_lines.insert(Util::withoutMarkup(mod.description));
             }
         }
         if (item.socketedItems) {
@@ -252,7 +252,7 @@ namespace {
         for (size_t i = 0; i < reply.items.size(); ++i) {
             const Item &item = *reply.items[i];
             const QString name = QString("item %1 (%2)")
-                                     .arg(item.id(), corpus::oneLine(item.PrettyName()));
+                                     .arg(item.id(), corpus::oneLine(item.prettyName()));
             add(name + ", built", reply.logged.built[i]);
             add(name + ", written out", reply.logged.written[i]);
         }
@@ -297,7 +297,7 @@ namespace {
                 for (const auto &[mod, value] : modTableOf(*item)) {
                     result.mod_names.insert(mod);
                 }
-                for (const ItemMods &lines : item->text_mods()) {
+                for (const ItemMods &lines : item->textMods()) {
                     for (const QString &line : lines) {
                         result.mod_line_skeletons.insert(skeleton(line));
                     }
@@ -323,9 +323,9 @@ namespace {
     // own reading of it.
     std::set<QString> modNamesOf(const std::string &entry)
     {
-        const auto data = GameData::Build(
+        const auto data = GameData::build(
             {.stat_translations = {QByteArray("[") + QByteArray::fromStdString(entry) + "]"}});
-        const QStringList &names = data->mod_names();
+        const QStringList &names = data->modNames();
         return std::set<QString>(names.begin(), names.end());
     }
 
@@ -439,13 +439,13 @@ namespace {
     //
     // Cut the same way are the mods that say where an enchantment comes
     // from (#837): an entry is kept when, loaded alone, it gives one of the
-    // corpus's enchantment lines a source (GameData::EnchantmentSourceOf).
+    // corpus's enchantment lines a source (GameData::enchantmentSourceOf).
     // A line has the source of the one kind of mod that shows it, so the
     // excerpt gives each line of the corpus the source the whole does.
     //
     // And the mods whose values a line is held against (#845): an entry is
     // kept when, loaded alone, it is among the affixes of one of the
-    // corpus's keys (GameData::AffixesOf).
+    // corpus's keys (GameData::affixesOf).
     //
     // And every mod that `implicits` names, the implicits of the base items
     // the excerpt has (#838), whatever its text: GameData knows a base
@@ -453,7 +453,7 @@ namespace {
     //
     // A mod gives a line a side only if it is filed under the line's key,
     // so the lines are indexed by key once, and an entry is loaded alone
-    // only when one of the keys of its text (AffixTable::KeysOf, as the
+    // only when one of the keys of its text (AffixTable::keysOf, as the
     // table files it) is a line's, and asked those lines only. The work
     // is one reading of each entry, whatever the number of lines.
     std::set<QString> cutMods(const QString &from,
@@ -469,7 +469,7 @@ namespace {
         // stands for both.
         std::map<QString, std::vector<SidedLine>> asks;
         for (const SidedLine &line : lines) {
-            auto &of_key = asks[AffixTable::KeyOf(line.line)];
+            auto &of_key = asks[AffixTable::keyOf(line.line)];
             const auto same_domain = [&line](const SidedLine &other) {
                 return other.item_class.domain == line.item_class.domain;
             };
@@ -480,7 +480,7 @@ namespace {
 
         std::map<QString, std::vector<QString>> enchant_asks;
         for (const QString &line : enchant_lines) {
-            enchant_asks[AffixTable::KeyOf(line)].push_back(line);
+            enchant_asks[AffixTable::keyOf(line)].push_back(line);
         }
 
         const std::string text = corpus::readFile(from).toStdString();
@@ -515,7 +515,7 @@ namespace {
             std::vector<const SidedLine *> asked;
             std::vector<const QString *> enchant_asked;
             std::vector<std::pair<QString, const GameData::ItemClass *>> valued_asked;
-            for (const QString &mod_key : AffixTable::KeysOf(Util::WithoutMarkup(*mod.text))) {
+            for (const QString &mod_key : AffixTable::keysOf(Util::withoutMarkup(*mod.text))) {
                 const auto of_key = asks.find(mod_key);
                 if (of_key != asks.end()) {
                     for (const SidedLine &line : of_key->second) {
@@ -542,7 +542,7 @@ namespace {
             // for a side. A file the application could not read would give
             // no line a side, which must not pass for a mod that is not
             // asked.
-            const auto alone = GameData::Build({
+            const auto alone = GameData::build({
                 .item_classes = "{}",
                 .base_items = domains,
                 .mods = "{" + written + "}",
@@ -555,16 +555,16 @@ namespace {
             }
             if (std::ranges::none_of(asked,
                                      [&alone](const SidedLine *line) {
-                                         return alone->SideOf(line->item_class, line->line)
+                                         return alone->sideOf(line->item_class, line->line)
                                                 != AffixSide::Undecided;
                                      })
                 && std::ranges::none_of(enchant_asked,
                                         [&alone](const QString *line) {
-                                            return alone->EnchantmentSourceOf(*line)
+                                            return alone->enchantmentSourceOf(*line)
                                                    != EnchantmentSource::Other;
                                         })
                 && std::ranges::none_of(valued_asked, [&alone](const auto &valued) {
-                       return !alone->AffixesOf(*valued.second, valued.first).empty();
+                       return !alone->affixesOf(*valued.second, valued.first).empty();
                    })) {
                 continue;
             }
@@ -617,7 +617,7 @@ namespace {
                 if (line.kind != kind) {
                     continue;
                 }
-                const AffixSide side = game_data.SideOf(line.item_class, line.line);
+                const AffixSide side = game_data.sideOf(line.item_class, line.line);
                 ++asked;
                 decided += (side != AffixSide::Undecided) ? 1 : 0;
                 each << QString("  %1, %2: %3 (%4, %5)")
@@ -637,7 +637,7 @@ namespace {
 int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
-    const auto game = poe::GameOfRealm(argc >= 5 ? QString::fromLocal8Bit(argv[4]) : "pc");
+    const auto game = poe::gameOfRealm(argc >= 5 ? QString::fromLocal8Bit(argv[4]) : "pc");
     if (argc < 4 || argc > 6 || !game) {
         std::fprintf(stderr,
                      "usage: corpus_gamedata <repoe-dir> <payloads-dir> <out-dir> "
@@ -654,14 +654,14 @@ int main(int argc, char *argv[])
     const Corpus whole = readCorpus(*whole_data, payloads, *game, items);
 
     std::set<QString> pseudo;
-    for (const auto &[name, sources] : PseudoMods()) {
+    for (const auto &[name, sources] : pseudoMods()) {
         pseudo.insert(name);
     }
 
     // A mod name can hold a support gem's name, which the application takes
     // from the base items (#419): those gems are wanted too.
     std::set<QString> base_names = whole.asked.base_names;
-    for (const QString &gem : whole_data->BaseTypesOfClass("Support Skill Gem")) {
+    for (const QString &gem : whole_data->baseTypesOfClass("Support Skill Gem")) {
         for (const QString &mod : whole.mod_names) {
             if (mod.contains(gem)) {
                 base_names.insert(gem);

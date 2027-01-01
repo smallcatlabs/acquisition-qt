@@ -313,7 +313,7 @@ def backgrounds():
     for name, draw_background in (("Shaper", night_sky), ("Elder", tendrils)):
         for w in (1, 2):
             for h in (1, 2, 3, 4):
-                if (w, h) == (1, 2):  # the tooltip draws none (InfluenceBackgroundFor)
+                if (w, h) == (1, 2):  # the tooltip draws none (influenceBackgroundFor)
                     continue
                 rng = random.Random(f"{name}{w}{h}")
                 yield f"backgrounds/{name}Background_{w}x{h}.png", draw_background(w * 47, h * 47 + (h > 2), rng)

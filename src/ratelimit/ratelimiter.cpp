@@ -46,7 +46,7 @@ namespace {
     // The arrival is checked first: a submission from another thread is
     // refused on the hub's thread pointer alone. The application is read
     // only on the hub's own thread, and only if there is one.
-    const char *BrokenRule(const QThread *hub_thread, const QNetworkRequest &request)
+    const char *brokenRule(const QThread *hub_thread, const QNetworkRequest &request)
     {
         if (QThread::currentThread() != hub_thread) {
             return "it was submitted from a thread the hub does not live on (F5)";
@@ -66,7 +66,7 @@ namespace {
     // thread when that is the rule broken, so it is a free function that
     // reaches nothing of the hub: the log's sinks are thread-safe, and the
     // future is built from values, with no entry and no hub object behind it.
-    QFuture<RateLimit::FetchOutcome> RefuseSubmission(const QString &endpoint,
+    QFuture<RateLimit::FetchOutcome> refuseSubmission(const QString &endpoint,
                                                       const QNetworkRequest &request,
                                                       const char *broken_rule)
     {
@@ -90,18 +90,18 @@ RateLimiter::RateLimiter(NetworkManager &network_manager, RateLimit::Scheduler *
     m_update_timer.setObjectName("statusTimer");
     m_update_timer.setSingleShot(false);
     m_update_timer.setInterval(UPDATE_INTERVAL_MSEC);
-    connect(&m_update_timer, &QTimer::timeout, this, &RateLimiter::SendStatusUpdate);
+    connect(&m_update_timer, &QTimer::timeout, this, &RateLimiter::sendStatusUpdate);
 }
 
 RateLimiter::~RateLimiter() = default;
 
-void RateLimiter::EnableCapture(const QString &file_path)
+void RateLimiter::enableCapture(const QString &file_path)
 {
     spdlog::info("Network capture enabled: {}", file_path);
     m_capture = std::make_unique<NetworkCapture>(file_path);
 }
 
-QFuture<RateLimit::FetchOutcome> RateLimiter::SubmitFuture(const QString &endpoint,
+QFuture<RateLimit::FetchOutcome> RateLimiter::submitFuture(const QString &endpoint,
                                                            QNetworkRequest network_request,
                                                            std::stop_token token)
 {
@@ -109,8 +109,8 @@ QFuture<RateLimit::FetchOutcome> RateLimiter::SubmitFuture(const QString &endpoi
     // state. A submission from another thread gets no further than this:
     // the thread a QObject lives on is the one thing of the hub that is
     // safe to read from outside it.
-    if (const char *broken_rule = BrokenRule(thread(), network_request)) {
-        return RefuseSubmission(endpoint, network_request, broken_rule);
+    if (const char *broken_rule = brokenRule(thread(), network_request)) {
+        return refuseSubmission(endpoint, network_request, broken_rule);
     }
 
     // Established: the endpoint is handled by an existing policy pump.
@@ -121,7 +121,7 @@ QFuture<RateLimit::FetchOutcome> RateLimiter::SubmitFuture(const QString &endpoi
                       pump.policyName(),
                       endpoint,
                       network_request.url().toString());
-        return pump.QueueRequest(endpoint, network_request, std::move(token));
+        return pump.queueRequest(endpoint, network_request, std::move(token));
     }
 
     // Unknown under a cooldown: fail fast with the recorded failure — no
@@ -130,14 +130,14 @@ QFuture<RateLimit::FetchOutcome> RateLimiter::SubmitFuture(const QString &endpoi
     // runs (the queued hop the signal boundary needed is unnecessary here).
     auto cooldown = m_cooldowns.find(endpoint);
     if (cooldown != m_cooldowns.end()) {
-        if (m_scheduler.Now() < cooldown->second.cooldown_until) {
+        if (m_scheduler.now() < cooldown->second.cooldown_until) {
             spdlog::error("Rate limiter: endpoint '{}' is cooling down after a setup failure; "
                           "failing fast: {}",
                           endpoint,
                           cooldown->second.message);
             RateLimitedRequest entry(endpoint, network_request, std::move(token));
             QFuture<RateLimit::FetchOutcome> future = entry.promise.future();
-            CompleteWithFailure(entry, cooldown->second);
+            completeWithFailure(entry, cooldown->second);
             return future;
         }
         m_cooldowns.erase(cooldown);
@@ -154,20 +154,20 @@ QFuture<RateLimit::FetchOutcome> RateLimiter::SubmitFuture(const QString &endpoi
                       endpoint,
                       network_request.url().toString());
     }
-    ParkEntry(endpoint, std::move(entry));
-    emit QueueUpdate(endpoint, static_cast<int>(m_probing[endpoint].size()));
+    parkEntry(endpoint, std::move(entry));
+    emit queueUpdate(endpoint, static_cast<int>(m_probing[endpoint].size()));
 
     if (!already_probing) {
         // Sweep completed probe handles. A live one is never destroyed: that
         // would detach its frame, not stop it.
         m_probe_tasks.remove_if([](const QCoro::Task<> &task) { return task.isReady(); });
-        m_probe_tasks.push_back(ProbeEndpoint(endpoint, network_request));
+        m_probe_tasks.push_back(probeEndpoint(endpoint, network_request));
     }
 
     return future;
 }
 
-void RateLimiter::ParkEntry(const QString &endpoint, std::unique_ptr<RateLimitedRequest> entry)
+void RateLimiter::parkEntry(const QString &endpoint, std::unique_ptr<RateLimitedRequest> entry)
 {
     const unsigned long id = entry->id;
     const std::stop_token token = entry->token;
@@ -182,13 +182,13 @@ void RateLimiter::ParkEntry(const QString &endpoint, std::unique_ptr<RateLimited
     // code before request_stop() returned. The scheduled prune guards its
     // own lookup, so a pruned-in-the-meantime entry is simply not found.
     parked.back().prune = std::make_unique<PruneCallback>(token, [this, endpoint, id]() {
-        m_scheduler.CallAt(m_scheduler.Now(), this, [this, endpoint, id]() {
-            PruneParkedEntry(endpoint, id);
+        m_scheduler.callAt(m_scheduler.now(), this, [this, endpoint, id]() {
+            pruneParkedEntry(endpoint, id);
         });
     });
 }
 
-void RateLimiter::PruneParkedEntry(const QString &endpoint, unsigned long id)
+void RateLimiter::pruneParkedEntry(const QString &endpoint, unsigned long id)
 {
     auto probing = m_probing.find(endpoint);
     if (probing == m_probing.end()) {
@@ -206,19 +206,19 @@ void RateLimiter::PruneParkedEntry(const QString &endpoint, unsigned long id)
     spdlog::debug("Rate limiter: a request parked for '{}' was canceled before setup finished",
                   endpoint);
 
-    // Stabilize the deque BEFORE completing, the way EstablishEndpoint and
-    // FailSetup already do. A default QFuture continuation runs
+    // Stabilize the deque BEFORE completing, the way establishEndpoint and
+    // failSetup already do. A default QFuture continuation runs
     // synchronously on the completing stack, so a caller can resubmit to
     // this very endpoint from its cancellation handler — that reaches
-    // ParkEntry, which push_backs onto this same deque and invalidates
+    // parkEntry, which push_backs onto this same deque and invalidates
     // every iterator into it. Erasing after completing would then be
     // undefined behavior.
     auto slot = std::move(*it);
     slot.prune.reset();
     parked.erase(it);
-    emit QueueUpdate(endpoint, static_cast<int>(parked.size()));
+    emit queueUpdate(endpoint, static_cast<int>(parked.size()));
 
-    CompleteRequest(*slot.entry,
+    completeRequest(*slot.entry,
                     RateLimit::FetchError::Kind::Canceled,
                     "canceled while waiting for endpoint setup");
     // The probe is deliberately left running: it teaches the topology even
@@ -226,7 +226,7 @@ void RateLimiter::PruneParkedEntry(const QString &endpoint, unsigned long id)
     // cooldown is installed (D4).
 }
 
-QCoro::Task<> RateLimiter::ProbeEndpoint(QString endpoint, QNetworkRequest request)
+QCoro::Task<> RateLimiter::probeEndpoint(QString endpoint, QNetworkRequest request)
 {
     // No exception escapes a root coroutine: an escape is contained
     // as a setup failure under the normal cooldown.
@@ -235,10 +235,10 @@ QCoro::Task<> RateLimiter::ProbeEndpoint(QString endpoint, QNetworkRequest reque
         // probe runs, and concurrent endpoint setups serialize here. The
         // probe proceeds even if every parked entry dies (D4), so the wait
         // is explicitly non-cancelable.
-        auto permit = co_await m_gate.AcquireHead(std::stop_token{});
+        auto permit = co_await m_gate.acquireHead(std::stop_token{});
 
         spdlog::debug("Sending a HEAD for endpoint: {}", endpoint);
-        permit.MarkDispatched();
+        permit.markDispatched();
         QNetworkReply *raw = m_network_manager.head(request);
         // The probe frame owns the HEAD reply on every live-session path;
         // parked entries only ever receive FetchError values, never this reply.
@@ -249,23 +249,23 @@ QCoro::Task<> RateLimiter::ProbeEndpoint(QString endpoint, QNetworkRequest reque
         co_await raw;
 
         // The permit span ends at reply-finish (D5).
-        permit.Release();
+        permit.release();
 
-        ProcessHeadResponse(endpoint, request, raw);
+        processHeadResponse(endpoint, request, raw);
     } catch (const std::exception &e) {
         spdlog::error("Rate limiter: the HEAD probe for '{}' threw an exception: {}",
                       endpoint,
                       e.what());
-        FailSetup(endpoint,
-                  {m_scheduler.Now() + std::chrono::seconds(SETUP_RETRY_COOLDOWN_SECS),
+        failSetup(endpoint,
+                  {m_scheduler.now() + std::chrono::seconds(SETUP_RETRY_COOLDOWN_SECS),
                    RateLimit::FetchError::Kind::Internal,
                    QNetworkReply::UnknownNetworkError,
                    0,
                    QString("HEAD probe failed internally: %1").arg(e.what())});
     } catch (...) {
         spdlog::error("Rate limiter: the HEAD probe for '{}' threw an unknown exception", endpoint);
-        FailSetup(endpoint,
-                  {m_scheduler.Now() + std::chrono::seconds(SETUP_RETRY_COOLDOWN_SECS),
+        failSetup(endpoint,
+                  {m_scheduler.now() + std::chrono::seconds(SETUP_RETRY_COOLDOWN_SECS),
                    RateLimit::FetchError::Kind::Internal,
                    QNetworkReply::UnknownNetworkError,
                    0,
@@ -273,26 +273,26 @@ QCoro::Task<> RateLimiter::ProbeEndpoint(QString endpoint, QNetworkRequest reque
     }
 }
 
-void RateLimiter::ProcessHeadResponse(const QString &endpoint,
+void RateLimiter::processHeadResponse(const QString &endpoint,
                                       const QNetworkRequest &request,
                                       QNetworkReply *reply)
 {
-    spdlog::trace("RateLimiter::ProcessHeadResponse() endpoint='{}', url='{}'",
+    spdlog::trace("RateLimiter::processHeadResponse() endpoint='{}', url='{}'",
                   endpoint,
                   request.url().toString());
 
     // Capture the probe before any validation, so degraded HEAD replies are
     // recorded too.
     if (m_capture) {
-        m_capture->RecordHeadResponse(endpoint, reply);
+        m_capture->recordHeadResponse(endpoint, reply);
     }
 
-    const int status = RateLimit::ParseStatus(reply);
-    const auto parsed = RateLimitPolicy::Parse(reply);
-    const auto retry_after = RateLimit::ParseRetryAfter(reply);
+    const int status = RateLimit::parseStatus(reply);
+    const auto parsed = RateLimitPolicy::parse(reply);
+    const auto retry_after = RateLimit::parseRetryAfter(reply);
 
     // The failure-side cooldown honors a validly-present Retry-After (D4).
-    const auto cooldown_until = m_scheduler.Now()
+    const auto cooldown_until = m_scheduler.now()
                                 + std::chrono::seconds(
                                     std::max(SETUP_RETRY_COOLDOWN_SECS, retry_after.value_or(0)));
 
@@ -308,14 +308,14 @@ void RateLimiter::ProcessHeadResponse(const QString &endpoint,
             // Full headers with a valid Retry-After still teach the
             // topology: establish the pump with its next send held past
             // Retry-After + pad + buffer; the HEAD consumes no attempt.
-            const auto hold = m_scheduler.Now()
+            const auto hold = m_scheduler.now()
                               + std::chrono::seconds(*retry_after + RETRY_BUCKET_PAD_SECS
                                                      + RETRY_BUFFER_SECS);
-            EstablishEndpoint(endpoint, reply, parsed->name(), hold);
+            establishEndpoint(endpoint, reply, parsed->name(), hold);
             return;
         }
-        LogSetupReply(request, reply);
-        FailSetup(endpoint,
+        logSetupReply(request, reply);
+        failSetup(endpoint,
                   {cooldown_until,
                    RateLimit::FetchError::Kind::RateLimited,
                    QNetworkReply::UnknownServerError,
@@ -329,13 +329,13 @@ void RateLimiter::ProcessHeadResponse(const QString &endpoint,
     // Any other non-2xx status. The status governs even though Qt also
     // reports these as reply errors — InternalServerError for a 500, and
     // so on (D8 precedence rule 2). A pure transport failure carries no
-    // status line at all (ParseStatus yields 0) and belongs to the
+    // status line at all (parseStatus yields 0) and belongs to the
     // network branch below. The reply's own Qt error code is kept on the
     // FetchError for diagnostics; the message carries the classification.
     if (status != 0 && (status < 200 || status > 299)) {
         spdlog::error("The HEAD request for '{}' failed with HTTP status {}", endpoint, status);
-        LogSetupReply(request, reply);
-        FailSetup(endpoint,
+        logSetupReply(request, reply);
+        failSetup(endpoint,
                   {cooldown_until,
                    RateLimit::FetchError::Kind::Http,
                    reply->error() != QNetworkReply::NoError ? reply->error()
@@ -354,8 +354,8 @@ void RateLimiter::ProcessHeadResponse(const QString &endpoint,
                       endpoint,
                       reply->error(),
                       reply->errorString());
-        LogSetupReply(request, reply);
-        FailSetup(endpoint,
+        logSetupReply(request, reply);
+        failSetup(endpoint,
                   {cooldown_until,
                    RateLimit::FetchError::Kind::Network,
                    reply->error(),
@@ -372,8 +372,8 @@ void RateLimiter::ProcessHeadResponse(const QString &endpoint,
         spdlog::error("The HEAD response for '{}' did not contain a usable rate limit policy: {}",
                       endpoint,
                       parsed.error());
-        LogSetupReply(request, reply);
-        FailSetup(endpoint,
+        logSetupReply(request, reply);
+        failSetup(endpoint,
                   {cooldown_until,
                    RateLimit::FetchError::Kind::Protocol,
                    QNetworkReply::ProtocolFailure,
@@ -396,18 +396,18 @@ void RateLimiter::ProcessHeadResponse(const QString &endpoint,
     lines.append("</HEAD_RESPONSE_HEADERS>");
     spdlog::debug("HEAD response received for {}:\n{}", parsed->name(), lines.join("\n"));
 
-    EstablishEndpoint(endpoint, reply, parsed->name(), std::nullopt);
+    establishEndpoint(endpoint, reply, parsed->name(), std::nullopt);
 }
 
-void RateLimiter::EstablishEndpoint(const QString &endpoint,
+void RateLimiter::establishEndpoint(const QString &endpoint,
                                     QNetworkReply *head_reply,
                                     const QString &policy_name,
                                     std::optional<std::chrono::milliseconds> hold_until)
 {
-    PolicyPump &pump = GetPump(endpoint, policy_name);
-    pump.Update(head_reply);
+    PolicyPump &pump = getPump(endpoint, policy_name);
+    pump.update(head_reply);
     if (hold_until) {
-        pump.HoldUntil(*hold_until);
+        pump.holdUntil(*hold_until);
     }
 
     // Forward the parked entries in submission order. A probe that
@@ -419,11 +419,11 @@ void RateLimiter::EstablishEndpoint(const QString &endpoint,
         // Drop the prune first: once the pump owns the entry, the hub must
         // not reach for it again.
         slot.prune.reset();
-        pump.Enqueue(std::move(slot.entry));
+        pump.enqueue(std::move(slot.entry));
     }
 }
 
-void RateLimiter::FailSetup(const QString &endpoint, SetupFailure failure)
+void RateLimiter::failSetup(const QString &endpoint, SetupFailure failure)
 {
     spdlog::error("Rate limiter: endpoint setup FAILED for '{}': {} — cooling down before any "
                   "re-probe",
@@ -438,7 +438,7 @@ void RateLimiter::FailSetup(const QString &endpoint, SetupFailure failure)
     //
     // The re-entrancy is bounded by state, not by a queued hop: the
     // fail-fast path completes SYNCHRONOUSLY on the future boundary
-    // (SubmitFuture), which is safe precisely because the cooldown here and
+    // (submitFuture), which is safe precisely because the cooldown here and
     // the parked deque below are both stabilized before anything settles, so
     // a re-entrant submission always sees consistent state.
     m_cooldowns[endpoint] = failure;
@@ -457,17 +457,17 @@ void RateLimiter::FailSetup(const QString &endpoint, SetupFailure failure)
             // caller's own decision, so it wins over a failure the caller
             // never waited to see.
             if (slot.entry->token.stop_requested()) {
-                CompleteRequest(*slot.entry,
+                completeRequest(*slot.entry,
                                 RateLimit::FetchError::Kind::Canceled,
                                 "canceled while waiting for endpoint setup");
                 continue;
             }
-            CompleteWithFailure(*slot.entry, failure);
+            completeWithFailure(*slot.entry, failure);
         }
     }
 }
 
-void RateLimiter::CompleteWithFailure(RateLimitedRequest &entry, const SetupFailure &failure)
+void RateLimiter::completeWithFailure(RateLimitedRequest &entry, const SetupFailure &failure)
 {
     RateLimit::FetchError error;
     error.kind = failure.kind;
@@ -479,31 +479,31 @@ void RateLimiter::CompleteWithFailure(RateLimitedRequest &entry, const SetupFail
         error.network_error_string = failure.message;
     }
     error.message = failure.message;
-    CompleteRequest(entry, RateLimit::FetchOutcome(std::unexpected(std::move(error))));
+    completeRequest(entry, RateLimit::FetchOutcome(std::unexpected(std::move(error))));
 }
 
-void RateLimiter::LogSetupReply(const QNetworkRequest &request, const QNetworkReply *reply)
+void RateLimiter::logSetupReply(const QNetworkRequest &request, const QNetworkReply *reply)
 {
     NetworkManager::logRequest(request);
     NetworkManager::logReply(reply);
 }
 
-PolicyPump &RateLimiter::GetPump(const QString &endpoint, const QString &policy_name)
+PolicyPump &RateLimiter::getPump(const QString &endpoint, const QString &policy_name)
 {
-    spdlog::trace("RateLimiter::GetPump() endpoint = {}", endpoint);
-    spdlog::trace("RateLimiter::GetPump() policy_name = {}", policy_name);
+    spdlog::trace("RateLimiter::getPump() endpoint = {}", endpoint);
+    spdlog::trace("RateLimiter::getPump() policy_name = {}", policy_name);
 
     auto it = m_pump_by_policy.find(policy_name);
     if (it == m_pump_by_policy.end()) {
         // Create a new policy pump.
         spdlog::debug("Creating rate limit policy {} for {}", policy_name, endpoint);
-        auto sender = [this](const QNetworkRequest &request) { return SendRequest(request); };
+        auto sender = [this](const QNetworkRequest &request) { return sendRequest(request); };
         auto &pump = m_pumps.emplace_back(
             std::make_unique<PolicyPump>(sender, m_scheduler, m_gate, m_capture.get()));
-        connect(pump.get(), &PolicyPump::PolicyUpdated, this, &RateLimiter::OnPolicyUpdated);
-        connect(pump.get(), &PolicyPump::QueueUpdated, this, &RateLimiter::OnQueueUpdated);
-        connect(pump.get(), &PolicyPump::Paused, this, &RateLimiter::OnPumpPaused);
-        connect(pump.get(), &PolicyPump::Violation, this, &RateLimiter::OnViolation);
+        connect(pump.get(), &PolicyPump::policyUpdated, this, &RateLimiter::onPolicyUpdated);
+        connect(pump.get(), &PolicyPump::queueUpdated, this, &RateLimiter::onQueueUpdated);
+        connect(pump.get(), &PolicyPump::paused, this, &RateLimiter::onPumpPaused);
+        connect(pump.get(), &PolicyPump::violation, this, &RateLimiter::onViolation);
         m_pump_by_policy[policy_name] = pump.get();
         m_pump_by_endpoint[endpoint] = pump.get();
         return *pump;
@@ -516,29 +516,29 @@ PolicyPump &RateLimiter::GetPump(const QString &endpoint, const QString &policy_
     }
 }
 
-QNetworkReply *RateLimiter::SendRequest(const QNetworkRequest &request)
+QNetworkReply *RateLimiter::sendRequest(const QNetworkRequest &request)
 {
     return m_network_manager.get(request);
 }
 
-void RateLimiter::OnPolicyUpdated(const RateLimitPolicy &policy)
+void RateLimiter::onPolicyUpdated(const RateLimitPolicy &policy)
 {
-    emit PolicyUpdate(policy);
+    emit policyUpdate(policy);
 }
 
-void RateLimiter::OnQueueUpdated(const QString &policy_name, int queued_requests)
+void RateLimiter::onQueueUpdated(const QString &policy_name, int queued_requests)
 {
-    emit QueueUpdate(policy_name, queued_requests);
+    emit queueUpdate(policy_name, queued_requests);
 }
 
-void RateLimiter::OnPumpPaused()
+void RateLimiter::onPumpPaused()
 {
     if (!m_update_timer.isActive()) {
         m_update_timer.start();
     }
 }
 
-void RateLimiter::OnViolation(const QString &policy_name)
+void RateLimiter::onViolation(const QString &policy_name)
 {
     ++m_violation_count;
     spdlog::error(
@@ -547,7 +547,7 @@ void RateLimiter::OnViolation(const QString &policy_name)
         m_violation_count);
 }
 
-void RateLimiter::SendStatusUpdate()
+void RateLimiter::sendStatusUpdate()
 {
     // The pause is read from the pumps, never stored here: a pump's wait
     // ends when its deadline passes or its caller gives up, and either way
@@ -567,15 +567,15 @@ void RateLimiter::SendStatusUpdate()
         // Rounded up, so a live pause never reads as zero.
         const int seconds = (soonest_msec + 999) / 1000;
         m_reporting_pause = true;
-        emit Paused(seconds, soonest->policyName());
+        emit paused(seconds, soonest->policyName());
         return;
     }
 
-    spdlog::trace("RateLimiter::SendStatusUpdate() stopping status updates");
+    spdlog::trace("RateLimiter::sendStatusUpdate() stopping status updates");
     m_update_timer.stop();
     if (m_reporting_pause) {
         // Reported once: nothing is paused any more.
         m_reporting_pause = false;
-        emit Paused(0, QString());
+        emit paused(0, QString());
     }
 }

@@ -30,12 +30,12 @@ namespace {
     // not know is a file it would misread. A key left out has its default.
     constexpr glz::opts strict{.error_on_unknown_keys = true, .error_on_missing_keys = false};
 
-    QString IndexError(const QString &unique, const char *what)
+    QString indexError(const QString &unique, const char *what)
     {
         return QString("the unique %1 has a %2 it does not declare").arg(unique, what);
     }
 
-    bool Within(const std::vector<int> &indices, size_t count)
+    bool within(const std::vector<int> &indices, size_t count)
     {
         for (const int index : indices) {
             if ((index < 0) || (size_t(index) >= count)) {
@@ -47,12 +47,12 @@ namespace {
 
 } // namespace
 
-QString LegacyReference::BundledPath()
+QString LegacyReference::bundledPath()
 {
     return QStringLiteral(":/gamedata/legacy_reference.json");
 }
 
-std::optional<QString> LegacyReference::Read(const QByteArray &bytes, LegacyReference &reference)
+std::optional<QString> LegacyReference::read(const QByteArray &bytes, LegacyReference &reference)
 {
     reference = {};
     if (bytes.isEmpty()) {
@@ -74,17 +74,17 @@ std::optional<QString> LegacyReference::Read(const QByteArray &bytes, LegacyRefe
             return QString("a unique without a name or a base type");
         }
         for (const Base &base : unique.bases) {
-            if (!Within(base.variants, unique.variants.size())) {
-                return IndexError(unique.name, "variant");
+            if (!within(base.variants, unique.variants.size())) {
+                return indexError(unique.name, "variant");
             }
         }
         for (const auto *lines : {&unique.implicits, &unique.explicits}) {
             for (const Line &line : *lines) {
-                if (!Within(line.variants, unique.variants.size())) {
-                    return IndexError(unique.name, "variant");
+                if (!within(line.variants, unique.variants.size())) {
+                    return indexError(unique.name, "variant");
                 }
-                if (!Within(line.versions, unique.versions.size())) {
-                    return IndexError(unique.name, "version");
+                if (!within(line.versions, unique.versions.size())) {
+                    return indexError(unique.name, "version");
                 }
             }
         }
@@ -132,7 +132,7 @@ std::optional<QString> LegacyReference::Read(const QByteArray &bytes, LegacyRefe
     return std::nullopt;
 }
 
-std::vector<const LegacyReference::Unique *> LegacyReference::UniquesNamed(const QString &name) const
+std::vector<const LegacyReference::Unique *> LegacyReference::uniquesNamed(const QString &name) const
 {
     std::vector<const Unique *> found;
     if (const auto it = m_uniques_by_name.find(name); it != m_uniques_by_name.end()) {
@@ -143,19 +143,19 @@ std::vector<const LegacyReference::Unique *> LegacyReference::UniquesNamed(const
     return found;
 }
 
-const LegacyReference::ItemType *LegacyReference::ItemTypeNamed(const QString &name) const
+const LegacyReference::ItemType *LegacyReference::itemTypeNamed(const QString &name) const
 {
     const auto it = m_item_types_by_name.find(name);
     return (it == m_item_types_by_name.end()) ? nullptr : &m_item_types[it->second];
 }
 
-const LegacyReference::UniqueNote *LegacyReference::UniqueNoteNamed(const QString &name) const
+const LegacyReference::UniqueNote *LegacyReference::uniqueNoteNamed(const QString &name) const
 {
     const auto it = m_unique_notes_by_name.find(name);
     return (it == m_unique_notes_by_name.end()) ? nullptr : &m_unique_notes[it->second];
 }
 
-std::vector<const LegacyReference::RetiredMod *> LegacyReference::RetiredModsFor(
+std::vector<const LegacyReference::RetiredMod *> LegacyReference::retiredModsFor(
     const QString &line_key, const QString &item_class, const QString &section) const
 {
     std::vector<const RetiredMod *> found;

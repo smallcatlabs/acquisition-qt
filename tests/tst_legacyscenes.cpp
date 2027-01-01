@@ -359,11 +359,11 @@ namespace {
     // (tests/fixtures/repoe/README.md), and the dataset a release bundles.
     const GameData &gameData()
     {
-        static const std::shared_ptr<const GameData> data = GameData::Build({
+        static const std::shared_ptr<const GameData> data = GameData::build({
             .item_classes = readRepoe("item_classes.min.json"),
             .base_items = readRepoe("legacy_scenes_base_items.json"),
             .mods = readRepoe("legacy_scenes_mods.json"),
-            .legacy_reference = readFile(LegacyReference::BundledPath()),
+            .legacy_reference = readFile(LegacyReference::bundledPath()),
         });
         return *data;
     }
@@ -383,7 +383,7 @@ namespace {
     {
         QStringList kinds;
         for (const ItemLegacy &entry : item.legacy()) {
-            kinds << LegacyKindName(entry.kind) + ": " + entry.reason;
+            kinds << legacyKindName(entry.kind) + ": " + entry.reason;
         }
         return kinds;
     }
@@ -408,11 +408,11 @@ void LegacyScenesTest::anItemOfTheStashIsOfTheKindsTheRulesGive()
     QFETCH(QString, name);
     QFETCH(QStringList, kinds);
 
-    QVERIFY(!gameData().legacy_reference().uniques().empty());
+    QVERIFY(!gameData().legacyReference().uniques().empty());
 
     std::vector<std::shared_ptr<Item>> named;
     for (const auto &item : itemsOf(scene)) {
-        if (item->PrettyName() == name) {
+        if (item->prettyName() == name) {
             named.push_back(item);
         }
     }
@@ -432,7 +432,7 @@ void LegacyScenesTest::everyItemOfALegacySceneIsListed()
     for (auto &[scene, names] : listed) {
         QStringList held;
         for (const auto &item : itemsOf(scene)) {
-            held << item->PrettyName();
+            held << item->prettyName();
         }
         held.sort();
         names.sort();

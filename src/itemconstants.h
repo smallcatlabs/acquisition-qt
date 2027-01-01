@@ -24,4 +24,4 @@ struct position
     double y;
 };
 
-const std::map<QString, position> &POS_MAP();
+const std::map<QString, position> &posMap();

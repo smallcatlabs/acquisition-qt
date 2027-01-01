@@ -851,7 +851,7 @@ qt_add_resources(acquisition_core
 
 # The legacy reference dataset (#840), which tools/legacy_dataset writes and
 # the `legacy_dataset` test compares with what it would write. It is carried
-# in the application, not downloaded (LegacyReference::BundledPath).
+# in the application, not downloaded (LegacyReference::bundledPath).
 qt_add_resources(acquisition_core "legacy_reference"
     PREFIX "/gamedata"
     BASE "data/legacy"

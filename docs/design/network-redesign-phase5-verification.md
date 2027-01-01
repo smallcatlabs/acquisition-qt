@@ -19,13 +19,13 @@ history retains it.
 
 | Layer | Production objects | Test seam | Responsibility |
 | --- | --- | --- | --- |
-| Worker unit | Real `ItemsManagerWorker` | `FakePoeApiClient` | Selection, staged batches, update identity, reconciliation, counters, task lifecycle |
+| Worker unit | Real `RefreshWorker` | `FakePoeApiClient` | Selection, staged batches, update identity, reconciliation, counters, task lifecycle |
 | Facade unit | Real `PoeApiClient` | Fake limiter | Request construction, endpoint labels, typed parsing boundary |
 | Manager/hub | Real limiter/managers | Fake sender/network + fake scheduler | Pump cancellation, pacing, gate, setup, reply ownership |
 | Phase-5 integration | Real worker → facade → hub | Fake scheduler + `FakeNetworkManager` | Cross-layer cancellation, shutdown, retention |
 
 The worker fake deliberately does not run the managers. `FakeSender` injects
-inside `RateLimitManager` and cannot substitute for the full-chain integration
+inside `PolicyPump` and cannot substitute for the full-chain integration
 runner.
 
 `R6-2` already exists in `tst_shop.cpp` as
@@ -126,7 +126,7 @@ worker's behavior so the baseline is evidence rather than assumption.
 | --- | --- | --- |
 | `P-LIST-SIGNALS` | List-received and F53 reconciliation signals occur only for a successful fresh list processed while its update remains active | M1, F53 |
 | `P-APPLIED` | A reply processed and atomically applied before a later terminal failure remains applied in memory and datastore | M1 |
-| `P-FAILURE` | Terminal failure emits no `ItemsRefreshed`, performs no rebase, and produces one terminal Ready/failure transition | M1, D6 |
+| `P-FAILURE` | Terminal failure emits no `itemsRefreshed`, performs no rebase, and produces one terminal Ready/failure transition | M1, D6 |
 | `P-STATUS` | Counters are monotonic, include children before launch, and do not count canceled siblings as request failures | D6 |
 | `P-CONTENTS-KNOWN` | A location becomes known only after successful content application; failure/cancellation leaves it retryable | F55 |
 | `P-CHILD-CYCLE` | Starting a Map/Unique child cycle evicts the parent; only all enabled child successes restore it; failed/canceled children keep it retryable | F55 |
@@ -250,7 +250,7 @@ completed frames.
   its awaiter synchronously on the completing stack.
 - A stopped fake call remains pending until the test settles it.
 - `QFuture`/`QPromise` are multi-result capable; exactly-once completion comes
-  from the production `CompleteRequest` helper and the fake's settle guard, not
+  from the production `completeRequest` helper and the fake's settle guard, not
   from the Qt container type itself.
 - Make each test outcome distinguish the intended path from its alternative.
 - Keep all worker tests offline; no real `NetworkManager` success path belongs
@@ -286,7 +286,7 @@ Phase 5 is complete only when:
 - **July 21, 2026 — W-THROW failure counting.** Dropped the "completion is
   counted" clause from `W-THROW` (and the matching exception-policy bullet in
   §3). The implementation finalizes a failed update through a direct terminal
-  `AbortUpdate()` that is independent of the completion counters; counting a
+  `abortUpdate()` that is independent of the completion counters; counting a
   failed fetch as received is functionally dead (no path reads the counter on
   failure) and would report a failed request as "received." The anti-wedge
   guarantee `W-THROW` protects is now supplied by the direct abort, which is

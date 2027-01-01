@@ -152,7 +152,7 @@ void ItemDetailsPanel::showBucket(const ItemLocation &location)
     ui->itemTooltipWidget->hide();
     ui->itemButtonsWidget->hide();
 
-    ui->nameLabel->setText(location.GetHeader());
+    ui->nameLabel->setText(location.getHeader());
     ui->nameLabel->show();
 
     ui->pobTooltipButton->setEnabled(false);
@@ -186,7 +186,7 @@ void ItemDetailsPanel::showCurrentRow(const CurrentRow &row, CurrentRowDraw draw
 void ItemDetailsPanel::updateLocation(const Item &item)
 {
     ui->locationLabel->setText(
-        item.location().GetItemHeader(m_inventory->Canonical(item.location())));
+        item.location().getItemHeader(m_inventory->canonical(item.location())));
 }
 
 // The url an item's image is fetched from: a relative icon is served by the CDN.
@@ -228,14 +228,14 @@ void ItemDetailsPanel::updateCurrentItem()
 
     // Everything except item image now lives in itemtooltip.cpp
     // in future should move everything tooltip-related there
-    UpdateItemTooltip(*m_item, ui);
+    updateItemTooltip(*m_item, ui);
 
     // The location line renders through the canonical inventory: a metadata
     // delta renames a tab without replacing the items fetched from it, so the
     // embedded location can be stale. An item on a guardian or the Wickerman
     // says so (#418).
     updateLocation(*m_item);
-    ui->pobTooltipButton->setEnabled(m_item->Wearable());
+    ui->pobTooltipButton->setEnabled(m_item->wearable());
 
     emit imageRequested(itemImageUrl(*m_item));
 }
@@ -248,7 +248,7 @@ void ItemDetailsPanel::onImageFetched(const QString &url)
             if (image.isNull()) {
                 ui->imageLabel->setText("No image");
             } else {
-                const QPixmap pixmap = GenerateItemIcon(*m_item, image);
+                const QPixmap pixmap = generateItemIcon(*m_item, image);
                 ui->imageLabel->setPixmap(pixmap);
             }
         }
@@ -277,22 +277,22 @@ void ItemDetailsPanel::uploadToImgur()
     connect(reply, &QNetworkReply::finished, this, [this, reply]() { onUploadFinished(reply); });
 }
 
-void CopyForPathOfBuilding(const Item &item)
+void copyItemForPathOfBuilding(const Item &item)
 {
-    if (!item.Wearable()) {
+    if (!item.wearable()) {
         spdlog::warn("{}, category: {}, should not have been exportable.",
-                     item.PrettyName(),
+                     item.prettyName(),
                      item.category());
         return;
     }
-    QApplication::clipboard()->setText(item.GameText());
-    spdlog::info("{} was copied to your clipboard as the game copies it.", item.PrettyName());
+    QApplication::clipboard()->setText(item.gameText());
+    spdlog::info("{} was copied to your clipboard as the game copies it.", item.prettyName());
 }
 
 void ItemDetailsPanel::copyForPathOfBuilding()
 {
     if (m_item != nullptr) {
-        CopyForPathOfBuilding(*m_item);
+        copyItemForPathOfBuilding(*m_item);
     }
 }
 
@@ -309,7 +309,7 @@ void ItemDetailsPanel::onUploadFinished(QNetworkReply *reply)
         return;
     }
 
-    const auto result = ParseImgurUploadReply(bytes);
+    const auto result = parseImgurUploadReply(bytes);
     if (!result) {
         spdlog::error("Imgur upload failed: {}", result.error());
         return;

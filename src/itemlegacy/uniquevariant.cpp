@@ -24,7 +24,7 @@ namespace {
     using Line = LegacyReference::Line;
 
     // Whether game version `a` is before `b`: "3.8.0" is before "3.25.0".
-    bool Before(const QString &a, const QString &b)
+    bool before(const QString &a, const QString &b)
     {
         const auto numbers = [](const QString &version) {
             std::vector<int> parts;
@@ -37,9 +37,9 @@ namespace {
     }
 
     // The later of two versions, of which either can be none.
-    QString Later(const QString &a, const QString &b)
+    QString later(const QString &a, const QString &b)
     {
-        return (a.isEmpty() || (!b.isEmpty() && Before(a, b))) ? b : a;
+        return (a.isEmpty() || (!b.isEmpty() && before(a, b))) ? b : a;
     }
 
     // A form the unique has or had: one of its variants, as one of its
@@ -55,7 +55,7 @@ namespace {
     // The forms of today and the retired ones. A form named by a version
     // alone (`as_of`) is neither, and is left out: the lines only it has
     // are known and say nothing.
-    std::vector<Form> FormsOf(const Unique &unique)
+    std::vector<Form> formsOf(const Unique &unique)
     {
         const auto indices = [](const std::vector<LegacyReference::Form> &forms) {
             std::vector<int> all;
@@ -76,7 +76,7 @@ namespace {
                 // The form was there until the earlier of the two ended.
                 QString retired_in = a.retired_in;
                 if (retired_in.isEmpty()
-                    || (!b.retired_in.isEmpty() && Before(b.retired_in, retired_in))) {
+                    || (!b.retired_in.isEmpty() && before(b.retired_in, retired_in))) {
                     retired_in = b.retired_in;
                 }
                 forms.push_back({variant, version, retired_in});
@@ -85,15 +85,15 @@ namespace {
         return forms;
     }
 
-    bool Among(const std::vector<int> &indices, int index)
+    bool among(const std::vector<int> &indices, int index)
     {
         return indices.empty() || (std::ranges::find(indices, index) != indices.end());
     }
 
-    bool Has(const Form &form, const Line &line)
+    bool has(const Form &form, const Line &line)
     {
-        return line.retired_in.isEmpty() && Among(line.variants, form.variant)
-               && Among(line.versions, form.version);
+        return line.retired_in.isEmpty() && among(line.variants, form.variant)
+               && among(line.versions, form.version);
     }
 
     // A line of the dataset, read, with what its forms say of it.
@@ -109,7 +109,7 @@ namespace {
 
     // A crafted, enchanted or fractured line of Path of Building's is not
     // among the lines the game sends as the unique's own.
-    std::vector<Known> KnownLines(const std::vector<Line> &lines, const std::vector<Form> &forms)
+    std::vector<Known> knownLines(const std::vector<Line> &lines, const std::vector<Form> &forms)
     {
         std::vector<Known> known;
         for (const Line &line : lines) {
@@ -117,16 +117,16 @@ namespace {
                 continue;
             }
             Known entry{.line = &line,
-                        .read = ModLine::Read(line.text),
+                        .read = ModLine::read(line.text),
                         .retired_in = line.retired_in};
             for (const Form &form : forms) {
-                if (!Has(form, line)) {
+                if (!has(form, line)) {
                     continue;
                 }
                 if (form.retired_in.isEmpty()) {
                     entry.today = true;
                 } else {
-                    entry.retired_in = Later(entry.retired_in, form.retired_in);
+                    entry.retired_in = later(entry.retired_in, form.retired_in);
                 }
             }
             if (entry.today) {
@@ -158,17 +158,17 @@ namespace {
 
     // The lines of a section as the dataset has them: a mod the game writes
     // over two lines is two.
-    QStringList PartsOf(const LegacySubject &subject, ModSection section)
+    QStringList partsOf(const LegacySubject &subject, ModSection section)
     {
         QStringList parts;
-        for (const QString &mod : subject.item.text_mods(section)) {
+        for (const QString &mod : subject.item.textMods(section)) {
             parts += mod.split(u'\n', Qt::SkipEmptyParts);
         }
         return parts;
     }
 
     // "Implicit Modifier magnitudes are doubled" (The Grey Spire).
-    bool ScalesImplicits(const QStringList &explicits)
+    bool scalesImplicits(const QStringList &explicits)
     {
         return std::ranges::any_of(explicits, [](const QString &line) {
             return line.contains(QLatin1String("Implicit Modifier magnitudes"), Qt::CaseInsensitive);
@@ -181,7 +181,7 @@ namespace {
     // the dataset does not have: a value inside both an old and today's
     // range is the same item either way, and a line in other words than
     // Path of Building's is not known to be old (#842).
-    Judged Judge(const QStringList &lines,
+    Judged judge(const QStringList &lines,
                  const std::vector<Known> &known,
                  bool judge_values,
                  const QString &old_line,
@@ -189,7 +189,7 @@ namespace {
     {
         Judged judged;
         for (const QString &text : lines) {
-            const ModLine read = ModLine::Read(text);
+            const ModLine read = ModLine::read(text);
             judged.words.insert(read.words);
             bool found = false;
             bool words_today = false;
@@ -203,7 +203,7 @@ namespace {
                     continue;
                 }
                 found = true;
-                const bool fits = read.FitsWithin(entry.read);
+                const bool fits = read.fitsWithin(entry.read);
                 if (entry.today) {
                     words_today = true;
                     fits_today = fits_today || fits;
@@ -211,9 +211,9 @@ namespace {
                     words_updated = true;
                     fits_updated = fits_updated || fits;
                 } else if (!entry.retired_in.isEmpty()) {
-                    words_old = Later(words_old, entry.retired_in);
+                    words_old = later(words_old, entry.retired_in);
                     if (fits) {
-                        fits_old = Later(fits_old, entry.retired_in);
+                        fits_old = later(fits_old, entry.retired_in);
                     }
                 }
             }
@@ -241,7 +241,7 @@ namespace {
     // that is found with them: "Corrupted" on the jewels that drop
     // corrupted since 3.20.0, and "Mirrored" on Kalandra's Touch. The game
     // sends the flag and no line.
-    bool IsFlagLine(const QString &text)
+    bool isFlagLine(const QString &text)
     {
         return (text == QLatin1String("Corrupted")) || (text == QLatin1String("Mirrored"));
     }
@@ -249,7 +249,7 @@ namespace {
     // A copy that has every line of a retired form and lacks a line of each
     // form of today: the unique gained a line, and a Divine Orb gives an
     // old copy today's values and no line.
-    std::optional<Finding> MissingLine(const Judged &judged,
+    std::optional<Finding> missingLine(const Judged &judged,
                                        const std::vector<Known> &known,
                                        const std::vector<Form> &forms)
     {
@@ -260,14 +260,14 @@ namespace {
             const Line *first = nullptr;
             size_t missing = 0;
             for (const Known &entry : known) {
-                if (Has(form, *entry.line) && !judged.words.contains(entry.read.words)) {
+                if (has(form, *entry.line) && !judged.words.contains(entry.read.words)) {
                     first = first ? first : entry.line;
                     ++missing;
                 }
             }
             if (!form.retired_in.isEmpty()) {
                 if (missing == 0) {
-                    whole_before = Later(whole_before, form.retired_in);
+                    whole_before = later(whole_before, form.retired_in);
                 }
             } else if (missing == 0) {
                 return std::nullopt;
@@ -279,7 +279,7 @@ namespace {
         if (!lacking || whole_before.isEmpty()) {
             return std::nullopt;
         }
-        if (IsFlagLine(lacking->text)) {
+        if (isFlagLine(lacking->text)) {
             return Finding{QStringLiteral("is not %1, as the unique was not")
                                .arg(lacking->text.toLower()),
                            whole_before};
@@ -288,7 +288,7 @@ namespace {
                        whole_before};
     }
 
-    bool HasCatalystQuality(const poe::Item &reply)
+    bool hasCatalystQuality(const poe::Item &reply)
     {
         // "Quality (Resistance Modifiers)".
         return reply.properties
@@ -297,9 +297,9 @@ namespace {
                   });
     }
 
-    std::vector<Finding> FindingsOf(const LegacySubject &subject, const Unique &unique)
+    std::vector<Finding> findingsOf(const LegacySubject &subject, const Unique &unique)
     {
-        const std::vector<Form> forms = FormsOf(unique);
+        const std::vector<Form> forms = formsOf(unique);
         const bool any_today = std::ranges::any_of(forms, [](const Form &form) {
             return form.retired_in.isEmpty();
         });
@@ -310,11 +310,11 @@ namespace {
 
         // A catalyst raises the values of a ring's, an amulet's or a belt's
         // lines, so on a copy with one a value says nothing.
-        const bool judge_values = !HasCatalystQuality(reply);
+        const bool judge_values = !hasCatalystQuality(reply);
 
-        const QStringList explicits = PartsOf(subject, ModSection::Explicit);
-        const auto known_explicits = KnownLines(unique.explicits, forms);
-        Judged judged = Judge(explicits,
+        const QStringList explicits = partsOf(subject, ModSection::Explicit);
+        const auto known_explicits = knownLines(unique.explicits, forms);
+        Judged judged = judge(explicits,
                               known_explicits,
                               judge_values,
                               QStringLiteral("has the line \"%1\", which the unique had"),
@@ -322,10 +322,10 @@ namespace {
         std::vector<Finding> findings = std::move(judged.findings);
         // A flag Path of Building writes as a line is a line the copy has.
         if (subject.item.corrupted()) {
-            judged.words.insert(ModLine::Read(u"Corrupted").words);
+            judged.words.insert(ModLine::read(u"Corrupted").words);
         }
         if (reply.duplicated.value_or(false)) {
-            judged.words.insert(ModLine::Read(u"Mirrored").words);
+            judged.words.insert(ModLine::read(u"Mirrored").words);
         }
 
         // A line in other words than the dataset's may be the one that
@@ -333,8 +333,8 @@ namespace {
         // by is not described by any one form; and a mutated line stands in
         // the place of one of the unique's own.
         if (findings.empty() && !explicits.isEmpty() && judged.whole && !judged.updated
-            && PartsOf(subject, ModSection::Mutated).isEmpty()) {
-            if (auto missing = MissingLine(judged, known_explicits, forms)) {
+            && partsOf(subject, ModSection::Mutated).isEmpty()) {
+            if (auto missing = missingLine(judged, known_explicits, forms)) {
                 findings.push_back(std::move(*missing));
             }
         }
@@ -344,9 +344,9 @@ namespace {
         // an implicit the unique once had.
         if (!subject.item.corrupted() && !reply.synthesised.value_or(false)) {
             const QString reason = QStringLiteral("has the implicit \"%1\", which the unique had");
-            Judged implicits = Judge(PartsOf(subject, ModSection::Implicit),
-                                     KnownLines(unique.implicits, forms),
-                                     judge_values && !ScalesImplicits(explicits),
+            Judged implicits = judge(partsOf(subject, ModSection::Implicit),
+                                     knownLines(unique.implicits, forms),
+                                     judge_values && !scalesImplicits(explicits),
                                      reason,
                                      reason);
             std::ranges::move(implicits.findings, std::back_inserter(findings));
@@ -361,11 +361,11 @@ namespace {
             QString before;
             bool today = false;
             for (const Form &form : forms) {
-                if (!Among(base.variants, form.variant)) {
+                if (!among(base.variants, form.variant)) {
                     continue;
                 }
                 today = today || form.retired_in.isEmpty();
-                before = Later(before, form.retired_in);
+                before = later(before, form.retired_in);
             }
             if (!today && !before.isEmpty()) {
                 findings.push_back(
@@ -379,13 +379,13 @@ namespace {
     // Whether every implicit the unique has today is one its base has today,
     // range and all. Many are not, by design (String of Servitude, The
     // Eternal Struggle), and one without an implicit says nothing.
-    bool HasTheImplicitsOf(const BaseImplicits &base, const Unique &unique)
+    bool hasTheImplicitsOf(const BaseImplicits &base, const Unique &unique)
     {
         bool any = false;
-        for (const Known &entry : KnownLines(unique.implicits, FormsOf(unique))) {
+        for (const Known &entry : knownLines(unique.implicits, formsOf(unique))) {
             if (entry.today) {
                 any = true;
-                if (!IsImplicitOf(base, entry.line->text)) {
+                if (!isImplicitOf(base, entry.line->text)) {
                     return false;
                 }
             }
@@ -398,19 +398,19 @@ namespace {
     // Speed a Moonstone Ring has today, and nothing says it had maximum
     // Energy Shield. Where a unique's implicit is its base's own, a copy
     // keeps its old one as any item of the base does (#838).
-    std::optional<QString> OldImplicitOfItsBase(const LegacySubject &subject,
+    std::optional<QString> oldImplicitOfItsBase(const LegacySubject &subject,
                                                 const std::vector<const Unique *> &uniques)
     {
-        if (ScalesImplicits(PartsOf(subject, ModSection::Explicit))) {
+        if (scalesImplicits(partsOf(subject, ModSection::Explicit))) {
             return std::nullopt;
         }
-        const auto base = BaseImplicitsToday(subject);
+        const auto base = baseImplicitsToday(subject);
         if (!base || !std::ranges::all_of(uniques, [&](const Unique *unique) {
-                return HasTheImplicitsOf(*base, *unique);
+                return hasTheImplicitsOf(*base, *unique);
             })) {
             return std::nullopt;
         }
-        return OldBaseImplicit(subject, *base);
+        return oldBaseImplicit(subject, *base);
     }
 
 } // namespace
@@ -427,7 +427,7 @@ namespace {
 // copy is no form whole. And only on what is known: a unique the dataset
 // does not have, a line it does not have and a value that fits today's
 // range all say nothing.
-std::optional<QString> UniqueVariantLegacy(const LegacySubject &subject)
+std::optional<QString> uniqueVariantLegacy(const LegacySubject &subject)
 {
     // A relic holds the values the unique first had, by design, and a foil
     // of today is the item of today; the frame does not say which.
@@ -435,13 +435,13 @@ std::optional<QString> UniqueVariantLegacy(const LegacySubject &subject)
     if ((reply.frameType != poe::FrameType::Unique) || reply.isRelic.value_or(false)) {
         return std::nullopt;
     }
-    const QString name = UniqueNameOf(subject);
+    const QString name = uniqueNameOf(subject);
     if (name.isEmpty()) {
         return std::nullopt;
     }
     // A name on several base types is several uniques (Grand Spectrum):
     // the one on the item's, or any where none is.
-    auto uniques = subject.game_data.legacy_reference().UniquesNamed(name);
+    auto uniques = subject.game_data.legacyReference().uniquesNamed(name);
     const auto on_base = [&](const Unique *unique) {
         return std::ranges::any_of(unique->bases, [&](const LegacyReference::Base &base) {
             return base.name == reply.baseType;
@@ -455,9 +455,9 @@ std::optional<QString> UniqueVariantLegacy(const LegacySubject &subject)
     // no old variant.
     std::vector<Finding> findings;
     for (const Unique *unique : uniques) {
-        std::vector<Finding> found = FindingsOf(subject, *unique);
+        std::vector<Finding> found = findingsOf(subject, *unique);
         if (found.empty()) {
-            return OldImplicitOfItsBase(subject, uniques);
+            return oldImplicitOfItsBase(subject, uniques);
         }
         if (findings.empty()) {
             findings = std::move(found);

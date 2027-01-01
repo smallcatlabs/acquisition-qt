@@ -65,9 +65,9 @@ ItemsModel::ItemsModel(BuyoutManager &bo_manager, Search &search)
     a row under any other bucket is an item.
 */
 
-QModelIndex ItemsModel::BucketIndex(int bucket_row, int column) const
+QModelIndex ItemsModel::bucketIndex(int bucket_row, int column) const
 {
-    if (!m_search.has_bucket(bucket_row) || !m_search.columnAt(column)) {
+    if (!m_search.hasBucket(bucket_row) || !m_search.columnAt(column)) {
         return QModelIndex();
     }
     // D5: a top-level header carries 0, a nested header its parent's
@@ -79,7 +79,7 @@ QModelIndex ItemsModel::BucketIndex(int bucket_row, int column) const
     return createIndex(m_search.rowInParent(bucket_row), column, parent_serial);
 }
 
-ItemsModel::RowRef ItemsModel::Locate(const QModelIndex &index) const
+ItemsModel::RowRef ItemsModel::locate(const QModelIndex &index) const
 {
     if (!index.isValid() || (index.model() != this)) {
         return RowRef{};
@@ -113,7 +113,7 @@ int ItemsModel::rowCount(const QModelIndex &parent) const
     }
     // Bucket, contains elements. size() answers through the replace
     // translation while a flat replacement's notifications are running.
-    const RowRef ref = Locate(parent);
+    const RowRef ref = locate(parent);
     if (ref.isBucket()) {
         // A folder holds bucket headers (D2); its own items — none, D12 —
         // are never rendered.
@@ -132,7 +132,7 @@ int ItemsModel::columnCount(const QModelIndex &parent) const
         return 0;
     }
     // Root element and buckets carry the columns; elements contain nothing.
-    if (!parent.isValid() || Locate(parent).isBucket()) {
+    if (!parent.isValid() || locate(parent).isBucket()) {
         return static_cast<int>(m_search.columns().size());
     }
     return 0;
@@ -159,7 +159,7 @@ QVariant ItemsModel::data(const QModelIndex &index, int role) const
         return QVariant();
     }
 
-    const RowRef ref = Locate(index);
+    const RowRef ref = locate(index);
     if (ref.isBucket()) {
         if (index.column() > 0) {
             return QVariant();
@@ -167,34 +167,34 @@ QVariant ItemsModel::data(const QModelIndex &index, int role) const
 
         const ItemLocation &location = m_search.bucket(ref.bucket_row).location();
         if (role == Qt::CheckStateRole) {
-            if (!location.IsValid()) {
+            if (!location.isValid()) {
                 return QVariant();
             }
             if (m_search.isFolderBucket(ref.bucket_row)) {
-                return FolderCheckState(ref.bucket_row);
+                return folderCheckState(ref.bucket_row);
             }
-            if (m_bo_manager.GetRefreshLocked(location)) {
+            if (m_bo_manager.getRefreshLocked(location)) {
                 return Qt::PartiallyChecked;
             }
-            return (m_bo_manager.GetRefreshChecked(location) ? Qt::Checked : Qt::Unchecked);
+            return (m_bo_manager.getRefreshChecked(location) ? Qt::Checked : Qt::Unchecked);
         }
         if (role == Qt::DisplayRole) {
-            if (!location.IsValid()) {
+            if (!location.isValid()) {
                 return "All Items";
             }
-            QString title(location.GetHeader());
+            QString title(location.getHeader());
             // A folder header carries no buyout suffix (D11): a tab buyout
             // stored against a folder id by an earlier version stays in the
             // store, unrendered.
             if (!m_search.isFolderBucket(ref.bucket_row)) {
-                const Buyout bo = m_bo_manager.EffectiveTab(location).buyout;
-                if (bo.IsActive()) {
-                    title += QString(" [%1]").arg(bo.AsText());
+                const Buyout bo = m_bo_manager.effectiveTab(location).buyout;
+                if (bo.isActive()) {
+                    title += QString(" [%1]").arg(bo.asText());
                 }
             }
             return title;
         }
-        if (location.IsValid() && location.type() == ItemLocationType::STASH) {
+        if (location.isValid() && location.type() == ItemLocationType::STASH) {
             if (role == Qt::BackgroundRole) {
                 return location.color();
             }
@@ -208,7 +208,7 @@ QVariant ItemsModel::data(const QModelIndex &index, int role) const
     if (ref.isItem()) {
         const Bucket &bucket = m_search.bucket(bucket_row);
         const int item_row = ref.item_row;
-        if (bucket.has_item(item_row)) {
+        if (bucket.hasItem(item_row)) {
             const Item &item = *bucket.item(item_row);
             if (role == Qt::DisplayRole) {
                 return column->shown(item);
@@ -236,7 +236,7 @@ Qt::ItemFlags ItemsModel::flags(const QModelIndex &index) const
     if ((index.model() != this) || !m_search.columnAt(index.column())) {
         return Qt::ItemFlags();
     }
-    const RowRef ref = Locate(index);
+    const RowRef ref = locate(index);
     if ((index.column() == 0) && ref.isBucket()) {
         // A folder is checkable while it has present members (D10); its id
         // is never read from the stored refresh state.
@@ -246,8 +246,8 @@ Qt::ItemFlags ItemsModel::flags(const QModelIndex &index) const
             }
             return Qt::ItemIsSelectable | Qt::ItemIsEnabled;
         }
-        const ItemLocation &location = m_search.GetTabLocation(index);
-        if (location.IsValid() && !m_bo_manager.GetRefreshLocked(location)) {
+        const ItemLocation &location = m_search.getTabLocation(index);
+        if (location.isValid() && !m_bo_manager.getRefreshLocked(location)) {
             return Qt::ItemIsSelectable | Qt::ItemIsEnabled | Qt::ItemIsUserCheckable;
         }
     }
@@ -260,15 +260,15 @@ bool ItemsModel::setData(const QModelIndex &index, const QVariant &value, int ro
         return false;
     }
 
-    const RowRef ref = Locate(index);
+    const RowRef ref = locate(index);
     if (role == Qt::CheckStateRole && index.column() == 0 && ref.isBucket()) {
         if (m_search.isFolderBucket(ref.bucket_row)) {
-            return SetFolderChecked(ref.bucket_row, value.toInt() != Qt::Unchecked);
+            return setFolderChecked(ref.bucket_row, value.toInt() != Qt::Unchecked);
         }
         // The store refuses the By-Item header's empty location and a
         // refresh-locked tab.
-        const ItemLocation &location = m_search.GetTabLocation(index);
-        if (!m_bo_manager.SetRefreshChecked(location, value.toBool())) {
+        const ItemLocation &location = m_search.getTabLocation(index);
+        if (!m_bo_manager.setRefreshChecked(location, value.toBool())) {
             return false;
         }
 
@@ -280,12 +280,12 @@ bool ItemsModel::setData(const QModelIndex &index, const QVariant &value, int ro
         const int bucket_count = static_cast<int>(m_search.buckets().size());
         for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
             if (m_search.bucket(bucket_row).location().id() == target_hash) {
-                const QModelIndex match_index = BucketIndex(bucket_row);
+                const QModelIndex match_index = bucketIndex(bucket_row);
                 emit dataChanged(match_index, match_index, {Qt::CheckStateRole});
                 // A nested tab's folder derives its state from it (D10).
                 const int folder_row = m_search.parentBucketRow(bucket_row);
                 if (folder_row >= 0) {
-                    const QModelIndex folder_index = BucketIndex(folder_row);
+                    const QModelIndex folder_index = bucketIndex(folder_row);
                     emit dataChanged(folder_index, folder_index, {Qt::CheckStateRole});
                 }
             }
@@ -295,11 +295,11 @@ bool ItemsModel::setData(const QModelIndex &index, const QVariant &value, int ro
     return false;
 }
 
-QVariant ItemsModel::FolderCheckState(int folder_row) const
+QVariant ItemsModel::folderCheckState(int folder_row) const
 {
     // D10: derived from the members present in this search — all
     // refreshing, none, or mixed; a refresh-locked member counts as
-    // refreshing (GetRefreshChecked includes the lock). No members, no
+    // refreshing (getRefreshChecked includes the lock). No members, no
     // checkbox.
     const int members = m_search.childBucketCount(folder_row);
     if (members == 0) {
@@ -308,7 +308,7 @@ QVariant ItemsModel::FolderCheckState(int folder_row) const
     int refreshing = 0;
     for (int n = 0; n < members; ++n) {
         const int member = m_search.childBucketRow(folder_row, n);
-        if (m_bo_manager.GetRefreshChecked(m_search.bucket(member).location())) {
+        if (m_bo_manager.getRefreshChecked(m_search.bucket(member).location())) {
             ++refreshing;
         }
     }
@@ -318,7 +318,7 @@ QVariant ItemsModel::FolderCheckState(int folder_row) const
     return (refreshing == 0) ? Qt::Unchecked : Qt::PartiallyChecked;
 }
 
-bool ItemsModel::SetFolderChecked(int folder_row, bool checked)
+bool ItemsModel::setFolderChecked(int folder_row, bool checked)
 {
     // D10: the value goes to each present member that is not
     // refresh-locked — never to the folder id — then the members and the
@@ -330,9 +330,9 @@ bool ItemsModel::SetFolderChecked(int folder_row, bool checked)
     for (int n = 0; n < members; ++n) {
         const ItemLocation &location = m_search.bucket(m_search.childBucketRow(folder_row, n))
                                            .location();
-        m_bo_manager.SetRefreshChecked(location, checked); // refused when locked
+        m_bo_manager.setRefreshChecked(location, checked); // refused when locked
     }
-    const QModelIndex folder = BucketIndex(folder_row);
+    const QModelIndex folder = bucketIndex(folder_row);
     emit dataChanged(index(0, 0, folder), index(members - 1, 0, folder), {Qt::CheckStateRole});
     emit dataChanged(folder, folder, {Qt::CheckStateRole});
     return true;
@@ -350,7 +350,7 @@ void ItemsModel::refreshCheckStates()
     for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
         const int members = m_search.childBucketCount(bucket_row);
         if (members > 0) {
-            const QModelIndex folder = BucketIndex(bucket_row);
+            const QModelIndex folder = bucketIndex(bucket_row);
             emit dataChanged(index(0, 0, folder),
                              index(members - 1, 0, folder),
                              {Qt::CheckStateRole});
@@ -358,7 +358,7 @@ void ItemsModel::refreshCheckStates()
     }
 }
 
-void ItemsModel::RepaintCheckStates(const std::set<QString> &tab_ids)
+void ItemsModel::repaintCheckStates(const std::set<QString> &tab_ids)
 {
     // A lock is keyed by the bare id (F66), so either location type may
     // hold it.
@@ -369,7 +369,7 @@ void ItemsModel::RepaintCheckStates(const std::set<QString> &tab_ids)
             if (bucket_row < 0) {
                 continue;
             }
-            const QModelIndex header = BucketIndex(bucket_row);
+            const QModelIndex header = bucketIndex(bucket_row);
             emit dataChanged(header, header, {Qt::CheckStateRole});
             for (int folder = m_search.parentBucketRow(bucket_row); folder >= 0;
                  folder = m_search.parentBucketRow(folder)) {
@@ -378,7 +378,7 @@ void ItemsModel::RepaintCheckStates(const std::set<QString> &tab_ids)
         }
     }
     for (const int folder : folders) {
-        const QModelIndex header = BucketIndex(folder);
+        const QModelIndex header = bucketIndex(folder);
         emit dataChanged(header, header, {Qt::CheckStateRole});
     }
 }
@@ -401,69 +401,69 @@ void ItemsModel::sort(int column, Qt::SortOrder order)
     // (a background search re-activating after a scoped buyout batch)
     // keep their skip.
     if ((column != m_sort_column) || (order != m_sort_order)) {
-        m_search.InvalidateAllOrder();
+        m_search.invalidateAllOrder();
     }
     m_sort_order = order;
     m_sort_column = column;
-    ApplySort(column, order);
+    applySort(column, order);
 }
 
-void ItemsModel::Resort()
+void ItemsModel::resort()
 {
     if (!m_search.columnAt(m_sort_column)) {
         return;
     }
-    ApplySort(m_sort_column, m_sort_order);
+    applySort(m_sort_column, m_sort_order);
 }
 
-void ItemsModel::ResortBucket(int row)
+void ItemsModel::resortBucket(int row)
 {
-    if (!m_search.columnAt(m_sort_column) || !m_search.has_bucket(row)) {
+    if (!m_search.columnAt(m_sort_column) || !m_search.hasBucket(row)) {
         return;
     }
-    ApplySort(m_sort_column, m_sort_order, row);
+    applySort(m_sort_column, m_sort_order, row);
 }
 
-void ItemsModel::SortInvalidBuckets()
+void ItemsModel::sortInvalidBuckets()
 {
     if (!m_search.columnAt(m_sort_column)) {
         return;
     }
-    const std::vector<int> rows = m_search.InvalidMaterializedRows();
+    const std::vector<int> rows = m_search.invalidMaterializedRows();
     if (rows.size() == 1) {
-        ApplySort(m_sort_column, m_sort_order, rows.front());
+        applySort(m_sort_column, m_sort_order, rows.front());
     } else if (rows.size() > 1) {
-        ApplySort(m_sort_column, m_sort_order);
+        applySort(m_sort_column, m_sort_order);
     }
     // sort() has nothing to do under this indicator, whichever scope the
     // sort above had: its skip applies again.
-    SetSorted(true);
+    setSorted(true);
 }
 
-void ItemsModel::OnBucketExpanded(int row)
+void ItemsModel::onBucketExpanded(int row)
 {
-    if (!m_search.has_bucket(row) || m_search.isFolderBucket(row)) {
+    if (!m_search.hasBucket(row) || m_search.isFolderBucket(row)) {
         return;
     }
-    m_search.MarkBucketExpanded(row);
+    m_search.markBucketExpanded(row);
     // M3 D2 rule 2: only an invalid flag sorts the bucket.
     if (!m_search.bucket(row).sorted()) {
-        ApplySort(m_sort_column, m_sort_order, row);
+        applySort(m_sort_column, m_sort_order, row);
     }
 }
 
-void ItemsModel::OnBucketCollapsed(int row)
+void ItemsModel::onBucketCollapsed(int row)
 {
-    if (m_search.GetViewMode() == Search::ViewMode::ByItem) {
+    if (m_search.getViewMode() == Search::ViewMode::ByItem) {
         return; // the flat bucket is materialized by definition (M3 D2 rule 6)
     }
-    if (!m_search.has_bucket(row) || m_search.isFolderBucket(row)) {
+    if (!m_search.hasBucket(row) || m_search.isFolderBucket(row)) {
         return;
     }
-    m_search.MarkBucketCollapsed(row);
+    m_search.markBucketCollapsed(row);
 }
 
-void ItemsModel::ApplySort(int column, Qt::SortOrder order, int only_bucket)
+void ItemsModel::applySort(int column, Qt::SortOrder order, int only_bucket)
 {
     struct ItemIndexSnapshot
     {
@@ -480,7 +480,7 @@ void ItemsModel::ApplySort(int column, Qt::SortOrder order, int only_bucket)
     // for that subtree only instead of the whole model.
     QList<QPersistentModelIndex> parents;
     if (only_bucket >= 0) {
-        parents.append(QPersistentModelIndex(BucketIndex(only_bucket)));
+        parents.append(QPersistentModelIndex(bucketIndex(only_bucket)));
     }
     emit layoutAboutToBeChanged(parents, QAbstractItemModel::VerticalSortHint);
 
@@ -488,7 +488,7 @@ void ItemsModel::ApplySort(int column, Qt::SortOrder order, int only_bucket)
     const auto persistent_indexes = persistentIndexList();
     snapshots.reserve(persistent_indexes.size());
     for (const QModelIndex &persistent_index : persistent_indexes) {
-        const RowRef ref = Locate(persistent_index);
+        const RowRef ref = locate(persistent_index);
         if (!ref.isItem()) {
             continue; // headers never move under a sort
         }
@@ -500,7 +500,7 @@ void ItemsModel::ApplySort(int column, Qt::SortOrder order, int only_bucket)
 
         const Bucket &bucket = m_search.bucket(bucket_row);
         const int item_row = ref.item_row;
-        if (!bucket.has_item(item_row)) {
+        if (!bucket.hasItem(item_row)) {
             continue;
         }
 
@@ -509,9 +509,9 @@ void ItemsModel::ApplySort(int column, Qt::SortOrder order, int only_bucket)
     }
 
     if (only_bucket >= 0) {
-        m_search.SortBucket(only_bucket, column, order);
+        m_search.sortBucket(only_bucket, column, order);
     } else {
-        m_search.Sort(column, order);
+        m_search.sort(column, order);
     }
 
     QModelIndexList from;
@@ -527,11 +527,11 @@ void ItemsModel::ApplySort(int column, Qt::SortOrder order, int only_bucket)
     }
     auto &probes = ModelProbes::instance();
     for (auto &[bucket_row, pending] : pending_by_bucket) {
-        if (!m_search.has_bucket(bucket_row)) {
+        if (!m_search.hasBucket(bucket_row)) {
             continue;
         }
         const auto &items = m_search.bucket(bucket_row).items();
-        const QModelIndex parent_index = BucketIndex(bucket_row);
+        const QModelIndex parent_index = bucketIndex(bucket_row);
         for (size_t row = 0; (row < items.size()) && !pending.empty(); ++row) {
             if (probes.enabled) {
                 ++probes.sort_remap_steps;
@@ -550,11 +550,11 @@ void ItemsModel::ApplySort(int column, Qt::SortOrder order, int only_bucket)
     if (only_bucket < 0) {
         // A scoped expand-sort says nothing about the materialized set as
         // a whole; only the view-wide pass marks the model sorted.
-        SetSorted(true);
+        setSorted(true);
     }
 }
 
-void ItemsModel::RepaintBuyoutCells(const BuyoutChangeSet &changes)
+void ItemsModel::repaintBuyoutCells(const BuyoutChangeSet &changes)
 {
     // Price/Date cells render buyout state unconditionally, so the affected
     // visible rows repaint on any buyout batch regardless of which column sorts
@@ -576,14 +576,14 @@ void ItemsModel::RepaintBuyoutCells(const BuyoutChangeSet &changes)
         return;
     }
 
-    const bool by_item = (m_search.GetViewMode() == Search::ViewMode::ByItem);
+    const bool by_item = (m_search.getViewMode() == Search::ViewMode::ByItem);
     const auto &buckets = m_search.buckets();
     const int bucket_count = static_cast<int>(buckets.size());
     for (int bucket_row = 0; bucket_row < bucket_count; ++bucket_row) {
         const Bucket &bucket = buckets[bucket_row];
         const auto &items = bucket.items();
         const int item_count = static_cast<int>(items.size());
-        const QModelIndex header = BucketIndex(bucket_row);
+        const QModelIndex header = bucketIndex(bucket_row);
 
         // Whole-bucket repaint is reserved for the shapes where it is the exact
         // affected set: `everything`, and a tab-level change in By-Tab, where
@@ -646,7 +646,7 @@ QModelIndex ItemsModel::parent(const QModelIndex &index) const
     if (bucket_row < 0) {
         return QModelIndex();
     }
-    return BucketIndex(bucket_row);
+    return bucketIndex(bucket_row);
 }
 
 QModelIndex ItemsModel::index(int row, int column, const QModelIndex &parent) const
@@ -660,7 +660,7 @@ QModelIndex ItemsModel::index(int row, int column, const QModelIndex &parent) co
         // item, or a nested header under a folder: carry the parent
         // bucket's stable serial (nonzero by construction) so a child index
         // never encodes a display position (D5).
-        const RowRef ref = Locate(parent);
+        const RowRef ref = locate(parent);
         if (!ref.isBucket()) {
             return QModelIndex();
         }
@@ -672,27 +672,27 @@ QModelIndex ItemsModel::index(int row, int column, const QModelIndex &parent) co
     }
 }
 
-void ItemsModel::BeginRemoveItemRows(int bucket_row, int first, int last)
+void ItemsModel::beginRemoveItemRows(int bucket_row, int first, int last)
 {
-    beginRemoveRows(BucketIndex(bucket_row), first, last);
+    beginRemoveRows(bucketIndex(bucket_row), first, last);
 }
 
-void ItemsModel::BeginInsertItemRows(int bucket_row, int first, int last)
+void ItemsModel::beginInsertItemRows(int bucket_row, int first, int last)
 {
-    beginInsertRows(BucketIndex(bucket_row), first, last);
+    beginInsertRows(bucketIndex(bucket_row), first, last);
 }
 
-void ItemsModel::BeginInsertBucketRow(int parent_bucket_row, int row)
+void ItemsModel::beginInsertBucketRow(int parent_bucket_row, int row)
 {
-    beginInsertRows(BucketIndex(parent_bucket_row), row, row);
+    beginInsertRows(bucketIndex(parent_bucket_row), row, row);
 }
 
-void ItemsModel::BeginRemoveBucketRow(int parent_bucket_row, int row)
+void ItemsModel::beginRemoveBucketRow(int parent_bucket_row, int row)
 {
-    beginRemoveRows(BucketIndex(parent_bucket_row), row, row);
+    beginRemoveRows(bucketIndex(parent_bucket_row), row, row);
 }
 
-bool ItemsModel::BeginMoveBucketRow(int from_parent_bucket_row,
+bool ItemsModel::beginMoveBucketRow(int from_parent_bucket_row,
                                     int from,
                                     int to_parent_bucket_row,
                                     int to)
@@ -701,15 +701,15 @@ bool ItemsModel::BeginMoveBucketRow(int from_parent_bucket_row,
     // down within one parent, the row lands before to+1.
     const bool same_parent = (from_parent_bucket_row == to_parent_bucket_row);
     const int destination = (same_parent && (to > from)) ? (to + 1) : to;
-    return beginMoveRows(BucketIndex(from_parent_bucket_row),
+    return beginMoveRows(bucketIndex(from_parent_bucket_row),
                          from,
                          from,
-                         BucketIndex(to_parent_bucket_row),
+                         bucketIndex(to_parent_bucket_row),
                          destination);
 }
 
-void ItemsModel::EmitBucketMetadataChanged(int row)
+void ItemsModel::emitBucketMetadataChanged(int row)
 {
-    const QModelIndex header = BucketIndex(row);
+    const QModelIndex header = bucketIndex(row);
     emit dataChanged(header, header);
 }

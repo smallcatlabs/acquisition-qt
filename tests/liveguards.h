@@ -19,20 +19,20 @@
 
 // The directories no live run may use or be inside: the platform's
 // application-data locations, where a user's real Acquisition data lives.
-QStringList PlatformDataRoots();
+QStringList platformDataRoots();
 
 // Checked before anything is opened. `dir` must exist, must not be one of
 // `forbidden_roots` or inside one (compared after resolving symbolic links,
 // ignoring case), and must hold the settings of a login as
 // `expected_account`.
-QString LiveDirectoryRefusal(const QDir &dir,
+QString liveDirectoryRefusal(const QDir &dir,
                              const QString &expected_account,
                              const QStringList &forbidden_roots);
 
 // Checked after login and before the first API request. Nothing a live run
 // does may post to the forum, so a session with a shop thread or with shop
 // auto-update on is refused.
-QString LiveSessionRefusal(const QString &session_account,
+QString liveSessionRefusal(const QString &session_account,
                            const QString &expected_account,
                            const QStringList &shop_threads,
                            bool shop_auto_update);
@@ -40,11 +40,11 @@ QString LiveSessionRefusal(const QString &session_account,
 // The refresh and network code a live run must not be testing: the `src/`
 // entries of the `paths:` lists in the text of
 // .github/workflows/sanitizers.yml, in that file's pattern syntax.
-QStringList LiveNetworkPatterns(const QString &workflow_text);
+QStringList liveNetworkPatterns(const QString &workflow_text);
 
 // Whether `changed` (paths from the top of the repository) holds a file one
 // of `patterns` matches. Refuses too when there is nothing to compare with.
-QString LiveChangeRefusal(const QStringList &changed, const QStringList &patterns);
+QString liveChangeRefusal(const QStringList &changed, const QStringList &patterns);
 
 // The files in which the work tree at `source` differs from the commit where
 // its branch left origin/master: committed, staged, unstaged and untracked.
@@ -55,33 +55,33 @@ struct LiveChanges
     QStringList files;
     QString error;
 };
-LiveChanges LiveChangesSinceMaster(const QDir &source);
+LiveChanges liveChangesSinceMaster(const QDir &source);
 
 // Checked before anything is opened: a live run is never made on a branch
 // that changes the refresh or network code (AGENTS.md, "Test"). `source` is
 // the source tree the program was built from. Whatever cannot be told is
 // refused.
-QString LiveBranchRefusal(const QDir &source);
+QString liveBranchRefusal(const QDir &source);
 
 // Checked before anything is opened. What a live run writes down
 // (liverecord.h) names the user's tabs, characters and items, so `out` must
 // exist and must not be one of `forbidden_roots` or inside one: the source
 // tree, where it could be committed, and the platform's application-data
 // locations.
-QString LiveOutputRefusal(const QDir &out, const QStringList &forbidden_roots);
+QString liveOutputRefusal(const QDir &out, const QStringList &forbidden_roots);
 
 // Checked before anything is opened, for a live run that must refresh
 // nothing (the Path of Exile 2 capture, poe2capture.h). A session of a
 // directory set to refresh its tabs automatically starts that timer at
 // login, and a run that outlasted the interval would then refresh.
-QString LiveAutoRefreshRefusal(const QDir &dir);
+QString liveAutoRefreshRefusal(const QDir &dir);
 
 // A local setting of a live run: what was given on the command line, or else
 // the environment variable `variable`. The live directory and the account
 // are set once, outside the repository, and need not be typed into commands.
-QString LiveSetting(const QString &given, const char *variable);
+QString liveSetting(const QString &given, const char *variable);
 
-inline QStringList PlatformDataRoots()
+inline QStringList platformDataRoots()
 {
     QStringList roots = QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation);
     // The application's own locations are named after the running program,
@@ -100,7 +100,7 @@ inline QStringList PlatformDataRoots()
 namespace liveguards_detail {
 
     // A path as given and with its symbolic links resolved (when it exists).
-    inline QStringList Spellings(const QString &path)
+    inline QStringList spellings(const QString &path)
     {
         QStringList spellings{QDir::cleanPath(QFileInfo(path).absoluteFilePath())};
         const QString canonical = QFileInfo(path).canonicalFilePath();
@@ -110,7 +110,7 @@ namespace liveguards_detail {
         return spellings;
     }
 
-    inline bool IsOrIsInside(const QString &path, const QString &root)
+    inline bool isOrIsInside(const QString &path, const QString &root)
     {
         // "appdata-live" is beside "appdata", not inside it.
         return (path.compare(root, Qt::CaseInsensitive) == 0)
@@ -119,12 +119,12 @@ namespace liveguards_detail {
 
     // The one of `roots` that `path` is or is inside, in any spelling of
     // either; nothing if there is none.
-    inline QString RootHolding(const QString &path, const QStringList &roots)
+    inline QString rootHolding(const QString &path, const QStringList &roots)
     {
         for (const QString &root : roots) {
-            for (const QString &root_spelling : Spellings(root)) {
-                for (const QString &path_spelling : Spellings(path)) {
-                    if (IsOrIsInside(path_spelling, root_spelling)) {
+            for (const QString &root_spelling : spellings(root)) {
+                for (const QString &path_spelling : spellings(path)) {
+                    if (isOrIsInside(path_spelling, root_spelling)) {
                         return root;
                     }
                 }
@@ -135,7 +135,7 @@ namespace liveguards_detail {
 
 } // namespace liveguards_detail
 
-inline QString LiveDirectoryRefusal(const QDir &dir,
+inline QString liveDirectoryRefusal(const QDir &dir,
                                     const QString &expected_account,
                                     const QStringList &forbidden_roots)
 {
@@ -145,7 +145,7 @@ inline QString LiveDirectoryRefusal(const QDir &dir,
     if (!dir.exists()) {
         return "the live directory does not exist: " + dir.absolutePath();
     }
-    const QString root = liveguards_detail::RootHolding(dir.absolutePath(), forbidden_roots);
+    const QString root = liveguards_detail::rootHolding(dir.absolutePath(), forbidden_roots);
     if (!root.isEmpty()) {
         return "a live run never uses the platform's application-data location, and "
                + dir.absolutePath() + " is " + root + " or inside it";
@@ -161,7 +161,7 @@ inline QString LiveDirectoryRefusal(const QDir &dir,
     return {};
 }
 
-inline QString LiveSessionRefusal(const QString &session_account,
+inline QString liveSessionRefusal(const QString &session_account,
                                   const QString &expected_account,
                                   const QStringList &shop_threads,
                                   bool shop_auto_update)
@@ -180,7 +180,7 @@ inline QString LiveSessionRefusal(const QString &session_account,
     return {};
 }
 
-inline QStringList LiveNetworkPatterns(const QString &workflow_text)
+inline QStringList liveNetworkPatterns(const QString &workflow_text)
 {
     static const QRegularExpression list_start(R"(^\s*paths:\s*$)");
     static const QRegularExpression list_item(R"(^\s*-\s+['"]?([^'"\s]+)['"]?\s*$)");
@@ -206,7 +206,7 @@ inline QStringList LiveNetworkPatterns(const QString &workflow_text)
     return patterns;
 }
 
-inline QString LiveChangeRefusal(const QStringList &changed, const QStringList &patterns)
+inline QString liveChangeRefusal(const QStringList &changed, const QStringList &patterns)
 {
     if (patterns.isEmpty()) {
         return "the list of refresh and network code is empty";
@@ -240,7 +240,7 @@ inline QString LiveChangeRefusal(const QStringList &changed, const QStringList &
 namespace liveguards_detail {
 
     // The output of `git <arguments>` in `dir`, or nothing and `error`.
-    inline QString Git(const QString &dir, const QStringList &arguments, QString &error)
+    inline QString git(const QString &dir, const QStringList &arguments, QString &error)
     {
         const QString git = QStandardPaths::findExecutable("git");
         if (git.isEmpty()) {
@@ -263,19 +263,19 @@ namespace liveguards_detail {
 
 } // namespace liveguards_detail
 
-inline LiveChanges LiveChangesSinceMaster(const QDir &source)
+inline LiveChanges liveChangesSinceMaster(const QDir &source)
 {
-    using liveguards_detail::Git;
+    using liveguards_detail::git;
     LiveChanges changes;
     const QString dir = source.absolutePath();
-    changes.top = Git(dir, {"rev-parse", "--show-toplevel"}, changes.error).trimmed();
+    changes.top = git(dir, {"rev-parse", "--show-toplevel"}, changes.error).trimmed();
     if (!changes.error.isEmpty()) {
         return changes;
     }
     // Where the branch left master, so that what master has done since is
     // not counted as the branch's.
     const QString base
-        = Git(dir, {"merge-base", "HEAD", "refs/remotes/origin/master"}, changes.error).trimmed();
+        = git(dir, {"merge-base", "HEAD", "refs/remotes/origin/master"}, changes.error).trimmed();
     if (!changes.error.isEmpty()) {
         changes.error = "cannot tell where this branch left origin/master (" + changes.error + ")";
         return changes;
@@ -283,14 +283,14 @@ inline LiveChanges LiveChangesSinceMaster(const QDir &source)
     // Committed, staged and unstaged. A moved file counts under both names.
     // A check leaves the repository as it found it: without the setting,
     // git notes in its index which files it found unchanged.
-    const QString tracked = Git(
+    const QString tracked = git(
         changes.top,
         {"-c", "diff.autoRefreshIndex=false", "diff", "--name-only", "--no-renames", "-z", base},
         changes.error);
     if (!changes.error.isEmpty()) {
         return changes;
     }
-    const QString untracked = Git(changes.top,
+    const QString untracked = git(changes.top,
                                   {"ls-files", "--others", "--exclude-standard", "-z"},
                                   changes.error);
     if (!changes.error.isEmpty()) {
@@ -300,9 +300,9 @@ inline LiveChanges LiveChangesSinceMaster(const QDir &source)
     return changes;
 }
 
-inline QString LiveBranchRefusal(const QDir &source)
+inline QString liveBranchRefusal(const QDir &source)
 {
-    const LiveChanges changes = LiveChangesSinceMaster(source);
+    const LiveChanges changes = liveChangesSinceMaster(source);
     if (!changes.error.isEmpty()) {
         return "a live run is never made on a branch that changes the refresh or network code, "
                "and that cannot be told here: "
@@ -311,24 +311,24 @@ inline QString LiveBranchRefusal(const QDir &source)
     const QString workflow_name = ".github/workflows/sanitizers.yml";
     QFile workflow(QDir(changes.top).filePath(workflow_name));
     const QStringList patterns = workflow.open(QIODevice::ReadOnly)
-                                     ? LiveNetworkPatterns(QString::fromUtf8(workflow.readAll()))
+                                     ? liveNetworkPatterns(QString::fromUtf8(workflow.readAll()))
                                      : QStringList();
     if (patterns.isEmpty()) {
         return "the refresh and network code is listed in " + workflow_name + ", and "
                + workflow.fileName() + " lists none";
     }
-    const QString refusal = LiveChangeRefusal(changes.files, patterns);
+    const QString refusal = liveChangeRefusal(changes.files, patterns);
     // A stale origin/master makes master's own later changes look like the
     // branch's; say what the comparison was with.
     return refusal.isEmpty() ? refusal : refusal + " (compared with origin/master as last fetched)";
 }
 
-inline QString LiveOutputRefusal(const QDir &out, const QStringList &forbidden_roots)
+inline QString liveOutputRefusal(const QDir &out, const QStringList &forbidden_roots)
 {
     if (!out.exists()) {
         return "the output directory does not exist: " + out.absolutePath();
     }
-    const QString root = liveguards_detail::RootHolding(out.absolutePath(), forbidden_roots);
+    const QString root = liveguards_detail::rootHolding(out.absolutePath(), forbidden_roots);
     if (!root.isEmpty()) {
         return "what a live run writes down names the user's tabs, characters and items, and "
                + out.absolutePath() + " is " + root + " or inside it";
@@ -336,7 +336,7 @@ inline QString LiveOutputRefusal(const QDir &out, const QStringList &forbidden_r
     return {};
 }
 
-inline QString LiveAutoRefreshRefusal(const QDir &dir)
+inline QString liveAutoRefreshRefusal(const QDir &dir)
 {
     const QSettings settings(dir.filePath("settings.ini"), QSettings::IniFormat);
     if (settings.value("autoupdate", false).toBool()) {
@@ -347,7 +347,7 @@ inline QString LiveAutoRefreshRefusal(const QDir &dir)
     return {};
 }
 
-inline QString LiveSetting(const QString &given, const char *variable)
+inline QString liveSetting(const QString &given, const char *variable)
 {
     return given.isEmpty() ? qEnvironmentVariable(variable) : given;
 }

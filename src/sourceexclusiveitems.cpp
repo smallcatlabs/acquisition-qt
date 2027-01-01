@@ -18,25 +18,25 @@ namespace {
 
     // When the stored reply of `source` was fetched; not valid when nothing
     // says.
-    QDateTime FetchedAt(const FetchTimes &fetched_at, const FetchSourceKey &source)
+    QDateTime fetchedAt(const FetchTimes &fetched_at, const FetchSourceKey &source)
     {
         const auto it = fetched_at.find(source);
         return (it != fetched_at.end()) ? it->second : QDateTime();
     }
 
     // True when no time says which of two stored replies was fetched later.
-    bool Undecided(const QDateTime &a, const QDateTime &b)
+    bool undecided(const QDateTime &a, const QDateTime &b)
     {
         return (!a.isValid() && !b.isValid()) || (a.isValid() && b.isValid() && (a == b));
     }
 
     // True when `a`, and not `b`, keeps an item both hold at the start. It
     // orders the sources: by having a time, then by the time, then by key.
-    bool Keeps(const FetchSourceKey &a, const FetchSourceKey &b, const FetchTimes &fetched_at)
+    bool keeps(const FetchSourceKey &a, const FetchSourceKey &b, const FetchTimes &fetched_at)
     {
-        const QDateTime a_at = FetchedAt(fetched_at, a);
-        const QDateTime b_at = FetchedAt(fetched_at, b);
-        if (Undecided(a_at, b_at)) {
+        const QDateTime a_at = fetchedAt(fetched_at, a);
+        const QDateTime b_at = fetchedAt(fetched_at, b);
+        if (undecided(a_at, b_at)) {
             return a < b;
         }
         // Times are compared as moments: the store writes each with its own
@@ -46,10 +46,10 @@ namespace {
 
 } // namespace
 
-SourceExclusiveItems::LeftOut SourceExclusiveItems::ResetTo(Items items,
+SourceExclusiveItems::LeftOut SourceExclusiveItems::resetTo(Items items,
                                                             const FetchTimes &fetched_at)
 {
-    // Who keeps each item. Keeps() orders the sources, so the source an id
+    // Who keeps each item. keeps() orders the sources, so the source an id
     // ends with does not depend on the order the items came in.
     m_source_of.clear();
     m_source_of.reserve(items.size());
@@ -59,13 +59,13 @@ SourceExclusiveItems::LeftOut SourceExclusiveItems::ResetTo(Items items,
         if (id.isEmpty()) {
             continue;
         }
-        FetchSourceKey source = FetchSourceKey::ForLocation(item->location());
+        FetchSourceKey source = FetchSourceKey::forLocation(item->location());
         const auto [entry, added] = m_source_of.try_emplace(id, source);
         if (added || (entry->second == source)) {
             continue;
         }
         contested = true;
-        if (Keeps(source, entry->second, fetched_at)) {
+        if (keeps(source, entry->second, fetched_at)) {
             entry->second = std::move(source);
         }
     }
@@ -79,23 +79,23 @@ SourceExclusiveItems::LeftOut SourceExclusiveItems::ResetTo(Items items,
             if (entry == m_source_of.end()) {
                 return false;
             }
-            const FetchSourceKey source = FetchSourceKey::ForLocation(item->location());
+            const FetchSourceKey source = FetchSourceKey::forLocation(item->location());
             const FetchSourceKey &keeper = entry->second;
             if (keeper == source) {
                 return false;
             }
             ++left_out.items;
-            if (Undecided(FetchedAt(fetched_at, source), FetchedAt(fetched_at, keeper))) {
+            if (undecided(fetchedAt(fetched_at, source), fetchedAt(fetched_at, keeper))) {
                 ++left_out.undecided;
             }
             return true;
         });
     }
-    m_items.ResetTo(std::move(items));
+    m_items.resetTo(std::move(items));
     return left_out;
 }
 
-SourceExclusiveItems::Held SourceExclusiveItems::HeldByOthers(const FetchSourceKey &source,
+SourceExclusiveItems::Held SourceExclusiveItems::heldByOthers(const FetchSourceKey &source,
                                                               const Items &items) const
 {
     Held held;
@@ -121,7 +121,7 @@ SourceExclusiveItems::Held SourceExclusiveItems::HeldByOthers(const FetchSourceK
 // source it does not hold yet. That one is made first, when nothing has
 // changed, and it changes nothing when it fails. Its replace of a source it
 // holds allocates nothing.
-SourceExclusiveItems::Replacement SourceExclusiveItems::ReplaceSource(const FetchSourceKey &source,
+SourceExclusiveItems::Replacement SourceExclusiveItems::replaceSource(const FetchSourceKey &source,
                                                                       const Items &items)
 {
     // What can fail. For each source that loses items, what it was and what
@@ -129,7 +129,7 @@ SourceExclusiveItems::Replacement SourceExclusiveItems::ReplaceSource(const Fetc
     // same order.
     Replacement done;
     std::vector<Items> kept;
-    const Held held = HeldByOthers(source, items);
+    const Held held = heldByOthers(source, items);
     done.losers.reserve(held.size());
     kept.reserve(held.size());
     for (const auto &[loser, ids] : held) {
@@ -181,9 +181,9 @@ SourceExclusiveItems::Replacement SourceExclusiveItems::ReplaceSource(const Fetc
 
     // The change. The arrivals are the source's own, and each source that
     // loses items keeps the rest.
-    done.replaced = m_items.ReplaceSource(source, std::move(arrivals));
+    done.replaced = m_items.replaceSource(source, std::move(arrivals));
     for (size_t i = 0; i < done.losers.size(); ++i) {
-        m_items.ReplaceSource(done.losers[i].source, std::move(kept[i]));
+        m_items.replaceSource(done.losers[i].source, std::move(kept[i]));
     }
     // The source lets go of what it held. The entries move over as they are,
     // into the room made for them. One whose id the index still holds stays
@@ -202,19 +202,19 @@ SourceExclusiveItems::Replacement SourceExclusiveItems::ReplaceSource(const Fetc
     return done;
 }
 
-Items SourceExclusiveItems::SourceItems(const FetchSourceKey &source) const
+Items SourceExclusiveItems::sourceItems(const FetchSourceKey &source) const
 {
     const auto bucket = m_items.buckets().find(source);
     return (bucket != m_items.buckets().end()) ? bucket->second : Items{};
 }
 
-const FetchSourceKey *SourceExclusiveItems::SourceOf(const QString &id) const
+const FetchSourceKey *SourceExclusiveItems::sourceOf(const QString &id) const
 {
     const auto entry = m_source_of.find(id);
     return (entry != m_source_of.end()) ? &entry->second : nullptr;
 }
 
-void SourceExclusiveItems::Forget(const FetchSourceKey &source)
+void SourceExclusiveItems::forget(const FetchSourceKey &source)
 {
     const auto bucket = m_items.buckets().find(source);
     if (bucket == m_items.buckets().end()) {

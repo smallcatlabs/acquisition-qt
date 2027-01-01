@@ -9,9 +9,9 @@
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 #include "util/updatechecker.h"
 
-void AskUserToUpdate(UpdateChecker &checker)
+void askUserToUpdate(UpdateChecker &checker)
 {
-    if (!checker.UpdateOffered()) {
+    if (!checker.updateOffered()) {
         // Nothing to offer. This is reached when the "no longer available"
         // signal is connected here (the login window's connection), and
         // must not open a prompt.
@@ -22,7 +22,7 @@ void AskUserToUpdate(UpdateChecker &checker)
     // Create the dialog box.
     QMessageBox msgbox(nullptr);
     msgbox.setWindowTitle("Acquisition Update Checker");
-    msgbox.setText(checker.UpdateMessage());
+    msgbox.setText(checker.updateMessage());
     auto accept_button = msgbox.addButton("  Go to Github  ", QMessageBox::AcceptRole);
     auto remind_button = msgbox.addButton("  Ignore  ", QMessageBox::RejectRole);
     auto ignore_button = msgbox.addButton("  Ignore, and don't ask again  ",
@@ -38,10 +38,10 @@ void AskUserToUpdate(UpdateChecker &checker)
     msgbox.exec();
     const auto clicked = msgbox.clickedButton();
     if (clicked == ignore_button) {
-        checker.ApplyUpdateChoice(UpdateChecker::UpdateChoice::DontAskAgain);
+        checker.applyUpdateChoice(UpdateChecker::UpdateChoice::DontAskAgain);
     } else if (clicked == accept_button) {
-        checker.ApplyUpdateChoice(UpdateChecker::UpdateChoice::Download);
+        checker.applyUpdateChoice(UpdateChecker::UpdateChoice::Download);
     } else {
-        checker.ApplyUpdateChoice(UpdateChecker::UpdateChoice::AskAgainLater);
+        checker.applyUpdateChoice(UpdateChecker::UpdateChoice::AskAgainLater);
     }
 }

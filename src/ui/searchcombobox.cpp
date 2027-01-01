@@ -87,7 +87,7 @@ SearchComboBox::SearchComboBox(QAbstractItemModel *model, const QString &value, 
     m_completer.setCaseSensitivity(Qt::CaseInsensitive);
     m_completer.setWidget(this);
 
-    connect(this, &QComboBox::editTextChanged, this, &SearchComboBox::OnTextEdited);
+    connect(this, &QComboBox::editTextChanged, this, &SearchComboBox::onTextEdited);
 
     // A chosen name longer than the box shows its start.
     connect(this, &QComboBox::currentIndexChanged, this, [this] {
@@ -95,12 +95,12 @@ SearchComboBox::SearchComboBox(QAbstractItemModel *model, const QString &value, 
     });
 
     m_edit_timer.setInterval(UiDelays::instance().combo_edit);
-    connect(&m_edit_timer, &QTimer::timeout, this, &SearchComboBox::OnEditTimeout);
+    connect(&m_edit_timer, &QTimer::timeout, this, &SearchComboBox::onEditTimeout);
 
     connect(&m_completer,
             qOverload<const QString &>(&QCompleter::activated),
             this,
-            &SearchComboBox::OnCompleterActivated);
+            &SearchComboBox::onCompleterActivated);
 }
 
 void SearchComboBox::showText(const QString &text)
@@ -121,7 +121,7 @@ void SearchComboBox::wheelEvent(QWheelEvent *event)
 // often part of other entries too, and nobody is typing it. Text the program
 // sets is not modified (QLineEdit::isModified); it also ends the wait of an
 // edit made just before.
-void SearchComboBox::OnTextEdited()
+void SearchComboBox::onTextEdited()
 {
     if (lineEdit()->isModified()) {
         m_edit_timer.start();
@@ -130,7 +130,7 @@ void SearchComboBox::OnTextEdited()
     }
 }
 
-void SearchComboBox::OnEditTimeout()
+void SearchComboBox::onEditTimeout()
 {
     m_edit_timer.stop();
     const QString &text = lineEdit()->text();
@@ -152,7 +152,7 @@ void SearchComboBox::OnEditTimeout()
     }
 }
 
-void SearchComboBox::OnCompleterActivated(const QString &text)
+void SearchComboBox::onCompleterActivated(const QString &text)
 {
     // The name is taken: an edit that still waits offers nothing more, also
     // where the name is the text as it was typed, which changes nothing.

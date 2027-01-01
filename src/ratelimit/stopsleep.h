@@ -30,7 +30,7 @@ namespace RateLimit {
     //    loop (QFutureWatcher), never on the requesting stack.
     //  - A wait on an already-stopped token returns Stopped without
     //    suspending.
-    QCoro::Task<SleepResult> SleepUntil(Scheduler &scheduler,
+    QCoro::Task<SleepResult> sleepUntil(Scheduler &scheduler,
                                         std::chrono::milliseconds deadline,
                                         std::stop_token token);
 

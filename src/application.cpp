@@ -62,23 +62,23 @@ Application::Application(const QDir &appDataDir,
     spdlog::debug("Application: data directory is {}", appDataDir.absolutePath());
     m_data_dir = appDataDir;
 
-    InitCoreServices(std::move(network_manager));
+    initCoreServices(std::move(network_manager));
 }
 
 Application::~Application() = default;
 
-void Application::InitCoreServices(std::unique_ptr<NetworkManager> network_manager)
+void Application::initCoreServices(std::unique_ptr<NetworkManager> network_manager)
 {
     m_core = std::make_unique<Application::CoreServices>(m_data_dir, std::move(network_manager));
 
     // Connect to the update signal in case an update is detected before the main window is open.
-    connect(&update_checker(), &UpdateChecker::UpdateAvailable, &update_checker(), [this] {
-        AskUserToUpdate(update_checker());
+    connect(&updateChecker(), &UpdateChecker::updateAvailable, &updateChecker(), [this] {
+        askUserToUpdate(updateChecker());
     });
 
     // Connect signals from the login dialog.
-    connect(&login(), &LoginDialog::ChangeTheme, this, &Application::SetTheme);
-    connect(&login(), &LoginDialog::LoginRequested, this, &Application::OnLogin);
+    connect(&login(), &LoginDialog::changeTheme, this, &Application::setTheme);
+    connect(&login(), &LoginDialog::loginRequested, this, &Application::onLogin);
 
     if (settings().realm.get().isEmpty()) {
         settings().realm.set("pc");
@@ -86,18 +86,18 @@ void Application::InitCoreServices(std::unique_ptr<NetworkManager> network_manag
     spdlog::debug("Application: realm is {}", settings().realm.get());
 
     spdlog::debug("Application: loading theme");
-    SetTheme(settings().theme.get());
+    setTheme(settings().theme.get());
 
     // Start the initial check for updates.
     spdlog::debug("Application: checking for application updates");
-    update_checker().CheckForUpdates();
+    updateChecker().checkForUpdates();
 
     // Show the login dialog now.
     spdlog::debug("Application: showing the login dialog");
     login().show();
 }
 
-void Application::InitUserSession(const SessionIdentity &identity, std::unique_ptr<UserStore> store)
+void Application::initUserSession(const SessionIdentity &identity, std::unique_ptr<UserStore> store)
 {
     // Owners (worker, hub) may only be destroyed after the event loop has
     // stopped: the coroutine-shutdown analysis in network-redesign.md
@@ -109,7 +109,7 @@ void Application::InitUserSession(const SessionIdentity &identity, std::unique_p
     // exists; this guard encodes the precondition the spec only stated in prose
     // so a future re-login path cannot silently reintroduce the use-after-free.
     if (m_session) {
-        FatalError("Application: refusing to replace a live user session while the "
+        fatalError("Application: refusing to replace a live user session while the "
                    "event loop is running (network-redesign.md shutdown invariant)");
     }
 
@@ -118,31 +118,31 @@ void Application::InitUserSession(const SessionIdentity &identity, std::unique_p
                                                            identity,
                                                            std::move(store));
 
-    auto item_mgr = &items_manager();
-    auto worker = &items_worker();
+    auto item_mgr = &itemsManager();
+    auto worker = &itemsWorker();
 
     // Requests go out by themselves only while the login is held (#500):
     // otherwise each would be refused, and spend the API's patience (N27).
-    ConnectRefreshRequests(*item_mgr, *worker, [oauth = &oauth_manager()] {
+    connectRefreshRequests(*item_mgr, *worker, [oauth = &oauthManager()] {
         return oauth->state() == OAuthManager::LoginState::Active;
     });
-    connect(worker, &RefreshWorker::StatusUpdate, item_mgr, &ItemsManager::OnStatusUpdate);
-    connect(worker, &RefreshWorker::ItemsRefreshed, item_mgr, &ItemsManager::OnItemsRefreshed);
+    connect(worker, &RefreshWorker::statusUpdate, item_mgr, &ItemsManager::onStatusUpdate);
+    connect(worker, &RefreshWorker::itemsRefreshed, item_mgr, &ItemsManager::onItemsRefreshed);
     // Presentation-lane deltas (items-pipeline M2, D3): the manager streams
     // each one into its published copy and re-emits for the UI.
-    connect(worker, &RefreshWorker::TabRefreshed, item_mgr, &ItemsManager::OnTabRefreshed);
+    connect(worker, &RefreshWorker::tabRefreshed, item_mgr, &ItemsManager::onTabRefreshed);
     connect(worker,
-            &RefreshWorker::ChildrenReconciled,
+            &RefreshWorker::childrenReconciled,
             item_mgr,
-            &ItemsManager::OnChildrenReconciled);
+            &ItemsManager::onChildrenReconciled);
     // The typed terminal event (M2 D4), forwarded signal-to-signal: the
     // manager adds nothing to it.
-    connect(worker, &RefreshWorker::RefreshFinished, item_mgr, &ItemsManager::RefreshFinished);
-    connect(item_mgr, &ItemsManager::ItemsRefreshed, this, &Application::OnItemsRefreshed);
+    connect(worker, &RefreshWorker::refreshFinished, item_mgr, &ItemsManager::refreshFinished);
+    connect(item_mgr, &ItemsManager::itemsRefreshed, this, &Application::onItemsRefreshed);
     // Automatic forum submission rides the terminal event (D8): the shop's slot
     // gates on a clean CompletedRefresh.
-    connect(item_mgr, &ItemsManager::RefreshFinished, &shop(), &Shop::OnRefreshFinished);
-    connect(&shop(), &Shop::PoeSessionRejected, this, &Application::ClearSessionId);
+    connect(item_mgr, &ItemsManager::refreshFinished, &shop(), &Shop::onRefreshFinished);
+    connect(&shop(), &Shop::poeSessionRejected, this, &Application::clearSessionId);
 
     auto characters = &userstore().characters();
     auto stashes = &userstore().stashes();
@@ -167,25 +167,25 @@ void Application::InitUserSession(const SessionIdentity &identity, std::unique_p
             stashes,
             &StashRepo::reconcileStashChildren);
 
-    auto updater = &update_checker();
-    auto cache = &image_cache();
+    auto updater = &updateChecker();
+    auto cache = &imageCache();
 
     // Disconnect from the update signal so that only the main window gets it from now on.
-    disconnect(updater, &UpdateChecker::UpdateAvailable, nullptr, nullptr);
+    disconnect(updater, &UpdateChecker::updateAvailable, nullptr, nullptr);
 
     // Connect UI signals.
-    ConnectMainWindow(*this,
-                      main_window(),
+    connectMainWindow(*this,
+                      mainWindow(),
                       *item_mgr,
                       *worker,
                       shop(),
                       *updater,
                       *cache,
-                      oauth_manager());
+                      oauthManager());
     // A login can come before the game data: the window is built without
     // it, and takes what it needs from it when it arrives (#386).
-    ConnectGameData(main_window(), repoe());
-    ConnectGameArtwork(main_window(), game_artwork());
+    connectGameData(mainWindow(), repoe());
+    connectGameArtwork(mainWindow(), gameArtwork());
 }
 
 Application::CoreServices &Application::core() const
@@ -193,7 +193,7 @@ Application::CoreServices &Application::core() const
     if (m_core) {
         return *m_core;
     }
-    FatalError("Application: core services not initialized");
+    fatalError("Application: core services not initialized");
 }
 
 Application::UserSession &Application::session() const
@@ -201,10 +201,10 @@ Application::UserSession &Application::session() const
     if (m_session) {
         return *m_session;
     }
-    FatalError("Application: user session not initialized");
+    fatalError("Application: user session not initialized");
 }
 
-void SetApplicationIdentity()
+void setApplicationIdentity()
 {
     // Otherwise Qt names the application after the executable, and the
     // default data directory (AppLocalDataLocation) is named after the
@@ -229,7 +229,7 @@ namespace {
 
 } // namespace
 
-OpenedGlobalStore OpenGlobalStore(const QDir &dataDir, Setting<QString> &version_setting)
+OpenedGlobalStore openGlobalStore(const QDir &dataDir, Setting<QString> &version_setting)
 {
     const QDir user_dir(dataDir.filePath("data"));
     const QString global_data_file = GlobalStore::path(user_dir);
@@ -257,7 +257,7 @@ OpenedGlobalStore OpenGlobalStore(const QDir &dataDir, Setting<QString> &version
     // backup that failed leaves the version as it was, so the next start
     // tries again, and refuses every login until then: the user store's
     // migration at login would leave no way back to the earlier version.
-    const BackupOutcome backup = BackupDataOnNewVersion(dataDir,
+    const BackupOutcome backup = backupDataOnNewVersion(dataDir,
                                                         previous_version,
                                                         APP_VERSION_STRING);
     std::optional<QString> refusal = std::visit(
@@ -289,8 +289,8 @@ OpenedGlobalStore OpenGlobalStore(const QDir &dataDir, Setting<QString> &version
     // backups use (#292): in the log here, and in the session's window.
     std::optional<QString> notice;
     if (std::holds_alternative<BackupMade>(backup)) {
-        notice = "Backups use " + BackupsSizeText(BackupsSize(dataDir));
-        spdlog::info("{} in '{}'", *notice, QDir::toNativeSeparators(BackupsFolder(dataDir)));
+        notice = "Backups use " + backupsSizeText(backupsSize(dataDir));
+        spdlog::info("{} in '{}'", *notice, QDir::toNativeSeparators(backupsFolder(dataDir)));
     }
     if (store->version() != APP_VERSION_STRING) {
         spdlog::debug("Application: recording version {} in the global store", APP_VERSION_STRING);
@@ -310,7 +310,7 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
     , network_manager(std::move(network))
 {
     if (!network_manager) {
-        FatalError("Application: no network manager was supplied");
+        fatalError("Application: no network manager was supplied");
     }
     // The HTTP disk cache is gone; clear what earlier versions left in this
     // data directory. Never touches any other directory.
@@ -321,7 +321,7 @@ Application::CoreServices::CoreServices(const QDir &appDataDir,
 
     settings = std::make_unique<AppSettings>(dir);
 
-    OpenedGlobalStore opened = OpenGlobalStore(dir, settings->version);
+    OpenedGlobalStore opened = openGlobalStore(dir, settings->version);
     global_store = std::move(opened.store);
     data_refusal = std::move(opened.refusal);
     backup_notice = std::move(opened.backup_notice);
@@ -371,7 +371,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
         const QString capture_name = QString("network-capture-%1.jsonl")
                                          .arg(QDateTime::currentDateTimeUtc().toString(
                                              "yyyyMMdd'T'hhmmss'Z'"));
-        rate_limiter->EnableCapture(dir.filePath(capture_name));
+        rate_limiter->enableCapture(dir.filePath(capture_name));
     }
 
     spdlog::trace("Application::UserSession::UserSession() creating the api client");
@@ -403,7 +403,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
 
     // Prepare to show the main window now that everything is initialized.
     spdlog::trace("Application:creating main window");
-    main_window.reset(CreateMainWindow(settings,
+    main_window.reset(createMainWindow(settings,
                                        identity,
                                        network_manager,
                                        *rate_limiter,
@@ -418,7 +418,7 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
                                        dir));
     // A backup made at this start is said in the window's status bar.
     if (core.backup_notice) {
-        ShowBackupNotice(*main_window, *core.backup_notice);
+        showBackupNotice(*main_window, *core.backup_notice);
     }
 
     spdlog::trace("Application::UserSession::UserSession() creating the local control");
@@ -448,16 +448,16 @@ Application::UserSession::UserSession(const Application::CoreServices &core,
                              service->dropWaiting();
                          }
                      });
-    ConnectControl(*main_window, *control_server);
+    connectControl(*main_window, *control_server);
 }
 
-void Application::OnLogin(const SessionIdentity &identity)
+void Application::onLogin(const SessionIdentity &identity)
 {
     spdlog::debug("Application: login initiated");
 
     // The session's stored data is opened before the session is built
     // (#295): a session is never started on data it cannot use, and one
-    // started cannot be ended while the event loop runs (InitUserSession).
+    // started cannot be ended while the event loop runs (initUserSession).
     // The login dialog stays, says why, and the user can choose another
     // account or quit.
     //
@@ -470,48 +470,48 @@ void Application::OnLogin(const SessionIdentity &identity)
     // settings, #536), and nothing after it may refuse.
     if (core().data_refusal) {
         spdlog::error("Application: not starting the session: {}", *core().data_refusal);
-        login().RefuseLogin(*core().data_refusal);
+        login().refuseLogin(*core().data_refusal);
         return;
     }
-    const std::optional<poe::Game> game = poe::GameOfRealm(identity.realm());
+    const std::optional<poe::Game> game = poe::gameOfRealm(identity.realm());
     if (!game) {
         const QString message = QString("Acquisition does not know the realm '%1'.")
                                     .arg(identity.realm());
         spdlog::error("Application: not starting the session: {}", message);
-        login().RefuseLogin(message);
+        login().refuseLogin(message);
         return;
     }
     const QDir data_dir(m_data_dir.filePath("data"));
     auto store = UserStore::open(data_dir, identity);
     if (!store) {
         spdlog::error("Application: not starting the session: {}", store.error().message());
-        login().RefuseLogin(store.error().message());
+        login().refuseLogin(store.error().message());
         return;
     }
     // Nothing can refuse the session from here on: the dialog saves the
     // login.
-    login().AcceptLogin(identity);
+    login().acceptLogin(identity);
 
     // The session's items are built from its own game's data (#644), which is
     // loaded once, now that its realm is settled. With files saved by an
     // earlier start it is there when Init returns.
     spdlog::debug("Application: initializing RePoE");
-    repoe().Init(m_data_dir.absolutePath(), *game);
+    repoe().init(m_data_dir.absolutePath(), *game);
 
-    InitUserSession(identity, std::move(*store));
-    OfferTradeLeagues(main_window(), login().Leagues());
+    initUserSession(identity, std::move(*store));
+    offerTradeLeagues(mainWindow(), login().leagues());
 
     // Look for an existing POESESSID.
     if (settings().sessionId.isStored()) {
         spdlog::debug("Application: loading an existing POESESSID cookie");
-        network_manager().setPoeSessionId(settings().sessionId.get());
+        networkManager().setPoeSessionId(settings().sessionId.get());
     }
 
     // The cached items are built into Items, which are built from the game
     // data, so the cache load starts once RePoE has it.
     const auto start_cache_load = [this] {
         auto &s = session();
-        s.cache_load = StartCacheLoad(*s.items_worker, repoe().game_data(), s.data_dir, s.identity);
+        s.cache_load = startCacheLoad(*s.items_worker, repoe().game_data(), s.data_dir, s.identity);
     };
     if (repoe().game_data()) {
         spdlog::debug("Application: RePoE data is available.");
@@ -521,30 +521,30 @@ void Application::OnLogin(const SessionIdentity &identity)
         connect(&repoe(), &RePoE::finished, this, start_cache_load, Qt::SingleShotConnection);
     }
 
-    spdlog::trace("Application::OnLogin() closing the login dialog");
+    spdlog::trace("Application::onLogin() closing the login dialog");
     login().close();
 
-    spdlog::trace("Application::OnLogin() showing the main window");
-    ShowMainWindow(main_window());
+    spdlog::trace("Application::onLogin() showing the main window");
+    showMainWindow(mainWindow());
 }
 
-void Application::ClearSessionId()
+void Application::clearSessionId()
 {
-    network_manager().clearPoeSessionId();
+    networkManager().clearPoeSessionId();
     settings().sessionId.remove();
 }
 
-void Application::SetSessionId(const QString &poesessid)
+void Application::setSessionId(const QString &poesessid)
 {
     if (poesessid.isEmpty()) {
-        ClearSessionId();
+        clearSessionId();
     } else {
-        network_manager().setPoeSessionId(poesessid);
+        networkManager().setPoeSessionId(poesessid);
         settings().sessionId.set(poesessid);
     }
 }
 
-void Application::SetTheme(const QString &theme)
+void Application::setTheme(const QString &theme)
 {
     QString stylesheet;
 
@@ -559,12 +559,12 @@ void Application::SetTheme(const QString &theme)
         return;
     }
 
-    spdlog::trace("Application::SetTheme() setting theme: {}", theme);
+    spdlog::trace("Application::setTheme() setting theme: {}", theme);
     settings().theme.set(theme);
 
     QString style_data;
     if (!stylesheet.isEmpty()) {
-        spdlog::trace("Application::SetTheme() loading stylesheet: {}", stylesheet);
+        spdlog::trace("Application::setTheme() loading stylesheet: {}", stylesheet);
         QFile f(stylesheet);
         if (f.exists()) {
             if (!f.open(QFile::ReadOnly | QFile::Text)) {
@@ -578,16 +578,16 @@ void Application::SetTheme(const QString &theme)
         }
     }
 
-    spdlog::trace("Application::SetTheme() setting stylesheet");
+    spdlog::trace("Application::setTheme() setting stylesheet");
     qApp->setStyleSheet(style_data);
 }
 
-void Application::OnItemsRefreshed(bool initial_refresh)
+void Application::onItemsRefreshed(bool initial_refresh)
 {
-    spdlog::trace("Application::OnItemsRefreshed() initial_refresh = {}", initial_refresh);
+    spdlog::trace("Application::onItemsRefreshed() initial_refresh = {}", initial_refresh);
     Q_UNUSED(initial_refresh);
-    currency_manager().Update();
-    // The shop is not told here: Shop::OnRefreshFinished submits on a CLEAN
+    currencyManager().update();
+    // The shop is not told here: Shop::onRefreshFinished submits on a CLEAN
     // CompletedRefresh, which the initial cached load never emits (it is not an
     // update).
 }

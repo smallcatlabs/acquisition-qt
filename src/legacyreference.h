@@ -97,7 +97,7 @@ public:
         QString name;
         bool drops{true};
         // Not empty: the entry is of an item of the type with one of these
-        // enchantment lines, each as AffixTable::KeyOf writes it, and says
+        // enchantment lines, each as AffixTable::keyOf writes it, and says
         // nothing of any other (a Medium Cluster Jewel of the aura type).
         std::vector<QString> enchantments;
         // The game version that changed it, and where that is said.
@@ -130,7 +130,7 @@ public:
         // What the entry is, for whoever reads the file: "Resistances on
         // weapons".
         QString name;
-        // Each line as AffixTable::KeyOf writes one: "#% to Fire Resistance".
+        // Each line as AffixTable::keyOf writes one: "#% to Fire Resistance".
         std::vector<QString> lines;
         // The item classes as the game writes them: "Daggers", "Abyss
         // Jewels".
@@ -160,32 +160,32 @@ public:
     };
 
     // The file the application carries, in its resources.
-    static QString BundledPath();
+    static QString bundledPath();
 
     // The dataset of a file's bytes, or why they cannot be read. No bytes
     // are the dataset with nothing in it, and no error.
-    static std::optional<QString> Read(const QByteArray &bytes, LegacyReference &reference);
+    static std::optional<QString> read(const QByteArray &bytes, LegacyReference &reference);
 
     const std::vector<Source> &sources() const { return m_sources; }
     const std::vector<Unique> &uniques() const { return m_uniques; }
-    const std::vector<ItemType> &item_types() const { return m_item_types; }
-    const std::vector<UniqueNote> &unique_notes() const { return m_unique_notes; }
-    const std::vector<RetiredMod> &retired_mods() const { return m_retired_mods; }
+    const std::vector<ItemType> &itemTypes() const { return m_item_types; }
+    const std::vector<UniqueNote> &uniqueNotes() const { return m_unique_notes; }
+    const std::vector<RetiredMod> &retiredMods() const { return m_retired_mods; }
 
     // The uniques of a name, in the file's order: more than one where a
     // name is on several base types (Grand Spectrum).
-    std::vector<const Unique *> UniquesNamed(const QString &name) const;
+    std::vector<const Unique *> uniquesNamed(const QString &name) const;
 
     // The item type of a name, or null.
-    const ItemType *ItemTypeNamed(const QString &name) const;
+    const ItemType *itemTypeNamed(const QString &name) const;
 
     // The note on the unique of a name, or null.
-    const UniqueNote *UniqueNoteNamed(const QString &name) const;
+    const UniqueNote *uniqueNoteNamed(const QString &name) const;
     // The retired modifiers that name this line in this section on an item
-    // of this class, in the file's order. `line_key` is AffixTable::KeyOf
+    // of this class, in the file's order. `line_key` is AffixTable::keyOf
     // the item's line; the class is taken whatever its case, since an
     // item's category is its class in lower case.
-    std::vector<const RetiredMod *> RetiredModsFor(const QString &line_key,
+    std::vector<const RetiredMod *> retiredModsFor(const QString &line_key,
                                                    const QString &item_class,
                                                    const QString &section) const;
 

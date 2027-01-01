@@ -66,7 +66,7 @@ namespace {
     // data of 3.30 has them.
     const GameData &implicits()
     {
-        static const std::shared_ptr<const GameData> data = GameData::Build({
+        static const std::shared_ptr<const GameData> data = GameData::build({
             .item_classes = readRepoe("item_classes.min.json"),
             .base_items = readRepoe("implicits_base_items.json"),
             .mods = readRepoe("implicits_mods.json"),
@@ -76,7 +76,7 @@ namespace {
 
     QStringList baseImplicits(const GameData &data, const QString &base_type)
     {
-        const auto known = data.BaseImplicitsOf(data.ClassOf(base_type, {}, {}));
+        const auto known = data.baseImplicitsOf(data.classOf(base_type, {}, {}));
         return known ? *known : QStringList{"(not known)"};
     }
 
@@ -173,10 +173,10 @@ void LegacyBaseImplicitTest::aLineIsReadIntoItsKeyAndItsNumbers()
     QFETCH(QString, line);
     QFETCH(QString, key);
     QFETCH(Values, values);
-    const AffixTable::Reading reading = AffixTable::Read(line);
+    const AffixTable::Reading reading = AffixTable::read(line);
     QCOMPARE(reading.key, key);
     QCOMPARE(reading.values, values);
-    QCOMPARE(AffixTable::KeyOf(line), key);
+    QCOMPARE(AffixTable::keyOf(line), key);
 }
 
 void LegacyBaseImplicitTest::theGameDataKeepsABasesImplicits()
@@ -214,7 +214,7 @@ void LegacyBaseImplicitTest::nothingIsKnownOfABaseTheGameDataDoesNotHave()
 // the same thing: the second says nothing about an item.
 void LegacyBaseImplicitTest::nothingIsKnownWithoutTheMods()
 {
-    const auto no_mods = GameData::Build({
+    const auto no_mods = GameData::build({
         .item_classes = readRepoe("item_classes.min.json"),
         .base_items = readRepoe("implicits_base_items.json"),
     });
@@ -225,7 +225,7 @@ void LegacyBaseImplicitTest::nothingIsKnownWithoutTheMods()
 void LegacyBaseImplicitTest::nothingIsKnownOfABaseWhoseImplicitTheModsLack()
 {
     // The affixes of tests/fixtures/repoe: no implicit is among them.
-    const auto other_mods = GameData::Build({
+    const auto other_mods = GameData::build({
         .item_classes = readRepoe("item_classes.min.json"),
         .base_items = readRepoe("implicits_base_items.json"),
         .mods = readRepoe("mods.json"),

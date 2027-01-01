@@ -63,7 +63,7 @@ enum class CurrentRowDraw {
 
 // What remains when the current row leaves: an item is remembered by its id;
 // anything else leaves nothing.
-inline CurrentRow Lapse(const CurrentRow &row)
+inline CurrentRow lapse(const CurrentRow &row)
 {
     if (const auto *current = std::get_if<CurrentItem>(&row)) {
         if (current->item->id().isEmpty()) {
@@ -79,7 +79,7 @@ inline CurrentRow Lapse(const CurrentRow &row)
 
 // The selection recorded for the current or lapsed item; true when there is
 // none.
-inline bool RecordedSelection(const CurrentRow &row)
+inline bool recordedSelection(const CurrentRow &row)
 {
     if (const auto *current = std::get_if<CurrentItem>(&row)) {
         return current->selected;

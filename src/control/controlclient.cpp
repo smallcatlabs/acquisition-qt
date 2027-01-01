@@ -19,7 +19,7 @@
 
 #include "control/controltools.h"
 
-QString ControlSocketName(const QDir &data_dir)
+QString controlSocketName(const QDir &data_dir)
 {
     // The same directory by any way of writing it; one that is not there
     // yet has no canonical path.
@@ -36,7 +36,7 @@ QString ControlSocketName(const QDir &data_dir)
 #endif
 }
 
-QString ControlNotListening(const QDir &data_dir)
+QString controlNotListening(const QDir &data_dir)
 {
     return QString("Nothing answers for the data directory %1: Acquisition is not running on it, "
                    "nobody is logged in to it, or its menu entry Settings > Allow local control "
@@ -44,7 +44,7 @@ QString ControlNotListening(const QDir &data_dir)
         .arg(QDir::toNativeSeparators(data_dir.absolutePath()));
 }
 
-QString ControlText(const mcp::Called &called)
+QString controlText(const mcp::Called &called)
 {
     QStringList texts;
     for (const QJsonValue &part : called.content) {
@@ -55,17 +55,17 @@ QString ControlText(const mcp::Called &called)
     return texts.join('\n');
 }
 
-ControlAnswer CallControl(const QDir &data_dir,
+ControlAnswer callControl(const QDir &data_dir,
                           const QString &tool,
                           const QJsonObject &arguments,
                           std::chrono::milliseconds timeout)
 {
     QLocalSocket socket;
-    socket.connectToServer(ControlSocketName(data_dir));
+    socket.connectToServer(controlSocketName(data_dir));
     if (!socket.waitForConnected(2000)) {
-        return {mcp::Text(ControlNotListening(data_dir), true), ControlOutcome::NotListening};
+        return {mcp::text(controlNotListening(data_dir), true), ControlOutcome::NotListening};
     }
-    socket.write(mcp::Line(mcp::CallRequest(tool, arguments)));
+    socket.write(mcp::line(mcp::callRequest(tool, arguments)));
     const QDeadlineTimer deadline(timeout);
     while (!socket.canReadLine()) {
         if (!socket.waitForReadyRead(int(deadline.remainingTime()))) {
@@ -76,18 +76,18 @@ ControlAnswer CallControl(const QDir &data_dir,
                                     : QString("Acquisition closed the connection before it "
                                               "answered `%1`.")
                                           .arg(tool);
-            return {mcp::Text(why, true), ControlOutcome::Unanswered};
+            return {mcp::text(why, true), ControlOutcome::Unanswered};
         }
     }
-    const auto answer = mcp::ReadCallAnswer(socket.readLine());
+    const auto answer = mcp::readCallAnswer(socket.readLine());
     if (!answer) {
-        return {mcp::Text("Acquisition refused the call: " + answer.error(), true),
+        return {mcp::text("Acquisition refused the call: " + answer.error(), true),
                 ControlOutcome::Answered};
     }
     return {*answer, ControlOutcome::Answered};
 }
 
-ControlEnding ControlEndingOf(const ControlAnswer &answer)
+ControlEnding controlEndingOf(const ControlAnswer &answer)
 {
     switch (answer.outcome) {
     case ControlOutcome::NotListening:
@@ -100,7 +100,7 @@ ControlEnding ControlEndingOf(const ControlAnswer &answer)
     return {answer.called.failed ? kControlToolFailed : kControlAnswered, true};
 }
 
-std::optional<ControlMode> ControlModeOf(int argc, char *argv[])
+std::optional<ControlMode> controlModeOf(int argc, char *argv[])
 {
     if (argc < 2) {
         return std::nullopt;
@@ -115,16 +115,16 @@ std::optional<ControlMode> ControlModeOf(int argc, char *argv[])
     return std::nullopt;
 }
 
-QString ControlHelp()
+QString controlHelp()
 {
 #ifdef Q_OS_WIN
-    return ControlHelp(true);
+    return controlHelp(true);
 #else
-    return ControlHelp(false);
+    return controlHelp(false);
 #endif
 }
 
-QString ControlHelp(bool windows_shells)
+QString controlHelp(bool windows_shells)
 {
     QStringList lines{
         "Usage: acquisition control [<tool> [<arguments>]] [--data-dir <directory>]",
@@ -141,7 +141,7 @@ QString ControlHelp(bool windows_shells)
         "",
         "Tools:",
     };
-    for (const ControlTool &tool : ControlTools()) {
+    for (const ControlTool &tool : controlTools()) {
         lines << QString("  %1 (%2): %3")
                      .arg(tool.name,
                           (tool.kind == ControlKind::Look) ? "looks" : "acts",
@@ -149,7 +149,7 @@ QString ControlHelp(bool windows_shells)
         for (const ControlArgument &argument : tool.arguments) {
             lines << QString("      %1 (%2%3): %4")
                          .arg(argument.name,
-                              ArgumentType(argument),
+                              argumentType(argument),
                               argument.required ? ", required" : "",
                               argument.schema.value("description").toString());
         }
@@ -182,22 +182,22 @@ QString ControlHelp(bool windows_shells)
 
 namespace {
 
-    void Print(std::FILE *to, const QString &text)
+    void print(std::FILE *to, const QString &text)
     {
         const QByteArray bytes = text.toUtf8() + (text.endsWith('\n') ? "" : "\n");
         std::fwrite(bytes.constData(), 1, size_t(bytes.size()), to);
         std::fflush(to);
     }
 
-    int Usage(const QString &why)
+    int usage(const QString &why)
     {
         // Not the help: it describes every tool in full, and whoever
         // mistyped a name reads all that is printed, an agent too.
         QStringList names;
-        for (const ControlTool &tool : ControlTools()) {
+        for (const ControlTool &tool : controlTools()) {
             names << QString("`%1`").arg(tool.name);
         }
-        Print(stderr,
+        print(stderr,
               QString("acquisition: %1\nThe tools are %2. `acquisition control` alone prints the "
                       "help: what each tool does and takes.")
                   .arg(why, names.join(", ")));
@@ -208,47 +208,47 @@ namespace {
     // list of the tools is: it needs no Acquisition. Every other tool is the
     // application's, and so is the one topic of `help` that the table does
     // not hold (kFiltersTopic).
-    ControlAnswer Answer(const QDir &data_dir, const QString &tool, const QJsonObject &arguments)
+    ControlAnswer answer(const QDir &data_dir, const QString &tool, const QJsonObject &arguments)
     {
-        const ControlTool *known = FindControlTool(tool);
+        const ControlTool *known = findControlTool(tool);
         if (known && (known->id == ControlToolId::Help)) {
-            if (const auto said = ControlHelpAnswer(arguments)) {
+            if (const auto said = controlHelpAnswer(arguments)) {
                 return {*said, ControlOutcome::Answered};
             }
         }
-        return CallControl(data_dir, tool, arguments);
+        return callControl(data_dir, tool, arguments);
     }
 
-    int Control(const QStringList &given, const QDir &data_dir)
+    int control(const QStringList &given, const QDir &data_dir)
     {
         if (given.isEmpty()) {
-            Print(stdout, ControlHelp());
+            print(stdout, controlHelp());
             return kControlAnswered;
         }
-        const ControlTool *tool = FindControlTool(given.first());
+        const ControlTool *tool = findControlTool(given.first());
         if (!tool) {
-            return Usage(QString("there is no tool `%1`").arg(given.first()));
+            return usage(QString("there is no tool `%1`").arg(given.first()));
         }
         if (given.size() > 2) {
-            return Usage("the arguments are one JSON object, quoted as one word");
+            return usage("the arguments are one JSON object, quoted as one word");
         }
         QJsonObject arguments;
         if (given.size() == 2) {
             const QJsonDocument document = QJsonDocument::fromJson(given.at(1).toUtf8());
             if (!document.isObject()) {
-                return Usage("the arguments are not a JSON object: " + given.at(1));
+                return usage("the arguments are not a JSON object: " + given.at(1));
             }
             arguments = document.object();
         }
-        const ControlAnswer answer = Answer(data_dir, tool->name, arguments);
-        const ControlEnding ending = ControlEndingOf(answer);
-        Print(ending.on_standard_output ? stdout : stderr, ControlText(answer.called));
+        const ControlAnswer answer = ::answer(data_dir, tool->name, arguments);
+        const ControlEnding ending = controlEndingOf(answer);
+        print(ending.on_standard_output ? stdout : stderr, controlText(answer.called));
         return ending.status;
     }
 
 } // namespace
 
-int RunControlMode(ControlMode mode, const QStringList &arguments, const QString &default_data_dir)
+int runControlMode(ControlMode mode, const QStringList &arguments, const QString &default_data_dir)
 {
     // parse() and not process(): what is wrong with the command line is
     // said on standard error, never in a message box.
@@ -259,22 +259,22 @@ int RunControlMode(ControlMode mode, const QStringList &arguments, const QString
     parser.addOption(option_data_dir);
     parser.addOption(option_help);
     if (!parser.parse(QStringList{"acquisition"} + arguments)) {
-        return Usage(parser.errorText());
+        return usage(parser.errorText());
     }
     if (parser.isSet(option_help)) {
-        Print(stdout, ControlHelp());
+        print(stdout, controlHelp());
         return kControlAnswered;
     }
     const QDir data_dir(parser.value(option_data_dir));
 
     if (mode == ControlMode::Control) {
-        return Control(parser.positionalArguments(), data_dir);
+        return control(parser.positionalArguments(), data_dir);
     }
     if (!parser.positionalArguments().isEmpty()) {
-        return Usage("mcp takes no argument but --data-dir");
+        return usage("mcp takes no argument but --data-dir");
     }
     // A call blocks on a connection of its own until it is answered
-    // (CallControl), and a tool may keep its answer for seconds (`wait`). A
+    // (callControl), and a tool may keep its answer for seconds (`wait`). A
     // client sends calls side by side, so each is made on a thread of its
     // own, and none waits behind another: the answers are written as they
     // come, which their ids tell apart. What a thread touches is its own,
@@ -282,8 +282,8 @@ int RunControlMode(ControlMode mode, const QStringList &arguments, const QString
     // change.
     std::vector<std::unique_ptr<QThread>> calls;
     const QString directory = data_dir.absolutePath();
-    mcp::Protocol protocol(ControlServerInfo(),
-                           ControlToolList(),
+    mcp::Protocol protocol(controlServerInfo(),
+                           controlToolList(),
                            [&calls, directory](const mcp::Tool &tool,
                                                const QJsonObject &called_with,
                                                const mcp::Protocol::Answer &answer) {
@@ -293,11 +293,11 @@ int RunControlMode(ControlMode mode, const QStringList &arguments, const QString
                                });
                                calls.emplace_back(QThread::create(
                                    [directory, name = tool.name, called_with, answer] {
-                                       answer(Answer(QDir(directory), name, called_with).called);
+                                       answer(::answer(QDir(directory), name, called_with).called);
                                    }));
                                calls.back()->start();
                            });
-    const int status = mcp::ServeStandardIo(protocol);
+    const int status = mcp::serveStandardIo(protocol);
     // The input has ended: the answers still owed are waited for.
     for (const std::unique_ptr<QThread> &call : calls) {
         call->wait();

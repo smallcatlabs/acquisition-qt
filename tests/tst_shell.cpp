@@ -188,7 +188,7 @@ void ShellTest::defaultDataDirIgnoresExecutableName()
     const auto restore = qScopeGuard([&] { QCoreApplication::setApplicationName(suite_name); });
     const auto default_data_dir = [](const QString &executable_name) {
         QCoreApplication::setApplicationName(executable_name);
-        SetApplicationIdentity();
+        setApplicationIdentity();
         return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
     };
     const QString data_dir = default_data_dir("acquisition");
@@ -474,7 +474,7 @@ void ShellTest::refusalWithALongPathStaysInTheDialog()
                                            data_dir + "/data/userstore-ExampleAccount#0000.db"}
                                 .message();
     QVERIFY(message.contains(QDir::toNativeSeparators(data_dir)));
-    dialog->RefuseLogin(message);
+    dialog->refuseLogin(message);
     QCoreApplication::processEvents();
     QCoreApplication::processEvents();
     saveTestScreenshot(*dialog, "long-refusal");
@@ -493,7 +493,7 @@ void ShellTest::refusalWithALongPathStaysInTheDialog()
 
     // A short error, as the login's own are, shows on the same label, and
     // the dialog keeps its width.
-    dialog->RefuseLogin("Please select a league before logging in.");
+    dialog->refuseLogin("Please select a league before logging in.");
     QCoreApplication::processEvents();
     QCoreApplication::processEvents();
     saveTestScreenshot(*dialog, "short-error");
@@ -520,7 +520,7 @@ void ShellTest::tokenWithoutAccountNameDoesNotLogIn()
     OAuthManager oauth(network, global_store);
     LoginDialog dialog(appSettings, network, oauth, global_store);
     int completions = 0;
-    QObject::connect(&dialog, &LoginDialog::LoginRequested, &dialog, [&] { ++completions; });
+    QObject::connect(&dialog, &LoginDialog::loginRequested, &dialog, [&] { ++completions; });
 
     // The refresh, then the dialog's league list.
     QCOMPARE(network.count(), 2);
@@ -591,7 +591,7 @@ void ShellTest::backupSkippedWhenVersionCurrent()
     writeFile(app_dir.filePath("data/userstore-TestAccount.db"), "rows");
 
     QVERIFY(
-        std::holds_alternative<BackupNotNeeded>(BackupDataOnNewVersion(app_dir, "1.2.3", "1.2.3")));
+        std::holds_alternative<BackupNotNeeded>(backupDataOnNewVersion(app_dir, "1.2.3", "1.2.3")));
     QCOMPARE(backupDirs(app_dir), QStringList());
 }
 
@@ -602,7 +602,7 @@ void ShellTest::backupSkippedWithoutDataDir()
     const QDir app_dir(dir.path());
 
     QVERIFY(
-        std::holds_alternative<BackupNotNeeded>(BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3")));
+        std::holds_alternative<BackupNotNeeded>(backupDataOnNewVersion(app_dir, "1.2.2", "1.2.3")));
     QCOMPARE(backupDirs(app_dir), QStringList());
 }
 
@@ -614,7 +614,7 @@ void ShellTest::backupSkippedForEmptyDataDir()
     QVERIFY(app_dir.mkpath("data"));
 
     QVERIFY(
-        std::holds_alternative<BackupNotNeeded>(BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3")));
+        std::holds_alternative<BackupNotNeeded>(backupDataOnNewVersion(app_dir, "1.2.2", "1.2.3")));
     QCOMPARE(backupDirs(app_dir), QStringList());
 }
 
@@ -670,7 +670,7 @@ void ShellTest::backupTakenOnNewVersion()
     const QDir app_dir(dir.path());
     writeData(app_dir);
 
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const BackupOutcome outcome = backupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *made = std::get_if<BackupMade>(&outcome);
     QVERIFY(made);
     QCOMPARE(made->path, app_dir.filePath("backups/data-backup-1.2.2"));
@@ -697,7 +697,7 @@ void ShellTest::existingBackupsMoveIntoTheBackupsFolder()
     writeFile(app_dir.filePath("data-backup-file"), "a file");
     QVERIFY(app_dir.mkpath("my-backup"));
 
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const BackupOutcome outcome = backupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     QVERIFY(std::holds_alternative<BackupMade>(outcome));
     QCOMPARE(backupDirs(app_dir),
              QStringList({"data-backup-1.0.0", "data-backup-1.2.2", "data-backup-mine"}));
@@ -721,7 +721,7 @@ void ShellTest::backupThatCannotBeMovedStays()
     writeFile(app_dir.filePath("backups/data-backup-1.0.0/userstore-TestAccount.db"), "inside");
 
     const LogCapture log(spdlog::level::warn);
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const BackupOutcome outcome = backupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     QVERIFY(std::holds_alternative<BackupMade>(outcome));
     QCOMPARE(readFile(app_dir.filePath("data-backup-1.0.0/userstore-TestAccount.db")),
              QByteArray("beside"));
@@ -743,7 +743,7 @@ void ShellTest::backupsMoveOnlyWhenABackupIsMade()
     QVERIFY(app_dir.mkpath("data-backup-1.0.0"));
 
     QVERIFY(
-        std::holds_alternative<BackupNotNeeded>(BackupDataOnNewVersion(app_dir, "1.2.3", "1.2.3")));
+        std::holds_alternative<BackupNotNeeded>(backupDataOnNewVersion(app_dir, "1.2.3", "1.2.3")));
     QCOMPARE(entriesOf(app_dir.path()), QStringList({"data", "data-backup-1.0.0"}));
 }
 
@@ -755,8 +755,8 @@ void ShellTest::backupsSizeAddsUpTheBackupsFolder()
     QVERIFY(dir.isValid());
     const QDir app_dir(dir.path());
     writeData(app_dir);
-    QCOMPARE(BackupsFolder(app_dir), app_dir.absoluteFilePath("backups"));
-    QCOMPARE(BackupsSize(app_dir), qint64(0));
+    QCOMPARE(backupsFolder(app_dir), app_dir.absoluteFilePath("backups"));
+    QCOMPARE(backupsSize(app_dir), qint64(0));
 
     QVERIFY(app_dir.mkpath("backups/data-backup-1.0.0/inner"));
     QVERIFY(app_dir.mkpath("backups/data-backup-1.1.0"));
@@ -764,13 +764,13 @@ void ShellTest::backupsSizeAddsUpTheBackupsFolder()
     writeFile(app_dir.filePath("backups/data-backup-1.0.0/inner/b.db"), "12345");
     writeFile(app_dir.filePath("backups/data-backup-1.1.0/.hidden"), "1234567");
     writeFile(app_dir.filePath("backups/notes.txt"), "12");
-    QCOMPARE(BackupsSize(app_dir), qint64(17));
+    QCOMPARE(backupsSize(app_dir), qint64(17));
 
-    QCOMPARE(BackupsSizeText(0), QString("0 bytes"));
-    QCOMPARE(BackupsSizeText(999), QString("999 bytes"));
-    QCOMPARE(BackupsSizeText(1500), QString("1.5 kB"));
-    QCOMPARE(BackupsSizeText(512'300'000), QString("512.3 MB"));
-    QCOMPARE(BackupsSizeText(1'234'000'000), QString("1.2 GB"));
+    QCOMPARE(backupsSizeText(0), QString("0 bytes"));
+    QCOMPARE(backupsSizeText(999), QString("999 bytes"));
+    QCOMPARE(backupsSizeText(1500), QString("1.5 kB"));
+    QCOMPARE(backupsSizeText(512'300'000), QString("512.3 MB"));
+    QCOMPARE(backupsSizeText(1'234'000'000), QString("1.2 GB"));
 }
 
 // Nothing Acquisition writes in the data folder is a folder: one there is
@@ -784,7 +784,7 @@ void ShellTest::backupSkipsAFolderInData()
     QVERIFY(app_dir.mkpath("data/folder"));
     writeFile(app_dir.filePath("data/folder/file"), "inside");
 
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const BackupOutcome outcome = backupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *made = std::get_if<BackupMade>(&outcome);
     QVERIFY(made);
     QCOMPARE(entriesOf(made->path),
@@ -805,7 +805,7 @@ void ShellTest::backupWithNoFreeNameIsSaid()
         QVERIFY(app_dir.mkpath(QString("data-backup-1.2.2-%1").arg(n)));
     }
 
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const BackupOutcome outcome = backupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *no_name = std::get_if<BackupNoFreeName>(&outcome);
     QVERIFY(no_name);
     QCOMPARE(no_name->base, app_dir.filePath("backups/data-backup-1.2.2"));
@@ -819,7 +819,7 @@ namespace {
     // of several, under root too.
     bool copyAllButTheLog(const QString &from, const QString &to)
     {
-        return !from.endsWith(".db-wal") && CopyBackupFile(from, to);
+        return !from.endsWith(".db-wal") && copyBackupFile(from, to);
     }
 
 } // namespace
@@ -835,7 +835,7 @@ void ShellTest::failedCopyLeavesNoBackup()
     const QDir app_dir(dir.path());
     writeData(app_dir);
 
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir,
+    const BackupOutcome outcome = backupDataOnNewVersion(app_dir,
                                                          "1.2.2",
                                                          "1.2.3",
                                                          &copyAllButTheLog);
@@ -861,7 +861,7 @@ void ShellTest::backupFolderThatCannotBeMadeFails()
     writeData(app_dir);
     writeFile(app_dir.filePath("backups"), "in the way");
 
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const BackupOutcome outcome = backupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *failed = std::get_if<BackupFailed>(&outcome);
     QVERIFY(failed);
     QVERIFY2(failed->reason.contains(app_dir.filePath("backups")), qPrintable(failed->reason));
@@ -881,7 +881,7 @@ void ShellTest::partialCopyOfAnInterruptedStartIsLeftAlone()
     writeFile(app_dir.filePath("backups/data-backup-1.2.2.partial/userstore-TestAccount.db"),
               "half");
 
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const BackupOutcome outcome = backupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *made = std::get_if<BackupMade>(&outcome);
     QVERIFY(made);
     QCOMPARE(made->path, app_dir.filePath("backups/data-backup-1.2.2-1"));
@@ -905,7 +905,7 @@ void ShellTest::stagingFolderOfAnEarlierVersionIsLeftAlone()
     writeFile(app_dir.filePath(QString(kUnfinishedBackup) + "/files/userstore-TestAccount.db"),
               "half");
 
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const BackupOutcome outcome = backupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *made = std::get_if<BackupMade>(&outcome);
     QVERIFY(made);
     checkCompleteBackup(app_dir, made->path);
@@ -935,7 +935,7 @@ void ShellTest::unreadableDataFailsTheBackup()
         QSKIP("the folder can be listed without permission here (Windows, or running as root)");
     }
 
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const BackupOutcome outcome = backupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *failed = std::get_if<BackupFailed>(&outcome);
     QVERIFY(failed);
     QVERIFY2(failed->reason.contains(data), qPrintable(failed->reason));
@@ -956,7 +956,7 @@ void ShellTest::relativeDataDirFindsTheNextFreeName()
     writeData(app_dir);
     QVERIFY(QDir(dir.path()).mkpath("profile/data-backup-1.2.2"));
 
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const BackupOutcome outcome = backupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *made = std::get_if<BackupMade>(&outcome);
     QVERIFY(made);
     // The two are compared with their links resolved (#623). The backup's
@@ -985,7 +985,7 @@ void ShellTest::hiddenFileIsBackedUp()
     const QString hidden = app_dir.filePath("data/.hidden.db");
     writeFile(hidden, "hidden");
 
-    const BackupOutcome outcome = BackupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
+    const BackupOutcome outcome = backupDataOnNewVersion(app_dir, "1.2.2", "1.2.3");
     const auto *made = std::get_if<BackupMade>(&outcome);
     QVERIFY(made);
     QVERIFY(entriesOf(made->path).contains(".hidden.db"));
@@ -1063,9 +1063,9 @@ void ShellTest::updateButtonOpensUpdatePrompt()
     MainWindowFixture fixture;
     FakeNetworkManager network;
     UpdateChecker checker(*fixture.appSettings, network);
-    ConnectUpdateChecker(*fixture.window, checker);
+    connectUpdateChecker(*fixture.window, checker);
 
-    checker.CheckForUpdates();
+    checker.checkForUpdates();
     answerUpdateCheck(network, NEWER_RELEASES);
     auto *button = findUpdateButton(*fixture.window);
     QVERIFY(button);
@@ -1086,10 +1086,10 @@ void ShellTest::skippedReleaseIsNotOfferedAgain()
     MainWindowFixture fixture;
     FakeNetworkManager network;
     UpdateChecker checker(*fixture.appSettings, network);
-    ConnectUpdateChecker(*fixture.window, checker);
-    QSignalSpy available(&checker, &UpdateChecker::UpdateAvailable);
+    connectUpdateChecker(*fixture.window, checker);
+    QSignalSpy available(&checker, &UpdateChecker::updateAvailable);
 
-    checker.CheckForUpdates();
+    checker.checkForUpdates();
     answerUpdateCheck(network, NEWER_RELEASES);
     QCOMPARE(available.count(), 1);
     auto *button = findUpdateButton(*fixture.window);
@@ -1105,13 +1105,13 @@ void ShellTest::skippedReleaseIsNotOfferedAgain()
     QCOMPARE(available.last().at(0).toBool(), false);
 
     // The periodic check finds the same release: it is not offered again.
-    checker.CheckForUpdates();
+    checker.checkForUpdates();
     answerUpdateCheck(network, NEWER_RELEASES);
     QCOMPARE(available.count(), 2);
     QVERIFY(button->isHidden());
 }
 
-// Before login, Application connects UpdateAvailable straight to the prompt.
+// Before login, Application connects updateAvailable straight to the prompt.
 // Declining with "don't ask again" reports that nothing is left to offer,
 // which must not open a second prompt.
 void ShellTest::declinedUpdateBeforeLoginOpensOnePrompt()
@@ -1122,8 +1122,8 @@ void ShellTest::declinedUpdateBeforeLoginOpensOnePrompt()
     AppSettings appSettings(QDir(dir.path()));
     FakeNetworkManager network;
     UpdateChecker checker(appSettings, network);
-    QObject::connect(&checker, &UpdateChecker::UpdateAvailable, &checker, [&checker] {
-        AskUserToUpdate(checker);
+    QObject::connect(&checker, &UpdateChecker::updateAvailable, &checker, [&checker] {
+        askUserToUpdate(checker);
     });
 
     // Answer every modal that opens: the first with "don't ask again", any
@@ -1147,7 +1147,7 @@ void ShellTest::declinedUpdateBeforeLoginOpensOnePrompt()
         modal->reject();
     });
     poll.start();
-    checker.CheckForUpdates();
+    checker.checkForUpdates();
     answerUpdateCheck(network, NEWER_RELEASES);
     poll.stop();
 
@@ -1179,12 +1179,12 @@ void ShellTest::prereleaseOfADeclinedReleaseIsNotOffered()
     fixture.settings->setValue("skip_prerelease", QString::fromStdString(semver::version().str()));
     FakeNetworkManager network;
     UpdateChecker checker(*fixture.appSettings, network);
-    ConnectUpdateChecker(*fixture.window, checker);
+    connectUpdateChecker(*fixture.window, checker);
     // The connection Application makes before login.
-    QObject::connect(&checker, &UpdateChecker::UpdateAvailable, &checker, [&checker] {
-        AskUserToUpdate(checker);
+    QObject::connect(&checker, &UpdateChecker::updateAvailable, &checker, [&checker] {
+        askUserToUpdate(checker);
     });
-    QSignalSpy available(&checker, &UpdateChecker::UpdateAvailable);
+    QSignalSpy available(&checker, &UpdateChecker::updateAvailable);
 
     int prompts = 0;
     QTimer poll;
@@ -1196,7 +1196,7 @@ void ShellTest::prereleaseOfADeclinedReleaseIsNotOffered()
         }
     });
     poll.start();
-    checker.CheckForUpdates();
+    checker.checkForUpdates();
     answerUpdateCheck(network, releases);
     poll.stop();
 
@@ -1259,7 +1259,7 @@ void ShellTest::updateCheckerDeletesReplies()
     FakeNetworkManager network;
     UpdateChecker checker(settings, network);
 
-    checker.CheckForUpdates();
+    checker.checkForUpdates();
     QCOMPARE(network.count(), 1);
     QPointer<InFlightReply> reply = network.sent(0).reply;
     QVERIFY(reply);
@@ -1278,7 +1278,7 @@ void ShellTest::failedUpdateCheckIsLoggedOnce()
     AppSettings settings(QDir(dir.path()));
     FakeNetworkManager network;
     UpdateChecker checker(settings, network);
-    checker.CheckForUpdates();
+    checker.checkForUpdates();
     auto reply = network.sent(0).reply;
     QVERIFY(reply);
 
@@ -1320,7 +1320,7 @@ void ShellTest::unansweredRequestEndsAtTheDefaultTimeout()
     if (image) {
         cache.fetch("https://web.poecdn.com/image/Art/2DItems/Rings/Ring1.png");
     } else {
-        checker.CheckForUpdates();
+        checker.checkForUpdates();
     }
     // The server never answers, so only the timeout can end the request; how
     // long that takes on a busy machine does not matter.
@@ -1376,11 +1376,11 @@ void ShellTest::unreadableSkippedVersionSkipsNothing()
     QVERIFY2(lines[0].text.contains(key) && lines[0].text.contains(stored),
              qPrintable(lines[0].withLevel()));
 
-    checker.CheckForUpdates();
+    checker.checkForUpdates();
     answerUpdateCheck(network,
                       R"json([{"tag_name":"v99.0.0","draft":false,"prerelease":false},
                               {"tag_name":"v100.0.0-beta.1","draft":false,"prerelease":true}])json");
-    QCOMPARE(checker.UpdateMessage(), offered);
+    QCOMPARE(checker.updateMessage(), offered);
     QCOMPARE(settings.value(key).toString(), stored);
 }
 
@@ -1631,10 +1631,10 @@ void ShellTest::updatePromptAnswersAreApplied()
     fixture.settings->setValue("skip_prerelease", "98.0.0");
     FakeNetworkManager network;
     UpdateChecker checker(*fixture.appSettings, network);
-    ConnectUpdateChecker(*fixture.window, checker);
+    connectUpdateChecker(*fixture.window, checker);
     UrlCatcher browser("https");
 
-    checker.CheckForUpdates();
+    checker.checkForUpdates();
     answerUpdateCheck(network,
                       R"json([{"tag_name":"v99.0.0","draft":false,"prerelease":false},
                               {"tag_name":"v100.0.0-beta.1","draft":false,"prerelease":true}])json");
@@ -1749,7 +1749,7 @@ void ShellTest::fatalErrorReportsWithLoggingOff()
     spdlog::set_level(spdlog::level::off);
     std::FILE *out = std::tmpfile();
     QVERIFY(out);
-    ReportFatalError("invariant broken: test", out);
+    reportFatalError("invariant broken: test", out);
     spdlog::set_level(level);
 
     std::fflush(out);
@@ -1769,7 +1769,7 @@ void ShellTest::freshDataDirTakesNoBackup()
     const QDir data_dir(dir.path());
     AppSettings settings(data_dir);
 
-    const OpenedGlobalStore opened = OpenGlobalStore(data_dir, settings.version);
+    const OpenedGlobalStore opened = openGlobalStore(data_dir, settings.version);
     const auto &store = opened.store;
     QVERIFY(store);
     const QStringList backups = data_dir.entryList({"data-backup-*", "backups"}, QDir::AllEntries);
@@ -1792,7 +1792,7 @@ void ShellTest::brokenGlobalStoreRefusesNothing()
     writeData(data_dir);
     AppSettings settings(data_dir);
 
-    const OpenedGlobalStore opened = OpenGlobalStore(data_dir, settings.version);
+    const OpenedGlobalStore opened = openGlobalStore(data_dir, settings.version);
     QVERIFY(opened.store);
     QVERIFY(!opened.refusal);
     QCOMPARE(opened.store->token(), QString());
@@ -1810,13 +1810,13 @@ void ShellTest::brokenGlobalStoreIsBackedUpOnce()
     settings.version.set("0.18.0");
 
     for (int start = 1; start <= 3; ++start) {
-        OpenGlobalStore(data_dir, settings.version);
+        openGlobalStore(data_dir, settings.version);
         QCOMPARE(backupDirs(data_dir), QStringList{"data-backup-0.18.0"});
     }
 
     // Once the file can be used again, the version moves into it.
     QVERIFY(QFile::remove(GlobalStore::path(QDir(data_dir.filePath("data")))));
-    const auto store = OpenGlobalStore(data_dir, settings.version).store;
+    const auto store = openGlobalStore(data_dir, settings.version).store;
     QCOMPARE(store->version(), QString(APP_VERSION_STRING));
     QVERIFY(!settings.version.isStored());
     QCOMPARE(backupDirs(data_dir), QStringList{"data-backup-0.18.0"});
@@ -1831,7 +1831,7 @@ void ShellTest::legacyStoreVersionNamesTheBackup()
     GlobalStore(QDir(data_dir.filePath("data"))).setVersion("0.9.0");
     AppSettings settings(data_dir);
 
-    const auto store = OpenGlobalStore(data_dir, settings.version).store;
+    const auto store = openGlobalStore(data_dir, settings.version).store;
     QVERIFY(store);
     QVERIFY(data_dir.exists("backups/data-backup-0.9.0"));
     QCOMPARE(store->version(), QString(APP_VERSION_STRING));
@@ -1854,7 +1854,7 @@ void ShellTest::fullBackupSeriesStillRecordsVersion()
     AppSettings settings(data_dir);
 
     {
-        const OpenedGlobalStore opened = OpenGlobalStore(data_dir, settings.version);
+        const OpenedGlobalStore opened = openGlobalStore(data_dir, settings.version);
         QVERIFY(opened.store);
         QCOMPARE(opened.store->version(), QString(APP_VERSION_STRING));
         // The application goes on, and a login is accepted.
@@ -1867,7 +1867,7 @@ void ShellTest::fullBackupSeriesStillRecordsVersion()
     // With a name free again, a start that still saw an unknown version would
     // fill it.
     QVERIFY(QDir(data_dir.filePath("backups/data-backup-UNKNOWN-VERSION-20")).removeRecursively());
-    const auto store = OpenGlobalStore(data_dir, settings.version).store;
+    const auto store = openGlobalStore(data_dir, settings.version).store;
     QVERIFY(store);
     QVERIFY(!data_dir.exists("backups/data-backup-UNKNOWN-VERSION-20"));
 }
@@ -1883,13 +1883,13 @@ void ShellTest::clearedSettingsTakeNoBackup()
     AppSettings appSettings(data_dir);
 
     {
-        const auto store = OpenGlobalStore(data_dir, appSettings.version).store;
+        const auto store = openGlobalStore(data_dir, appSettings.version).store;
         QVERIFY(store);
     }
     writeFile(data_dir.filePath("data/userstore-TestAccount.db"), "rows");
     settings.clear();
 
-    const auto store = OpenGlobalStore(data_dir, appSettings.version).store;
+    const auto store = openGlobalStore(data_dir, appSettings.version).store;
     QVERIFY(store);
     QCOMPARE(backupDirs(data_dir), QStringList());
 }
@@ -1907,7 +1907,7 @@ void ShellTest::settingsVersionMovesIntoTheStore()
     AppSettings appSettings(data_dir);
     settings.setValue("version", "0.0.1-old");
 
-    const auto store = OpenGlobalStore(data_dir, appSettings.version).store;
+    const auto store = openGlobalStore(data_dir, appSettings.version).store;
     QVERIFY(store);
     QCOMPARE(backupDirs(data_dir), QStringList{"data-backup-0.0.1-old"});
     QVERIFY(!settings.contains("version"));
@@ -1932,7 +1932,7 @@ void ShellTest::failedBackupRecordsNoVersionAndRefuses()
     writeFile(data_dir.filePath("backups"), "in the way");
 
     {
-        const OpenedGlobalStore opened = OpenGlobalStore(data_dir, appSettings.version);
+        const OpenedGlobalStore opened = openGlobalStore(data_dir, appSettings.version);
         QVERIFY(opened.store);
         QVERIFY(opened.refusal);
         QVERIFY2(opened.refusal->contains(QDir::toNativeSeparators(data_dir.absolutePath())),
@@ -1944,7 +1944,7 @@ void ShellTest::failedBackupRecordsNoVersionAndRefuses()
     }
 
     QVERIFY(QFile::remove(data_dir.filePath("backups")));
-    const OpenedGlobalStore opened = OpenGlobalStore(data_dir, appSettings.version);
+    const OpenedGlobalStore opened = openGlobalStore(data_dir, appSettings.version);
     QVERIFY(opened.store);
     QVERIFY(!opened.refusal);
     QCOMPARE(backupDirs(data_dir), QStringList{"data-backup-0.0.1-old"});
@@ -1971,23 +1971,23 @@ void ShellTest::backupMadeAtStartIsAnnounced()
 
     {
         const LogCapture log(spdlog::level::info);
-        const OpenedGlobalStore opened = OpenGlobalStore(data_dir, settings.version);
+        const OpenedGlobalStore opened = openGlobalStore(data_dir, settings.version);
         QVERIFY(opened.store);
         QVERIFY(!opened.refusal);
         QCOMPARE(backupDirs(data_dir), QStringList({"data-backup-0.8.0", "data-backup-0.9.0"}));
-        QVERIFY(BackupsSize(data_dir) > 3000);
-        const QString line = "Backups use " + BackupsSizeText(BackupsSize(data_dir));
+        QVERIFY(backupsSize(data_dir) > 3000);
+        const QString line = "Backups use " + backupsSizeText(backupsSize(data_dir));
         QVERIFY(opened.backup_notice);
         QCOMPARE(*opened.backup_notice, line);
         const QStringList said = LogCapture::withLevels(log.lines()).filter("Backups use");
         QCOMPARE(said.size(), 1);
         QVERIFY2(said.first().startsWith("[info] " + line), qPrintable(said.first()));
-        QVERIFY2(said.first().contains(QDir::toNativeSeparators(BackupsFolder(data_dir))),
+        QVERIFY2(said.first().contains(QDir::toNativeSeparators(backupsFolder(data_dir))),
                  qPrintable(said.first()));
     }
 
     const LogCapture log(spdlog::level::info);
-    const OpenedGlobalStore opened = OpenGlobalStore(data_dir, settings.version);
+    const OpenedGlobalStore opened = openGlobalStore(data_dir, settings.version);
     QVERIFY(opened.store);
     QVERIFY(!opened.backup_notice);
     QCOMPARE(LogCapture::withLevels(log.lines()).filter("Backups use"), QStringList());
@@ -2097,13 +2097,13 @@ void ShellTest::dataDirLockRefusesSecondHolder()
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.filePath("fresh")); // not created yet
 
-    auto first = LockDataDirectory(data_dir);
+    auto first = lockDataDirectory(data_dir);
     QVERIFY(first);
     QVERIFY(first->isLocked());
-    QVERIFY(LockDataDirectory(data_dir) == nullptr);
+    QVERIFY(lockDataDirectory(data_dir) == nullptr);
 
     first.reset();
-    auto again = LockDataDirectory(data_dir);
+    auto again = lockDataDirectory(data_dir);
     QVERIFY(again);
     QVERIFY(again->isLocked());
 }
@@ -2142,7 +2142,7 @@ void ShellTest::dataDirLockTakesOverStaleLock()
             QVERIFY(live.open(QIODevice::WriteOnly));
             live.write(content);
         }
-        QVERIFY(LockDataDirectory(data_dir) == nullptr);
+        QVERIFY(lockDataDirectory(data_dir) == nullptr);
 
         // Replace the PID in its own line (the first) only: its digits may
         // also occur in the host name or machine id lines.
@@ -2155,7 +2155,7 @@ void ShellTest::dataDirLockTakesOverStaleLock()
         stale.write(content);
     }
 
-    auto lock = LockDataDirectory(data_dir);
+    auto lock = lockDataDirectory(data_dir);
     QVERIFY(lock);
     QVERIFY(lock->isLocked());
 }
@@ -2189,9 +2189,9 @@ void ShellTest::dataDirLockRefusesForeignHostLock()
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.path());
     QVERIFY(writeForeignHostLock(data_dir));
-    QVERIFY(LockDataDirectory(data_dir) == nullptr);
+    QVERIFY(lockDataDirectory(data_dir) == nullptr);
 
-    const QString message = DataDirLockRefusal(data_dir);
+    const QString message = dataDirLockRefusal(data_dir);
     QVERIFY2(message.contains("another-computer.example"), qPrintable(message));
     QVERIFY2(message.contains(QDir::toNativeSeparators(data_dir.filePath("acquisition.lock"))),
              qPrintable(message));
@@ -2202,10 +2202,10 @@ void ShellTest::dataDirLockRefusalNamesHolderAndFile()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     const QDir data_dir(dir.path());
-    const auto held = LockDataDirectory(data_dir);
+    const auto held = lockDataDirectory(data_dir);
     QVERIFY(held && held->isLocked());
 
-    const QString message = DataDirLockRefusal(data_dir);
+    const QString message = dataDirLockRefusal(data_dir);
     const QString lock_path = QDir::toNativeSeparators(data_dir.filePath("acquisition.lock"));
     QVERIFY2(message.contains(QDir::toNativeSeparators(data_dir.absolutePath())),
              qPrintable(message));
@@ -2221,7 +2221,7 @@ void ShellTest::dataDirLockRefusalNamesHolderAndFile()
         QVERIFY(garbage.open(QIODevice::WriteOnly));
         garbage.write("not a lock file");
     }
-    const QString unknown = DataDirLockRefusal(QDir(other.path()));
+    const QString unknown = dataDirLockRefusal(QDir(other.path()));
     QVERIFY2(unknown.contains(
                  QDir::toNativeSeparators(QDir(other.path()).filePath("acquisition.lock"))),
              qPrintable(unknown));
@@ -2239,18 +2239,18 @@ void ShellTest::backupNoticeOpensTheBackupsFolder()
     QVERIFY(notice);
     QVERIFY(!notice->isVisible());
 
-    fixture.window->ShowBackupNotice("Backups use 1.2 GB");
+    fixture.window->showBackupNotice("Backups use 1.2 GB");
     QVERIFY(notice->isVisible());
     QCOMPARE(notice->text(), QString("Backups use 1.2 GB"));
     fixture.window->statusBar()->showMessage("Price saved", 60000);
-    fixture.window->OnStatusUpdate(ProgramState::Ready, "Ready");
+    fixture.window->onStatusUpdate(ProgramState::Ready, "Ready");
     QVERIFY(notice->isVisible());
     QCOMPARE(notice->text(), QString("Backups use 1.2 GB"));
 
     UrlCatcher files("file");
     notice->click();
     QCOMPARE(files.urls,
-             QList<QUrl>{QUrl::fromLocalFile(BackupsFolder(QDir(fixture.tempDir.path())))});
+             QList<QUrl>{QUrl::fromLocalFile(backupsFolder(QDir(fixture.tempDir.path())))});
     QVERIFY(!notice->isVisible());
 }
 
@@ -2272,8 +2272,8 @@ void ShellTest::settingsMenuOpensTheBackupsFolder()
 
     UrlCatcher files("file");
     action->trigger();
-    QCOMPARE(files.urls, QList<QUrl>{QUrl::fromLocalFile(BackupsFolder(data_dir))});
-    QVERIFY(QFileInfo(BackupsFolder(data_dir)).isDir());
+    QCOMPARE(files.urls, QList<QUrl>{QUrl::fromLocalFile(backupsFolder(data_dir))});
+    QVERIFY(QFileInfo(backupsFolder(data_dir)).isDir());
 }
 
 ACQ_TEST_MAIN(ShellTest)

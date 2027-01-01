@@ -61,7 +61,7 @@ namespace {
     {
         explicit Panel(const ItemLocation &location)
         {
-            inventory.ResetTo({location});
+            inventory.resetTo({location});
             panel.initialize(settings.tooltipTab, network, cache, inventory);
             name = panel.findChild<QLabel *>("nameLabel");
             image = panel.findChild<QLabel *>("imageLabel");
@@ -89,13 +89,13 @@ void ItemDetailsPanelTest::initTestCase()
     const auto character = json::readCharacter(readScene("character-guardian.json"));
     QVERIFY(character);
     m_location = ItemLocation(*character);
-    AppendWireItems(emptyGameData(), *character, m_location, m_items);
+    appendWireItems(emptyGameData(), *character, m_location, m_items);
 }
 
 std::shared_ptr<Item> ItemDetailsPanelTest::item(const QString &pretty_name) const
 {
     for (const auto &item : m_items) {
-        if (item->PrettyName() == pretty_name) {
+        if (item->prettyName() == pretty_name) {
             return item;
         }
     }

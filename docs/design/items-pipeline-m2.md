@@ -54,8 +54,8 @@ wins.
 **Signals and keys**
 
 - The persistence lane (`stashReceived`, `characterReceived`, the list
-  signals) and the presentation lane (`TabRefreshed`,
-  `ChildrenReconciled`) share no payload types. A delta never carries
+  signals) and the presentation lane (`tabRefreshed`,
+  `childrenReconciled`) share no payload types. A delta never carries
   wire bytes or `poe::*` objects. (D1, D3)
 - A delta covers one fetch source: a stash tab, a character, or one
   Map/Unique child. A Map/Unique tab may mix child generations
@@ -63,52 +63,52 @@ wins.
 - Replacement and child reconciliation key on `FetchSourceKey`
   `{type, fetch_id}` on both sides, never on `ItemLocation` equality,
   which ignores `fetch_id`. (D3; F66 for the legacy bare-id stores)
-- `TabRefreshed` carries the source's complete replacement, emitted
-  right after the worker's replace (`SourceExclusiveItems::ReplaceSource`)
+- `tabRefreshed` carries the source's complete replacement, emitted
+  right after the worker's replace (`SourceExclusiveItems::replaceSource`)
   and before the counter increment. An empty delta empties the source;
   it never deletes a tab. (D3)
 - A reply that brings an item another source still holds takes it from
-  that source, which gets a `TabRefreshed` of its own before the
+  that source, which gets a `tabRefreshed` of its own before the
   reply's. So a delta says what a source holds, not that the source
   was fetched. (D6, #653 amendment)
 - Every top-level stash reply (`fetch_id == id`) that parses emits one
-  `ChildrenReconciled` with the authoritative expected set: its own
+  `childrenReconciled` with the authoritative expected set: its own
   source plus every child it lists, fetched or not: the settings
   decide only what is fetched (#741). A reply that fails to parse is
   skipped, lists no children and emits none. Each consumer erases, from its own baseline, items
   under the parent's id whose key is outside the set. (D3, D5)
-- The cached load publishes one `ItemsRefreshed(..., true)` from
-  `RefreshWorker::Seed` and does not stream. (D3)
+- The cached load publishes one `itemsRefreshed(..., true)` from
+  `RefreshWorker::seed` and does not stream. (D3)
 - Per-reply work never scans items the reply leaves alone: it is
   bounded by the delta, the items the delta replaces or removes, and
   the number of sources (the child reconciliation walks the bucket
   index). A source the reply takes an item from is not left alone:
   what it holds is walked once. Nothing calls `ItemsManager::items()`
-  or `SourceKeyedItems::Flat()`. (D3, D6, D8)
+  or `SourceKeyedItems::flat()`. (D3, D6, D8)
 
 **Terminal event and failures**
 
-- `RefreshFinished` fires exactly once per accepted `Update()`: from
-  `FinishUpdate` after the final `ItemsRefreshed`, or from the first
-  `AbortUpdate`. (D4)
-- `RefreshStarted` fires once per accepted `Update()`, before anything
-  of it is fetched and so before its `RefreshFinished`. A refused
+- `refreshFinished` fires exactly once per accepted `Update()`: from
+  `finishUpdate` after the final `itemsRefreshed`, or from the first
+  `abortUpdate`. (D4)
+- `refreshStarted` fires once per accepted `Update()`, before anything
+  of it is fetched and so before its `refreshFinished`. A refused
   `Update()` emits neither. The window turns off what starts a refresh
   from the one to the other. (#930)
-- Every delta of an update precedes its `RefreshFinished` and nothing
+- Every delta of an update precedes its `refreshFinished` and nothing
   of it follows. The ordering is the identity, so signals carry no
   update id. (D4)
 - An update's last signals go out with the worker in
   `WorkerState::DeliveringTerminal`: a failed update's "Update failed"
-  status, then `RefreshFinished`. The update is over, and an `Update()`
+  status, then `refreshFinished`. The update is over, and an `Update()`
   from a slot of them is refused. An observer that chains a restart
   queues it. The worker is Idle when they end, however they end; a
   terminal event that a throw cut short is not sent again. (D4)
 - `FailedRefresh` carries the first terminal error
-  (`RecordFirstError`), reset at the next accepted update. (D4)
+  (`recordFirstError`), reset at the next accepted update. (D4)
 - No rollback: applied deltas stay in worker memory, the published
   copy, the datastore and the view. Nothing branches on
-  `StatusUpdate`. (D4)
+  `statusUpdate`. (D4)
 - A `Parse` failure on a content fetch is skipped: warn, record in
   `CompletedRefresh::skipped`, count as received, emit no delta. Every
   other content failure and every list failure is terminal. The final
@@ -118,8 +118,8 @@ wins.
 
 - The published copy is the pre-update snapshot plus applied
   replacements and reconciliations, in arrival order. Tab-list
-  changes, `RebaseItemLocations` (success only) and sorting happen at
-  the final `ItemsRefreshed`. (D6)
+  changes, `rebaseItemLocations` (success only) and sorting happen at
+  the final `itemsRefreshed`. (D6)
 - An item is in one fetch source. The worker's store
   (`SourceExclusiveItems`) owns the index from item id to source, and
   only an accepted reply moves an item: the reply that arrived later
@@ -127,7 +127,7 @@ wins.
   amendment)
 - A reply takes what it brings and replaces its own source in one
   step, all of it or none. Then each source that lost an item is
-  told with a `TabRefreshed` of its own, and the reply's own source
+  told with a `tabRefreshed` of its own, and the reply's own source
   last. No other reply is handled between these signals. (D6, #653
   amendment; network-redesign D6)
 - At the start, of two stored replies holding one item the one
@@ -142,27 +142,27 @@ wins.
 - Mid-refresh, published order is unspecified. Buckets key on the
   stable `(type, id)` and render the freshest metadata seen
   (`LocationInventory`, fed by every delta). (D6)
-- `ItemsManager::ApplyScopedPricing` touches the delta's items and
-  only adds refresh locks (`BuyoutManager::AddRefreshLocks`). Replacing
-  the locks (`SetRefreshLocks`; `ClearRefreshLocks` in the decisions
-  below) and tab-name prices (`BuyoutManager::SetStashTabLocations`)
+- `ItemsManager::applyScopedPricing` touches the delta's items and
+  only adds refresh locks (`BuyoutManager::addRefreshLocks`). Replacing
+  the locks (`setRefreshLocks`; `ClearRefreshLocks` in the decisions
+  below) and tab-name prices (`BuyoutManager::setStashTabLocations`)
   stay in the final pass. (D7)
 
 **Shop**
 
-- Automatic submission runs from `Shop::OnRefreshFinished`, only on a
+- Automatic submission runs from `Shop::onRefreshFinished`, only on a
   `CompletedRefresh` with no skips. Nothing connects the shop, the
   currency manager or a whole-collection buyout pass to
-  `TabRefreshed`. (D8)
+  `tabRefreshed`. (D8)
 - Each job captures its input by value at request time
-  (`Shop::CaptureJob`), owns its transport state, and renders its own
+  (`Shop::captureJob`), owns its transport state, and renders its own
   capture. Manual requests capture the current published state and
   may be refused while a job is active. (D8)
 - At most one active job and one waiting automatic capture; the newest
   clean capture replaces the waiting one. Success, including the
   unchanged-hash no-post, drains it. Failure discards it. (D8)
 - Turning auto-update off or a local edit
-  (`Shop::DropWaitingCapture`) drops the waiting capture. A later
+  (`Shop::dropWaitingCapture`) drops the waiting capture. A later
   skipped or failed refresh does not. The active job is untouched. (D8)
 - Queue-status bursts are coalesced in `RateLimitDialog`; the rate
   limiter is not touched. (D10)
@@ -174,7 +174,7 @@ wins.
 - D3's flat vector and its permitted linear erase → `SourceKeyedItems`
   on both sides, the remedy M2-M2 required.
 - D7 steps 1–2, and D8's `MigrateBuyouts` and three buyout passes →
-  #290 and #293. Prices are read through `BuyoutManager::Effective`.
+  #290 and #293. Prices are read through `BuyoutManager::effective`.
 - D7's exclusion of remove-only tabs from refresh locks → #148.
 - D8's preview-cache revisions and `ExpireShopData` → removed with the
   preview cache (#278); the copy renders on demand.
@@ -188,50 +188,50 @@ against any section, and re-verify the whole list if the worker or the
 refresh path has been touched since:
 
 - **Worker signal surface** (`itemsmanagerworker.h:111-140`): snapshot
-  signal `ItemsRefreshed(Items, tabs, initial_refresh)`; cosmetic
-  `StatusUpdate`/`NotifyUser`; persistence signals `stashReceived`,
+  signal `itemsRefreshed(Items, tabs, initial_refresh)`; cosmetic
+  `statusUpdate`/`notifyUser`; persistence signals `stashReceived`,
   `characterReceived`, `stashListReceived`, `characterListReceived`,
   and the authoritative-list signals `stashListReplaced`,
   `characterListReplaced`, `stashChildrenReplaced` (F53). No
   presentation delta signal exists yet.
-- **Per-reply emit ordering** (`OnStashReceived`,
-  `itemsmanagerworker.cpp:896-1026`; `OnCharacterReceived` symmetric):
-  failure branch (`StopUpdateForFailure` + `AbortUpdate`) → persistence
+- **Per-reply emit ordering** (`onStashReceived`,
+  `itemsmanagerworker.cpp:896-1026`; `onCharacterReceived` symmetric):
+  failure branch (`stopUpdateForFailure` + `abortUpdate`) → persistence
   emit `stashReceived` → atomic replace (`RemoveItemsFetchedBy(
-  location.fetch_id())` then `ParseItems`) → counter increment +
-  `SendStatusUpdate` → Map/Unique/Folder child-batch discovery → the
+  location.fetchId())` then `ParseItems`) → counter increment +
+  `sendStatusUpdate` → Map/Unique/Folder child-batch discovery → the
   parent-reply ghost-child reconcile (`stashChildrenReplaced` emit and
-  the `std::erase_if` over unexpected fetch ids) → `LaunchContent` →
-  `CheckUpdateFinished`.
-- **Success terminal** (`FinishUpdate`,
+  the `std::erase_if` over unexpected fetch ids) → `launchContent` →
+  `checkUpdateFinished`.
+- **Success terminal** (`finishUpdate`,
   `itemsmanagerworker.cpp:1227-1281`): status emit →
-  `RebaseItemLocations` (deferred to success by design; see the M1
+  `rebaseItemLocations` (deferred to success by design; see the M1
   section of `items-pipeline.md`) → sort tabs → sort items → emit
-  `ItemsRefreshed(m_items, m_tabs, false)` → Idle.
-- **Failure terminal** (`AbortUpdate`, `itemsmanagerworker.cpp:525`):
+  `itemsRefreshed(m_items, m_tabs, false)` → Idle.
+- **Failure terminal** (`abortUpdate`, `itemsmanagerworker.cpp:525`):
   idempotent, returns the worker to Idle immediately, no
-  `ItemsRefreshed`; stopped stragglers settle later and apply nothing
+  `itemsRefreshed`; stopped stragglers settle later and apply nothing
   (post-await invariant, network-redesign D6, W-IDENTITY).
 - **Initial cached load** (`itemsmanagerworker.cpp:274`): the parse
   thread's result is published as one snapshot emit
-  (`ItemsRefreshed(..., true)`), not as deltas.
-- **ItemsManager** (`itemsmanager.cpp:121-147`): `OnItemsRefreshed`
+  (`itemsRefreshed(..., true)`), not as deltas.
+- **ItemsManager** (`itemsmanager.cpp:121-147`): `onItemsRefreshed`
   copies the vector, runs the debug uncategorized scan (F46), then
-  `SetStashTabLocations` → `MigrateBuyouts` → `ApplyAutoTabBuyouts` →
+  `setStashTabLocations` → `MigrateBuyouts` → `ApplyAutoTabBuyouts` →
   `ApplyAutoItemBuyouts` → `PropagateTabBuyouts` → re-emits
-  `ItemsRefreshed(bool)`. `PropagateTabBuyouts` opens with the global
+  `itemsRefreshed(bool)`. `PropagateTabBuyouts` opens with the global
   `ClearRefreshLocks()` (`itemsmanager.cpp:93`).
 - **Application** (`application.cpp:404-414`): currency snapshot, shop
   expiry, and (non-initial, auto-update on) forum shop submission on
-  every `ItemsRefreshed`.
+  every `itemsRefreshed`.
 - **MainWindow** (`ui/mainwindow.cpp:1090-1104` and `736-775`):
-  `OnItemsRefreshed` refilters every non-current search
-  (`Search::FilterItems` — a whole-collection scan per search), then
-  `ModelViewRefresh()` for the current search;
+  `onItemsRefreshed` refilters every non-current search
+  (`Search::filterItems` — a whole-collection scan per search), then
+  `modelViewRefresh()` for the current search;
   `ItemsModel::beginUpdate()` is literally `beginResetModel()`
   (`items_model.h:28`), and the reset is followed by the restore
-  machinery (`RestoreViewExpansion`, `ReselectCurrentItem`,
-  `ScheduleResizeTreeColumns`).
+  machinery (`restoreViewExpansion`, `reselectCurrentItem`,
+  `scheduleResizeTreeColumns`).
 - **Search dirty mechanism** (`search.h:82-85`): a filter state changed
   while a search is in the background sets `m_states_dirty` and forces
   a refilter when the search is next shown. D9 extends this pattern.
@@ -255,7 +255,7 @@ M2 makes refresh progress visible incrementally without triggering the
 snapshot cascade: a per-fetch-source delta signal from the worker, a
 streamed published copy in `ItemsManager` with scoped pricing, a typed
 terminal outcome event, and conservative, freshness-bounded delta
-application in `MainWindow`. The final `ItemsRefreshed` snapshot
+application in `MainWindow`. The final `itemsRefreshed` snapshot
 contract is unchanged (D8). Out of scope, each with reasons: per-tab
 retry mechanism and durable resume, whole-update replacement/cancel,
 reprioritization (D11); delta-native model operations (M3).
@@ -331,12 +331,12 @@ pin, not a bug tripwire). The mixing accepted here is item *data*
 generations; how mixed-*metadata* items are rendered mid-refresh is
 governed by D6's stable-identity bucket rule (R5-1).
 
-### D3. The delta signal: `TabRefreshed(location, items)`
+### D3. The delta signal: `tabRefreshed(location, items)`
 
 A new worker signal, working name kept from the plan:
 
 ```
-void TabRefreshed(const ItemLocation &location, const Items &items);
+void tabRefreshed(const ItemLocation &location, const Items &items);
 ```
 
 - **Key (R1-3).** Replacement application is keyed by a named type
@@ -352,7 +352,7 @@ void TabRefreshed(const ItemLocation &location, const Items &items);
   The signal still carries the full `ItemLocation` — it covers both
   ids (`fetch_id()` differs from `id()` only for Map/Unique children)
   and gives empty deltas a display anchor — but consumers derive the
-  key as `{location.type(), location.fetch_id()}` and apply strictly
+  key as `{location.type(), location.fetchId()}` and apply strictly
   by it, never by location equality, which deliberately ignores
   `fetch_id` (staleness preamble). The worker's own erase currently
   keys by fetch id alone (`RemoveItemsFetchedBy`,
@@ -373,16 +373,16 @@ void TabRefreshed(const ItemLocation &location, const Items &items);
   `items` means an emptied fetch source, never a deletion** — tab
   deletion is a list-reconciliation effect and stays snapshot-boundary
   (D6). No wire bytes, no `poe::*` objects (D1).
-- **Emit point.** In `OnStashReceived`/`OnCharacterReceived`,
+- **Emit point.** In `onStashReceived`/`onCharacterReceived`,
   immediately after the atomic replace (`RemoveItemsFetchedBy` +
   `ParseItems`) and before the counter increment and
-  `CheckUpdateFinished` — so every delta of an update precedes its
+  `checkUpdateFinished` — so every delta of an update precedes its
   terminal event (D4) by construction.
 - **Ghost-child drops stream as one aggregate child reconciliation
   (R5-2, R6-2).** The parent-reply reconcile erases items fetched
   from children the parent no longer lists in **one** collection
   scan (`itemsmanagerworker.cpp:1007-1019`). Revisions 2–5 expressed
-  this as one empty `TabRefreshed` per dropped fetch id — an
+  this as one empty `tabRefreshed` per dropped fetch id — an
   O(k × all items) synchronous burst downstream (R5-2). Revision 6
   sent the keys the worker actually erased — which round 6 showed
   can miss published ghosts: worker and published state diverge
@@ -394,7 +394,7 @@ void TabRefreshed(const ItemLocation &location, const Items &items);
   set**, not the erased set:
 
   ```cpp
-  void ChildrenReconciled(const ItemLocation &parent,
+  void childrenReconciled(const ItemLocation &parent,
                           const std::vector<FetchSourceKey> &expected);
   ```
 
@@ -408,15 +408,15 @@ void TabRefreshed(const ItemLocation &location, const Items &items);
   worker-absent ghosts need no enumeration because nothing is
   enumerated. `ItemsManager` re-emits the same shape for the UI,
   where it takes the removal half of D9's intersection test for all
-  keys at once. An empty `TabRefreshed` still means an emptied
+  keys at once. An empty `tabRefreshed` still means an emptied
   *fetched* source and nothing else; the published copy stays a pure
   function of applied mutations (D6).
 - **The cached initial load does not stream.** `OnParseCompleted`
-  publishes one `ItemsRefreshed(..., true)` snapshot as today: it is a
+  publishes one `itemsRefreshed(..., true)` snapshot as today: it is a
   single in-memory atomic load with nothing incremental about it.
   *(Post-freeze amendment, November 12, 2026 — #294: the load is now
-  `LoadCachedItems` in `src/cacheload.cpp`, and
-  `ItemsManagerWorker::Seed` publishes the snapshot `OnParseCompleted`
+  `loadCachedItems` in `src/cacheload.cpp`, and
+  `RefreshWorker::seed` publishes the snapshot `OnParseCompleted`
   did.)*
 - **Two-lane split, confirmed.** Persistence signals
   (`stashReceived`/`characterReceived` + list signals) carry API-domain
@@ -432,7 +432,7 @@ scoped pricing pass (D7), and re-emits a light signal with the same
 shape for the UI:
 
 ```
-void TabRefreshed(const ItemLocation &location, const Items &items);
+void tabRefreshed(const ItemLocation &location, const Items &items);
 ```
 
 **Published storage stays the flat `Items` vector, and the erase is a
@@ -512,39 +512,39 @@ struct FailedRefresh {
 };
 using RefreshOutcome = std::variant<CompletedRefresh, FailedRefresh>;
 
-void RefreshFinished(const RefreshOutcome &outcome);
+void refreshFinished(const RefreshOutcome &outcome);
 ```
 
 - Emitted **exactly once per accepted `Update()`**, where "accepted"
   is defined as the worker's Idle→Updating transition (R1-6) — a
   refused `Update()` (already updating) emits nothing, and an update
   deferred while the worker is still initializing counts when it
-  actually starts. Emission sites: `FinishUpdate` on success, the
-  first `AbortUpdate` on failure (later straggler/second-failure calls
+  actually starts. Emission sites: `finishUpdate` on success, the
+  first `abortUpdate` on failure (later straggler/second-failure calls
   already return early and must not emit it twice).
 - **The terminal event observes a worker whose update is over (R1-7,
-  revised by R4-4).** Pinned ordering — success: final `ItemsRefreshed`
-  → state leaves Updating → `RefreshFinished`; failure: `AbortUpdate`
-  leaves Updating → the "Update failed" status → `RefreshFinished`.
+  revised by R4-4).** Pinned ordering — success: final `itemsRefreshed`
+  → state leaves Updating → `refreshFinished`; failure: `abortUpdate`
+  leaves Updating → the "Update failed" status → `refreshFinished`.
   An observer of the terminal
   fan-out never sees a worker that is still updating — "refresh
   finished" and a busy worker are never presented together — but
   starting the next update from *inside* the fan-out is refused (next
   bullet); an observer that wants to chain queues its restart to the
-  next event-loop turn. (Implementation note: `FinishUpdate` today
+  next event-loop turn. (Implementation note: `finishUpdate` today
   sets Idle *after* its emit, `itemsmanagerworker.cpp:1279` — the
   terminal delivery goes where that assignment is.)
 - **Terminal fan-out refuses reentrant updates (R2-2, R3-2;
   simplified by R4-4).** That ordering invites a synchronous
-  observer to start N+1 — but `RunUpdate` launches synchronously and
+  observer to start N+1 — but `runUpdate` launches synchronously and
   a fail-fast future completes inline during the launch loop
   (`itemsmanagerworker.cpp:502-508`), so an update started mid-fan-out
   can emit N+1's signals — including its own terminal event, e.g. on
   a setup-cooldown fail-fast, which is production-reachable — *nested
   inside* N's fan-out, delivering N+1 events to later observers before
-  their `RefreshFinished(N)`. That would defeat the
+  their `refreshFinished(N)`. That would defeat the
   ordering-is-identity contract above. The worker therefore spends
-  the `RefreshFinished` emit in a state of its own,
+  the `refreshFinished` emit in a state of its own,
   `DeliveringTerminal` — entered and left in one function, which
   returns the worker to Idle however the emit ends — and every
   `Update()` arriving in that state is **refused** exactly as if an
@@ -561,14 +561,14 @@ void RefreshFinished(const RefreshOutcome &outcome);
   single-shot); the queued request finds a genuinely idle worker and
   is accepted normally. Pinned:
   `terminalFanOutRefusesReentrantUpdate`.
-- **First-error preservation (R1-6, R2-4).** `AbortUpdate()` currently
+- **First-error preservation (R1-6, R2-4).** `abortUpdate()` currently
   receives no error; M2 states the plumbing: every value-level failure
-  branch hands its `FetchError` to `StopUpdateForFailure`, which
+  branch hands its `FetchError` to `stopUpdateForFailure`, which
   stores the update's first terminal error **before firing the
   throwable test fault hook** — the stopped-but-still-active window
   the catch-alls must recognize already has the error recorded; the
   per-fetch and orchestration catch-alls store an `Internal`-kind
-  error the same way; `AbortUpdate` emits `FailedRefresh` with the
+  error the same way; `abortUpdate` emits `FailedRefresh` with the
   stored error, which **resets at the next accepted update**. Later
   failures and settling stragglers cannot overwrite it (the
   already-terminal guard returns early). Every terminal path has a
@@ -582,10 +582,10 @@ void RefreshFinished(const RefreshOutcome &outcome);
   from outside the update, e.g. shutdown) takes the ordinary terminal
   path and maps to `FailedRefresh` with kind `Canceled`; it is a
   failure of the update without being anyone's error.
-- **Ordering invariant:** all `TabRefreshed` and `ChildrenReconciled`
-  emits of an update precede its `RefreshFinished`; nothing of that
+- **Ordering invariant:** all `tabRefreshed` and `childrenReconciled`
+  emits of an update precede its `refreshFinished`; nothing of that
   update follows it. A delta
-  arriving after a `RefreshFinished` belongs to a later update. This
+  arriving after a `refreshFinished` belongs to a later update. This
   holds by construction: emits are synchronous in reply handlers, a
   failure branch aborts before any delta of that reply, and stopped
   stragglers never reach their handlers (post-await invariant). No
@@ -595,7 +595,7 @@ void RefreshFinished(const RefreshOutcome &outcome);
 - **Overlap tolerance:** the first terminal failure idles the worker
   immediately, so update N+1's deltas may interleave with update N's
   *settling* stragglers — but stragglers emit nothing, so consumers
-  observe a clean `… deltas(N), RefreshFinished(N), deltas(N+1) …`
+  observe a clean `… deltas(N), refreshFinished(N), deltas(N+1) …`
   sequence. Consumers must not assume the worker is quiescent after a
   `FailedRefresh` outcome; they only get the sequence guarantee.
 - **No-rollback policy, stated explicitly:** deltas applied before a
@@ -605,8 +605,8 @@ void RefreshFinished(const RefreshOutcome &outcome);
   extends the pin to the published copy). A `FailedRefresh` outcome
   means "the refresh did not finish; everything you see is real but the
   update is incomplete" — the UI may say so (status bar text via existing
-  `StatusUpdate` plus this typed event for anything that needs to
-  branch), but nothing is undone. `StatusUpdate` remains cosmetic and
+  `statusUpdate` plus this typed event for anything that needs to
+  branch), but nothing is undone. `statusUpdate` remains cosmetic and
   is demoted from any semantic role (it never had a contractual one;
   now the typed event exists, nothing may grow one).
 
@@ -629,7 +629,7 @@ fetches) are classified by `FetchError::Kind`:
   items remain, in memory and datastore, exactly per M1's
   non-destructive semantics. The update completes; the terminal event
   reports `CompletedRefresh` with the skipped list (D4), and the final
-  `ItemsRefreshed` publishes as usual (the skipped tab's list metadata
+  `itemsRefreshed` publishes as usual (the skipped tab's list metadata
   is still upserted, and a successful final rebase freshens its
   surviving items' embedded metadata; the tab is **listed with stale
   contents** — not F55's listed-but-cold state, since its contents
@@ -642,7 +642,7 @@ fetches) are classified by `FetchError::Kind`:
   clean one.
 - **Everything else — unchanged: first failure is terminal.**
   `Network`, `Http`, `RateLimited`, `Protocol`, `Internal` keep the
-  M1/network-redesign semantics (stop token, `AbortUpdate`, no final
+  M1/network-redesign semantics (stop token, `abortUpdate`, no final
   emit). Reasons: transient transport failures are exactly what a
   retry mechanism should absorb, and that mechanism is deferred (D11)
   — skipping instead of retrying would churn through a dead network
@@ -695,16 +695,16 @@ Exhaustively, by worker mutation:
 
 | Worker mutation | Published when |
 |---|---|
-| Content replacement (atomic replace, incl. emptied source) | **Streamed** — `TabRefreshed` (D3) |
-| An item of the reply taken from another source that still held it (#653 amendment) | **Streamed** — a `TabRefreshed` for that source, before the reply's own |
-| Ghost-child drop on parent reply | **Streamed** — one aggregate `ChildrenReconciled` (D3, R5-2/R6-2) |
-| List reconciliation: tab metadata upsert (renames/moves/colors, F15) | Snapshot-boundary — final `ItemsRefreshed` |
-| List reconciliation: deleted tabs dropped with their items | Snapshot-boundary — final `ItemsRefreshed` |
-| New-tab discovery (listed, unfetched) | Snapshot-boundary — final `ItemsRefreshed` |
-| `RebaseItemLocations` of surviving items | Snapshot-boundary — success only (below) |
-| Tab/item sorting | Snapshot-boundary — final `ItemsRefreshed` |
+| Content replacement (atomic replace, incl. emptied source) | **Streamed** — `tabRefreshed` (D3) |
+| An item of the reply taken from another source that still held it (#653 amendment) | **Streamed** — a `tabRefreshed` for that source, before the reply's own |
+| Ghost-child drop on parent reply | **Streamed** — one aggregate `childrenReconciled` (D3, R5-2/R6-2) |
+| List reconciliation: tab metadata upsert (renames/moves/colors, F15) | Snapshot-boundary — final `itemsRefreshed` |
+| List reconciliation: deleted tabs dropped with their items | Snapshot-boundary — final `itemsRefreshed` |
+| New-tab discovery (listed, unfetched) | Snapshot-boundary — final `itemsRefreshed` |
+| `rebaseItemLocations` of surviving items | Snapshot-boundary — success only (below) |
+| Tab/item sorting | Snapshot-boundary — final `itemsRefreshed` |
 
-- **The rebase point stays `FinishUpdate` (success only).** This
+- **The rebase point stays `finishUpdate` (success only).** This
   resolves the plan's fourth hard constraint by choosing its first
   branch: per-delta consumers tolerate stale embedded tab metadata on
   *surviving* (unrefetched) items until the final emit. The
@@ -746,7 +746,7 @@ Exhaustively, by worker mutation:
   at the next refilter. This is what the parent plan's "must not
   render anything that would expose the mismatch" constraint
   concretely demands of M2.
-- **Tab-list publication stays final-only.** `SetStashTabLocations`,
+- **Tab-list publication stays final-only.** `setStashTabLocations`,
   and thus tab-level buyout keys and shop tab indexing, update at the
   final emit as today. Consequence: a delta may arrive for a display
   tab absent from the published tab list (a newly discovered tab in a
@@ -788,7 +788,7 @@ Exhaustively, by worker mutation:
     reply, the move stays (D4: no rollback), as its persisted reply
     does.
   - **The source that loses an item gets its own delta.** It is a
-    `TabRefreshed` like any other (D3): the source's complete
+    `tabRefreshed` like any other (D3): the source's complete
     replacement, which is what it held without the items taken, the
     same `Item` objects. It goes out before the delta of the reply
     that took them, so whoever applies deltas in order holds the item
@@ -796,14 +796,14 @@ Exhaustively, by worker mutation:
     never a reset (M3 D3). Its location is the tab as the worker
     lists it then, keyed for the source; a child of a Map or Unique
     tab is the source, and its delta is under its parent (D2). **A
-    `TabRefreshed` therefore says what a source holds now, not that
+    `tabRefreshed` therefore says what a source holds now, not that
     the source was fetched**; an empty one still empties its source
     and deletes nothing.
   - **One step, then the deltas.** *(Rewritten December 14, 2026,
     with network-redesign D6's amendment of that day, #693: a reply
     is handled alone.)* The store takes the items from the sources
     that lose them and replaces the reply's own source in one step
-    (`SourceExclusiveItems::ReplaceSource`). Everything that can
+    (`SourceExclusiveItems::replaceSource`). Everything that can
     fail is done before anything is changed, so a reply moves all of
     its items or none, and the index changes with them. Then the
     worker sends the delta of each source that lost, and the reply's
@@ -825,7 +825,7 @@ Exhaustively, by worker mutation:
     never taken from a source (#655).
   - **The start.** Stored replies stay as the game sent them (F62),
     so the stored reply of a source an item left still holds it, and
-    the cached load meets the item twice. `ItemsManagerWorker::Seed`
+    the cached load meets the item twice. `RefreshWorker::seed`
     keeps it in the source whose reply was fetched later
     (`json_fetched_at`, which both tables record), and publishes the
     result as the one snapshot of the cached load (D3). A reply whose
@@ -883,22 +883,22 @@ only**:
    note and the identical rule reproduces it on any later pass.
 2. Tab-inheritance propagation, mirroring `PropagateTabBuyouts`'s
    per-item rule, reading the **currently published** tab-buyout
-   state (`GetTab` as it stands — no fresh-metadata writes to the tab
+   state (`getTab` as it stands — no fresh-metadata writes to the tab
    table). Fail-safe for the same reason: derived, re-derivable.
 3. **Monotone refresh-lock additions**: if the delta item's buyout or
-   its tab's published buyout `RequiresRefresh()` (and the tab is not
+   its tab's published buyout `requiresRefresh()` (and the tab is not
    remove-only), `SetRefreshLocked` is called — mirroring the lock
    *setting* half of `PropagateTabBuyouts` only. Locks are never
    cleared per delta; `ClearRefreshLocks` remains exclusive to the
    final pass. Monotone additions are fail-safe in the right
    direction: after a failed update the worst case is one redundant
    tab in the next checked refresh, never a game-priced tab silently
-   dropped from it (locks feed `GetRefreshChecked`,
+   dropped from it (locks feed `getRefreshChecked`,
    `buyoutmanager.cpp:193`, which drives the worker's Checked
    selection, `itemsmanagerworker.cpp:398`). Revision 1 excluded all
    lock bookkeeping — exactly backwards for the failure case (R1-4).
 
-**Tab-name auto-pricing (`StringToBuyout(tab_label)` → `SetTab`) is
+**Tab-name auto-pricing (`StringToBuyout(tab_label)` → `setTab`) is
 final-pass-only.** Revision 1 ran it per delta; R1-4 showed that
 mutates persistent, global tab-buyout state keyed by metadata whose
 publication D6 deliberately keeps snapshot-boundary — after a failed
@@ -909,13 +909,13 @@ items inherit the old published tab price (or none) until a successful
 final pass runs the auto-tab step.
 
 Also excluded, as before: `MigrateBuyouts`, `CompressTabBuyouts`, and
-any `Save()` scheduling beyond what `BuyoutManager`'s existing dirty
+any `save()` scheduling beyond what `BuyoutManager`'s existing dirty
 flag already does.
 
 Two safety properties, both pinned:
 
 - **Success — convergence:** the final whole-collection pass at
-  `ItemsRefreshed` is unchanged and remains authoritative; any scoped
+  `itemsRefreshed` is unchanged and remains authoritative; any scoped
   divergence is overwritten within the same update.
   (`scopedPricingConvergesToFinalPass`: scoped passes followed by the
   final pass produce `BuyoutManager` state identical to the final pass
@@ -925,7 +925,7 @@ Two safety properties, both pinned:
   its tab locked, and the tab-buyout table is unchanged from its
   pre-update state. (`scopedPricingIsFailSafeAcrossFailedUpdate`.)
 
-Inheritance itself is rename-proof: `GetTab` keys on the stable
+Inheritance itself is rename-proof: `getTab` keys on the stable
 `location.id()`, not on label metadata (`buyoutmanager.cpp:101`), so
 a renamed tab's streamed items find their existing tab buyout per
 delta. (Revision 2 claimed a label-keyed lookup transient here; round
@@ -933,22 +933,22 @@ delta. (Revision 2 claimed a label-keyed lookup transient here; round
 
 ### D8. The final-emit contract: unchanged, with one deliberate exception — the shop gate
 
-The worker's `ItemsRefreshed(m_items, m_tabs, initial_refresh)` and
+The worker's `itemsRefreshed(m_items, m_tabs, initial_refresh)` and
 everything downstream of it keep today's semantics and ordering —
 `ItemsManager`'s copy + migration + three whole-collection buyout
 passes + light re-emit; `Application`'s currency snapshot and shop
 expiry; `MainWindow`'s full refilter of every search — with one
 exception:
 
-**Automatic forum submission moves from `ItemsRefreshed` to
-`RefreshFinished`, gated on clean completion (R1-1).** Today a parse
+**Automatic forum submission moves from `itemsRefreshed` to
+`refreshFinished`, gated on clean completion (R1-1).** Today a parse
 failure aborts without posting; D5's skip-and-continue would have
 silently converted that into auto-posting a shop containing stale
 contents for tabs the user explicitly asked to refresh, and the
-terminal event — ordered after `ItemsRefreshed` — arrives too late to
+terminal event — ordered after `itemsRefreshed` — arrives too late to
 suppress a submission wired to the snapshot. So `Application`'s
 auto-submission (`application.cpp:410-413`) reconnects to
-`RefreshFinished` and fires only on `CompletedRefresh` with an
+`refreshFinished` and fires only on `CompletedRefresh` with an
 **empty** skipped list. A completed-with-skips or failed refresh
 never auto-posts; manual submission stays available regardless. For
 calibration, not comfort: partial refreshes already post stale
@@ -958,7 +958,7 @@ hazard, a selected tab going silently stale into a post. Pinned:
 
 **Submission input is captured by value at request time (R2-1).** The
 gate governs when submission *starts*, not what it reads:
-`SubmitShopToForum` is asynchronous — it first fetches the legacy
+`submitShopToForum` is asynchronous — it first fetches the legacy
 stash index (`shop.cpp:175-194`) and only the continuation reads
 `ItemsManager::items()` and the buyouts (`shop.cpp:289`). Update N+1,
 legally started the moment N's terminal event lands (D4), can stream
@@ -969,7 +969,7 @@ immutable snapshot of its submission input — the postable items'
 identity, location, and buyout fields, **by value** — at the moment
 submission is requested, and applies the stash index to that capture
 when the index arrives. Value capture, not retained `shared_ptr`s:
-N+1's successful `FinishUpdate` rebases the shared `Item` objects in
+N+1's successful `finishUpdate` rebases the shared `Item` objects in
 place, so a pointer capture would mutate under the submission.
 
 **Automatic submission is a latest-eligible desired state, not one
@@ -987,7 +987,7 @@ gate above still applies).
 
 Automatic-request admission therefore captures before applying the
 busy policy: the busy path replaces the waiting automatic capture
-instead of returning as today's `SubmitShopToForum` does. Manual
+instead of returning as today's `submitShopToForum` does. Manual
 admission is deliberately different — it captures and starts when no
 job is active, but may still refuse while a forum job is active.
 
@@ -1008,13 +1008,13 @@ cache only if it is not older than the cache already there.
 
 One accepted blind spot, stated deliberately (R4-2): deltas do not
 advance the input revision — nothing may connect `Shop` to
-`TabRefreshed` (design-review criterion below) — so mid-refresh the
+`tabRefreshed` (design-review criterion below) — so mid-refresh the
 preview/clipboard cache can report current while published state has
 streamed past it. The clipboard then serves the same last-rendered
 text it serves today; what M2 changes is only that published state
 moves earlier, and the manual-submission rule below already
 guarantees any *submission* re-renders. Accepted cost: the
-`CopyToClipboard` outdated warning (`shop.cpp:627`) is
+`copyToClipboard` outdated warning (`shop.cpp:627`) is
 snapshot-granular, not delta-granular.
 
 All terminal exits converge on one completion path. Success includes
@@ -1071,19 +1071,19 @@ shop tests below.
 Restating the plan's hard constraints as design:
 
 - **No per-delta forum submission** — `Application` invokes the shop
-  from `RefreshFinished` as above; nothing connects `Shop` to
-  `TabRefreshed`.
+  from `refreshFinished` as above; nothing connects `Shop` to
+  `tabRefreshed`.
 - **No per-delta whole-collection scans** — the delta path in
   `ItemsManager` (D3, D7) and `MainWindow` (D9) touches O(delta) items
   plus D3's permitted linear erase pass (R1-2, worker-parity bound)
   and, at most, one coalesced current-search refilter per freshness
   window (D9's explicitly budgeted exception, removed in M3).
 - **No per-delta uncoalesced model reset** — every model reset on the
-  delta path goes through D9's throttle; `TabRefreshed` never reaches
+  delta path goes through D9's throttle; `tabRefreshed` never reaches
   `beginResetModel()` directly.
 
 **F46 is absorbed by M2 (R1-9):** the debug uncategorized-items scan
-in `ItemsManager::OnItemsRefreshed` (`itemsmanager.cpp:129-138`) is
+in `ItemsManager::onItemsRefreshed` (`itemsmanager.cpp:129-138`) is
 gated behind `spdlog::should_log` (or deleted outright) as part of
 M2's rework of that function, per the register entry's own request;
 the F46 entry moves to the resolved ledger when that lands. The scan
@@ -1100,13 +1100,13 @@ supersession record in `docs/archive/m1-m3-result.md` §S8); the text below is t
 record of what M2 shipped and why. The stable `(type, id)` keying
 introduced here carries forward as M3's bucket keying.
 
-`MainWindow` consumes `ItemsManager::TabRefreshed` under an explicit
+`MainWindow` consumes `ItemsManager::tabRefreshed` under an explicit
 five-rule state machine (R1-5 — this replaces revision 1's two-tier
 description, which under-marked dirtiness and left a pending tick
 orphanable by a tab switch):
 
 1. **Every delta marks every search items-dirty** — aggregate
-   reconciliations (`ChildrenReconciled`) included, the current
+   reconciliations (`childrenReconciled`) included, the current
    search included, regardless of intersection. A new flag beside
    `m_states_dirty`, cleared per search by that search's own
    successful refilter, consumed by the same
@@ -1145,7 +1145,7 @@ orphanable by a tab switch):
    only its own items-dirty flag.** Background searches stay dirty
    until their own refilter. Symmetrically, **any** successful
    refilter of the current search — user-initiated or a form-edit
-   write-through (`ModelViewRefresh`, `mainwindow.cpp:736`) — clears
+   write-through (`modelViewRefresh`, `mainwindow.cpp:736`) — clears
    its flag and **cancels its pending timer** (R5-5): the work is
    paid for, and the next intersecting delta starts a fresh S window
    rather than inheriting a stale deadline.
@@ -1156,7 +1156,7 @@ orphanable by a tab switch):
    dirty (the extended gate) — which also answers what "flushing" a
    user-initiated refilter means: the user just paid for a refilter,
    and the flags make it pick up every applied delta for free.
-5. **The final `ItemsRefreshed` cancels any pending timer** and runs
+5. **The final `itemsRefreshed` cancels any pending timer** and runs
    the existing full path, which refilters every search and clears
    all items-dirty flags.
 
@@ -1171,7 +1171,7 @@ intersects the current search iff any of its items matches the current
 filter set, **or** any item currently in the visible filtered result
 was fetched from the delta's fetch source (the removal half — an empty
 or shrunken replacement must count as a visible change); a
-`ChildrenReconciled` intersects iff any visible item under its parent
+`childrenReconciled` intersects iff any visible item under its parent
 carries a key outside the expected set (R5-2/R6-2). The mechanism
 for the removal test (e.g., a `FetchSourceKey` set maintained per
 refilter) is implementation detail; both halves are the requirement.
@@ -1192,9 +1192,9 @@ spike below judges only feel.
 plan requires scroll and selection to survive a background tab
 landing; the existing machinery cannot deliver that under a per-S
 reset, on four verified counts: expansion is keyed by mutable header
-text (`GetHeader()`, `mainwindow.cpp:709`), so a rename orphans it;
+text (`getHeader()`, `mainwindow.cpp:709`), so a rename orphans it;
 the refresh path restores expansion without saving it first
-(`ModelViewRefresh`, `mainwindow.cpp:736-774` — only the tab-switch
+(`modelViewRefresh`, `mainwindow.cpp:736-774` — only the tab-switch
 and form-change paths save), so each reset restores stale state;
 reselection matches by `shared_ptr` identity (`search.cpp:181`), so
 every replaced item — exactly what M2 streams — loses selection; and
@@ -1334,7 +1334,7 @@ reply/removal shapes).
 
 ### D10. Status-burst coalescing: measurement-gated
 
-Network-redesign D6 left the batch-submit `QueueUpdated` burst
+Network-redesign D6 left the batch-submit `queueUpdated` burst
 (thousands of synchronous emissions in one loop turn at the 2,000-tab
 scale) to "coalesce on the UI side if the status dialog measurably
 stutters". M2 keeps that as a **measurement gate, not a decision**:
@@ -1388,32 +1388,32 @@ burst at ~0.9 ms. Evidence and rerun: `docs/archive/m1-m2-result.md`.
 Worker-level (offline fake-network harness, extending the M1 suite):
 
 - `deltaMatchesAppliedReplacement` — every accepted content reply
-  emits exactly one **primary** replacement `TabRefreshed` whose key
+  emits exactly one **primary** replacement `tabRefreshed` whose key
   is the reply's `FetchSourceKey` and whose items are exactly the
-  applied replacement, followed by at most one `ChildrenReconciled`
+  applied replacement, followed by at most one `childrenReconciled`
   carrying the reply's expected-child set, in that order (R1-8,
   wording superseded by R5-2/R6-2) — all after the replace and before
-  `CheckUpdateFinished`.
+  `checkUpdateFinished`.
 - `emptyDeltaEmptiesFetchSourceOnly` — an empty replacement empties
   that fetch source in the published copy and removes nothing else;
   no tab disappears from the published tab list mid-refresh.
 - `parentReplyReconcilesChildrenAgainstExpectedSet` (R5-2, R6-2) — a
   parent reply that stops listing children yields one
-  `ChildrenReconciled` whose expected set is the parent plus its
+  `childrenReconciled` whose expected set is the parent plus its
   listed children; the published parent bucket loses exactly the
   items whose keys fall outside that set, in one erase pass.
 - `reconcileErasesGhostsAcrossFailedUpdates` (R6-2) — update N's
   list deletes parent P (worker and datastore drop P and child C);
   N fails, so the published copy keeps both. P is listed again in
   update N+1, whose parent reply no longer lists C: applying N+1's
-  `ChildrenReconciled` erases C's published items even though the
+  `childrenReconciled` erases C's published items even though the
   worker had nothing left to erase — the expected set reconciles the
   published baseline, not worker memory.
-- `deltasNeverFollowTerminalEvent` — per update: all `TabRefreshed`
-  and `ChildrenReconciled` emits precede `RefreshFinished`; after a
+- `deltasNeverFollowTerminalEvent` — per update: all `tabRefreshed`
+  and `childrenReconciled` emits precede `refreshFinished`; after a
   `FailedRefresh` outcome, settling stragglers emit nothing (extends
   W-IDENTITY to both delta signals).
-- `terminalEventExactlyOncePerUpdate` — one `RefreshFinished` per
+- `terminalEventExactlyOncePerUpdate` — one `refreshFinished` per
   accepted `Update()` (accepted = the Idle→Updating transition, R1-6),
   on both success and first failure; second failures and stragglers
   emit no second event, and `FailedRefresh` carries the **first**
@@ -1431,14 +1431,14 @@ Worker-level (offline fake-network harness, extending the M1 suite):
   source and error in the outcome's skipped list.
 - `terminalFanOutRefusesReentrantUpdate` (R2-2, R4-4) — with two
   terminal observers where the first calls `Update()` synchronously
-  from inside `RefreshFinished(N)`: the call is refused, the second
-  observer still receives `RefreshFinished(N)` with no nested N+1
+  from inside `refreshFinished(N)`: the call is refused, the second
+  observer still receives `refreshFinished(N)` with no nested N+1
   signal before it, and a restart the first observer queues to the
   next event-loop turn is accepted and runs normally.
 - `publishedStateIsSnapshotPlusAppliedDeltas` — at any point
   mid-update, `ItemsManager::items()` equals the pre-update snapshot
   with applied replacements (keyed by `FetchSourceKey`) substituted
-  and applied `ChildrenReconciled` reconciliations replayed (keys
+  and applied `childrenReconciled` reconciliations replayed (keys
   under the parent outside the expected set erased);
   after a mid-update failure it stays there (extends
   `appliedReplySurvivesLaterFailureInMemoryAndDatastore` to the
@@ -1450,7 +1450,7 @@ Worker-level (offline fake-network harness, extending the M1 suite):
   additions (D7).
 - `scopedPricingIsFailSafeAcrossFailedUpdate` (R1-4) — after deltas
   followed by a terminal failure: every published item whose buyout
-  `RequiresRefresh()` — items in remove-only tabs excluded, matching
+  `requiresRefresh()` — items in remove-only tabs excluded, matching
   D7 rule 3's deliberate exclusion (R5-7) — has its tab
   refresh-locked, and the tab-buyout table equals its pre-update
   state (no tab-name auto-pricing leaked).
@@ -1523,7 +1523,7 @@ apply** (R5-3, R7-1):
   activation via its items-dirty flag; nothing is lost.
 - `searchDeleteCancelsPendingTimer` — deleting the current search with
   a tick pending fires nothing against the dead search.
-- `finalSnapshotCancelsPendingTick` — the final `ItemsRefreshed`
+- `finalSnapshotCancelsPendingTick` — the final `itemsRefreshed`
   cancels a pending tick and the full path clears all items-dirty
   flags.
 - `successfulRefilterCancelsPendingTick` (R5-5) — a user-initiated
@@ -1584,9 +1584,9 @@ apply** (R5-3, R7-1):
 
 Design-review criteria (checked in review, not runnable):
 
-- No `TabRefreshed` connection reaches `Shop`, forum submission,
+- No `tabRefreshed` connection reaches `Shop`, forum submission,
   currency, `MigrateBuyouts`, or any whole-collection buyout pass;
-  automatic submission is connected to `RefreshFinished` and gated per
+  automatic submission is connected to `refreshFinished` and gated per
   D8.
 - Shop submission transport state is job-local; no active job reads
   live `ItemsManager`/buyout state after capture or shares mutable
@@ -1617,7 +1617,7 @@ Design-review criteria (checked in review, not runnable):
   `s1-m2-spike-result.md` (retired to git history August 1, 2026);
   full result in D9.
 - **M1-M2 (measurement, blocks nothing) — RESOLVED July 31, 2026:**
-  2,000-entry `QueueUpdated` burst vs. status-widget frame time;
+  2,000-entry `queueUpdated` burst vs. status-widget frame time;
   builds the D10 coalesce only if it stutters. Not run during M2
   implementation (it blocks nothing); recorded as a post-M2
   follow-up and run after M3. **It stuttered** — ~23 ms of
@@ -1655,9 +1655,9 @@ Design-review criteria (checked in review, not runnable):
 | Hard constraint: no per-delta forum submission | D8 |
 | Hard constraint: no per-delta whole-collection scans | D8, D7, D9 |
 | Hard constraint: no per-delta uncoalesced model reset | D8, D9 |
-| Hard constraint: rebase does not compose with streaming | D6 (rebase stays at success-only `FinishUpdate`; stable-identity bucket rule, R5-1) |
+| Hard constraint: rebase does not compose with streaming | D6 (rebase stays at success-only `finishUpdate`; stable-identity bucket rule, R5-1) |
 | Persistence signal surface partly exists; confirm the split | D3 (two-lane split + drift guard) |
-| D6 deferrals: whole-update replacement, reprioritization, per-tab retry/durable progress, `QueueUpdated` coalescing | D5 (classification decided), D10 (measurement-gated), D11 (reasoned deferrals) |
+| D6 deferrals: whole-update replacement, reprioritization, per-tab retry/durable progress, `queueUpdated` coalescing | D5 (classification decided), D10 (measurement-gated), D11 (reasoned deferrals) |
 | Overlap: new update active while stragglers settle | D4 (ordering invariant + overlap tolerance) |
 | F62 decided-not-implemented; deltas never carry bytes/API objects | D1 (sequencing + inherited constraint), D3 |
 | Delta carries Items keyed by (type, fetch-source id); atomic-unit choice | D3 (shape), D2 (unit: fetch source) |

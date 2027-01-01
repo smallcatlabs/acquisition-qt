@@ -37,7 +37,7 @@ RateLimitItem::RateLimitItem(const RateLimitData &limit, const RateLimitData &st
     }
 }
 
-bool RateLimitItem::Check(const RateLimitItem &other) const
+bool RateLimitItem::check(const RateLimitItem &other) const
 {
     if (m_limit.hits() != other.m_limit.hits()) {
         spdlog::warn("Rate Limit Policy: maximum hits hits changed form {} to {}",
@@ -69,7 +69,7 @@ RateLimitRule::RateLimitRule(const QString &name, std::vector<RateLimitItem> ite
     , m_items(std::move(items))
 {}
 
-bool RateLimitRule::Check(const RateLimitRule &other) const
+bool RateLimitRule::check(const RateLimitRule &other) const
 {
     // Check the rule name
     if (m_name != other.m_name) {
@@ -89,7 +89,7 @@ bool RateLimitRule::Check(const RateLimitRule &other) const
 
     // Check each item
     for (size_t i = 0; i < m_items.size(); ++i) {
-        if (!m_items[i].Check(other.items()[i])) {
+        if (!m_items[i].check(other.items()[i])) {
             return false;
         }
     }
@@ -106,7 +106,7 @@ namespace {
     // selects the in-range rules that differ between limit and state
     // triplets (a zero-hit limit is meaningless as a lookback and was a
     // live divide-by-zero risk; state hits legitimately start at zero).
-    std::expected<RateLimitData, QString> ParseTriplet(const QByteArray &fragment, bool is_limit)
+    std::expected<RateLimitData, QString> parseTriplet(const QByteArray &fragment, bool is_limit)
     {
         const QByteArrayList parts = fragment.split(':');
         if (parts.size() != 3) {
@@ -137,7 +137,7 @@ namespace {
 
 } // namespace
 
-std::expected<RateLimitPolicy, QString> RateLimitPolicy::Parse(QNetworkReply *const reply)
+std::expected<RateLimitPolicy, QString> RateLimitPolicy::parse(QNetworkReply *const reply)
 {
     if (!reply->hasRawHeader("X-Rate-Limit-Policy")) {
         return std::unexpected(QString("missing X-Rate-Limit-Policy header"));
@@ -183,12 +183,12 @@ std::expected<RateLimitPolicy, QString> RateLimitPolicy::Parse(QNetworkReply *co
         std::vector<RateLimitItem> items;
         items.reserve(limit_fragments.size());
         for (int j = 0; j < limit_fragments.size(); ++j) {
-            const auto limit = ParseTriplet(limit_fragments[j], true);
+            const auto limit = parseTriplet(limit_fragments[j], true);
             if (!limit) {
                 return std::unexpected(
                     QString("rule '%1' limit: %2").arg(QString(rule_name), limit.error()));
             }
-            const auto state = ParseTriplet(state_fragments[j], false);
+            const auto state = parseTriplet(state_fragments[j], false);
             if (!state) {
                 return std::unexpected(
                     QString("rule '%1' state: %2").arg(QString(rule_name), state.error()));
@@ -238,7 +238,7 @@ RateLimitPolicy::RateLimitPolicy(const QString &name, std::vector<RateLimitRule>
     }
 }
 
-bool RateLimitPolicy::HasSameShape(const RateLimitPolicy &other) const
+bool RateLimitPolicy::hasSameShape(const RateLimitPolicy &other) const
 {
     if (m_name != other.m_name || m_rules.size() != other.rules().size()) {
         return false;
@@ -259,7 +259,7 @@ bool RateLimitPolicy::HasSameShape(const RateLimitPolicy &other) const
     return true;
 }
 
-bool RateLimitPolicy::Check(const RateLimitPolicy &other) const
+bool RateLimitPolicy::check(const RateLimitPolicy &other) const
 {
     // Check the policy name.
     if (m_name != other.m_name) {
@@ -279,23 +279,23 @@ bool RateLimitPolicy::Check(const RateLimitPolicy &other) const
 
     // The number of rules is the same, so check each one
     for (size_t i = 0; i < m_rules.size(); ++i) {
-        if (!m_rules[i].Check(other.rules()[i])) {
+        if (!m_rules[i].check(other.rules()[i])) {
             return false;
         }
     }
     return true;
 }
 
-QString RateLimitPolicy::Timestamp(const QDateTime &t)
+QString RateLimitPolicy::timestamp(const QDateTime &t)
 {
     return t.toString("yyyy-MMM-dd HH:mm:ss.zzz");
 }
 
-QString RateLimitPolicy::GetPolicyReport() const
+QString RateLimitPolicy::getPolicyReport() const
 {
     QStringList lines;
     lines.append(QString("<POLICY_STATE policy='%1'>").arg(m_name));
-    lines.append(QString("  status = %1:").arg(RateLimit::StatusName(m_status)));
+    lines.append(QString("  status = %1:").arg(RateLimit::statusName(m_status)));
     for (const auto &rule : m_rules) {
         for (const auto &item : rule.items()) {
             lines.append(QString("  %1/%2[%3s] = (%4/%5):%6:%7")
@@ -311,7 +311,7 @@ QString RateLimitPolicy::GetPolicyReport() const
     return lines.join("\n");
 }
 
-QString RateLimitPolicy::GetHistoryReport(const std::deque<RateLimit::Event> &history) const
+QString RateLimitPolicy::getHistoryReport(const std::deque<RateLimit::Event> &history) const
 {
     QStringList lines;
     lines.append(QString("<HISTORY_STATE policy='%1'>").arg(m_name));
@@ -322,9 +322,9 @@ QString RateLimitPolicy::GetHistoryReport(const std::deque<RateLimit::Event> &hi
                                  .arg(m_name)
                                  .arg(i + 1)
                                  .arg(event.request_id)
-                                 .arg(Timestamp(event.request_time),
-                                      Timestamp(event.received_time),
-                                      Timestamp(event.reply_time))
+                                 .arg(timestamp(event.request_time),
+                                      timestamp(event.received_time),
+                                      timestamp(event.reply_time))
                                  .arg(event.reply_status)
                                  .arg(event.request_url);
         lines.append(line);
@@ -333,7 +333,7 @@ QString RateLimitPolicy::GetHistoryReport(const std::deque<RateLimit::Event> &hi
     return lines.join("\n");
 }
 
-QDateTime RateLimitPolicy::GetNextSafeSend(const QDateTime &reported_at,
+QDateTime RateLimitPolicy::getNextSafeSend(const QDateTime &reported_at,
                                            const std::deque<RateLimit::Event> &history,
                                            size_t unreported,
                                            const QDateTime &now)
@@ -348,15 +348,15 @@ QDateTime RateLimitPolicy::GetNextSafeSend(const QDateTime &reported_at,
     QDateTime next_send(now);
 
     QStringList lines;
-    lines.append(QString("===== BORDERLINE_REPORT(%1) =====").arg(Timestamp(now)));
-    lines.append(GetPolicyReport());
-    lines.append(GetHistoryReport(history));
+    lines.append(QString("===== BORDERLINE_REPORT(%1) =====").arg(timestamp(now)));
+    lines.append(getPolicyReport());
+    lines.append(getHistoryReport(history));
 
     // The state counts every client of the account as of the reply that brought
     // it. Our own history cannot say when those requests were made, only that
     // none of them came after that reply (#709).
     lines.append(QString("State reported at %1, unreported requests since: %2")
-                     .arg(Timestamp(reported_at))
+                     .arg(timestamp(reported_at))
                      .arg(unreported));
 
     for (const auto &rule : m_rules) {
@@ -388,21 +388,21 @@ QDateTime RateLimitPolicy::GetNextSafeSend(const QDateTime &reported_at,
             // server's is ahead of ours.
             const QDateTime t = std::min(last, now).addSecs(period + LAST_REPLY_BUFFER_SECS);
             lines.append(QString("%1: send is %2 after adding %3 seconds for period and buffer")
-                             .arg(tag, Timestamp(t))
+                             .arg(tag, timestamp(t))
                              .arg(period + LAST_REPLY_BUFFER_SECS));
 
             // Check to see if we need to update the final result.
             if (next_send < t) {
                 lines.append(QString("%1: updating next send from %2 to %3")
-                                 .arg(tag, Timestamp(next_send), Timestamp(t)));
+                                 .arg(tag, timestamp(next_send), timestamp(t)));
                 next_send = t;
             } else {
                 lines.append(QString("%1: next send is unchanged").arg(tag));
             }
         }
     }
-    spdlog::debug("Rate Limiting: next send for '{}' is {}", m_name, Timestamp(next_send));
-    lines.append(QString("Next send for '%1' is %2").arg(m_name, Timestamp(next_send)));
+    spdlog::debug("Rate Limiting: next send for '{}' is {}", m_name, timestamp(next_send));
+    lines.append(QString("Next send for '%1' is %2").arg(m_name, timestamp(next_send)));
     lines.append(QString("================================="));
 
     m_report = lines.join("\n");

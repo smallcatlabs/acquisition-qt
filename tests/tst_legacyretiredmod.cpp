@@ -66,14 +66,14 @@ namespace {
     const GameData &gameData(bool with_dataset = true)
     {
         static const auto build = [](const QByteArray &dataset) {
-            return GameData::Build({
+            return GameData::build({
                 .item_classes = readRepoe("item_classes.min.json"),
                 .base_items = readRepoe("base_items.json"),
                 .legacy_reference = dataset,
             });
         };
         static const std::shared_ptr<const GameData> with = build(
-            readFile(LegacyReference::BundledPath()));
+            readFile(LegacyReference::bundledPath()));
         static const std::shared_ptr<const GameData> without = build({});
         return with_dataset ? *with : *without;
     }

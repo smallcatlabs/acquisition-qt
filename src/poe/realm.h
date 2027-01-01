@@ -10,7 +10,7 @@
 namespace poe {
 
     // The two games. Nothing stores one (ruled in #492): the realm is the
-    // coordinate, and whoever needs the game asks GameOfRealm with the realm
+    // coordinate, and whoever needs the game asks gameOfRealm with the realm
     // it holds, so a game and a realm cannot disagree.
     enum class Game { PathOfExile1, PathOfExile2 };
 
@@ -22,7 +22,7 @@ namespace poe {
     // does not know, and the answer is empty: never one of the two games. So
     // nothing is chosen for a realm nobody has seen by taking it for a game
     // it may not be; a caller has to say what it does without one.
-    std::optional<Game> GameOfRealm(QStringView realm);
+    std::optional<Game> gameOfRealm(QStringView realm);
 
     // What this application asks of a realm, and what it does with a realm's
     // items that depends on the realm.
@@ -47,6 +47,6 @@ namespace poe {
     // exception, by ruling (2026-12-14, #695): nobody on the project can
     // observe `sony` or `xbox`, so each serves what `pc` serves, until a
     // console user's report says otherwise. An unknown realm serves nothing.
-    bool RealmServes(QStringView realm, RealmService service);
+    bool realmServes(QStringView realm, RealmService service);
 
 } // namespace poe

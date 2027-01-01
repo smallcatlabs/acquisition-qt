@@ -33,14 +33,14 @@ namespace {
     // item left was deleted in the game (M2 D6, "What is left"). A reply
     // is one reading of one tab, child or character, and the game lists an
     // item once in it; each item of a reply is taken once
-    // (AppendWireItems), and a source holds one reply
-    // (SourceKeyedItems::ReplaceSource; the cache loads one row a source).
+    // (appendWireItems), and a source holds one reply
+    // (SourceKeyedItems::replaceSource; the cache loads one row a source).
     // The display tab is too coarse: the children of a Map or Unique tab
     // share it (ItemLocation::id()).
     using Shown = std::pair<FetchSourceKey, QString>;
     Shown shownAt(const ItemLocation &location, const Item &item)
     {
-        return {FetchSourceKey::ForLocation(location), item.id()};
+        return {FetchSourceKey::forLocation(location), item.id()};
     }
 
     // A target's identity: an item where it is shown (its source's type
@@ -94,7 +94,7 @@ namespace {
                 const Shown shown = shownAt(row.location, *row.item);
                 keys.emplace_back(true, shown.first.type, shown.first.fetch_id, shown.second);
             } else {
-                const LocationInventory::Key tab = LocationInventory::KeyFor(row.location);
+                const LocationInventory::Key tab = LocationInventory::keyFor(row.location);
                 keys.emplace_back(false, tab.first, tab.second, QString());
             }
         }
@@ -104,13 +104,13 @@ namespace {
 
 } // namespace
 
-PriceTarget PriceTarget::ForItem(std::shared_ptr<const Item> item)
+PriceTarget PriceTarget::forItem(std::shared_ptr<const Item> item)
 {
     const ItemLocation location = item->location();
     return PriceTarget{.item = std::move(item), .location = location};
 }
 
-PriceTarget PriceTarget::ForLocation(const ItemLocation &location)
+PriceTarget PriceTarget::forLocation(const ItemLocation &location)
 {
     return PriceTarget{.item = nullptr, .location = location};
 }
@@ -120,25 +120,25 @@ bool PriceTargets::operator==(const PriceTargets &other) const
     return (rows.size() == other.rows.size()) && (sortedKeys(*this) == sortedKeys(other));
 }
 
-bool AsksAnAmount(Buyout::BuyoutType type)
+bool asksAnAmount(Buyout::BuyoutType type)
 {
     return (type == Buyout::BUYOUT_TYPE_BUYOUT) || (type == Buyout::BUYOUT_TYPE_FIXED);
 }
 
-bool LacksAField(PriceRefusal refusal)
+bool lacksAField(PriceRefusal refusal)
 {
     return (refusal == PriceRefusal::NoType) || (refusal == PriceRefusal::NoAmount)
            || (refusal == PriceRefusal::NoCurrency);
 }
 
-std::expected<Buyout, PriceRefusal> ComposePrice(const EffectivePrice &row,
+std::expected<Buyout, PriceRefusal> composePrice(const EffectivePrice &row,
                                                  const PriceEdit &edit,
                                                  const Currency &last_used)
 {
-    if (row.CannotBeListed()) {
+    if (row.cannotBeListed()) {
         return std::unexpected(PriceRefusal::CannotBeListed);
     }
-    if (!row.Editable()) {
+    if (!row.editable()) {
         return std::unexpected(PriceRefusal::PricedInGame);
     }
     const Buyout &own = row.buyout;
@@ -146,18 +146,18 @@ std::expected<Buyout, PriceRefusal> ComposePrice(const EffectivePrice &row,
     // The type: the edit's, or the row's own if a price can still be given
     // it. The retired type is written by no route.
     std::optional<Buyout::BuyoutType> type = edit.type;
-    if (!type && AsksAnAmount(own.type)) {
+    if (!type && asksAnAmount(own.type)) {
         type = own.type;
     }
     if (!type || (*type == Buyout::BUYOUT_TYPE_CURRENT_OFFER)) {
         return std::unexpected(PriceRefusal::NoType);
     }
-    if (!AsksAnAmount(*type)) {
+    if (!asksAnAmount(*type)) {
         return Buyout(0.0, *type, Currency(), QDateTime());
     }
 
     std::optional<double> amount = edit.amount;
-    if (!amount && own.IsPriced() && !own.IsRatio()) {
+    if (!amount && own.isPriced() && !own.isRatio()) {
         amount = own.value;
     }
     if (!amount || !(*amount > 0.0)) {
@@ -166,37 +166,37 @@ std::expected<Buyout, PriceRefusal> ComposePrice(const EffectivePrice &row,
 
     std::optional<Currency> currency = edit.currency;
     if (!currency) {
-        currency = own.IsPriced() ? own.currency : last_used;
+        currency = own.isPriced() ? own.currency : last_used;
     }
-    const CurrencyInfo *info = currency ? currency->Info() : nullptr;
-    if (!info || !info->IsOffered()) {
+    const CurrencyInfo *info = currency ? currency->info() : nullptr;
+    if (!info || !info->isOffered()) {
         return std::unexpected(PriceRefusal::NoCurrency);
     }
 
     return Buyout(*amount, *type, *currency, QDateTime());
 }
 
-HeldPrice ReadHeldPrice(const std::vector<EffectivePrice> &rows)
+HeldPrice readHeldPrice(const std::vector<EffectivePrice> &rows)
 {
     HeldPrice held;
-    held.editable = std::ranges::any_of(rows, &EffectivePrice::Editable);
+    held.editable = std::ranges::any_of(rows, &EffectivePrice::editable);
     bool first = true;
     for (const EffectivePrice &row : rows) {
-        if (held.editable && !row.Editable()) {
+        if (held.editable && !row.editable()) {
             continue;
         }
         const Buyout &price = row.buyout;
-        const bool priced = price.IsPriced();
+        const bool priced = price.isPriced();
         join(held.type, first, std::optional(price.type));
         join(held.currency, first, priced ? std::optional(price.currency) : std::nullopt);
-        join(held.amount, first, priced ? std::optional(price.Amount()) : std::nullopt);
-        held.asks_an_amount = held.asks_an_amount || (held.editable && AsksAnAmount(price.type));
+        join(held.amount, first, priced ? std::optional(price.amount()) : std::nullopt);
+        held.asks_an_amount = held.asks_an_amount || (held.editable && asksAnAmount(price.type));
         first = false;
     }
     return held;
 }
 
-ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
+ResolvedTargets resolvePriceTargets(const PriceTargets &targets,
                                     const std::vector<std::shared_ptr<Item>> &items,
                                     const LocationInventory &locations)
 {
@@ -228,7 +228,7 @@ ResolvedTargets ResolvePriceTargets(const PriceTargets &targets,
             } else {
                 ++resolved.missing;
             }
-        } else if (known.contains(LocationInventory::KeyFor(row.location))) {
+        } else if (known.contains(LocationInventory::keyFor(row.location))) {
             resolved.targets.tabs.push_back(row.location);
         } else {
             ++resolved.missing;
@@ -242,25 +242,25 @@ int PricePlan::count(RowPlan plan) const
     return static_cast<int>(std::ranges::count(rows, plan, &Row::plan));
 }
 
-bool PricePlan::NothingToSendYet() const
+bool PricePlan::nothingToSendYet() const
 {
     return (count(RowPlan::LacksAField) > 0) && (count(RowPlan::Write) == 0)
            && (count(RowPlan::Copy) == 0) && (missing == 0);
 }
 
-bool PricePlan::LeavesRowsToComplete() const
+bool PricePlan::leavesRowsToComplete() const
 {
     return count(RowPlan::LacksAField) > 0;
 }
 
-PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows,
+PricePlan planPriceEdit(const std::vector<PriceRow> &rows,
                         const PriceEdit &edit,
                         const Currency &last_used)
 {
     // The currency last used is shown, and used, where no row that can be
     // priced has a currency: it is no row's, and the user chose none.
     const bool a_row_has_one = std::ranges::any_of(rows, [](const PriceRow &row) {
-        return row.price.Editable() && row.price.buyout.IsPriced();
+        return row.price.editable() && row.price.buyout.isPriced();
     });
     const Currency fallback = a_row_has_one ? Currency() : last_used;
 
@@ -286,7 +286,7 @@ PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows,
         // Only the price in force decides: an item's own price wins over
         // its tab's name (T12, #365), and a note wins over both
         // (PriceSource).
-        const std::expected<Buyout, PriceRefusal> price = ComposePrice(rows[i].price,
+        const std::expected<Buyout, PriceRefusal> price = composePrice(rows[i].price,
                                                                        edit,
                                                                        fallback);
         if (price) {
@@ -307,7 +307,7 @@ PricePlan PlanPriceEdit(const std::vector<PriceRow> &rows,
     return plan;
 }
 
-PricePlan PlanBuyout(const BuyoutManager &buyouts,
+PricePlan planBuyout(const BuyoutManager &buyouts,
                      const BuyoutTargets &targets,
                      const PriceEdit &edit,
                      const Currency &last_used)
@@ -315,15 +315,15 @@ PricePlan PlanBuyout(const BuyoutManager &buyouts,
     std::vector<PriceRow> rows;
     rows.reserve(targets.tabs.size() + targets.items.size());
     for (const ItemLocation &tab : targets.tabs) {
-        rows.push_back(PriceRow{.price = buyouts.EffectiveTab(tab), .item_id = std::nullopt});
+        rows.push_back(PriceRow{.price = buyouts.effectiveTab(tab), .item_id = std::nullopt});
     }
     for (const Item *item : targets.items) {
-        rows.push_back(PriceRow{.price = buyouts.Effective(*item), .item_id = item->id()});
+        rows.push_back(PriceRow{.price = buyouts.effective(*item), .item_id = item->id()});
     }
-    return PlanPriceEdit(rows, edit, last_used);
+    return planPriceEdit(rows, edit, last_used);
 }
 
-ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
+ApplyBuyoutResult applyBuyout(BuyoutManager &buyouts,
                               ItemsManager &items,
                               const BuyoutTargets &targets,
                               const PriceEdit &edit,
@@ -332,7 +332,7 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
     // The plan is whole before anything is written, so that an item which
     // shows its tab's price keeps the fields the tab had before this edit,
     // whichever of the two is written first.
-    const PricePlan plan = PlanBuyout(buyouts, targets, edit, last_used);
+    const PricePlan plan = planBuyout(buyouts, targets, edit, last_used);
 
     ApplyBuyoutResult result;
     result.locked = plan.count(RowPlan::PricedInGame);
@@ -343,7 +343,7 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
     const QDateTime now = QDateTime::currentDateTime();
     const auto write = [&](const PricePlan::Row &planned, const auto &save, const QString &id) {
         if (planned.plan != RowPlan::Write) {
-            spdlog::trace("ApplyBuyout: {} takes no price: {}", id, reasonFor(planned.plan));
+            spdlog::trace("applyBuyout: {} takes no price: {}", id, reasonFor(planned.plan));
             return;
         }
         Buyout price = planned.price;
@@ -358,25 +358,25 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
     // reach the model as one update. The pass's own boundary nests inside
     // this one and emits nothing (M3 D1).
     const BuyoutBatch batch(buyouts);
-    // The plan's rows are the tabs and then the items (PlanBuyout). An item
+    // The plan's rows are the tabs and then the items (planBuyout). An item
     // that is written is the only row of its id.
     size_t row = 0;
     for (const ItemLocation &tab : targets.tabs) {
         write(
             plan.rows[row++],
-            [&](const Buyout &price) { return buyouts.SetTab(tab, price); },
+            [&](const Buyout &price) { return buyouts.setTab(tab, price); },
             tab.id());
     }
     for (const Item *item : targets.items) {
         write(
             plan.rows[row++],
-            [&](const Buyout &price) { return buyouts.Set(*item, price); },
+            [&](const Buyout &price) { return buyouts.set(*item, price); },
             item->id());
     }
     // The refresh locks follow the prices in force: nothing written, and
     // they are as they were.
     if (result.applied > 0) {
-        items.RecomputeRefreshLocks();
+        items.recomputeRefreshLocks();
     }
     if (result.skipped > 0) {
         spdlog::warn("A price edit left {} row(s) as they were: each needs a type, a currency or "
@@ -392,7 +392,7 @@ ApplyBuyoutResult ApplyBuyout(BuyoutManager &buyouts,
     return result;
 }
 
-QString ApplyBuyoutNotice(const ApplyBuyoutResult &result, bool buyouts_loaded)
+QString applyBuyoutNotice(const ApplyBuyoutResult &result, bool buyouts_loaded)
 {
     const auto tr = [](const char *text) {
         return QCoreApplication::translate("ApplyBuyout", text);

@@ -26,11 +26,11 @@ struct PostedItem
 {
     // Item::id(): the identity the buyouts and the renderer key items by.
     QString id;
-    // Item::PrettyName().
+    // Item::prettyName().
     QString name;
-    // The price as posted, Buyout::AsText(): "b/o 7 chaos".
+    // The price as posted, Buyout::asText(): "b/o 7 chaos".
     QString price;
-    // Where the item lies, PostedLocation(): `tab "Sale 3"`.
+    // Where the item lies, postedLocation(): `tab "Sale 3"`.
     QString location;
 
     bool operator==(const PostedItem &) const = default;
@@ -38,7 +38,7 @@ struct PostedItem
 
 // Where an item lies, as the record names it: `tab "Sale 3"` for a stash
 // tab, `character "Name"` for a character.
-QString PostedLocation(const ItemLocation &location);
+QString postedLocation(const ItemLocation &location);
 
 // What a post listed: the items on the pages that were posted, ordered by
 // id, and when. The last post is remembered across restarts in this form
@@ -57,7 +57,7 @@ struct ShopPost
 
 // The items a rendered shop lists on the pages posted to `threads` threads,
 // at `posted_at`.
-ShopPost PostOfRenderedShop(const RenderedShop &rendered,
+ShopPost postOfRenderedShop(const RenderedShop &rendered,
                             qsizetype threads,
                             std::optional<qint64> posted_at);
 
@@ -73,8 +73,8 @@ using RememberedShopPost = std::variant<NoShopPost, UnreadableShopPost, ShopPost
 // The stored form: compact JSON that carries its own version, with the items
 // grouped by location. A value this build cannot read, of another version
 // among them, reads as UnreadableShopPost; an empty one as NoShopPost.
-QString WriteShopPost(const ShopPost &post);
-RememberedShopPost ReadShopPost(const QString &stored);
+QString writeShopPost(const ShopPost &post);
+RememberedShopPost readShopPost(const QString &stored);
 
 // What changed from one post to the next, by item id. An item that moved
 // with its price is not a change to what the shop offers, and is not
@@ -91,7 +91,7 @@ struct ShopPostChanges
     std::vector<PostedItem> removed;
     std::vector<RepricedItem> repriced;
 };
-ShopPostChanges CompareShopPosts(const ShopPost &previous, const ShopPost &current);
+ShopPostChanges compareShopPosts(const ShopPost &previous, const ShopPost &current);
 
 // What an update compared itself with.
 struct EarlierPost
@@ -103,7 +103,7 @@ struct EarlierPost
     std::optional<qint64> posted_at;
     qsizetype items{0};
 };
-EarlierPost DescribeEarlierPost(const RememberedShopPost &remembered);
+EarlierPost describeEarlierPost(const RememberedShopPost &remembered);
 
 // One shop update: an attempt to bring the forum threads in line with the
 // priced items held, started automatically (after a clean completed refresh)
@@ -153,9 +153,9 @@ struct ShopUpdate
 };
 
 // The update in one line, as the log writes it at info level.
-QString ShopUpdateSummary(const ShopUpdate &update);
+QString shopUpdateSummary(const ShopUpdate &update);
 // One line for each item added, removed or repriced, as the log writes them
 // at debug level after "Shop update: ".
-QStringList ShopUpdateChangeLines(const ShopUpdate &update);
+QStringList shopUpdateChangeLines(const ShopUpdate &update);
 // One posted item, as the log writes it at trace level after "Shop update: ".
-QString PostedItemLine(const PostedItem &item);
+QString postedItemLine(const PostedItem &item);

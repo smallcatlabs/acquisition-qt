@@ -1,7 +1,7 @@
 # The local control's tool `open_search` (docs/user/local-control.md, #985)
 # gives a search tab of the window the filters its argument `search` asks,
 # and shows the tab: the tab its argument `name` names, or a new tab of that
-# name where there is none. It calls MainWindow::OpenSearch, which Import
+# name where there is none. It calls MainWindow::openSearch, which Import
 # Trade Link calls too. The answer says whether the tab was made, and the
 # tab's row as `searches` answers it.
 setting local_control true

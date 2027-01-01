@@ -25,7 +25,7 @@ public:
     // D4): a bucket header is (bucket row, -1), an item is (owning bucket
     // row, item row), anything else — invalid, foreign, or stale — is
     // (-1, -1). The item row is not range-checked; callers test
-    // Bucket::has_item as before.
+    // Bucket::hasItem as before.
     struct RowRef
     {
         int bucket_row{-1};
@@ -35,10 +35,10 @@ public:
     };
     // The two conversions every "bucket or item" decision goes through
     // (folder-tree D4): never `index(bucket_row, 0)`, `index.row()` or
-    // `index.parent().row()` directly. BucketIndex is invalid for an
+    // `index.parent().row()` directly. bucketIndex is invalid for an
     // out-of-range bucket row or column.
-    QModelIndex BucketIndex(int bucket_row, int column = 0) const;
-    RowRef Locate(const QModelIndex &index) const;
+    QModelIndex bucketIndex(int bucket_row, int column = 0) const;
+    RowRef locate(const QModelIndex &index) const;
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     int columnCount(const QModelIndex &parent = QModelIndex()) const override;
@@ -53,19 +53,19 @@ public:
     // The view-wide sort entry (header clicks, the post-refilter
     // indicator pass). This is also where D1's invalidation rules 2-3 act:
     // any (column, order) change clears every bucket's sorted flag — then
-    // the materialized buckets re-establish order (Search::Sort) and
+    // the materialized buckets re-establish order (Search::sort) and
     // collapsed ones defer to expansion.
     void sort(int column, Qt::SortOrder order) override;
     // Re-sorts on the current sort indicator unconditionally: a buyout batch
     // changes Price/Date order without touching the indicator, so sort()'s
-    // already-sorted skip must not apply. The caller (OnBuyoutsChanged)
+    // already-sorted skip must not apply. The caller (onBuyoutsChanged)
     // invalidates the affected buckets first, so the per-bucket flags make this
     // exact (D1 rule 4).
-    void Resort();
+    void resort();
     // The single-bucket form: a batch whose affected materialized set is one
     // bucket scopes the whole layout operation — signals, persistent-index
     // walk, sort — to that bucket, not to the whole view.
-    void ResortBucket(int row);
+    void resortBucket(int row);
     // Sorts the materialized buckets whose flags are invalid, whichever
     // they are, in the scope they have: none, and no layout operation;
     // one, and the operation is that bucket's; several, and one view-wide
@@ -74,7 +74,7 @@ public:
     // sorted some since (a buyout batch that waited for a mouse press,
     // #639). No materialized bucket is left invalid, so the model is
     // sorted.
-    void SortInvalidBuckets();
+    void sortInvalidBuckets();
     // The view's expand/collapse signals, per bucket row (D2 rules
     // 2-3): expanding marks the bucket materialized and sorts it under
     // the layout-change protocol iff its flag is invalid; collapsing
@@ -82,43 +82,43 @@ public:
     // collapse — it is materialized by definition). Both are idempotent.
     // A folder bucket holds no items and materializes nothing either way
     // (folder-tree D9).
-    void OnBucketExpanded(int row);
-    void OnBucketCollapsed(int row);
+    void onBucketExpanded(int row);
+    void onBucketCollapsed(int row);
     // Repaints the affected visible Price/Date cells, and the affected bucket
     // headers, which render tab buyouts, under any active sort column (D1 rule
     // 4).
-    void RepaintBuyoutCells(const BuyoutChangeSet &changes);
+    void repaintBuyoutCells(const BuyoutChangeSet &changes);
 
     // The delta-operation protocol (D3): thin wrappers around the
     // protected begin/end pairs, driven by Search while it mutates the
     // bucket vectors — refresh-driven changes are row operations scoped
     // to the affected bucket, never a reset (noModelResetDuringRefresh).
-    void BeginRemoveItemRows(int bucket_row, int first, int last);
-    void EndRemoveItemRows() { endRemoveRows(); }
-    void BeginInsertItemRows(int bucket_row, int first, int last);
-    void EndInsertItemRows() { endInsertRows(); }
+    void beginRemoveItemRows(int bucket_row, int first, int last);
+    void endRemoveItemRows() { endRemoveRows(); }
+    void beginInsertItemRows(int bucket_row, int first, int last);
+    void endInsertItemRows() { endInsertRows(); }
     // Bucket header rows (folder-tree D7): `parent_bucket_row` is the
     // folder bucket the header sits under, -1 for the top level; `row` is
     // the header's row within that parent.
-    void BeginInsertBucketRow(int parent_bucket_row, int row);
-    void EndInsertBucketRow() { endInsertRows(); }
+    void beginInsertBucketRow(int parent_bucket_row, int row);
+    void endInsertBucketRow() { endInsertRows(); }
     // Filtered searches hide empty buckets: a bucket
     // a delta emptied leaves as a row removal under its parent.
-    void BeginRemoveBucketRow(int parent_bucket_row, int row);
-    void EndRemoveBucketRow() { endRemoveRows(); }
+    void beginRemoveBucketRow(int parent_bucket_row, int row);
+    void endRemoveBucketRow() { endRemoveRows(); }
     // Moves one bucket header — with its subtree — within its parent or
     // across parents (folder-tree D8).
     // `to` is the header's row within the destination AFTER the move.
     // Returns false when Qt rejects the move (no-op moves included) — the
     // caller must then not mutate.
-    bool BeginMoveBucketRow(int from_parent_bucket_row, int from, int to_parent_bucket_row, int to);
-    void EndMoveBucketRow() { endMoveRows(); }
+    bool beginMoveBucketRow(int from_parent_bucket_row, int from, int to_parent_bucket_row, int to);
+    void endMoveBucketRow() { endMoveRows(); }
     // A metadata delta's header repaint: text, color, and the checkbox
     // column all live on the bucket row (D3).
-    void EmitBucketMetadataChanged(int row);
-    Qt::SortOrder GetSortOrder() const { return m_sort_order; }
-    int GetSortColumn() const { return m_sort_column; }
-    void SetSorted(bool val) { m_sorted = val; }
+    void emitBucketMetadataChanged(int row);
+    Qt::SortOrder getSortOrder() const { return m_sort_order; }
+    int getSortColumn() const { return m_sort_column; }
+    void setSorted(bool val) { m_sorted = val; }
     void beginUpdate()
     {
         if (auto &probes = ModelProbes::instance(); probes.enabled) {
@@ -134,20 +134,20 @@ public:
     // them, each folder once (folder-tree D10): a change of refresh locks
     // (BuyoutChangeSet::refresh_lock_ids). O(ids log tabs). By-Item shows
     // no tab headers and repaints nothing.
-    void RepaintCheckStates(const std::set<QString> &tab_ids);
+    void repaintCheckStates(const std::set<QString> &tab_ids);
 
 private:
     // Folder check state (folder-tree D10): derived from the present
     // members; a write cascades to them.
-    QVariant FolderCheckState(int folder_row) const;
-    bool SetFolderChecked(int folder_row, bool checked);
+    QVariant folderCheckState(int folder_row) const;
+    bool setFolderChecked(int folder_row, bool checked);
 
-    // The layout-preserving sort machinery shared by sort(), Resort(),
+    // The layout-preserving sort machinery shared by sort(), resort(),
     // and the expand path: snapshots persistent indexes, sorts the
     // search's buckets, remaps. `only_bucket` scopes the whole dance to
     // one bucket (sort-on-expand); -1 sorts the materialized set and
     // marks the model sorted.
-    void ApplySort(int column, Qt::SortOrder order, int only_bucket = -1);
+    void applySort(int column, Qt::SortOrder order, int only_bucket = -1);
 
     BuyoutManager &m_bo_manager;
     Search &m_search;

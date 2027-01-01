@@ -28,22 +28,22 @@ public:
     Bucket(Bucket &&) = default;
     Bucket &operator=(Bucket &&) = default;
 
-    void AddItem(const std::shared_ptr<Item> &item);
-    void AddItems(const Items &items);
-    // The raw item vector. NOT valid inside a ReplaceSourceRows
+    void addItem(const std::shared_ptr<Item> &item);
+    void addItems(const Items &items);
+    // The raw item vector. NOT valid inside a replaceSourceRows
     // notification window — model-facing consumers go through size() /
-    // has_item() / item(), which answer through the replace translation
+    // hasItem() / item(), which answer through the replace translation
     // while one is active.
     const Items &items() const { return m_items; }
     int size() const;
-    bool has_item(int row) const;
+    bool hasItem(int row) const;
     const std::shared_ptr<Item> &item(int row) const;
     const ItemLocation &location() const { return m_location; }
 
     // Metadata refresh (D3): a delta's location anchor supersedes
     // the bucket's rendered metadata; identity (the stable (type, id) key)
     // never changes through this.
-    void SetLocation(const ItemLocation &location) { m_location = location; }
+    void setLocation(const ItemLocation &location) { m_location = location; }
 
     // The stable bucket identity the model's child indexes carry:
     // assigned by Search when the bucket enters a bucket vector, unique
@@ -51,20 +51,20 @@ public:
     // bucket's display row — so top-level insert/remove/move operations
     // never invalidate a child index's parent mapping.
     std::uint64_t serial() const { return m_serial; }
-    void SetSerial(std::uint64_t serial) { m_serial = serial; }
+    void setSerial(std::uint64_t serial) { m_serial = serial; }
 
     // The serial of the folder bucket this bucket is currently rendered
     // under (folder-tree D2/D4), 0 at the top level. The model's current
     // structure, maintained by Search's structural operations — not the
     // target nesting, which Search derives from folder membership.
     std::uint64_t parentSerial() const { return m_parent_serial; }
-    void SetParentSerial(std::uint64_t serial) { m_parent_serial = serial; }
+    void setParentSerial(std::uint64_t serial) { m_parent_serial = serial; }
 
     // Row-level content operations for the delta path (D3). Per-call vector
     // splices: fine for By-Tab buckets (capped at 576 rows), never for the
-    // flat bucket — that is ReplaceSourceRows.
-    void RemoveRows(int first, int count);
-    void InsertRows(int first, const Items &items);
+    // flat bucket — that is replaceSourceRows.
+    void removeRows(int first, int count);
+    void insertRows(int first, const Items &items);
 
     // The flat bucket's replace (D4 rule 2): removes every row matching
     // `predicate` and inserts `arrivals` — merged into the sorted order when
@@ -77,7 +77,7 @@ public:
     // Removals notify back-to-front and insertions forward, both in current
     // logical coordinates. Returns the removed items for the caller's index
     // maintenance.
-    Items ReplaceSourceRows(const std::function<bool(const Item &)> &predicate,
+    Items replaceSourceRows(const std::function<bool(const Item &)> &predicate,
                             const Items &arrivals,
                             const Column *column,
                             Qt::SortOrder order,
@@ -89,23 +89,23 @@ public:
     // Sorts unconditionally by this column (Column::sort) and sets the sorted
     // flag. The D2 skip-when-valid lives in the callers (Search, ItemsModel),
     // which own flag validity against the model's current (column, order).
-    void Sort(const Column &column, Qt::SortOrder order);
+    void sort(const Column &column, Qt::SortOrder order);
 
     // D2's per-bucket sorted-validity flag.
     bool sorted() const { return m_sorted; }
-    void InvalidateOrder() { m_sorted = false; }
+    void invalidateOrder() { m_sorted = false; }
 
     // The live materialization mark (D1: a materialized bucket is an
     // expanded By-Tab bucket; the By-Item flat bucket is materialized by
     // definition and never consults this). Maintained by the view's
-    // expand/collapse signals and by FilterItems for default-expanded
+    // expand/collapse signals and by filterItems for default-expanded
     // searches.
     bool expanded() const { return m_expanded; }
-    void SetExpanded(bool expanded) { m_expanded = expanded; }
+    void setExpanded(bool expanded) { m_expanded = expanded; }
 
 private:
-    // Active ReplaceSourceRows notification window (null otherwise):
-    // size()/has_item()/item() answer through it. Defined in bucket.cpp;
+    // Active replaceSourceRows notification window (null otherwise):
+    // size()/hasItem()/item() answer through it. Defined in bucket.cpp;
     // points at a stack object alive for the call's duration.
     struct ReplaceWindow;
 

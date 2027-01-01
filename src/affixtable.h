@@ -32,7 +32,7 @@ enum class AffixSide : unsigned char { Undecided, Prefix, Suffix };
 //
 // Which mods show a line is read from the mod itself: the game data gives
 // each mod the text it shows, and a mod is filed under the lines of that
-// text (KeyOf). The stat translations are not asked. They give a line one
+// text (keyOf). The stat translations are not asked. They give a line one
 // mod name, and the mods of another name that reads the same would be left
 // out: "Grants Immunity to Shock for 4 seconds if used while Shocked" is one
 // stat's whole text and another stat's text at four seconds.
@@ -78,13 +78,13 @@ public:
     //
     // Everything else stays as it is, case included. The text is taken
     // without the game's markup.
-    static QString KeyOf(const QString &line);
+    static QString keyOf(const QString &line);
 
     // The keys of the stat of this key shown the other way round, one for
     // each word that has a counterpart: "#% reduced Charges per use" of "#%
     // increased Charges per use". The game writes a stat below zero so, and
     // a mod may or may not show each of them.
-    static QStringList OppositesOf(const QString &key);
+    static QStringList oppositesOf(const QString &key);
 
     // A line read whole: its key, and the numbers the key leaves out.
     struct Reading
@@ -97,19 +97,19 @@ public:
         std::vector<std::pair<double, double>> values;
     };
 
-    // KeyOf a line with its numbers kept: how a line of an item is compared
+    // keyOf a line with its numbers kept: how a line of an item is compared
     // with the text of the mod that shows it, values and all (#838).
-    static Reading Read(const QString &line);
+    static Reading read(const QString &line);
 
     // The keys a mod is filed under: `mod_text` is the mod's whole text
     // without markup, one line of the item on each line of it. The item
     // gets each line of the text as a line of its own, or several of them
     // as one line where one stat is shown on several, so the keys are those
     // of every run of lines.
-    static QStringList KeysOf(const QString &mod_text);
+    static QStringList keysOf(const QString &mod_text);
 
-    // KeysOf, with the numbers of each.
-    static std::vector<Reading> ReadingsOf(const QString &mod_text);
+    // keysOf, with the numbers of each.
+    static std::vector<Reading> readingsOf(const QString &mod_text);
 
     // What is kept of a mod for one line it shows.
     struct Affix
@@ -123,24 +123,24 @@ public:
         bool operator==(const Affix &) const = default;
     };
 
-    // A prefix or a suffix that shows this text, filed under KeysOf it. The
+    // A prefix or a suffix that shows this text, filed under keysOf it. The
     // mods of one line that say the same are kept once.
-    void Add(const QString &mod_text,
+    void add(const QString &mod_text,
              const QString &mod_domain,
              AffixSide side,
              const std::vector<QString> &groups = {});
 
-    // The mods that show a line of this key (KeyOf) and can be on an item of
+    // The mods that show a line of this key (keyOf) and can be on an item of
     // this domain, as SideOf counts them. None for an item of no domain.
-    std::vector<Affix> AffixesOf(const QString &key, const QString &item_domain) const;
+    std::vector<Affix> affixesOf(const QString &key, const QString &item_domain) const;
 
     // The side of the affix that shows this line on an item of this domain;
     // the line without markup. No side for an item of no domain: one the
     // game data does not know.
-    AffixSide SideOf(const QString &line, const QString &item_domain) const;
+    AffixSide sideOf(const QString &line, const QString &item_domain) const;
 
 private:
     std::set<QString> m_item_domains;
-    // KeyOf a line -> each mod that shows it.
+    // keyOf a line -> each mod that shows it.
     std::unordered_map<QString, std::vector<Affix>> m_by_line;
 };

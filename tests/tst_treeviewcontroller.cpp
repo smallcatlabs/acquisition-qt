@@ -125,10 +125,10 @@ namespace {
     QString describe(const CurrentRow &row)
     {
         if (const auto *item = std::get_if<CurrentItem>(&row)) {
-            return "item " + item->item->PrettyName();
+            return "item " + item->item->prettyName();
         }
         if (const auto *bucket = std::get_if<CurrentBucket>(&row)) {
-            return "bucket " + bucket->location.GetHeader();
+            return "bucket " + bucket->location.getHeader();
         }
         if (const auto *lapsed = std::get_if<LapsedItem>(&row)) {
             return "lapsed " + lapsed->id;
@@ -173,15 +173,15 @@ namespace {
         Scene()
         {
             tabs = {folder.location, inside.location, alpha.location, beta.location};
-            buyouts.manager->SetStashTabLocations(tabs);
-            inventory.ResetTo(tabs);
+            buyouts.manager->setStashTabLocations(tabs);
+            inventory.resetTo(tabs);
             for (const SceneTab *tab : {&inside, &alpha, &beta}) {
                 published.insert(published.end(), tab->items.begin(), tab->items.end());
             }
             search = std::make_unique<Search>(*buyouts.manager, "Search", catalog, &inventory);
             other = std::make_unique<Search>(*buyouts.manager, "Other", catalog, &inventory);
             // Filtered once, as the window filters a search it makes.
-            other->FilterItems(published);
+            other->filterItems(published);
             QObject::connect(&tree,
                              &TreeViewController::currentRowChanged,
                              &tree,
@@ -207,22 +207,22 @@ namespace {
         // As the window shows a search: it is filtered and its model reset.
         void show(Search &shown)
         {
-            tree.ShowSearch(shown, [this] { refilter(); });
+            tree.showSearch(shown, [this] { refilter(); });
         }
         // As the window leaves the shown search for `next`, which refilters
-        // only if it changed while away (Search::FilterItems).
+        // only if it changed while away (Search::filterItems).
         void switchTo(Search &next)
         {
-            tree.LeaveSearch();
-            next.SetRefreshReason(Search::RefreshReason::TabChanged);
+            tree.leaveSearch();
+            next.setRefreshReason(Search::RefreshReason::TabChanged);
             show(next);
         }
         // As the window refilters: the search is filtered and shown.
         void refilter()
         {
-            tree.ResetModel(TreeViewController::LostScrollAnchor::RestoreRawScrollValue, [this] {
-                tree.search()->FilterItems(published);
-                tree.ShowModel();
+            tree.resetModel(TreeViewController::LostScrollAnchor::RestoreRawScrollValue, [this] {
+                tree.search()->filterItems(published);
+                tree.showModel();
             });
         }
         void filterByName(const QString &text)
@@ -235,14 +235,14 @@ namespace {
                         TreeViewController::LostScrollAnchor anchor
                         = TreeViewController::LostScrollAnchor::BringCurrentRowIntoView)
         {
-            tree.ResetModel(anchor, [this, mode] { search->SetViewMode(mode); });
+            tree.resetModel(anchor, [this, mode] { search->setViewMode(mode); });
         }
         // As the items manager hands the window a delta: its location
         // feeds the inventory first (D6).
         Search::DeltaApplication delta(const ItemLocation &location, const Items &items)
         {
-            inventory.Ingest(location);
-            return tree.ApplyTabDelta(location, items, [](bool) {});
+            inventory.ingest(location);
+            return tree.applyTabDelta(location, items, [](bool) {});
         }
         // A tab's items as a refresh delivers them again: new objects, from
         // the same reply, filed under `location`.
@@ -272,8 +272,8 @@ namespace {
 
         QModelIndex header(const ItemLocation &location) const
         {
-            const int row = search->rowForKey(LocationInventory::KeyFor(location));
-            return (row < 0) ? QModelIndex() : search->model().BucketIndex(row);
+            const int row = search->rowForKey(LocationInventory::keyFor(location));
+            return (row < 0) ? QModelIndex() : search->model().bucketIndex(row);
         }
         QModelIndex header(const SceneTab &tab) const { return header(tab.location); }
         // The row of the item with this id, wherever it is shown.
@@ -308,7 +308,7 @@ namespace {
         Items published;
         BuyoutManagerFixture buyouts;
         LocationInventory inventory;
-        const FilterCatalog catalog = BuildFilterCatalog(*buyouts.manager, emptyGameData());
+        const FilterCatalog catalog = buildFilterCatalog(*buyouts.manager, emptyGameData());
         std::unique_ptr<Search> search;
         std::unique_ptr<Search> other;
         QTreeView view;
@@ -394,7 +394,7 @@ void TreeViewControllerTest::currentRowTransitions()
         s.select(s.header(s.beta));
     } else if (transition != "itemClicked") {
         s.select(s.row(jewel->id()));
-        QCOMPARE(s.current(), "item " + jewel->PrettyName());
+        QCOMPARE(s.current(), "item " + jewel->prettyName());
     }
     if (transition == "itemReturns" || transition == "intentCloses") {
         s.delta(s.alpha.location, s.alphaWithoutJewel());
@@ -415,7 +415,7 @@ void TreeViewControllerTest::currentRowTransitions()
         s.delta(s.beta.location, s.betaWithJewel());
     } else if (transition == "intentCloses") {
         // As the terminal event, then a later refresh showing it again.
-        s.tree.EndRefresh();
+        s.tree.endRefresh();
         s.delta(s.beta.location, s.betaWithJewel());
     } else if (transition == "itemReplaced") {
         s.delta(s.alpha.location, Scene::refetched(s.alpha, s.alpha.location));
@@ -438,11 +438,11 @@ void TreeViewControllerTest::currentRowTransitions()
     }
 
     const auto expand = [&](QString text) {
-        text.replace("{x}", jewel->PrettyName());
+        text.replace("{x}", jewel->prettyName());
         text.replace("{id}", jewel->id());
-        text.replace("{alpha}", s.alpha.location.GetHeader());
-        text.replace("{beta}", s.beta.location.GetHeader());
-        text.replace("{renamed}", renamed.GetHeader());
+        text.replace("{alpha}", s.alpha.location.getHeader());
+        text.replace("{beta}", s.beta.location.getHeader());
+        text.replace("{renamed}", renamed.getHeader());
         return text;
     };
     for (QString &line : drawn) {
@@ -474,9 +474,9 @@ void TreeViewControllerTest::intentFollowsTheItemWithinARefresh()
 
     // Beta's delta shows it: it is current and selected there again.
     s.delta(s.beta.location, s.betaWithJewel());
-    QCOMPARE(s.current(), "item " + jewel->PrettyName());
+    QCOMPARE(s.current(), "item " + jewel->prettyName());
     const QModelIndex now = s.view.selectionModel()->currentIndex();
-    QCOMPARE(now.data().toString(), jewel->PrettyName());
+    QCOMPARE(now.data().toString(), jewel->prettyName());
     QCOMPARE(now.parent(), s.header(s.beta));
     QVERIFY(s.view.selectionModel()->isSelected(now));
 
@@ -486,10 +486,10 @@ void TreeViewControllerTest::intentFollowsTheItemWithinARefresh()
     const Items alpha = s.alphaWithoutJewel();
     published.insert(published.end(), alpha.begin(), alpha.end());
     published.insert(published.end(), beta.begin(), beta.end());
-    s.tree.ReconcileFinalSnapshot(published, [](bool) {});
-    s.tree.EndRefresh();
+    s.tree.reconcileFinalSnapshot(published, [](bool) {});
+    s.tree.endRefresh();
     QVERIFY(!s.tree.refreshOpen());
-    QCOMPARE(s.current(), "item " + jewel->PrettyName());
+    QCOMPARE(s.current(), "item " + jewel->prettyName());
     QCOMPARE(s.view.selectionModel()->currentIndex().parent(), s.header(s.beta));
 }
 
@@ -520,13 +520,13 @@ void TreeViewControllerTest::intentClosesWhenTheRefreshEnds()
     published.insert(published.end(), alpha.begin(), alpha.end());
     published.insert(published.end(), beta.begin(), beta.end());
     if (end == "snapshot") {
-        s.tree.ReconcileFinalSnapshot(published, [](bool) {});
-        s.tree.EndRefresh();
+        s.tree.reconcileFinalSnapshot(published, [](bool) {});
+        s.tree.endRefresh();
     } else if (end == "failure") {
-        s.tree.EndRefresh();
+        s.tree.endRefresh();
     } else {
-        s.tree.EndRefresh();
-        s.tree.ReconcileFinalSnapshot(published, [](bool) {});
+        s.tree.endRefresh();
+        s.tree.reconcileFinalSnapshot(published, [](bool) {});
         QVERIFY(s.row(jewel->id()).isValid());
     }
     QCOMPARE(s.current(), QString("nothing"));
@@ -554,7 +554,7 @@ void TreeViewControllerTest::itemThatLeavesOutsideARefreshIsNotRemembered()
     ScreenshotOnFailure screenshot{s.view};
     const std::shared_ptr<Item> jewel = s.alpha.items.front();
     s.select(s.row(jewel->id()));
-    QCOMPARE(s.current(), "item " + jewel->PrettyName());
+    QCOMPARE(s.current(), "item " + jewel->prettyName());
     QVERIFY(!s.tree.refreshOpen());
 
     // The jewel's row leaves, and nothing is current.
@@ -563,7 +563,7 @@ void TreeViewControllerTest::itemThatLeavesOutsideARefreshIsNotRemembered()
     } else {
         Items without = s.published;
         std::erase(without, jewel);
-        s.tree.ReconcileFinalSnapshot(without, [](bool) {});
+        s.tree.reconcileFinalSnapshot(without, [](bool) {});
     }
     QVERIFY(!s.row(jewel->id()).isValid());
     QCOMPARE(s.current(), QString("nothing"));
@@ -572,7 +572,7 @@ void TreeViewControllerTest::itemThatLeavesOutsideARefreshIsNotRemembered()
     if (leaves == "refilter") {
         s.filterByName("");
     } else {
-        s.tree.ReconcileFinalSnapshot(s.published, [](bool) {});
+        s.tree.reconcileFinalSnapshot(s.published, [](bool) {});
     }
     QVERIFY(s.row(jewel->id()).isValid());
     QCOMPARE(s.current(), QString("nothing"));
@@ -595,7 +595,7 @@ void TreeViewControllerTest::refilterWithinARefreshKeepsTheIntent()
     // A delta to another tab opens the refresh; the jewel stays current.
     s.delta(s.beta.location, Scene::refetched(s.beta, s.beta.location));
     QVERIFY(s.tree.refreshOpen());
-    QCOMPARE(s.current(), "item " + jewel->PrettyName());
+    QCOMPARE(s.current(), "item " + jewel->prettyName());
 
     // A filter hides it: it is remembered, as when a delta removes it.
     s.filterByName("Buckle");
@@ -604,9 +604,9 @@ void TreeViewControllerTest::refilterWithinARefreshKeepsTheIntent()
     // The filter is cleared within the refresh: it is current and selected
     // again.
     s.filterByName("");
-    QCOMPARE(s.current(), "item " + jewel->PrettyName());
+    QCOMPARE(s.current(), "item " + jewel->prettyName());
     const QModelIndex now = s.view.selectionModel()->currentIndex();
-    QCOMPARE(now.data().toString(), jewel->PrettyName());
+    QCOMPARE(now.data().toString(), jewel->prettyName());
     QVERIFY(s.view.selectionModel()->isSelected(now));
 }
 
@@ -661,8 +661,8 @@ void TreeViewControllerTest::resetKeepsTheScrollPosition()
         QCOMPARE(s.view.indexAt(QPoint(0, 0)), insideTop);
         topBefore = s.topRow();
         std::erase_if(s.published, [&](const auto &item) {
-            return LocationInventory::KeyFor(item->location())
-                   == LocationInventory::KeyFor(s.beta.location);
+            return LocationInventory::keyFor(item->location())
+                   == LocationInventory::keyFor(s.beta.location);
         });
         s.refilter();
     } else if (reset == "filterTopRowOut") {
@@ -675,7 +675,7 @@ void TreeViewControllerTest::resetKeepsTheScrollPosition()
         s.switchMode(Search::ViewMode::ByItem,
                      TreeViewController::LostScrollAnchor::RestoreRawScrollValue);
     }
-    QCOMPARE(s.viewCurrent(), jewel->PrettyName());
+    QCOMPARE(s.viewCurrent(), jewel->prettyName());
     const QModelIndex current = s.view.selectionModel()->currentIndex();
     if (expect == "same top row") {
         QCOMPARE(s.topRow(), topBefore);
@@ -699,7 +699,7 @@ void TreeViewControllerTest::expansionSurvivesAReset()
     // Whether a top-level header shows with this mark ("[+]" closed, "[-]"
     // open); the tree adds a tab's price after its header.
     const auto shows = [](const QStringList &transcript, const char *mark, const SceneTab &tab) {
-        const QString start = QString("  ") + mark + " " + tab.location.GetHeader();
+        const QString start = QString("  ") + mark + " " + tab.location.getHeader();
         return std::any_of(transcript.begin(), transcript.end(), [&](const QString &line) {
             return line.startsWith(start);
         });
@@ -802,10 +802,10 @@ void TreeViewControllerTest::switchKeepsTheSelection()
         expected.append("Grim Knot Gold Ring");
     }
     QCOMPARE(selectedNames(s.view), sorted(expected));
-    QCOMPARE(s.viewCurrent(), jewel->PrettyName());
+    QCOMPARE(s.viewCurrent(), jewel->prettyName());
     QVERIFY(!s.view.selectionModel()->isSelected(s.view.selectionModel()->currentIndex()));
-    QCOMPARE(s.current(), "item " + jewel->PrettyName());
-    QCOMPARE(s.drawn.back(), "now: item " + jewel->PrettyName());
+    QCOMPARE(s.current(), "item " + jewel->prettyName());
+    QCOMPARE(s.drawn.back(), "now: item " + jewel->prettyName());
     // The selection is shown once, when it has settled, refiltered or not.
     QCOMPARE(s.settled, 1);
     if (changed) {
@@ -824,7 +824,7 @@ void TreeViewControllerTest::currentRowStaysInItsTabWhenItsIdIsShownTwice()
     ScreenshotOnFailure screenshot{s.view};
     const std::shared_ptr<Item> jewel = s.alpha.items.front();
     s.select(s.row(jewel->id()));
-    QCOMPARE(selectedNames(s.view), QStringList({jewel->PrettyName()}));
+    QCOMPARE(selectedNames(s.view), QStringList({jewel->prettyName()}));
 
     // While away, the jewel shows in beta too, whose items come first.
     s.switchTo(*s.other);
@@ -837,14 +837,14 @@ void TreeViewControllerTest::currentRowStaysInItsTabWhenItsIdIsShownTwice()
     s.search->setItemsDirty(true);
     s.switchTo(*s.search);
 
-    QCOMPARE(selectedNames(s.view), QStringList({jewel->PrettyName()}));
+    QCOMPARE(selectedNames(s.view), QStringList({jewel->prettyName()}));
     const QModelIndex current = s.view.selectionModel()->currentIndex();
-    QCOMPARE(current.data().toString(), jewel->PrettyName());
+    QCOMPARE(current.data().toString(), jewel->prettyName());
     QCOMPARE(current.parent(), s.header(s.alpha));
     const auto *row = std::get_if<CurrentItem>(&s.tree.currentRow());
     QVERIFY(row);
-    QCOMPARE(LocationInventory::KeyFor(row->item->location()),
-             LocationInventory::KeyFor(s.alpha.location));
+    QCOMPARE(LocationInventory::keyFor(row->item->location()),
+             LocationInventory::keyFor(s.alpha.location));
 }
 
 void TreeViewControllerTest::selectedHeadersSurvive_data()
@@ -882,11 +882,11 @@ void TreeViewControllerTest::selectedHeadersSurvive()
         s.settled = 0;
         s.switchTo(*s.search);
     } else {
-        s.tree.ReconcileFinalSnapshot(published, [](bool) {});
+        s.tree.reconcileFinalSnapshot(published, [](bool) {});
     }
     QCOMPARE(selectedNames(s.view), before);
     QCOMPARE(s.settled, 1);
-    QCOMPARE(s.current(), "bucket " + s.alpha.location.GetHeader());
+    QCOMPARE(s.current(), "bucket " + s.alpha.location.getHeader());
 }
 
 void TreeViewControllerTest::currentRowUnderACollapsedAncestorIsRestoredInPlace_data()
@@ -954,7 +954,7 @@ void TreeViewControllerTest::selectionModelLivesWithItsSearch()
     // The search goes, as the window deletes one: shown, the controller
     // forgets it and the other search is shown.
     if (shown) {
-        s.tree.ForgetSearch();
+        s.tree.forgetSearch();
         s.search.reset();
         QVERIFY(selection.isNull());
         s.show(*s.other);
@@ -1010,14 +1010,14 @@ void TreeViewControllerTest::aSearchThatIsLeftDropsItsMatcher()
     probes.reset();
     probes.enabled = true;
     const Item &item = *s.alpha.items.front();
-    QVERIFY(s.search->MatchesActiveFilters(item));
+    QVERIFY(s.search->matchesActiveFilters(item));
     QCOMPARE(probes.mod_lines_read, 0);
 
     s.switchTo(*s.other);
     probes.reset();
-    QVERIFY(s.search->MatchesActiveFilters(item));
+    QVERIFY(s.search->matchesActiveFilters(item));
     QCOMPARE(probes.mod_lines_read,
-             static_cast<std::int64_t>(item.mod_line_table()->read().lineCount()));
+             static_cast<std::int64_t>(item.modLineTable()->read().lineCount()));
     QVERIFY(probes.mod_lines_read > 0);
 }
 
@@ -1040,7 +1040,7 @@ void TreeViewControllerTest::commandsWithNoSearchShownDoNothing()
         scene = std::make_unique<Scene>();
         alpha = scene->alpha;
         scene->select(scene->row(alpha.items.front()->id()));
-        scene->tree.ForgetSearch();
+        scene->tree.forgetSearch();
         scene->search.reset();
         tree = &scene->tree;
     } else {
@@ -1055,20 +1055,20 @@ void TreeViewControllerTest::commandsWithNoSearchShownDoNothing()
 
     bool reset = false;
     bool applied = false;
-    tree->ResetModel(TreeViewController::LostScrollAnchor::RestoreRawScrollValue,
+    tree->resetModel(TreeViewController::LostScrollAnchor::RestoreRawScrollValue,
                      [&] { reset = true; });
-    tree->ShowModel();
+    tree->showModel();
     QVERIFY(
-        !tree->ApplyTabDelta(alpha.location, alpha.items, [&](bool) { applied = true; }).processed);
-    QVERIFY(!tree->ApplyChildReconciliation(alpha.location, {}, [&](bool) { applied = true; })
+        !tree->applyTabDelta(alpha.location, alpha.items, [&](bool) { applied = true; }).processed);
+    QVERIFY(!tree->applyChildReconciliation(alpha.location, {}, [&](bool) { applied = true; })
                  .processed);
-    tree->ReconcileFinalSnapshot(alpha.items, [&](bool) { applied = true; });
-    tree->EndRefresh();
-    tree->ExpandAll();
-    tree->CollapseAll();
-    tree->SortAfterPriceChange({0});
-    QVERIFY(!tree->HoldPriceReconciliation());
-    tree->LeaveSearch();
+    tree->reconcileFinalSnapshot(alpha.items, [&](bool) { applied = true; });
+    tree->endRefresh();
+    tree->expandAll();
+    tree->collapseAll();
+    tree->sortAfterPriceChange({0});
+    QVERIFY(!tree->holdPriceReconciliation());
+    tree->leaveSearch();
 
     QVERIFY(!reset);
     QVERIFY(!applied);
@@ -1119,9 +1119,9 @@ namespace {
             for (const SceneTab *tab : changed) {
                 changes.item_ids.insert(tab->items.front()->id());
             }
-            const int column = search->model().GetSortColumn();
-            tree.SortAfterPriceChange(search->InvalidateBuyoutOrder(changes, column));
-            return tree.HoldPriceReconciliation();
+            const int column = search->model().getSortColumn();
+            tree.sortAfterPriceChange(search->invalidateBuyoutOrder(changes, column));
+            return tree.holdPriceReconciliation();
         }
         bool askBoth() { return priceChanged({&alpha}); }
         // The headers of the buckets the last sort was of: none for a pass
@@ -1279,7 +1279,7 @@ void TreeViewControllerTest::refreshIsAppliedWhileAPressIsOpen()
     const std::shared_ptr<Item> jewel = s.alpha.items.front();
     s.press();
     QVERIFY(s.askBoth());
-    QCOMPARE(s.current(), "item " + jewel->PrettyName());
+    QCOMPARE(s.current(), "item " + jewel->prettyName());
 
     // A delta takes the pressed row away while the button is down: it is
     // applied at once, and opens the refresh as any delta does.
@@ -1295,8 +1295,8 @@ void TreeViewControllerTest::refreshIsAppliedWhileAPressIsOpen()
     const Items beta = Scene::refetched(s.beta, s.beta.location);
     published.insert(published.end(), alpha.begin(), alpha.end());
     published.insert(published.end(), beta.begin(), beta.end());
-    s.tree.ReconcileFinalSnapshot(published, [](bool) {});
-    s.tree.EndRefresh();
+    s.tree.reconcileFinalSnapshot(published, [](bool) {});
+    s.tree.endRefresh();
     QCoreApplication::processEvents();
     QVERIFY(!s.tree.refreshOpen());
     QVERIFY(s.tree.pressOpen());
@@ -1344,7 +1344,7 @@ void TreeViewControllerTest::sortThatWaitedIsDoneInTheScopeItHas()
     // request, which every reset and every search switch makes, is skipped
     // as it is for a model that waited for nothing.
     ItemsModel &model = s.search->model();
-    model.sort(model.GetSortColumn(), model.GetSortOrder());
+    model.sort(model.getSortColumn(), model.getSortOrder());
     QCOMPARE(s.sorts.count(), 1);
 }
 

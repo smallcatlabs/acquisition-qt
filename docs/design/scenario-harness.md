@@ -37,7 +37,7 @@ which makes it harder to regenerate blindly.
 
 A mutation run over `src/` (84 one-line defects) left five alive, all wiring
 in the composition root, because fixtures do that wiring themselves:
-`mainwindowfixture.h` connects `OnTabRefreshed`, `appfixture.h` writes the
+`mainwindowfixture.h` connects `onTabRefreshed`, `appfixture.h` writes the
 stash rows. So: **a scenario reaches a state the way a user does.** Items get
 into the store by a refresh against scenes (`empty store`, then a refresh); a
 later start is a `restart` over what the run left; a session id is typed into

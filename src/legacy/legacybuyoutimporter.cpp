@@ -174,7 +174,7 @@ namespace {
     // game is read again at the next refresh, so it is never imported.
     bool fromTheGame(const LegacyBuyout &buyout)
     {
-        return Buyout::TagAsBuyoutSource(buyout.source) == Buyout::BUYOUT_SOURCE_GAME;
+        return Buyout::tagAsBuyoutSource(buyout.source) == Buyout::BUYOUT_SOURCE_GAME;
     }
 
     QString prefillAction(const LegacyBuyout &buyout,
@@ -246,7 +246,7 @@ namespace {
             const QVariant existing_value = row.existing ? QVariant(row.existing->value)
                                                          : QVariant();
             const QVariant existing_source = row.existing
-                                                 ? QVariant(row.existing->BuyoutSourceAsTag())
+                                                 ? QVariant(row.existing->buyoutSourceAsTag())
                                                  : QVariant();
             const std::array values{
                 QVariant(row.action),
@@ -354,15 +354,15 @@ namespace {
         Buyout buyout;
         buyout.value = legacy.value;
         buyout.last_update = QDateTime::fromSecsSinceEpoch(legacy.last_update);
-        buyout.type = Buyout::TagAsBuyoutType(legacy.type);
-        buyout.currency = Currency::FromTag(legacy.currency);
-        buyout.source = Buyout::TagAsBuyoutSource(legacy.source);
+        buyout.type = Buyout::tagAsBuyoutType(legacy.type);
+        buyout.currency = Currency::fromTag(legacy.currency);
+        buyout.source = Buyout::tagAsBuyoutSource(legacy.source);
         buyout.inherited = legacy.inherited;
 
-        const bool known_type = buyout.BuyoutTypeAsTag() == legacy.type;
-        const bool known_currency = buyout.CurrencyAsTag() == legacy.currency;
-        const bool known_source = buyout.BuyoutSourceAsTag() == legacy.source;
-        if (!known_type || !known_currency || !known_source || !buyout.IsValid()) {
+        const bool known_type = buyout.buyoutTypeAsTag() == legacy.type;
+        const bool known_currency = buyout.currencyAsTag() == legacy.currency;
+        const bool known_source = buyout.buyoutSourceAsTag() == legacy.source;
+        if (!known_type || !known_currency || !known_source || !buyout.isValid()) {
             return std::nullopt;
         }
         return buyout;
@@ -423,7 +423,7 @@ LegacyBuyoutPlanReport LegacyBuyoutImporter::createPlan(const QString &source_fi
 
     // Buyouts that did not load are not "no prices yet": the plan would
     // describe every target as unpriced (#295).
-    const std::optional<StoredBuyouts> stored = m_buyouts.Stored();
+    const std::optional<StoredBuyouts> stored = m_buyouts.stored();
     if (!stored) {
         report.error = "Could not read the current buyouts from the database. Check the log file "
                        "for details.";
@@ -921,7 +921,7 @@ LegacyBuyoutApplyReport LegacyBuyoutImporter::applyPlan(const QString &plan_file
             continue;
         }
         // Not even when the user flipped the row to import (#293).
-        if (buyout->IsGameSet()) {
+        if (buyout->isGameSet()) {
             annotate(row,
                      "skipped",
                      "A price set in the game is read again at the next refresh; it is not "
@@ -1005,8 +1005,8 @@ LegacyBuyoutApplyReport LegacyBuyoutImporter::applyPlan(const QString &plan_file
         location_values.push_back(location.write);
     }
 
-    const BuyoutImportResult batch = m_buyouts.Import(std::move(item_values),
-                                                      std::move(location_values));
+    const BuyoutImportResult batch = m_buyouts.importBuyouts(std::move(item_values),
+                                                             std::move(location_values));
     switch (batch.status) {
     case BuyoutImportResult::Status::Imported:
         break;

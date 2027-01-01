@@ -14,7 +14,7 @@ struct FilterSpec;
 
 // Every state is comparable: Search uses equality to tell whether a save
 // actually changed anything, which is what keeps the tab-change refilter
-// short-circuit honest (see Search::FilterItems).
+// short-circuit honest (see Search::filterItems).
 
 struct TextState
 {
@@ -72,7 +72,7 @@ struct ModRow
     // Whether the row names a stat. Any text is a name here, one of white
     // space too: the search form trims what is typed, so it holds none such.
     // What a search leaves out of what it writes for a caller is what this
-    // says is no name (WriteFilters, searchjson.h).
+    // says is no name (writeFilters, searchjson.h).
     bool named() const { return !mod.isEmpty(); }
     // Only a row that is switched on and names a stat decides anything: a
     // blank row (just added) must not make the search filtered (#271).
@@ -108,5 +108,5 @@ struct ModsState
 using FilterState
     = std::variant<TextState, ComboState, MinMaxState, SocketsState, BoolState, ModsState>;
 
-bool IsActive(const FilterState &state);
-FilterState MakeDefaultState(const FilterSpec &spec);
+bool isActive(const FilterState &state);
+FilterState makeDefaultState(const FilterSpec &spec);

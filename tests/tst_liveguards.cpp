@@ -173,32 +173,32 @@ void LiveGuardsTest::init()
 void LiveGuardsTest::acceptsALoggedInDirectoryOutsideTheRoots()
 {
     const QString dir = loggedInDir("live", ACCOUNT);
-    QCOMPARE(LiveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}), QString());
+    QCOMPARE(liveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}), QString());
 }
 
 void LiveGuardsTest::refusesADirectoryThatDoesNotExist()
 {
     const QString dir = QDir(m_temp->path()).filePath("missing");
-    QVERIFY(!LiveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}).isEmpty());
+    QVERIFY(!liveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}).isEmpty());
 }
 
 void LiveGuardsTest::refusesAPlatformDataRoot()
 {
     const QString dir = loggedInDir("appdata", ACCOUNT);
-    QVERIFY(!LiveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}).isEmpty());
+    QVERIFY(!liveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}).isEmpty());
 }
 
 void LiveGuardsTest::refusesADirectoryInsideAPlatformDataRoot()
 {
     const QString dir = loggedInDir("appdata/Acquisition", ACCOUNT);
-    QVERIFY(!LiveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}).isEmpty());
+    QVERIFY(!liveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}).isEmpty());
 }
 
 void LiveGuardsTest::refusesAPlatformDataRootSpelledInAnotherCase()
 {
     const QString dir = loggedInDir("appdata/Acquisition", ACCOUNT);
     const QString other_case = QDir(m_temp->path()).filePath("APPDATA");
-    QVERIFY(!LiveDirectoryRefusal(QDir(dir), ACCOUNT, {other_case}).isEmpty());
+    QVERIFY(!liveDirectoryRefusal(QDir(dir), ACCOUNT, {other_case}).isEmpty());
 }
 
 void LiveGuardsTest::refusesALinkIntoAPlatformDataRoot()
@@ -208,33 +208,33 @@ void LiveGuardsTest::refusesALinkIntoAPlatformDataRoot()
     if (!QFile::link(target, link)) {
         QSKIP("this file system cannot create a symbolic link");
     }
-    QVERIFY(!LiveDirectoryRefusal(QDir(link), ACCOUNT, {root()}).isEmpty());
+    QVERIFY(!liveDirectoryRefusal(QDir(link), ACCOUNT, {root()}).isEmpty());
 }
 
 void LiveGuardsTest::acceptsANeighbourWhoseNameStartsLikeARoot()
 {
     // "appdata-live" is beside "appdata", not inside it.
     const QString dir = loggedInDir("appdata-live", ACCOUNT);
-    QCOMPARE(LiveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}), QString());
+    QCOMPARE(liveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}), QString());
 }
 
 void LiveGuardsTest::refusesADirectoryNobodyLoggedInTo()
 {
     QVERIFY(QDir(m_temp->path()).mkpath("empty"));
     const QString dir = QDir(m_temp->path()).filePath("empty");
-    QVERIFY(!LiveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}).isEmpty());
+    QVERIFY(!liveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}).isEmpty());
 }
 
 void LiveGuardsTest::refusesADirectoryLoggedInAsSomeoneElse()
 {
     const QString dir = loggedInDir("live", "SomeoneElse#9999");
-    QVERIFY(!LiveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}).isEmpty());
+    QVERIFY(!liveDirectoryRefusal(QDir(dir), ACCOUNT, {root()}).isEmpty());
 }
 
 void LiveGuardsTest::refusesWithoutAnExpectedAccount()
 {
     const QString dir = loggedInDir("live", ACCOUNT);
-    QVERIFY(!LiveDirectoryRefusal(QDir(dir), QString(), {root()}).isEmpty());
+    QVERIFY(!liveDirectoryRefusal(QDir(dir), QString(), {root()}).isEmpty());
 }
 
 void LiveGuardsTest::platformDataRootsCoverTheApplicationDataLocation()
@@ -244,7 +244,7 @@ void LiveGuardsTest::platformDataRootsCoverTheApplicationDataLocation()
     const QString app_data = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
     QVERIFY(!app_data.isEmpty());
     bool covered = false;
-    for (const QString &root : PlatformDataRoots()) {
+    for (const QString &root : platformDataRoots()) {
         covered = covered || app_data.startsWith(root + '/', Qt::CaseInsensitive);
     }
     QVERIFY2(covered, qPrintable("not under any platform data root: " + app_data));
@@ -252,22 +252,22 @@ void LiveGuardsTest::platformDataRootsCoverTheApplicationDataLocation()
 
 void LiveGuardsTest::acceptsASessionWithNoShop()
 {
-    QCOMPARE(LiveSessionRefusal(ACCOUNT, ACCOUNT, {}, false), QString());
+    QCOMPARE(liveSessionRefusal(ACCOUNT, ACCOUNT, {}, false), QString());
 }
 
 void LiveGuardsTest::refusesASessionForAnotherAccount()
 {
-    QVERIFY(!LiveSessionRefusal("SomeoneElse#9999", ACCOUNT, {}, false).isEmpty());
+    QVERIFY(!liveSessionRefusal("SomeoneElse#9999", ACCOUNT, {}, false).isEmpty());
 }
 
 void LiveGuardsTest::refusesASessionWithAShopThread()
 {
-    QVERIFY(!LiveSessionRefusal(ACCOUNT, ACCOUNT, {"1234567"}, false).isEmpty());
+    QVERIFY(!liveSessionRefusal(ACCOUNT, ACCOUNT, {"1234567"}, false).isEmpty());
 }
 
 void LiveGuardsTest::refusesASessionWithShopAutoUpdate()
 {
-    QVERIFY(!LiveSessionRefusal(ACCOUNT, ACCOUNT, {}, true).isEmpty());
+    QVERIFY(!liveSessionRefusal(ACCOUNT, ACCOUNT, {}, true).isEmpty());
 }
 
 void LiveGuardsTest::refusesADirectoryThatRefreshesItsTabsAutomatically()
@@ -275,28 +275,28 @@ void LiveGuardsTest::refusesADirectoryThatRefreshesItsTabsAutomatically()
     // As the application leaves it: the setting is absent until the user
     // first turns "Auto refresh checked tabs" on.
     const QString dir = loggedInDir("live", ACCOUNT);
-    QCOMPARE(LiveAutoRefreshRefusal(QDir(dir)), QString());
+    QCOMPARE(liveAutoRefreshRefusal(QDir(dir)), QString());
 
     QSettings settings(QDir(dir).filePath("settings.ini"), QSettings::IniFormat);
     settings.setValue("autoupdate", true);
     settings.sync();
-    const QString refusal = LiveAutoRefreshRefusal(QDir(dir));
+    const QString refusal = liveAutoRefreshRefusal(QDir(dir));
     QVERIFY2(refusal.contains("Auto refresh checked tabs"), qPrintable(refusal));
 
     settings.setValue("autoupdate", false);
     settings.sync();
-    QCOMPARE(LiveAutoRefreshRefusal(QDir(dir)), QString());
+    QCOMPARE(liveAutoRefreshRefusal(QDir(dir)), QString());
 }
 
 void LiveGuardsTest::aSettingComesFromTheCommandLineOrElseTheEnvironment()
 {
     const char *variable = "ACQ_TEST_LIVE_SETTING";
     qunsetenv(variable);
-    QCOMPARE(LiveSetting("given", variable), QString("given"));
-    QCOMPARE(LiveSetting(QString(), variable), QString());
+    QCOMPARE(liveSetting("given", variable), QString("given"));
+    QCOMPARE(liveSetting(QString(), variable), QString());
     qputenv(variable, "from the environment");
-    QCOMPARE(LiveSetting(QString(), variable), QString("from the environment"));
-    QCOMPARE(LiveSetting("given", variable), QString("given"));
+    QCOMPARE(liveSetting(QString(), variable), QString("from the environment"));
+    QCOMPARE(liveSetting("given", variable), QString("given"));
     qunsetenv(variable);
 }
 
@@ -304,7 +304,7 @@ void LiveGuardsTest::acceptsAnOutputDirectoryOutsideTheRoots()
 {
     QVERIFY(QDir(m_temp->path()).mkpath("record"));
     const QString out = QDir(m_temp->path()).filePath("record");
-    QCOMPARE(LiveOutputRefusal(QDir(out), {root()}), QString());
+    QCOMPARE(liveOutputRefusal(QDir(out), {root()}), QString());
 }
 
 void LiveGuardsTest::refusesAnOutputDirectoryThatDoesNotExist()
@@ -312,7 +312,7 @@ void LiveGuardsTest::refusesAnOutputDirectoryThatDoesNotExist()
     // Not made on the way: a directory that is not there yet cannot be
     // compared with the roots once its links are resolved.
     const QString out = QDir(m_temp->path()).filePath("record");
-    QVERIFY(!LiveOutputRefusal(QDir(out), {root()}).isEmpty());
+    QVERIFY(!liveOutputRefusal(QDir(out), {root()}).isEmpty());
     QVERIFY(!QDir(out).exists());
 }
 
@@ -320,9 +320,9 @@ void LiveGuardsTest::refusesAnOutputDirectoryInsideARoot()
 {
     QVERIFY(QDir(m_temp->path()).mkpath("appdata/record"));
     const QString out = QDir(m_temp->path()).filePath("appdata/record");
-    const QString refusal = LiveOutputRefusal(QDir(out), {root()});
+    const QString refusal = liveOutputRefusal(QDir(out), {root()});
     QVERIFY2(refusal.contains(root()), qPrintable(refusal));
-    QVERIFY(!LiveOutputRefusal(QDir(root()), {root()}).isEmpty());
+    QVERIFY(!liveOutputRefusal(QDir(root()), {root()}).isEmpty());
 }
 
 void LiveGuardsTest::refusesAnOutputLinkIntoARoot()
@@ -333,12 +333,12 @@ void LiveGuardsTest::refusesAnOutputLinkIntoARoot()
     if (!QFile::link(target, link)) {
         QSKIP("this file system cannot create a symbolic link");
     }
-    QVERIFY(!LiveOutputRefusal(QDir(link), {root()}).isEmpty());
+    QVERIFY(!liveOutputRefusal(QDir(link), {root()}).isEmpty());
 }
 
 void LiveGuardsTest::patternsAreTheSourcePathsOfTheWorkflow()
 {
-    QCOMPARE(LiveNetworkPatterns(WORKFLOW),
+    QCOMPARE(liveNetworkPatterns(WORKFLOW),
              QStringList({"src/ratelimit/**", "src/poe/poeapiclient.*"}));
 }
 
@@ -346,7 +346,7 @@ void LiveGuardsTest::theRealWorkflowNamesTheNetworkCode()
 {
     QFile workflow(sourceTree().filePath(".github/workflows/sanitizers.yml"));
     QVERIFY2(workflow.open(QIODevice::ReadOnly), qPrintable(workflow.fileName()));
-    const QStringList patterns = LiveNetworkPatterns(QString::fromUtf8(workflow.readAll()));
+    const QStringList patterns = liveNetworkPatterns(QString::fromUtf8(workflow.readAll()));
     // What sends a request in a refresh, and what decides what is sent: the
     // hub, the client, the worker, the network manager, the builders of
     // every API request and the manager that posts the login's renewals
@@ -377,7 +377,7 @@ void LiveGuardsTest::everyPatternOfTheRealWorkflowMatchesAFileThatExists()
     // the pattern is read differently here than by the workflow.
     QFile workflow(sourceTree().filePath(".github/workflows/sanitizers.yml"));
     QVERIFY(workflow.open(QIODevice::ReadOnly));
-    const QStringList patterns = LiveNetworkPatterns(QString::fromUtf8(workflow.readAll()));
+    const QStringList patterns = liveNetworkPatterns(QString::fromUtf8(workflow.readAll()));
     QVERIFY(!patterns.isEmpty());
 
     QStringList files;
@@ -387,7 +387,7 @@ void LiveGuardsTest::everyPatternOfTheRealWorkflowMatchesAFileThatExists()
     }
     QVERIFY(files.contains("src/item.cpp"));
     for (const QString &pattern : patterns) {
-        QVERIFY2(!LiveChangeRefusal(files, {pattern}).isEmpty(), qPrintable(pattern));
+        QVERIFY2(!liveChangeRefusal(files, {pattern}).isEmpty(), qPrintable(pattern));
     }
 }
 
@@ -415,7 +415,7 @@ void LiveGuardsTest::aPatternMatchesWhatTheWorkflowWouldRunFor()
     QFETCH(QString, pattern);
     QFETCH(QString, file);
     QFETCH(bool, matches);
-    const QString refusal = LiveChangeRefusal({"docs/README.md", file}, {pattern});
+    const QString refusal = liveChangeRefusal({"docs/README.md", file}, {pattern});
     QCOMPARE(!refusal.isEmpty(), matches);
     if (matches) {
         QVERIFY2(refusal.contains(file), qPrintable(refusal));
@@ -425,13 +425,13 @@ void LiveGuardsTest::aPatternMatchesWhatTheWorkflowWouldRunFor()
 void LiveGuardsTest::refusesAPatternItCannotRead()
 {
     // Read as written, these would match nothing and let everything through.
-    QVERIFY(!LiveChangeRefusal({"src/item.cpp"}, {"src/poe/poeapiclient.?pp"}).isEmpty());
-    QVERIFY(!LiveChangeRefusal({"src/item.cpp"}, {"src/poe/[a-z]*.cpp"}).isEmpty());
+    QVERIFY(!liveChangeRefusal({"src/item.cpp"}, {"src/poe/poeapiclient.?pp"}).isEmpty());
+    QVERIFY(!liveChangeRefusal({"src/item.cpp"}, {"src/poe/[a-z]*.cpp"}).isEmpty());
 }
 
 void LiveGuardsTest::refusesWithoutPatterns()
 {
-    QVERIFY(!LiveChangeRefusal({"src/item.cpp"}, {}).isEmpty());
+    QVERIFY(!liveChangeRefusal({"src/item.cpp"}, {}).isEmpty());
 }
 
 void LiveGuardsTest::makeRepository()
@@ -464,11 +464,11 @@ void LiveGuardsTest::acceptsABranchThatLeavesTheNetworkCodeAlone()
     write("notes.txt", "not added\n");
 
     // The changes are seen, and none of them is the network code.
-    LiveChanges changes = LiveChangesSinceMaster(QDir(repo()));
+    LiveChanges changes = liveChangesSinceMaster(QDir(repo()));
     QCOMPARE(changes.error, QString());
     changes.files.sort();
     QCOMPARE(changes.files, QStringList({"notes.txt", "src/item.cpp", "tests/fakeclient.h"}));
-    QCOMPARE(LiveBranchRefusal(QDir(repo())), QString());
+    QCOMPARE(liveBranchRefusal(QDir(repo())), QString());
 }
 
 void LiveGuardsTest::refusesACommittedChange()
@@ -476,7 +476,7 @@ void LiveGuardsTest::refusesACommittedChange()
     REPOSITORY();
     write("src/ratelimit/ratelimiter.cpp", "// the rate limiter, changed\n");
     QCOMPARE(git({"commit", "--quiet", "--all", "--message", "work"}), QString());
-    const QString refusal = LiveBranchRefusal(QDir(repo()));
+    const QString refusal = liveBranchRefusal(QDir(repo()));
     QVERIFY2(refusal.contains("src/ratelimit/ratelimiter.cpp"), qPrintable(refusal));
     // master may have moved since it was fetched; the reader is told what
     // the branch was compared with.
@@ -488,7 +488,7 @@ void LiveGuardsTest::refusesAStagedChange()
     REPOSITORY();
     write("src/poe/poeapiclient.cpp", "// the API client, changed\n");
     QCOMPARE(git({"add", "src/poe/poeapiclient.cpp"}), QString());
-    const QString refusal = LiveBranchRefusal(QDir(repo()));
+    const QString refusal = liveBranchRefusal(QDir(repo()));
     QVERIFY2(refusal.contains("src/poe/poeapiclient.cpp"), qPrintable(refusal));
 }
 
@@ -496,7 +496,7 @@ void LiveGuardsTest::refusesAnUnstagedChange()
 {
     REPOSITORY();
     write("src/poe/poeapiclient.cpp", "// the API client, changed\n");
-    const QString refusal = LiveBranchRefusal(QDir(repo()));
+    const QString refusal = liveBranchRefusal(QDir(repo()));
     QVERIFY2(refusal.contains("src/poe/poeapiclient.cpp"), qPrintable(refusal));
 }
 
@@ -504,7 +504,7 @@ void LiveGuardsTest::refusesANewFileNotYetAdded()
 {
     REPOSITORY();
     write("src/ratelimit/gate.h", "// new\n");
-    const QString refusal = LiveBranchRefusal(QDir(repo()));
+    const QString refusal = liveBranchRefusal(QDir(repo()));
     QVERIFY2(refusal.contains("src/ratelimit/gate.h"), qPrintable(refusal));
 }
 
@@ -514,7 +514,7 @@ void LiveGuardsTest::refusesANetworkFileMovedAway()
     REPOSITORY();
     QCOMPARE(git({"mv", "src/poe/poeapiclient.cpp", "src/client.cpp"}), QString());
     QCOMPARE(git({"commit", "--quiet", "--all", "--message", "moved"}), QString());
-    const QString refusal = LiveBranchRefusal(QDir(repo()));
+    const QString refusal = liveBranchRefusal(QDir(repo()));
     QVERIFY2(refusal.contains("src/poe/poeapiclient.cpp"), qPrintable(refusal));
 }
 
@@ -530,15 +530,15 @@ void LiveGuardsTest::acceptsNetworkChangesMadeOnMasterSince()
     write("src/item.cpp", "// an item, changed\n");
     QCOMPARE(git({"commit", "--quiet", "--all", "--message", "work"}), QString());
 
-    QCOMPARE(LiveChangesSinceMaster(QDir(repo())).files, QStringList({"src/item.cpp"}));
-    QCOMPARE(LiveBranchRefusal(QDir(repo())), QString());
+    QCOMPARE(liveChangesSinceMaster(QDir(repo())).files, QStringList({"src/item.cpp"}));
+    QCOMPARE(liveBranchRefusal(QDir(repo())), QString());
 }
 
 void LiveGuardsTest::refusesWithoutOriginMaster()
 {
     REPOSITORY();
     QCOMPARE(git({"update-ref", "-d", "refs/remotes/origin/master"}), QString());
-    const QString refusal = LiveBranchRefusal(QDir(repo()));
+    const QString refusal = liveBranchRefusal(QDir(repo()));
     QVERIFY2(refusal.contains("origin/master"), qPrintable(refusal));
 }
 
@@ -547,7 +547,7 @@ void LiveGuardsTest::refusesOutsideARepository()
     // The files of a source tree, but no history to compare them with.
     write(".github/workflows/sanitizers.yml", WORKFLOW);
     write("src/item.cpp", "// an item\n");
-    const QString refusal = LiveBranchRefusal(QDir(repo()));
+    const QString refusal = liveBranchRefusal(QDir(repo()));
     QVERIFY2(refusal.contains("git"), qPrintable(refusal));
 }
 
@@ -557,7 +557,7 @@ void LiveGuardsTest::refusesAWorkflowThatNamesNoSourcePaths()
     write(".github/workflows/sanitizers.yml", "name: Sanitizers\non:\n  workflow_dispatch:\n");
     QCOMPARE(git({"commit", "--quiet", "--all", "--message", "no paths"}), QString());
     QCOMPARE(git({"update-ref", "refs/remotes/origin/master", "HEAD"}), QString());
-    const QString refusal = LiveBranchRefusal(QDir(repo()));
+    const QString refusal = liveBranchRefusal(QDir(repo()));
     QVERIFY2(refusal.contains("sanitizers.yml"), qPrintable(refusal));
 }
 
@@ -579,7 +579,7 @@ void LiveGuardsTest::leavesTheRepositoryAsItFoundIt()
     const QByteArray before = index.readAll();
     index.close();
 
-    QCOMPARE(LiveBranchRefusal(QDir(repo())), QString());
+    QCOMPARE(liveBranchRefusal(QDir(repo())), QString());
 
     QVERIFY(index.open(QIODevice::ReadOnly));
     QVERIFY(index.readAll() == before);
