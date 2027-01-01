@@ -74,7 +74,7 @@ void UpdateChecker::checkForUpdates()
     spdlog::trace("UpdateChecker: requesting GitHub releases: {}", GITHUB_RELEASES_URL);
     QNetworkRequest request = QNetworkRequest(QUrl(GITHUB_RELEASES_URL));
     QNetworkReply *reply = m_nm.get(request);
-    // A failed reply finishes too, and OnUpdateReplyReceived logs its error.
+    // A failed reply finishes too, and onUpdateReplyReceived logs its error.
     // That error names only the first SSL error, so those are logged here.
     connect(reply, &QNetworkReply::sslErrors, this, &UpdateChecker::onUpdateSslErrors);
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {

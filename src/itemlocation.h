@@ -64,7 +64,7 @@ public:
     // item's own `realm`, which a Path of Exile 1 item does not send (N43).
     // The refresh and the start-up load say it for every location they make.
     // Without one the location is of no realm, and so of no game
-    // (poe::GameOfRealm): that is for a test that makes a location by hand
+    // (poe::gameOfRealm): that is for a test that makes a location by hand
     // and reads neither.
     //
     // A character has no tab index: nothing reads one for a character (its
@@ -106,7 +106,7 @@ public:
     ItemLocationType type() const { return m_place->type; }
     QString tabLabel() const { return m_place->tab_label; }
     // The game's own name for the kind of tab a stash is (`PremiumStash`,
-    // `MapStash`, `Folder`); empty for a character.
+    // `MapStash`, `folder`); empty for a character.
     QString tabType() const { return m_place->tab_type; }
     QString character() const { return m_place->character; }
     bool socketed() const { return m_socketed; }
@@ -132,7 +132,7 @@ public:
 
     // The realm this location was read under, spelled as a request spells
     // it (`pc`, `sony`, `xbox`, `poe2`); empty for a location made without
-    // one. The game is derived from it (poe::GameOfRealm) and stored nowhere.
+    // one. The game is derived from it (poe::gameOfRealm) and stored nowhere.
     // Like the fetch id it takes no part in operator== or operator<: a
     // session has one realm, which all its locations carry, and the store
     // keys a stash, a character and a price by an id alone, so no key and no
@@ -153,7 +153,7 @@ public:
     // Folder membership (folder-tree D1): the stash id of the folder this
     // tab sits in, empty when it is in none. Tab metadata like the label,
     // so a tab moved between folders in game is a metadata change; like
-    // the fetch id it takes no part in operator==, operator< or GetHeader.
+    // the fetch id it takes no part in operator==, operator< or getHeader.
     QString folderId() const { return m_place->folder_id; }
     // True for a stash of the game's "Folder" tab type.
     bool isFolder() const { return m_place->is_folder; }

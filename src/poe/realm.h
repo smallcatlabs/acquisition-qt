@@ -10,7 +10,7 @@
 namespace poe {
 
     // The two games. Nothing stores one (ruled in #492): the realm is the
-    // coordinate, and whoever needs the game asks GameOfRealm with the realm
+    // coordinate, and whoever needs the game asks gameOfRealm with the realm
     // it holds, so a game and a realm cannot disagree.
     enum class Game { PathOfExile1, PathOfExile2 };
 

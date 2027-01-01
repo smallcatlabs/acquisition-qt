@@ -19,7 +19,7 @@ namespace {
     // Shared between the deadline callback and the stop callback: whichever
     // settles first wins, the other is a no-op. The shared_ptr keeps the
     // state alive for a deadline callback that fires after a stop already
-    // won (the scheduler has no cancellation — see Scheduler::CallAt).
+    // won (the scheduler has no cancellation — see Scheduler::callAt).
     struct SleepState
     {
         QPromise<RateLimit::SleepResult> promise;

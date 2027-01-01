@@ -108,7 +108,7 @@ public:
                                               *shop,
                                               *imageCache,
                                               QDir(tempDir.path()));
-        // As ConnectGameData does when the data is already loaded.
+        // As connectGameData does when the data is already loaded.
         if (data) {
             window->onGameDataLoaded(data);
         }
@@ -117,7 +117,7 @@ public:
                          &ItemsManager::itemsRefreshed,
                          window.get(),
                          &MainWindow::onItemsRefreshed);
-        // Streamed deltas (M2 D9), wired the way ConnectMainWindow does.
+        // Streamed deltas (M2 D9), wired the way connectMainWindow does.
         QObject::connect(itemsManager.get(),
                          &ItemsManager::tabRefreshed,
                          window.get(),
@@ -132,7 +132,7 @@ public:
                          &MainWindow::onRefreshFinished);
     }
 
-    // What the window's items are built from (Item, AppendWireItems).
+    // What the window's items are built from (Item, appendWireItems).
     const std::shared_ptr<const GameData> gameData = mainWindowTestGameData();
     QTemporaryDir tempDir;
     BuyoutManagerFixture buyoutFixture;

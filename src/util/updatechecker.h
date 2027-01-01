@@ -21,7 +21,7 @@ class UpdateChecker : public QObject
 public:
     explicit UpdateChecker(AppSettings &settings, NetworkManager &network_manager);
 
-    // What the user can answer when an update is offered (AskUserToUpdate,
+    // What the user can answer when an update is offered (askUserToUpdate,
     // ui/updateprompt.h, asks).
     enum class UpdateChoice {
         Download,      // open the downloads page; ask again next time

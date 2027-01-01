@@ -4,7 +4,7 @@
 # range, and for the modifiers a range or true under each name. Where an
 # item's row says what the filter asks, the key is the row's, so `items`
 # and `search` ask it in the same words. It is read by the reading of the
-# stored form (ReadFilters, src/searchjson.h): a search tab holds the
+# stored form (readFilters, src/searchjson.h): a search tab holds the
 # stored form, `searches` answers that, under the filters' ids, and it is
 # read as before.
 setting local_control true

@@ -47,7 +47,7 @@ namespace {
     }
 
     // Gives a number box its tool tip, unless its text is not a number: it
-    // then has the one that says so (MarkWhenNotANumber).
+    // then has the one that says so (markWhenNotANumber).
     void showTip(QLineEdit *box, const QString &tip)
     {
         if (box->text().trimmed().isEmpty() || parse(box)) {
@@ -98,7 +98,7 @@ namespace {
 } // namespace
 
 // A row's box offers, under it, the names that match what is typed
-// (ModNameList::Matches). The row changes the search only when the user
+// (ModNameList::matches). The row changes the search only when the user
 // edits it; filling it from a saved search is no edit.
 class ModsFilterForm::Row
 {
@@ -201,7 +201,7 @@ public:
     // Shows whether the text is a mod's name (#778): text that is not finds
     // nothing. Before the game data loads there are no names, and nothing is
     // marked. The tool tip of a name has it whole, as the box may not; that of
-    // an empty box says what can be typed (ModNameList::Matches).
+    // an empty box says what can be typed (ModNameList::matches).
     void checkName()
     {
         const QString name = m_modText->text().trimmed();

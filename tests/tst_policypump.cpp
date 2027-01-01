@@ -35,7 +35,7 @@
 // The coroutine pump against a fake sender, with the injected FakeScheduler and
 // the gate, so every timing assertion is exact on the fake clock — no
 // coarse-timer slack, no real sleeping. Pacing deadlines are still derived from
-// the wall clock (GetNextSafeSend is policy arithmetic), so bounds that involve
+// the wall clock (getNextSafeSend is policy arithmetic), so bounds that involve
 // a wall-to-fake conversion allow a small slop in the harmless direction.
 //
 // What is pinned:
@@ -44,7 +44,7 @@
 //  - Sends are spaced by the gate's MIN_SEND_SPACING floor (F58).
 //  - A Full reply naming a different policy leaves the installed policy
 //    byte-for-byte un-updated (D8).
-//  - Update() starts the drain for entries held before a policy was
+//  - update() starts the drain for entries held before a policy was
 //    installed.
 //  - This boundary is QFuture<FetchOutcome>, so no reply object is handed
 //    out: the pump releases every reply it creates, final ones included
@@ -152,7 +152,7 @@ namespace {
     }
 
     // Install a policy the way the hub's HEAD setup does: parse it out of a
-    // finished (HEAD-style) reply and hand it to Update().
+    // finished (HEAD-style) reply and hand it to update().
     void installPolicy(PolicyPump &pump, const QByteArray &limit, const QByteArray &state)
     {
         FakeNetworkReply head(QNetworkRequest(QUrl("https://api.example.test/head")),
@@ -347,7 +347,7 @@ void PolicyPumpTest::nameMismatchLeavesPolicyUntouched()
 {
     // A steady-state reply carrying a DIFFERENT policy name is refused loudly
     // (D8): the request fails as a protocol error, the policy stays
-    // byte-for-byte un-updated and no PolicyUpdated fires.
+    // byte-for-byte un-updated and no policyUpdated fires.
     Rig rig;
     installPolicy(rig.pump, "10:60:60", "0:60:0");
 
@@ -389,8 +389,8 @@ void PolicyPumpTest::policyBeforeInstallIsNotFatal()
 void PolicyPumpTest::queueBeforePolicyInstallDrainsOnInstall()
 {
     // Entries queued before any policy is installed are held (the drain needs
-    // pacing state), and Update() starts the drain for them, without waiting
-    // for the next QueueRequest.
+    // pacing state), and update() starts the drain for them, without waiting
+    // for the next queueRequest.
     Rig rig;
 
     Caller first;
@@ -820,7 +820,7 @@ void PolicyPumpTest::retry429CompletesCallerExactlyOnce()
     QCOMPARE(violation_spy.count(), 1);
 
     // The retry deadline is max(now + RetryAfter + pad + buffer,
-    // GetNextSafeSend): here the violated policy's 81s dominates the
+    // getNextSafeSend): here the violated policy's 81s dominates the
     // 1+60+1=62s Retry-After formula.
     const int wait = rig.pump.msecToNextSend();
     QVERIFY2(wait >= 80000, qPrintable(QString::number(wait)));
@@ -850,7 +850,7 @@ void PolicyPumpTest::retry429CompletesCallerExactlyOnce()
 void PolicyPumpTest::retryAfterPadDominatesWhenLarger()
 {
     // The N19 pad pin: when Retry-After + RETRY_BUCKET_PAD + buffer exceeds
-    // GetNextSafeSend, the retry honors the padded server deadline —
+    // getNextSafeSend, the retry honors the padded server deadline —
     // RA=10 gives 10+60+1=71s against the policy's 61s.
     Rig rig;
     installPolicy(rig.pump, "2:60:60", "0:60:0");
@@ -1129,7 +1129,7 @@ void PolicyPumpTest::holdInstalledWhileWaitingAtGateIsHonored()
     auto head_task = takeHead(head, gate);
     QVERIFY(head.done && head.permit.valid());
 
-    // The entry paces normally, then parks in Acquire() behind the HEAD.
+    // The entry paces normally, then parks in acquire() behind the HEAD.
     Caller caller;
     caller.attach(pump.queueRequest(kEndpoint, request("one"), caller.token()));
     advanceAndSettle(scheduler, std::chrono::milliseconds(kNormalBufferMsec));
@@ -1485,7 +1485,7 @@ void PolicyPumpTest::cancelAfterGateGrantStillPreventsTheSend()
 {
     // The grant-then-stop window, which the gate deliberately allows: it
     // settles a grant, and the winner resumes through the event loop, so a
-    // stop landing in between still yields a VALID permit (GrantPass says
+    // stop landing in between still yields a VALID permit (grantPass says
     // so outright — a granted waiter always resumes). Checking only
     // permit.valid() would let the pump dispatch an already-stopped
     // request, which is the one thing this checkpoint exists to prevent.
@@ -1509,7 +1509,7 @@ void PolicyPumpTest::cancelAfterGateGrantStillPreventsTheSend()
     advanceAndSettle(rig.scheduler, kGateSpacing + std::chrono::milliseconds(kNormalBufferMsec));
     QCOMPARE(rig.sender.count(), 0);
 
-    // Releasing the HEAD runs GrantPass synchronously, which settles the
+    // Releasing the HEAD runs grantPass synchronously, which settles the
     // waiter's grant true — but its resume is queued. Stop the token in
     // exactly that window, before any events are delivered.
     blocker.permit.release();

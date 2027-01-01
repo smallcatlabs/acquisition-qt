@@ -17,7 +17,7 @@
 #include "util/spdlog_qt.h" // IWYU pragma: keep
 
 // The total-parse suite (network-redesign spec, D8 and "Testing plan"
-// item 3): RateLimitPolicy::Parse either yields a policy whose every
+// item 3): RateLimitPolicy::parse either yields a policy whose every
 // triplet is three in-range integers, or a description of the first
 // grammar failure. The malformed vectors below include the previous
 // parser's UB inputs (missing per-rule headers parsed to a [""] list and

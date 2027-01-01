@@ -97,8 +97,8 @@ namespace {
 
     // A panel over a little store of prices by item id: what is written
     // there when the panel sends an edit, the panel reads back, as it does
-    // from the buyout manager. The plan of an edit is the one ApplyBuyout
-    // makes (PlanPriceEdit), over the store's prices, and the rows it says
+    // from the buyout manager. The plan of an edit is the one applyBuyout
+    // makes (planPriceEdit), over the store's prices, and the rows it says
     // take a price are written it.
     struct Panel
     {
@@ -1095,7 +1095,7 @@ void BuyoutPanelTest::whatWasEnteredStaysWhileARowLacksAField()
     QTest::keyClick(p.value, Qt::Key_Return);
     p.panel.finishEditing();
     QCOMPARE(committed.count(), 3);
-    // The window says how many rows were skipped (ApplyBuyoutNotice); the
+    // The window says how many rows were skipped (applyBuyoutNotice); the
     // panel had nothing to refuse.
     QCOMPARE(notices.count(), 0);
 }

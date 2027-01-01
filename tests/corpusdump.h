@@ -106,7 +106,7 @@ namespace corpus {
         return file.readAll();
     }
 
-    // The stat translation files of a game's export, as RePoE::SourceOf has
+    // The stat translation files of a game's export, as RePoE::sourceOf has
     // them.
     inline QStringList translationFiles(poe::Game game)
     {
@@ -117,10 +117,10 @@ namespace corpus {
     }
 
     // The game data in `dir`, which is laid out like the application's own
-    // directory for that game, read the way RePoE::Build reads it: every
+    // directory for that game, read the way RePoE::build reads it: every
     // file must be there. The legacy reference dataset (#840) is in no
     // directory: the application carries it for Path of Exile 1 and for no
-    // other game (RePoE::SourceOf), and it is read here from where the
+    // other game (RePoE::sourceOf), and it is read here from where the
     // application reads it.
     //
     // tests/fixtures/repoe is the one directory that is not laid out so. Its
@@ -390,7 +390,7 @@ namespace corpus {
     }
 
     // What every search filter reads from one item (`catalog` is the
-    // application's own, BuildFilterCatalog), so that a filter and the real
+    // application's own, buildFilterCatalog), so that a filter and the real
     // items cannot come to disagree unseen about a name: the requirements
     // arrive in two spellings and the filter read one (#263); a blighted map
     // has its tier in its name and the filter read the property (#669).
@@ -586,7 +586,7 @@ namespace corpus {
 
             const ItemLocation base(wire, realm);
             // What is logged during the walk, by how many items there were
-            // by then. AppendWireItems builds an item and appends it before
+            // by then. appendWireItems builds an item and appends it before
             // it turns to the items socketed in it and then to the next
             // (itemsfromwire.h), so a line logged while there are k items
             // was logged while the item appended next was built.

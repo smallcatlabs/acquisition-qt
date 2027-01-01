@@ -123,7 +123,7 @@ namespace mcp {
     // a client of one (the control's command line).
     QJsonObject callRequest(const QString &tool, const QJsonObject &arguments);
 
-    // What the line that answers a CallRequest holds: what the tool answered,
+    // What the line that answers a callRequest holds: what the tool answered,
     // or why there is none (the line is no message, or the message is an
     // error of the protocol, whose text it then is).
     std::expected<Called, QString> readCallAnswer(const QByteArray &line);

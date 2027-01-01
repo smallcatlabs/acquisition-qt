@@ -20,5 +20,5 @@ std::optional<double> parseFieldNumber(QStringView text);
 // because a field is read again without an edit, and no exponent.
 QString fieldNumberText(const std::optional<double> &value);
 
-// ParseFieldNumber for whole-number fields: an optional sign and digits only.
+// parseFieldNumber for whole-number fields: an optional sign and digits only.
 std::optional<int> parseFieldInteger(QStringView text);

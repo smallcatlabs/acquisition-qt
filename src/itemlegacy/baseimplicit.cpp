@@ -22,8 +22,8 @@
 // Global Critical Strike Multiplier where the base now has +25%. So an
 // implicit line the base does not have today, or one with a value outside
 // the range it has today, says the item is older than the change (#838).
-// The game data says what a base has today (GameData::BaseImplicitsOf), and
-// a line is compared with a mod's text as an affix's is (AffixTable::Read).
+// The game data says what a base has today (GameData::baseImplicitsOf), and
+// a line is compared with a mod's text as an affix's is (AffixTable::read).
 //
 // The comparison is only as good as the claim that an item's implicit lines
 // are its base's own, so every item that claim does not hold for is left
@@ -41,7 +41,7 @@
 //   older forms of a unique are a kind of their own (#842), which asks here
 //   for the uniques whose implicit is their base's (uniquevariant.cpp).
 // - A line the game puts among the implicits of an item of any base
-//   (AddedToAnyBase).
+//   (addedToAnyBase).
 // - What is not gear, by the domain of its base item: a map's implicits
 //   come from what was done to the map, a part for the Wickerman rolls
 //   its own, and neither is in the game data.

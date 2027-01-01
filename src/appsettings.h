@@ -102,6 +102,6 @@ public:
 
     // Where v0.16 to v0.18 kept the version that last used the data, and
     // where it is kept while the global store cannot take it
-    // (OpenGlobalStore).
+    // (openGlobalStore).
     Setting<QString> version{m_file, "version"};
 };

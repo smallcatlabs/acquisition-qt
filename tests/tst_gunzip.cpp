@@ -9,7 +9,7 @@
 #include "testsuite.h"
 #include "util/gunzip.h"
 
-// Util::Gunzip reads text a user pastes (#766), so what it refuses counts as
+// Util::gunzip reads text a user pastes (#766), so what it refuses counts as
 // much as what it reads. Run this suite under the `asan` preset too.
 class GunzipTest : public QObject
 {

@@ -63,7 +63,7 @@ public:
 
     // Queue a request and return the future the caller awaits. The drain
     // starts (or is joined) if a policy is installed; entries queued before
-    // the first Update() wait for it.
+    // the first update() wait for it.
     QFuture<RateLimit::FetchOutcome> queueRequest(const QString &endpoint,
                                                   const QNetworkRequest &request,
                                                   std::stop_token token);
@@ -94,10 +94,10 @@ public:
     // different set of counters.
     Observation update(QNetworkReply *reply);
 
-    // The installed policy; null until the first Update() installs one.
+    // The installed policy; null until the first update() installs one.
     // The hub only establishes a pump by updating it from the HEAD reply
     // that named its policy, so an established pump always has one, but a
-    // pump never aborts the application over it (D4: FatalError leaves the
+    // pump never aborts the application over it (D4: fatalError leaves the
     // hub; "contain the unexpected").
     const RateLimitPolicy *policy() const;
 
@@ -134,7 +134,7 @@ signals:
 
 private:
     // The drain coroutine: processes entries until the deque is empty, then
-    // returns. Started by QueueRequest (or Update, for entries queued before
+    // returns. Started by queueRequest (or Update, for entries queued before
     // the policy arrived) when none is running. Its whole body is wrapped in a
     // catch-all, because no exception may escape a root coroutine: one that is
     // thrown fails the queue and puts the pump in a terminal failed state,
@@ -197,7 +197,7 @@ private:
     std::optional<std::chrono::milliseconds> m_next_send_deadline;
 
     // Sends are held until this scheduler-clock deadline when set
-    // (HoldUntil).
+    // (holdUntil).
     std::optional<std::chrono::milliseconds> m_earliest_send;
 
     // Our requests, newest first. The first m_unreported of them were answered

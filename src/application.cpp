@@ -457,7 +457,7 @@ void Application::onLogin(const SessionIdentity &identity)
 
     // The session's stored data is opened before the session is built
     // (#295): a session is never started on data it cannot use, and one
-    // started cannot be ended while the event loop runs (InitUserSession).
+    // started cannot be ended while the event loop runs (initUserSession).
     // The login dialog stays, says why, and the user can choose another
     // account or quit.
     //
@@ -587,7 +587,7 @@ void Application::onItemsRefreshed(bool initial_refresh)
     spdlog::trace("Application::OnItemsRefreshed() initial_refresh = {}", initial_refresh);
     Q_UNUSED(initial_refresh);
     currencyManager().update();
-    // The shop is not told here: Shop::OnRefreshFinished submits on a CLEAN
+    // The shop is not told here: Shop::onRefreshFinished submits on a CLEAN
     // CompletedRefresh, which the initial cached load never emits (it is not an
     // update).
 }

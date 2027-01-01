@@ -25,7 +25,7 @@ namespace {
     //     asked. Neither has been observed, and nobody on the project has
     //     the hardware to observe one. A console user's report can overturn
     //     the rule; until one does, each of their rows is pc's under another
-    //     name (FollowsPc), so it cannot come to differ from pc's unnoticed.
+    //     name (followsPc), so it cannot come to differ from pc's unnoticed.
     // (b) Nobody has asked. The documentation heads its stash endpoints
     //     "(PoE1 only)" (read 2026-12-26) and does not cover the website's
     //     stash index. Neither is an observation; when one is made and

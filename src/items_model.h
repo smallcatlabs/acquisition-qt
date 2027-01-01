@@ -25,7 +25,7 @@ public:
     // D4): a bucket header is (bucket row, -1), an item is (owning bucket
     // row, item row), anything else — invalid, foreign, or stale — is
     // (-1, -1). The item row is not range-checked; callers test
-    // Bucket::has_item as before.
+    // Bucket::hasItem as before.
     struct RowRef
     {
         int bucket_row{-1};
@@ -35,7 +35,7 @@ public:
     };
     // The two conversions every "bucket or item" decision goes through
     // (folder-tree D4): never `index(bucket_row, 0)`, `index.row()` or
-    // `index.parent().row()` directly. BucketIndex is invalid for an
+    // `index.parent().row()` directly. bucketIndex is invalid for an
     // out-of-range bucket row or column.
     QModelIndex bucketIndex(int bucket_row, int column = 0) const;
     RowRef locate(const QModelIndex &index) const;
@@ -53,12 +53,12 @@ public:
     // The view-wide sort entry (header clicks, the post-refilter
     // indicator pass). This is also where D1's invalidation rules 2-3 act:
     // any (column, order) change clears every bucket's sorted flag — then
-    // the materialized buckets re-establish order (Search::Sort) and
+    // the materialized buckets re-establish order (Search::sort) and
     // collapsed ones defer to expansion.
     void sort(int column, Qt::SortOrder order) override;
     // Re-sorts on the current sort indicator unconditionally: a buyout batch
     // changes Price/Date order without touching the indicator, so sort()'s
-    // already-sorted skip must not apply. The caller (OnBuyoutsChanged)
+    // already-sorted skip must not apply. The caller (onBuyoutsChanged)
     // invalidates the affected buckets first, so the per-bucket flags make this
     // exact (D1 rule 4).
     void resort();
@@ -142,7 +142,7 @@ private:
     QVariant folderCheckState(int folder_row) const;
     bool setFolderChecked(int folder_row, bool checked);
 
-    // The layout-preserving sort machinery shared by sort(), Resort(),
+    // The layout-preserving sort machinery shared by sort(), resort(),
     // and the expand path: snapshots persistent indexes, sorts the
     // search's buckets, remaps. `only_bucket` scopes the whole dance to
     // one bucket (sort-on-expand); -1 sorts the materialized set and

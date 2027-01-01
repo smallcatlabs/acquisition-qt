@@ -827,7 +827,7 @@ void GoldenTest::namesAddedItemByItemAreTheNamesAddedAtOnce()
 // that game's data. Said here too, because ACQ_UPDATE_GOLDEN would accept a
 // census that says otherwise. Two kinds are not, by design: a rune's own
 // description, which is dropped as any currency's lines are
-// (Item::unnamed_lines), and a "Bonded:" line, which stays under its own
+// (Item::unnamedLines), and a "Bonded:" line, which stays under its own
 // text (#645).
 void GoldenTest::everyModOfAPoe2ItemHasAModName()
 {

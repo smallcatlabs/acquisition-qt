@@ -128,7 +128,7 @@ inline constexpr const char *kListsOnlyArgument = "lists_only";
 // The argument of `status` and `refresh` that holds the answer: for at most
 // that many seconds, until Acquisition is idle, which is when the stored
 // items are loaded and no refresh runs. kLongestWait is under the time a
-// client waits for an answer (CallControl), so a call that waits its longest
+// client waits for an answer (callControl), so a call that waits its longest
 // is still answered.
 inline constexpr const char *kWaitArgument = "wait";
 inline constexpr int kLongestWait = 25;

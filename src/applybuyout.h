@@ -55,7 +55,7 @@ struct PriceTargets
 
 // One edit made in a price editor: the fields the user entered, and no
 // other. A field the edit lacks is not changed by it: each row keeps its own
-// (ComposePrice). So one edit cannot write one row's type, currency or
+// (composePrice). So one edit cannot write one row's type, currency or
 // amount over another's (#638).
 struct PriceEdit
 {
@@ -75,7 +75,7 @@ bool asksAnAmount(Buyout::BuyoutType type);
 
 // Why a row takes no price from an edit.
 enum class PriceRefusal {
-    // The row is not priced in Acquisition at all (EffectivePrice::Editable):
+    // The row is not priced in Acquisition at all (EffectivePrice::editable):
     // the game priced it, or it cannot be listed for sale where it is.
     PricedInGame,
     CannotBeListed,
@@ -97,9 +97,9 @@ bool lacksAField(PriceRefusal refusal);
 // - No price, [Ignore] and [Inherit] are a type and nothing else: such a
 //   price has no currency and no amount, whatever the row had.
 // - Buyout and Fixed price need an amount and a currency. A row keeps its
-//   own only from a price that has them (Buyout::IsPriced): an amount only
+//   own only from a price that has them (Buyout::isPriced): an amount only
 //   if it is not a ratio, and a currency only if it can still be chosen
-//   (CurrencyInfo::IsOffered).
+//   (CurrencyInfo::isOffered).
 // - A row keeps its own type only if it is Buyout or Fixed price: an edit
 //   of a currency or an amount alone gives no price to a row that has none,
 //   and none to a row on the retired Current Offer.
@@ -109,7 +109,7 @@ bool lacksAField(PriceRefusal refusal);
 //
 // The price is built from the three fields and never copied from the row's:
 // it is one set in Acquisition, for one item, whatever the row showed. It
-// has no date; the writer gives it one (ApplyBuyout).
+// has no date; the writer gives it one (applyBuyout).
 std::expected<Buyout, PriceRefusal> composePrice(const EffectivePrice &row,
                                                  const PriceEdit &edit,
                                                  const Currency &last_used = Currency());
@@ -128,11 +128,11 @@ using Held = std::variant<std::monostate, T, RowsDiffer>;
 struct HeldPrice
 {
     Held<Buyout::BuyoutType> type;
-    // These two exist only in a price that has them (Buyout::IsPriced).
+    // These two exist only in a price that has them (Buyout::isPriced).
     Held<Currency> currency;
     // The number, or the game's ratio: rows hold one amount when theirs are
     // exactly equal (PriceAmount). It is shown as it is written
-    // (PriceAmount::AsText), and two amounts can be written alike.
+    // (PriceAmount::asText), and two amounts can be written alike.
     Held<PriceAmount> amount;
     // Some row can be priced in Acquisition. The fields are then those of
     // the rows that can be, and of no other.
@@ -185,7 +185,7 @@ struct PriceRow
 
 // What an edit does to one row.
 enum class RowPlan {
-    // It takes the price composed for it (ComposePrice).
+    // It takes the price composed for it (composePrice).
     Write,
     // It is left as it is. No edit changes it here: the game priced it, or
     // it cannot be listed for sale where it is.
@@ -203,7 +203,7 @@ enum class RowPlan {
 
 // What an edit does to a set of rows, worked out before anything is
 // written and without writing anything. There is one of these, and both
-// the writer and a price editor go by it: ApplyBuyout makes the plan and
+// the writer and a price editor go by it: applyBuyout makes the plan and
 // writes it, and the editor asks for the same plan to know whether to send
 // what was entered and whether to keep it. Neither classifies a row itself.
 struct PricePlan
@@ -218,19 +218,19 @@ struct PricePlan
     // One for each row planned, in their order.
     std::vector<Row> rows{};
     // The first field lacking over the rows that lack one, in the order
-    // ComposePrice looks for them, and the price in force of the first row
+    // composePrice looks for them, and the price in force of the first row
     // that lacks it: what an editor says of it (a ratio the row shows, a
     // currency that can no longer be chosen) is said of the row as it is.
     std::optional<PriceRefusal> lack{};
     Buyout lacking{};
-    // Targets that were no longer there to be planned (ResolvePriceTargets).
-    // PlanPriceEdit never sets it.
+    // Targets that were no longer there to be planned (resolvePriceTargets).
+    // planPriceEdit never sets it.
     int missing{0};
 
     int count(RowPlan plan) const;
     // The edit is a first step: a row lacks a field, and nothing else would
     // happen. No row would be written, and there are no copies of an item
-    // and no rows no longer there to be told of (ApplyBuyoutNotice): those
+    // and no rows no longer there to be told of (applyBuyoutNotice): those
     // are said and logged whatever else the plan holds. More is to be
     // entered before there is something to send.
     bool nothingToSendYet() const;
@@ -242,7 +242,7 @@ struct PricePlan
 };
 
 // Plans `edit` for `rows`. Each row's price is composed from the edit and
-// the row's own (ComposePrice), except for the rows of an item that has
+// the row's own (composePrice), except for the rows of an item that has
 // more than one row here, which are left as they are (RowPlan::Copy).
 // `last_used`, the currency last used in the editor, is given to the rows
 // only where none of them that can be priced has a currency: where the
@@ -264,19 +264,19 @@ struct ApplyBuyoutResult
     // the Wickerman): they have no price. Left alone.
     int unlistable{0};
     // Targets that can be priced and lack a type, a currency or an amount
-    // that the edit does not supply (ComposePrice). Left alone.
+    // that the edit does not supply (composePrice). Left alone.
     int skipped{0};
     // Item rows that are copies of one item, selected together (M2 D6,
     // "What is left": until a refresh completes, an item whose tab was
     // deleted in the game can be shown in two places). Left alone, all of
     // them (RowPlan::Copy).
     int copies{0};
-    // Targets the manager did not save (see BuyoutManager::Set): the
+    // Targets the manager did not save (see BuyoutManager::set): the
     // buyouts did not load, or the database refused the write.
     int not_saved{0};
     // Targets no longer there when the price was committed: an item that
     // is no longer in the tab its row showed it in, or a tab that is gone
-    // (see ResolvePriceTargets). ApplyBuyout never sets it.
+    // (see resolvePriceTargets). applyBuyout never sets it.
     int missing{0};
 };
 
@@ -289,8 +289,8 @@ PricePlan planBuyout(const BuyoutManager &buyouts,
 
 // Applies one price edit to its targets as one user command: one buyout
 // batch (M3 D1) that also encloses the refresh locks, recomputed where a
-// price was written (ItemsManager::RecomputeRefreshLocks). It makes the plan
-// (PlanBuyout) and writes it: every price is composed before any is
+// price was written (ItemsManager::recomputeRefreshLocks). It makes the plan
+// (planBuyout) and writes it: every price is composed before any is
 // written, so a tab and an item that shows its price, edited together, are
 // each composed from what they had. The prices carry one date. The rows left as they are are
 // counted by the reason, and those a refresh or more of a price would
@@ -304,5 +304,5 @@ ApplyBuyoutResult applyBuyout(BuyoutManager &buyouts,
 // What the status line says after an edit: every reason some targets kept
 // their price, with how many, or an empty string when every target took
 // it and any earlier notice should go.
-// `buyouts_loaded` is BuyoutManager::BuyoutsLoaded().
+// `buyouts_loaded` is BuyoutManager::buyoutsLoaded().
 QString applyBuyoutNotice(const ApplyBuyoutResult &result, bool buyouts_loaded);

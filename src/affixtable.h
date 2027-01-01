@@ -32,7 +32,7 @@ enum class AffixSide : unsigned char { Undecided, Prefix, Suffix };
 //
 // Which mods show a line is read from the mod itself: the game data gives
 // each mod the text it shows, and a mod is filed under the lines of that
-// text (KeyOf). The stat translations are not asked. They give a line one
+// text (keyOf). The stat translations are not asked. They give a line one
 // mod name, and the mods of another name that reads the same would be left
 // out: "Grants Immunity to Shock for 4 seconds if used while Shocked" is one
 // stat's whole text and another stat's text at four seconds.
@@ -97,7 +97,7 @@ public:
         std::vector<std::pair<double, double>> values;
     };
 
-    // KeyOf a line with its numbers kept: how a line of an item is compared
+    // keyOf a line with its numbers kept: how a line of an item is compared
     // with the text of the mod that shows it, values and all (#838).
     static Reading read(const QString &line);
 
@@ -108,7 +108,7 @@ public:
     // of every run of lines.
     static QStringList keysOf(const QString &mod_text);
 
-    // KeysOf, with the numbers of each.
+    // keysOf, with the numbers of each.
     static std::vector<Reading> readingsOf(const QString &mod_text);
 
     // What is kept of a mod for one line it shows.
@@ -123,14 +123,14 @@ public:
         bool operator==(const Affix &) const = default;
     };
 
-    // A prefix or a suffix that shows this text, filed under KeysOf it. The
+    // A prefix or a suffix that shows this text, filed under keysOf it. The
     // mods of one line that say the same are kept once.
     void add(const QString &mod_text,
              const QString &mod_domain,
              AffixSide side,
              const std::vector<QString> &groups = {});
 
-    // The mods that show a line of this key (KeyOf) and can be on an item of
+    // The mods that show a line of this key (keyOf) and can be on an item of
     // this domain, as SideOf counts them. None for an item of no domain.
     std::vector<Affix> affixesOf(const QString &key, const QString &item_domain) const;
 
@@ -141,6 +141,6 @@ public:
 
 private:
     std::set<QString> m_item_domains;
-    // KeyOf a line -> each mod that shows it.
+    // keyOf a line -> each mod that shows it.
     std::unordered_map<QString, std::vector<Affix>> m_by_line;
 };

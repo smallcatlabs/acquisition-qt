@@ -36,7 +36,7 @@ class ItemLocation;
 //
 // It also holds the rows still under a mouse press (#639): what a price
 // change asks of them is asked here, and waits while a press is open
-// (SortAfterPriceChange, HoldPriceReconciliation).
+// (sortAfterPriceChange, holdPriceReconciliation).
 class TreeViewController : public QObject
 {
     Q_OBJECT
@@ -50,18 +50,18 @@ public:
     // What is current in the tree.
     const CurrentRow &currentRow() const;
     // Whether a refresh holds the selection intent's window open (M3 D3):
-    // opened by the first delta, closed by EndRefresh.
+    // opened by the first delta, closed by endRefresh.
     bool refreshOpen() const { return m_refresh_open; }
 
     // Leaves the shown search: its expansion, scroll and current row are
     // kept in its view state.
     void leaveSearch();
     // Shows `incoming`, whose saved current row becomes current. `activate`
-    // makes it ready to be shown (and resets its model through ResetModel);
+    // makes it ready to be shown (and resets its model through resetModel);
     // the details pane is then drawn at once.
     void showSearch(Search &incoming, const std::function<void()> &activate);
     // The shown search is being destroyed, and its selection model with it;
-    // nothing is shown until the next ShowSearch.
+    // nothing is shown until the next showSearch.
     void forgetSearch() { m_search = nullptr; }
 
     // Gives the view the shown search's model, if it does not show it, with
@@ -114,7 +114,7 @@ public:
     // Whether a mouse press is open on the tree's rows (#639): from a
     // button going down on them until the view has handled the release of
     // the last one, or until the tree can no longer count on being given
-    // that release (EndPress). While one is open, a price change moves no
+    // that release (endPress). While one is open, a price change moves no
     // row.
     bool pressOpen() const { return m_press != Press::None; }
     // What a price change asks of the shown search's rows. Each is done at
@@ -122,7 +122,7 @@ public:
     // itself is shown at once, in the row where it is.
     //
     // The order (M3 D1 rule 4): `bucket_rows` are the materialized buckets
-    // whose order the change invalidated (Search::InvalidateBuyoutOrder).
+    // whose order the change invalidated (Search::invalidateBuyoutOrder).
     void sortAfterPriceChange(const std::vector<int> &bucket_rows);
     // The reconciliation with a price-dependent filter (#268), which is the
     // owner's to do: it asks here before it does it. False: it may do it
@@ -145,7 +145,7 @@ signals:
     // Expansion was restored after a reset.
     void expansionRestored();
     // The press that held back a price change's reconciliation has ended
-    // (HoldPriceReconciliation).
+    // (holdPriceReconciliation).
     void priceReconciliationDue();
 
 private:
@@ -154,7 +154,7 @@ private:
     // phase it interrupted.
     enum class TreePhase {
         // They are the user's, or a reselection made for the user: the
-        // current row follows them (OnCurrentItemChanged), and the price
+        // current row follows them (onCurrentItemChanged), and the price
         // editor is shown the selection.
         Idle,
         // The window is moving rows (a delta, the final snapshot, a model
@@ -165,8 +165,8 @@ private:
         // the price editor.
         MovingRows,
         // The current row and the selection are settled after rows moved
-        // (SettleSelection), after a reset (ResetModel's reselection), or
-        // while a search is shown (ShowSearch): the current row follows the
+        // (settleSelection), after a reset (resetModel's reselection), or
+        // while a search is shown (showSearch): the current row follows the
         // view as in Idle, since a re-adoption or a reselection is made
         // current through the view, and the price editor is shown the
         // result once, at the end, so a refresh that ends on the same rows
@@ -183,19 +183,19 @@ private:
     // row saves the price being typed. A refresh is not held: its deltas
     // and its final snapshot are applied when they arrive, as before.
     //
-    // Changed only by OpenPress, EndPress and FinishPress.
+    // Changed only by openPress, endPress and finishPress.
     enum class Press {
         // No press is open: a price change moves the rows at once.
         None,
         // A button is down on the rows.
         Down,
-        // The press is over (EndPress), and the view may still be handling
+        // The press is over (endPress), and the view may still be handling
         // the event that ended it: the rows are held until the event loop
         // next turns, or until the next press, whichever comes first.
         Ending,
     };
     // What a price change has asked of the rows while a press was open, to
-    // be done when the press has ended (FinishPress). Nothing waits while
+    // be done when the press has ended (finishPress). Nothing waits while
     // no press is open.
     struct PriceWork
     {
@@ -210,14 +210,14 @@ private:
     // can no longer count on being given that release, because a context
     // menu was asked for there (its popup takes the mouse), or the view lost
     // the focus, its window was deactivated, or it was hidden. What waits
-    // is done by FinishPress, queued, and not here: the view has not handled
+    // is done by finishPress, queued, and not here: the view has not handled
     // the event yet, and rows are not moved from inside whatever a focus
     // change or a hide is part of.
     void endPress();
     // Lets the rows go, and does what waited: the sort, then the
     // reconciliation. The sort is of the materialized buckets of the shown
     // search whose order is still invalid, in the scope they have
-    // (ItemsModel::SortInvalidBuckets): a delta or a reset that came first
+    // (ItemsModel::sortInvalidBuckets): a delta or a reset that came first
     // has sorted its own.
     void finishPress();
 
@@ -250,7 +250,7 @@ private:
     // The selected header rows, by stable key.
     std::set<LocationInventory::Key> captureSelectedHeaders(
         const QItemSelectionModel &selection) const;
-    // A search being shown again (ShowSearch): what its selection model held
+    // A search being shown again (showSearch): what its selection model held
     // as it was left, read in full only if its model is reset as it is
     // shown, and whether it was.
     struct SearchSwitch
@@ -281,9 +281,9 @@ private:
     void reconcileSelectionIntent(const SelectionCapture *capture = nullptr);
     // Leaves the view no current index, as the window's own move.
     void clearViewCurrentIndex();
-    // Settles the current row (ReconcileSelectionIntent) and, after a
+    // Settles the current row (reconcileSelectionIntent) and, after a
     // delta, the final snapshot or a search shown again, the selection
-    // (RestoreSelection), then shows the price editor the result once. The
+    // (restoreSelection), then shows the price editor the result once. The
     // only caller of both.
     void settleSelection(const SelectionCapture *capture);
     // Records whether the current row is selected, while it is present.
@@ -292,9 +292,9 @@ private:
     // including the selection intent (M3 D3): the lapsed item's stable id, held
     // independently of row existence. During an active refresh (first delta to
     // the terminal outcome) a removal keeps it and a later insertion re-adopts
-    // it; every RefreshFinished outcome closes the window. A user selection
-    // overwrites it at any time. Changed only by SetCurrentRow, and recorded by
-    // NoteCurrentRowSelection.
+    // it; every refreshFinished outcome closes the window. A user selection
+    // overwrites it at any time. Changed only by setCurrentRow, and recorded by
+    // noteCurrentRowSelection.
     CurrentRow &row();
     // The one place what is current changes (#298). The details pane draws
     // the result as `draw` says; with none, what it shows does not change (a
@@ -360,7 +360,7 @@ private:
     TreePhase m_phase{TreePhase::Idle};
     Press m_press{Press::None};
     PriceWork m_waiting;
-    // Set while ShowSearch shows a search, for the reset it causes.
+    // Set while showSearch shows a search, for the reset it causes.
     SearchSwitch *m_switch{nullptr};
     // The two slots' connections to the view's selection model, which the
     // view replaces when it is given another search's model.

@@ -43,11 +43,11 @@ public:
     // True for a column whose value is measured from the time it is asked
     // for, so that it is another at another time for the same item and the
     // same prices: Date, which says how long ago. The local control leaves
-    // such a column out of a row (ItemRow, src/control).
+    // such a column out of a row (itemRow, src/control).
     virtual bool relativeToNow() const { return false; }
     // The column as a value of the item, for whoever reads an item as a row
     // of named values and not as cells under headings: the local control's
-    // `items` (ItemRow, src/control). Nothing of the window reads these: its
+    // `items` (itemRow, src/control). Nothing of the window reads these: its
     // headings, cells and order are name(), shown() and sortKey().
     //
     // rowKey() is the column's name there, said once, here, beside its
@@ -106,7 +106,7 @@ protected:
 // cell's text.
 //
 // It is here, beside the columns, and not with the rows of the local control
-// (ItemRow, src/control), so that what a row says can be asked of the filter
+// (itemRow, src/control), so that what a row says can be asked of the filter
 // that has the column's key: the `shared-key` rule of tests/corpusrules.h.
 QJsonValue rowValue(Column::RowKind kind, const QVariant &said);
 

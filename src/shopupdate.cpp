@@ -61,7 +61,7 @@ namespace {
     }
 
     // One item per id: a post made before #653 can list two copies of an
-    // item that was moved; the comparison takes the first by ById's order.
+    // item that was moved; the comparison takes the first by byId's order.
     std::map<QString, const PostedItem *> byIdOnce(const ShopPost &post)
     {
         std::map<QString, const PostedItem *> items;

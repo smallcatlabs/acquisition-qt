@@ -51,7 +51,7 @@ namespace {
         RowKeyKind kind;
         Of of;
         // What the field says of a place it is of: a text, a number or a
-        // flag, by its kind, and a time as a text, or Nothing().
+        // flag, by its kind, and a time as a text, or nothing().
         QJsonValue (*read)(const ItemLocation &place, const PlaceFacts &facts);
         // What it says, for `help`.
         const char *says;

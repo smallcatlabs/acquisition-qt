@@ -1111,7 +1111,7 @@ void ShellTest::skippedReleaseIsNotOfferedAgain()
     QVERIFY(button->isHidden());
 }
 
-// Before login, Application connects UpdateAvailable straight to the prompt.
+// Before login, Application connects updateAvailable straight to the prompt.
 // Declining with "don't ask again" reports that nothing is left to offer,
 // which must not open a second prompt.
 void ShellTest::declinedUpdateBeforeLoginOpensOnePrompt()

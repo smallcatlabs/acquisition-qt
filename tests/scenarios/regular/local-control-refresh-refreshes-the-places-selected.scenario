@@ -1,7 +1,7 @@
 # The local control's tool `refresh` (docs/user/local-control.md, #930)
 # refreshes the stash tabs and characters its argument `places` selects, as
 # the window's Refresh Selected refreshes the rows selected: both call
-# MainWindow::RefreshTabs. It answers whether a refresh then runs, as `status`
+# MainWindow::refreshTabs. It answers whether a refresh then runs, as `status`
 # does, and which places it is of; `status` says what follows.
 setting local_control true
 start

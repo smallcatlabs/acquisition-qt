@@ -1,6 +1,6 @@
 # A refresh chosen in the window while Acquisition still loads what it stored
 # (#994) is not lost: the window says in a message box that it is kept, and it
-# starts when the stored items are loaded (RefreshWorker::Update, Seed). The
+# starts when the stored items are loaded (RefreshWorker::update, Seed). The
 # first filling of the tree comes before it and is no part of it, so the rule
 # against a reset of the tree's model inside a refresh holds here too.
 hold game data

@@ -49,7 +49,7 @@
 // A reply is written before anything reads it, so one the wire types refuse
 // is kept like any other: those are the replies most worth having. The
 // replies and the exchanges name the account's characters; the summary names
-// nobody. `out` is checked by LiveOutputRefusal (liveguards.h) before
+// nobody. `out` is checked by liveOutputRefusal (liveguards.h) before
 // anything is run.
 //
 // The first failure ends the capture: a request refused, a list that is none
@@ -101,7 +101,7 @@ public:
     ~Poe2CharacterCapture() override { m_stop.request_stop(); }
 
     // Call before the session has submitted anything: the limiter's record
-    // has to be in place before its first request (RateLimiter::EnableCapture).
+    // has to be in place before its first request (RateLimiter::enableCapture).
     void start()
     {
         const QStringList earlier = m_out.entryList({"poe2-*"},

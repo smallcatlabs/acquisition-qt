@@ -274,7 +274,7 @@ int runControlMode(ControlMode mode, const QStringList &arguments, const QString
         return usage("mcp takes no argument but --data-dir");
     }
     // A call blocks on a connection of its own until it is answered
-    // (CallControl), and a tool may keep its answer for seconds (`wait`). A
+    // (callControl), and a tool may keep its answer for seconds (`wait`). A
     // client sends calls side by side, so each is made on a thread of its
     // own, and none waits behind another: the answers are written as they
     // come, which their ids tell apart. What a thread touches is its own,

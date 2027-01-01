@@ -3,7 +3,7 @@
 
 // What reading the game data costs at start (#551): the time RePoE spends
 // between the last file's arrival and the login dialog's game data, which
-// is RePoE::FinishUpdate reading the files from disk and GameData::Build
+// is RePoE::finishUpdate reading the files from disk and GameData::build
 // parsing them, on the main thread. Since #551 that includes mods.min.json,
 // 23 MB.
 //
@@ -117,7 +117,7 @@ namespace {
         std::vector<qint64> total;
     };
 
-    // Read the files as RePoE::FinishUpdate does, and build.
+    // Read the files as RePoE::finishUpdate does, and build.
     std::shared_ptr<const GameData> readAndBuild(const QDir &dir, bool with_mods, Timing &timing)
     {
         QElapsedTimer clock;

@@ -30,7 +30,7 @@ namespace RateLimit {
 
         // Invoke callback once Now() >= when; a deadline at or before Now()
         // fires as soon as possible. Delivery is never synchronous within
-        // CallAt. There is no cancellation: if context is non-null and has
+        // callAt. There is no cancellation: if context is non-null and has
         // been destroyed, the callback is dropped; a callback scheduled with
         // a null context must guard its own lifetime.
         virtual void callAt(std::chrono::milliseconds when,
@@ -39,7 +39,7 @@ namespace RateLimit {
     };
 
     // The production scheduler: QElapsedTimer for Now() and precise
-    // single-shot timers for CallAt. Precise on purpose — coarse timers may
+    // single-shot timers for callAt. Precise on purpose — coarse timers may
     // fire up to 5% early, which would break exact pacing deadlines.
     class TimerScheduler : public Scheduler
     {

@@ -73,7 +73,7 @@ private slots:
     // delta.
     void reconciliationDischargesFailSafeDirtiness();
     // The reconciliation's diff is per stable key, not global pointer
-    // membership. ApplyTabDelta can park an item under the delta anchor's
+    // membership. applyTabDelta can park an item under the delta anchor's
     // bucket even when the item's own location keys elsewhere (insertions
     // target the anchor); the reconciliation must move it home, never
     // retain-and-duplicate.
@@ -468,9 +468,9 @@ void SearchTest::probeCountersTrackRefilterAndSort()
     QCOMPARE(probes.refilters, 1);
     QCOMPARE(probes.model_resets, 1);
     QCOMPARE(probes.model_resets_by_model[&search.model()], 1);
-    QCOMPARE(probes.bucket_sorts, 0); // FilterItems never sorts
+    QCOMPARE(probes.bucket_sorts, 0); // filterItems never sorts
 
-    // SetViewMode sorts the active buckets — here the By-Item flat bucket,
+    // setViewMode sorts the active buckets — here the By-Item flat bucket,
     // which reports the null location's stable key.
     search.setViewMode(Search::ViewMode::ByItem);
     QCOMPARE(probes.bucket_sorts, 1);
@@ -549,7 +549,7 @@ static Items makeMixedSortItems(const ItemLocation &tab)
         makeKeyedItem("pd1", "Dread Roar", "Sword", tab, propertyJson("Physical Damage", "12-24")));
     items.push_back(
         makeKeyedItem("pd2", "Sacred Whorl", "Sword", tab, propertyJson("Physical Damage", "30-50")));
-    // Slash range: (PrettyName, first value).
+    // Slash range: (prettyName, first value).
     items.push_back(
         makeKeyedItem("st1", "Whisper Card", "Card", tab, propertyJson("Stack Size", "10/20")));
     items.push_back(
@@ -560,11 +560,11 @@ static Items makeMixedSortItems(const ItemLocation &tab)
     // Plain items (every property column empty -> string path on "").
     items.push_back(makeKeyedItem("plain1", "Frozen Pledge", "Amulet", tab));
     items.push_back(makeKeyedItem("plain2", "", "Belt", tab));
-    // Name ties: identical PrettyName, distinct uids.
+    // Name ties: identical prettyName, distinct uids.
     items.push_back(makeKeyedItem("twin-a", "Twin Ward", "Dagger", tab));
     items.push_back(makeKeyedItem("twin-b", "Twin Ward", "Dagger", tab));
     items.push_back(makeKeyedItem("twin-c", "Twin Ward", "Dagger", tab));
-    // Id-less items tying on PrettyName: nothing in the tie-break separates
+    // Id-less items tying on prettyName: nothing in the tie-break separates
     // them, so they keep this order in every column that shows them alike.
     items.push_back(
         makeKeyedItem("", "Nameless Twin", "Claw", tab, propertyJson("Evasion Rating", "31")));
@@ -579,7 +579,7 @@ static Items makeMixedSortItems(const ItemLocation &tab)
     return items;
 }
 
-// For every column, the keyed Bucket::Sort of the mixed dataset is identical to
+// For every column, the keyed Bucket::sort of the mixed dataset is identical to
 // a direct Column::before sort (D5), both directions.
 void SearchTest::sortAgreesWithComparingTwoItems()
 {
@@ -800,7 +800,7 @@ void SearchTest::influenceColumnSortsByInfluence()
 // the local control's `items` names it (Column::rowKey, Column::rowKind;
 // #985). The headings are the window's and are not to change with the keys.
 // A column added to the list is a line here, and a key of a row at once
-// (ItemRow, src/control), so the tool's help has to name it. A key is words
+// (itemRow, src/control), so the tool's help has to name it. A key is words
 // in lower case joined by `_`, and none of the keys a row has from elsewhere,
 // but for the column of the influences: it draws symbols, a row in full says
 // them in words as `influences`, and the two are one thing under one key
@@ -843,7 +843,7 @@ void SearchTest::everyColumnHasAHeadingAndAKeyOfARow()
         said << QString("%1 | %2 | %3").arg(column->name(), key, kind);
         QVERIFY2(words.match(key).hasMatch(), qPrintable(key));
         QVERIFY2(!of_a_row_already.contains(key) || (column->name() == "Inf"), qPrintable(key));
-        // A column that is in no row is named in no help (ItemRow).
+        // A column that is in no row is named in no help (itemRow).
         if (!column->relativeToNow()) {
             QVERIFY2(items->description.contains(QString("`%1`").arg(key)),
                      qPrintable(QString("the help of `items` does not name `%1`").arg(key)));
@@ -1201,7 +1201,7 @@ void SearchTest::reconciliationRehomesWrongBucketRow()
     search.filterItems(initial);
 
     // Fabricate the wrong-bucket state through the public delta API: the
-    // arrival's own location keys to tab B, but ApplyTabDelta inserts
+    // arrival's own location keys to tab B, but applyTabDelta inserts
     // into the delta anchor's bucket — tab A.
     const auto wanderer = makeSearchItem("wanderer", "Wanderer", "Vaal Axe", tabB);
     const auto delta = search.applyTabDelta(tabA, {wanderer});

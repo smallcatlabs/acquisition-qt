@@ -9,7 +9,7 @@
 
 class QDir;
 
-// What became of the backup of the 'data' folder. OpenGlobalStore
+// What became of the backup of the 'data' folder. openGlobalStore
 // decides from it whether the version is recorded and whether a session may
 // start on the data.
 
@@ -48,7 +48,7 @@ bool copyBackupFile(const QString &from, const QString &to);
 
 // Backs up the 'data' folder inside app_data_dir when previous_version, the
 // version that last used that data, differs from current_version, into
-// 'backups/data-backup-<previous_version>' (BackupsFolder), adding "-1" to
+// 'backups/data-backup-<previous_version>' (backupsFolder), adding "-1" to
 // "-20" when that name is taken. Backups are a convenience (#292): see the
 // rule in findings.md, "Standing constraints".
 //
@@ -65,7 +65,7 @@ bool copyBackupFile(const QString &from, const QString &to);
 //
 // No 'data' folder, or none with files in it, needs no backup; one that
 // cannot be read fails it. Recording current_version afterwards is the
-// caller's job (OpenGlobalStore). `copy_file` copies each file; only
+// caller's job (openGlobalStore). `copy_file` copies each file; only
 // tests pass another.
 BackupOutcome backupDataOnNewVersion(const QDir &app_data_dir,
                                      const QString &previous_version,

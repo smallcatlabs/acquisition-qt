@@ -21,7 +21,7 @@
 //
 // THE WORLD. The items are built from real replies by the application's own
 // code: each reply is read as the start-up load reads a stored one
-// (src/cacheload.cpp), and AppendWireItems builds its items. The world's
+// (src/cacheload.cpp), and appendWireItems builds its items. The world's
 // JSON is never held: every pass reads the same replies again, a store's
 // from its file and the fixtures' from the 9 MB that one pass of them is.
 //
@@ -146,13 +146,13 @@
 // differ, so in a repeated world it is as small as it can be.
 //
 // A refilter, for each of eleven searches: the matching alone (the loop of
-// Search::FilterItems over every item, with a matcher that is new to the
+// Search::filterItems over every item, with a matcher that is new to the
 // search, as after a change of the form, whose reading of the table of lines
-// is in it), the whole of Search::FilterItems in the By Tab and in the By Item
+// is in it), the whole of Search::filterItems in the By Tab and in the By Item
 // view, and the sort pass the window makes after it (ItemsModel::sort), which
 // is where the views differ: By Tab it sorts no bucket of a search that
 // filters nothing and every bucket of one that filters, By Item it sorts all
-// that matched. FilterItems less the matching is the bookkeeping: buckets
+// that matched. filterItems less the matching is the bookkeeping: buckets
 // and the tree of tabs. A bound is the median of what the
 // items have, so it takes about half of them, and the share that matched is
 // said with each search; where a value is chosen it is the commonest one.
@@ -164,8 +164,8 @@
 // A delta: the items of the largest stash of the first pass replaced by the
 // same items built anew, as a refresh of that tab would bring them, with a
 // filter in force, the item level and then a row of a modifier
-// (delta.mods_one_row): in the published copy (SourceKeyedItems::ReplaceSource)
-// and in the search (Search::ApplyTabDelta), By Tab and By Item. By Tab its
+// (delta.mods_one_row): in the published copy (SourceKeyedItems::replaceSource)
+// and in the search (Search::applyTabDelta), By Tab and By Item. By Tab its
 // cost should follow the place and not the world; By Item the flat list is
 // rebuilt in one pass by design (M3 D4).
 //
@@ -420,7 +420,7 @@ namespace {
     // ---- The replies -------------------------------------------------------
 
     // The children of a unique or map stash are not tabs of their own: their
-    // items display under the parent (IsSpecialChild of src/cacheload.cpp).
+    // items display under the parent (isSpecialChild of src/cacheload.cpp).
     bool isSpecialChild(const poe::StashTab &stash)
     {
         return stash.parent && ((stash.type == "UniqueStash") || (stash.type == "MapStash"));
@@ -811,7 +811,7 @@ namespace {
     }
 
     // One pass over a source's replies, as the start-up load makes it
-    // (LoadCachedItems, src/cacheload.cpp): the lists give the places, then
+    // (loadCachedItems, src/cacheload.cpp): the lists give the places, then
     // each stored reply is read and its items are built in its place.
     class Pass
     {
@@ -1362,7 +1362,7 @@ namespace {
 
         // The commonest modifiers of the items' tables, and the commonest
         // pseudo modifier: a total the application sums from other lines
-        // (PseudoMods), which is in the table under its own name.
+        // (pseudoMods), which is in the table under its own name.
         {
             QHash<QString, int> mods;
             QHash<QString, int> pseudo_mods;
@@ -1407,9 +1407,9 @@ namespace {
     }
 
     // The refilter the window makes after the search form changed, on the
-    // view the search is in: Search::FilterItems, then the sort pass of the
-    // header's indicator (MainWindow::RefilterCurrentSearch, and
-    // TreeViewController::ShowModel after it).
+    // view the search is in: Search::filterItems, then the sort pass of the
+    // header's indicator (MainWindow::refilterCurrentSearch, and
+    // TreeViewController::showModel after it).
     struct Refilter
     {
         qint64 filter_ns;
@@ -1441,7 +1441,7 @@ namespace {
         const QString name = "refilter." + asked.name;
         search.setFilters(asked.states, {});
 
-        // The matching alone: the loop of Search::FilterItems, without what
+        // The matching alone: the loop of Search::filterItems, without what
         // it does with an item that matched.
         // Once more than asked: the first pass, which brings the items into
         // the processor's caches, is not kept.
@@ -1606,7 +1606,7 @@ namespace {
     }
 
     // The game data of a directory of the RePoE files, read as the
-    // application reads its own (RePoE::Build), with the legacy reference the
+    // application reads its own (RePoE::build), with the legacy reference the
     // application carries. Nothing, with the reason printed, when a file is
     // missing or does not read.
     std::shared_ptr<const GameData> buildGameData(const QDir &dir)
@@ -1990,7 +1990,7 @@ int main(int argc, char *argv[])
     }
     measureSorts(rig, items, runs, results);
     // Again as the first two are after a refresh, which leaves the items
-    // ordered by name (SortFlat in RefreshWorker::FinishUpdate) and so spread
+    // ordered by name (sortFlat in RefreshWorker::finishUpdate) and so spread
     // over the memory that the load filled in the order of the places.
     {
         Items by_name = items;

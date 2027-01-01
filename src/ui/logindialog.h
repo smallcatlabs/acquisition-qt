@@ -37,7 +37,7 @@ public:
                          GlobalStore &global_store);
     ~LoginDialog();
 
-    // The answers to LoginRequested (#295). Accepted, the identity is saved
+    // The answers to loginRequested (#295). Accepted, the identity is saved
     // for "remember me" and the next launch (the session does not read it
     // back from the settings), and a browser login still waiting is ended.
     // Refused, nothing is saved or ended: `reason` is shown as the error of
@@ -51,7 +51,7 @@ signals:
     void changeTheme(const QString &theme);
     // Login was pressed with a complete identity (#299): a session as
     // `identity` is asked for. The receiver answers before the emit returns,
-    // with AcceptLogin or RefuseLogin; until it accepts, nothing is saved
+    // with acceptLogin or refuseLogin; until it accepts, nothing is saved
     // and a waiting browser login goes on (#295).
     void loginRequested(const SessionIdentity &identity);
 

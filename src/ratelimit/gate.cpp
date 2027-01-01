@@ -120,7 +120,7 @@ namespace RateLimit {
         // case the await below never suspends.
         grantPass();
 
-        // Wake-on-stop, as in SleepUntil: settling the promise is safe on the
+        // Wake-on-stop, as in sleepUntil: settling the promise is safe on the
         // request_stop() stack because the only consumer is the QFuture awaiter
         // below, which resumes through the event loop, so request_stop()
         // returns before the waiter resumes (D2). The pruning pass is deferred
@@ -150,7 +150,7 @@ namespace RateLimit {
 
             // The previous winner has not stamped its dispatch yet, so
             // there is no timestamp to space the next grant from. Its
-            // MarkDispatched() — or a release without ever dispatching —
+            // markDispatched() — or a release without ever dispatching —
             // re-runs this pass (a granted waiter always resumes in a live
             // session — even one whose token stopped after the grant).
             if (m_grant_pending) {
@@ -197,7 +197,7 @@ namespace RateLimit {
             // Counted at grant time, not at resumption: the cap must bound
             // in-flight permits even while the winner's resume is still
             // queued. The send stamp arrives when the holder calls
-            // MarkDispatched() at its send site; until then (or a no-send
+            // markDispatched() at its send site; until then (or a no-send
             // release) m_grant_pending holds further grants.
             if (head) {
                 m_head_active = true;

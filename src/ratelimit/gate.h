@@ -37,7 +37,7 @@ namespace RateLimit {
     //    promise, but the winner dispatches only after its queued resume,
     //    which a busy main thread can delay — so the floor is measured
     //    from a dispatch stamp, not from grant time: the holder calls
-    //    MarkDispatched() at the actual send site, and a granted-but-
+    //    markDispatched() at the actual send site, and a granted-but-
     //    unstamped permit defers every further grant until its stamp or
     //    release arrives. A permit released without ever dispatching (the
     //    stopped-after-acquire path) charges no spacing interval — nothing
@@ -47,7 +47,7 @@ namespace RateLimit {
     //    never survives into a retry sleep. Release is explicit or RAII.
     //
     // Waits are stop-interruptible with the same queued resume as the sleep
-    // primitive (SleepUntil): request_stop() returns before the waiter resumes,
+    // primitive (sleepUntil): request_stop() returns before the waiter resumes,
     // and a stopped wait yields an invalid Permit without ever holding a slot.
     // Timing runs on the injected Scheduler, so the tests are deterministic and
     // never sleep.

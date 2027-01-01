@@ -75,7 +75,7 @@ namespace {
     // finished and holds an Internal error. Nothing is handed to the
     // limiter, so nothing is sent. It is Internal because a caller that asks
     // a realm for what it does not serve has a bug: the table is there to be
-    // asked first (poe::RealmServes).
+    // asked first (poe::realmServes).
     template<typename T>
     QFuture<std::expected<T, FetchError>> notServed(const QString &realm, const QString &what)
     {

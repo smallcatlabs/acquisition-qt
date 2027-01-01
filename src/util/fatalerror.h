@@ -11,6 +11,6 @@
 // the user can fix (missing SSL, a configuration error) exits cleanly instead.
 [[noreturn]] void fatalError(const QString &message);
 
-// What FatalError reports before aborting: the message at critical level in
+// What fatalError reports before aborting: the message at critical level in
 // the log, and to `out` whatever the log level is. Separate so it can be tested.
 void reportFatalError(const QString &message, std::FILE *out);

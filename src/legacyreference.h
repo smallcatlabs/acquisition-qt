@@ -97,7 +97,7 @@ public:
         QString name;
         bool drops{true};
         // Not empty: the entry is of an item of the type with one of these
-        // enchantment lines, each as AffixTable::KeyOf writes it, and says
+        // enchantment lines, each as AffixTable::keyOf writes it, and says
         // nothing of any other (a Medium Cluster Jewel of the aura type).
         std::vector<QString> enchantments;
         // The game version that changed it, and where that is said.
@@ -130,7 +130,7 @@ public:
         // What the entry is, for whoever reads the file: "Resistances on
         // weapons".
         QString name;
-        // Each line as AffixTable::KeyOf writes one: "#% to Fire Resistance".
+        // Each line as AffixTable::keyOf writes one: "#% to Fire Resistance".
         std::vector<QString> lines;
         // The item classes as the game writes them: "Daggers", "Abyss
         // Jewels".
@@ -182,7 +182,7 @@ public:
     // The note on the unique of a name, or null.
     const UniqueNote *uniqueNoteNamed(const QString &name) const;
     // The retired modifiers that name this line in this section on an item
-    // of this class, in the file's order. `line_key` is AffixTable::KeyOf
+    // of this class, in the file's order. `line_key` is AffixTable::keyOf
     // the item's line; the class is taken whatever its case, since an
     // item's category is its class in lower case.
     std::vector<const RetiredMod *> retiredModsFor(const QString &line_key,

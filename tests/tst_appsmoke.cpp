@@ -348,8 +348,8 @@ void AppSmokeTest::anUnknownRealmIsRefused()
 
 // The window is told the login's state when it is built, not only when the
 // state changes afterwards: a session started with nobody signed in says so
-// from its first moment. The login window emits LoginRequested for a login
-// in force and for no other (F77; LoginDialog::LoginWithOAuth), and the
+// from its first moment. The login window emits loginRequested for a login
+// in force and for no other (F77; LoginDialog::loginWithOAuth), and the
 // scenario files' `login` is refused without one, so only the signal itself
 // starts such a session. Every scenario file's session was this one until
 // the fixture started signed in, and their status bars were all that held
@@ -1487,7 +1487,7 @@ ACQ_TEST_GUI_SCENARIO_MAIN(AppSmokeTest)
 // file reaches: a scene a file is served holds no map tab. A row's `fetched`
 // says how old the place's items are. The items shown under a map tab or a
 // unique tab are not of its own reply: each of its children is fetched by an
-// id of its own (RefreshWorker::ProcessTab), and stored with a time of its
+// id of its own (RefreshWorker::processTab), and stored with a time of its
 // own. A refresh takes the tab's reply and leaves a child's as it was where
 // the child's request fails, or where the setting says not to fetch the
 // children. So `fetched` is the oldest of the replies the place's items came

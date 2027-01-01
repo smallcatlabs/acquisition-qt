@@ -67,8 +67,8 @@ CachedItems loadCachedItems(const GameData &game_data,
                             std::stop_token stop,
                             const CacheLoadProgress &progress = {});
 
-// Run LoadCachedItems on a thread of its own and hand the result, with the
-// game data, to `worker` (RefreshWorker::Seed) on the main thread.
+// Run loadCachedItems on a thread of its own and hand the result, with the
+// game data, to `worker` (RefreshWorker::seed) on the main thread.
 // The thread holds its own reference to the game data, which is immutable,
 // so nothing the items are built from can change under the load. The returned
 // thread is the load's owner: destroying it stops the load and joins it, so

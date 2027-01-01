@@ -217,7 +217,7 @@ int main(int argc, char *argv[])
     parser.process(a);
 
     // The application takes options alone. `control` and `mcp` are modes only
-    // as the first word (ControlModeOf), so one that follows an option arrives
+    // as the first word (controlModeOf), so one that follows an option arrives
     // here, as a mistyped one does. It is refused before anything of the
     // application starts, as the control refuses a command line it does not
     // understand: on standard error, never in a message box, and with the

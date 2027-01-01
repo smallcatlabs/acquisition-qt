@@ -20,7 +20,7 @@
 struct BaseImplicits
 {
     GameData::ItemClass item_class;
-    // Each mod's text, as GameData::BaseImplicitsOf gives them.
+    // Each mod's text, as GameData::baseImplicitsOf gives them.
     QStringList texts;
 };
 

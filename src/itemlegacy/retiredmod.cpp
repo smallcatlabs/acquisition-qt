@@ -23,7 +23,7 @@
 // corruption often still gives what a note took from the ordinary pool
 // (tools/legacy_dataset/check_retired_mods.py).
 //
-// A line is compared as an affix's is (AffixTable::KeyOf), with the item's
+// A line is compared as an affix's is (AffixTable::keyOf), with the item's
 // class and the section the reply sent it in. What is left alone:
 //
 // - A unique, whose lines are its own design's. Its older forms are a kind

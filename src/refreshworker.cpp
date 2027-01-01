@@ -41,7 +41,7 @@ namespace {
 
     // What a fetch is called, by the type of its reply: in the log, and in
     // the two failures a fetch makes of a throw. The first of those is built
-    // where nothing may allocate (FetchReply), so it is a literal's own data.
+    // where nothing may allocate (fetchReply), so it is a literal's own data.
     template<typename Reply>
     struct FetchWords;
     template<>
@@ -236,7 +236,7 @@ void RefreshWorker::seed(std::shared_ptr<const GameData> game_data, CachedItems 
                           ? QString("Parsed %1 items from %2 tabs")
                                 .arg(QString::number(m_items.size()), QString::number(m_tabs.size()))
                           : QString("Could not read the cached items; see the log"));
-    // let ItemManager know that the retrieval of cached items/tabs has been completed (calls ItemsManager::OnItemsRefreshed method)
+    // let ItemManager know that the retrieval of cached items/tabs has been completed (calls ItemsManager::onItemsRefreshed method)
     spdlog::trace("RefreshWorker::Seed() emitting ItemsRefreshed signal");
     emit itemsRefreshed(m_items.flat(), m_tabs, true);
 
@@ -260,7 +260,7 @@ void RefreshWorker::autoUpdate()
 void RefreshWorker::update(TabSelection type, const std::vector<ItemLocation> &locations)
 {
     if (!isInitialized()) {
-        // tell RefreshWorker to run an Update() after it's finished updating mods
+        // tell RefreshWorker to run an update() after it's finished updating mods
         updateRequest(type, locations);
         spdlog::debug("Update deferred until item mods parsing is complete");
         emit notifyUser("Acquisition is still loading the stored items. The refresh starts when "
@@ -407,7 +407,7 @@ void RefreshWorker::update(TabSelection type, const std::vector<ItemLocation> &l
     m_skipped_sources.clear();
 
     // Reset the completion counters here, once per update: this is their only
-    // reset. Each lane's LaunchContent() accumulates into them (never resets),
+    // reset. Each lane's launchContent() accumulates into them (never resets),
     // so a fresh update must not inherit a previous one's totals.
     m_stashes_needed = 0;
     m_stashes_received = 0;
@@ -423,8 +423,8 @@ void RefreshWorker::update(TabSelection type, const std::vector<ItemLocation> &l
     // uninitialized. Launch last.
     //
     // Said before the launch for the same reason: an update that fails in
-    // the launch delivers its terminal event there, and RefreshStarted comes
-    // before RefreshFinished.
+    // the launch delivers its terminal event there, and refreshStarted comes
+    // before refreshFinished.
     emit refreshStarted();
     runUpdate();
 }
@@ -435,7 +435,7 @@ void RefreshWorker::rebaseItemLocations(ItemLocationType type)
     // surviving items still embed the ItemLocation they were parsed with.
     // Rebase them so a renamed or moved tab is fresh everywhere the UI
     // reads a location (search buckets, headers, forum codes), not just in
-    // the tab list. Runs at the snapshot boundary only (FinishUpdate), so
+    // the tab list. Runs at the snapshot boundary only (finishUpdate), so
     // walking every bucket's items is permitted; rebasing never touches the
     // key fields (type, id, fetch_id), so the bucket structure stays valid.
     std::unordered_map<QString, const ItemLocation *> fresh_tabs;
@@ -463,7 +463,7 @@ void RefreshWorker::runUpdate()
 {
     // The whole body is wrapped in a catch-all: a throw here aborts and
     // finalizes the update rather than unwinding into the caller (ItemsManager
-    // / the UI). The AbortUpdate() in the catch blocks is outside the try: a
+    // / the UI). The abortUpdate() in the catch blocks is outside the try: a
     // throw out of it reaches the caller (see the note on slots above the
     // per-fetch tasks).
     try {
@@ -499,14 +499,14 @@ void RefreshWorker::abortUpdate()
     // Independent of the completion counters (D6): the first terminal failure
     // returns the worker to idle immediately, abandoning in-flight siblings as
     // stopped stragglers that resolve Canceled later. It must never rewrite the
-    // counters to force CheckUpdateFinished()'s success-equality: that takes
+    // counters to force checkUpdateFinished()'s success-equality: that takes
     // `needed` below `received`, and the reported progress backward.
     if (m_state != WorkerState::Updating) {
         // Already terminal: a later straggler or a second failure must not emit a
         // second Ready/failure transition or reset a live update.
         return;
     }
-    // Every failure path routes an error through RecordFirstError before
+    // Every failure path routes an error through recordFirstError before
     // reaching here; the fallback keeps the status line and the terminal
     // event total even if a new path ever forgets (a bug, surfaced as
     // Internal).
@@ -521,23 +521,23 @@ void RefreshWorker::abortUpdate()
     // takes the worker out of Updating before either, so the already-terminal
     // guard above keeps later stragglers and second failures out. It stops
     // the update's token first, which is what cancels the in-flight siblings
-    // of a failure that came here without StopUpdateForFailure (a throw).
+    // of a failure that came here without stopUpdateForFailure (a throw).
     deliverTerminal(RefreshOutcome{FailedRefresh{error}});
 }
 
 void RefreshWorker::deliverTerminal(const RefreshOutcome &outcome)
 {
     // The update is over before its last signals go out (M2 D4): no observer of
-    // them sees a worker that is still Updating, and an Update() or
-    // AutoUpdate() made from a slot of them is refused, so that update N+1's
+    // them sees a worker that is still Updating, and an update() or
+    // autoUpdate() made from a slot of them is refused, so that update N+1's
     // signals cannot nest inside N's.
     m_state = WorkerState::DeliveringTerminal;
     // Over for its fetches as well (network-redesign D6): the update's token
     // is stopped here, however the update ended, so the post-await gate
-    // (ProcessIfLive) discards any fetch of it that resumes from now on. This
+    // (processIfLive) discards any fetch of it that resumes from now on. This
     // is the one place an update ends, so none ends with its token live. A
     // failed update's first failure has usually stopped the token already
-    // (StopUpdateForFailure); stopping it again does nothing.
+    // (stopUpdateForFailure); stopping it again does nothing.
     m_stop_source.request_stop();
     // Idle again when those signals end, however they end. A slot must not
     // throw (Qt does not define what follows), but one that does cannot leave
@@ -623,27 +623,27 @@ void RefreshWorker::submitCharacterListRequest()
 //     fetch whose update is over, and a throw from there would reach the
 //     catch-all and end whatever update is active;
 //   * the outer try contains anything the handler (or a launch it triggers)
-//     throws, and calls AbortUpdate() to end the update.
+//     throws, and calls abortUpdate() to end the update.
 // A slot is outside this promise. Qt does not define an exception that leaves
 // a slot called through a signal, so a slot connected to the worker's signals
 // must not throw. One that does, and unwinds into the handler, is caught like
-// any other throw; but AbortUpdate() emits as well, and a throw out of the
-// AbortUpdate() in the catch block leaves the task, its sweep unscheduled.
+// any other throw; but abortUpdate() emits as well, and a throw out of the
+// abortUpdate() in the catch block leaves the task, its sweep unscheduled.
 // What holds whatever a slot does is the worker's state: an update's last
-// signals go out in DeliverTerminal, and when they end, however they end, the
+// signals go out in deliverTerminal, and when they end, however they end, the
 // worker is Idle and takes the next update. A terminal event that a throw cut
 // short is not sent again.
 // Each coroutine awaits twice: the facade future, and then its reply's turn
 // (ReplyTurn), which suspends it only while another reply is being handled, and
-// never when its own update is over. The identity gate, ProcessIfLive, comes
+// never when its own update is over. The identity gate, processIfLive, comes
 // after both. Nothing of the reply is looked at in between, so a failure waits
 // its turn like any reply, and stops the update when it is handled.
 // Every exit through the catch-all schedules the sweep, so no completed handle
 // leaks, and then gives the replies that waited their turn
-// (HandleRepliesThatWaited): after the catch-all, so that an update this
+// (handleRepliesThatWaited): after the catch-all, so that an update this
 // fetch's handler ended by throwing is over before the next reply is taken.
 // Nothing a fetch does between its resumption and its reply's turn can throw
-// (the inner try, above). So its catch-all's AbortUpdate() is reached only
+// (the inner try, above). So its catch-all's abortUpdate() is reached only
 // from its own reply's turn: never under another reply's handler, and never
 // in a fetch whose update is over.
 template<typename Reply, typename Ask, typename Handle>
@@ -667,8 +667,8 @@ QCoro::Task<> RefreshWorker::fetchReply(std::stop_token token, Ask ask, Handle h
         // post-await gate, so it belongs to the active update — even if its own
         // failure branch stopped the token before throwing. Abort it. A resumed
         // straggler is gated out above and never enters the handler, so it never
-        // reaches here; and AbortUpdate() guards on WorkerState and is idempotent,
-        // so an already-terminal update is left untouched. RecordFirstError is
+        // reaches here; and abortUpdate() guards on WorkerState and is idempotent,
+        // so an already-terminal update is left untouched. recordFirstError is
         // first-wins, so a handler that already recorded its own error (the
         // fault-hook window) keeps it (M2 D4).
         recordFirstError(
@@ -747,7 +747,7 @@ void RefreshWorker::onStashListReceived(const LiveReply &live,
 
     emit stashListReceived(stashes, m_identity.realm(), m_identity.league());
     // Only a fresh top-level list may drive datastore deletion — never the
-    // partial stashListReceived re-emits ProcessTab makes for folder
+    // partial stashListReceived re-emits processTab makes for folder
     // children (F53).
     emit stashListReplaced(stashes, m_identity.realm(), m_identity.league());
 
@@ -769,7 +769,7 @@ void RefreshWorker::onStashListReceived(const LiveReply &live,
         m_tab_id_index.insert(tab.id());
     }
 
-    // Accumulate this list's whole content batch (D6): ProcessTab appends each
+    // Accumulate this list's whole content batch (D6): processTab appends each
     // selected tab — and, recursively, its folder children — in source
     // traversal order.
     std::vector<ItemsRequest> batch;
@@ -795,9 +795,9 @@ void RefreshWorker::onStashListReceived(const LiveReply &live,
     m_has_stash_list = true;
 
     // Launch this list's complete stash content batch now (D6): it is never
-    // held behind the character list, which RunUpdate already requested and
-    // whose own content launches from its handler. ProcessTab accumulated the
-    // batch above in source traversal order; LaunchContent launches it all at
+    // held behind the character list, which runUpdate already requested and
+    // whose own content launches from its handler. processTab accumulated the
+    // batch above in source traversal order; launchContent launches it all at
     // once.
     launchContent(live, std::move(batch));
 }
@@ -867,7 +867,7 @@ void RefreshWorker::onCharacterListReceived(const LiveReply &live,
         m_tab_id_index.insert(location.id());
 
         // Fetch this character's items only if it is part of the update
-        // selection (same rule as ProcessTab): a newly discovered character
+        // selection (same rule as processTab): a newly discovered character
         // waits for a full refresh or an explicit selection (F55, revised).
         const bool selected = m_update_all || m_tabs_to_update.contains(location.id());
         if (m_update_tab_contents && selected) {
@@ -972,7 +972,7 @@ ItemLocation RefreshWorker::anchorOf(const SourceExclusiveItems::Loser &loser) c
 void RefreshWorker::fireItemBuildFaultHook()
 {
     if (m_item_build_fault_hook) {
-        // One-shot, as FireFaultHook is: consumed before it is invoked.
+        // One-shot, as fireFaultHook is: consumed before it is invoked.
         std::exchange(m_item_build_fault_hook, nullptr)();
     }
 }
@@ -1016,7 +1016,7 @@ void RefreshWorker::onStashReceived(const LiveReply &live,
     const auto &stash = result->stash;
 
     // Build the reply's items. Until they exist the reply is not accepted
-    // and nothing of it has taken effect (ApplyAcceptedReply): a throw from
+    // and nothing of it has taken effect (applyAcceptedReply): a throw from
     // here ends the update through the fetch task's catch-all with this
     // reply neither saved nor applied.
     Items delta;
@@ -1083,7 +1083,7 @@ void RefreshWorker::onStashReceived(const LiveReply &live,
             }
             // The child's items display under the parent's location, but
             // they are fetched (and atomically replaced) by the child's id.
-            // Accumulate the whole child batch first; LaunchContent below counts
+            // Accumulate the whole child batch first; launchContent below counts
             // it into m_stashes_needed before launching any of it, so a ready
             // child future cannot complete against a half-tallied count.
             //
@@ -1161,7 +1161,7 @@ void RefreshWorker::onCharacterReceived(const LiveReply &live,
     // Parse error (F62, M2 D5), so one typed check covers every failure.
     if (!result) {
         // M2 D5 skip-and-continue for deterministic Parse failures, exactly as
-        // in OnStashReceived: no delta, previous items survive, the counter
+        // in onStashReceived: no delta, previous items survive, the counter
         // join still reconciles.
         if (result.error().kind == RateLimit::FetchError::Kind::Parse) {
             spdlog::warn("Skipping character '{}' because its payload failed to parse: {}",
@@ -1186,17 +1186,17 @@ void RefreshWorker::onCharacterReceived(const LiveReply &live,
 
     const auto &character = result->character;
 
-    // Build the reply's items, as in OnStashReceived: the reply is not
+    // Build the reply's items, as in onStashReceived: the reply is not
     // accepted until they exist.
     Items delta;
     appendWireItems(*m_game_data, character, location, delta);
     // Item-build fault site (test-only; no-op in production), as in
-    // OnStashReceived: the build failing at its very end.
+    // onStashReceived: the build failing at its very end.
     fireItemBuildFaultHook();
 
     // Accepted: the reply is persisted, replaces this character's items, and
     // its delta goes out, in that order. A character reply discovers no
-    // children, so there is no ChildrenReconciled here.
+    // children, so there is no childrenReconciled here.
     applyAcceptedReply(live, *result, location, delta);
 
     ++m_characters_received;
@@ -1348,10 +1348,10 @@ void RefreshWorker::sendStatusUpdate()
 void RefreshWorker::checkUpdateFinished()
 {
     // The SUCCESS terminal only. A failed update never reaches its counter
-    // equality — the first failure routes through AbortUpdate() and sets Idle
+    // equality — the first failure routes through abortUpdate() and sets Idle
     // directly (D6) — so by the time this runs while still Updating, no failure
     // has occurred. It is called after every reply handler returns
-    // (ProcessIfLive), which covers every completion that could reconcile the
+    // (processIfLive), which covers every completion that could reconcile the
     // counters; when they line up with both required lists received, the
     // update succeeded.
     if (m_state != WorkerState::Updating) {
@@ -1431,7 +1431,7 @@ void RefreshWorker::finishUpdate()
     spdlog::debug("Update finished.");
 
     // The typed terminal event (M2 D4), pinned ordering: the final
-    // ItemsRefreshed, then the worker leaves Updating, then RefreshFinished.
+    // itemsRefreshed, then the worker leaves Updating, then refreshFinished.
     deliverTerminal(RefreshOutcome{CompletedRefresh{m_skipped_sources}});
 }
 

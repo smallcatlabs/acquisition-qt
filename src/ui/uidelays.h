@@ -20,7 +20,7 @@ struct UiDelays
     std::chrono::milliseconds details_pane{100};
     // An edit of the search form is applied once the typing pauses.
     std::chrono::milliseconds search_form{350};
-    // The delta-path column-resize debounce: each ResizeTreeColumns pass costs
+    // The delta-path column-resize debounce: each resizeTreeColumns pass costs
     // ~10 ms regardless of scale, so a refresh burst pays at most one per
     // interval instead of one per applied delta. Non-resetting, so a sustained
     // burst still resizes this often (bounded staleness AND bounded work).

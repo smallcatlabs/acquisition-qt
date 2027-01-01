@@ -861,7 +861,7 @@ void MainWindowTest::startupWarnsWhenBuyoutsNotLoaded()
 
     const auto boxes = window.findChildren<QMessageBox *>();
     QCOMPARE(boxes.size(), 1);
-    // True however BuyoutsLoaded() became false: a store written by a newer
+    // True however buyoutsLoaded() became false: a store written by a newer
     // build loads and shows its prices, it only cannot be written.
     QVERIFY2(boxes.front()->text().contains("cannot save prices in this session"),
              qPrintable(boxes.front()->text()));
@@ -1366,7 +1366,7 @@ void MainWindowTest::searchTabsComeBack()
              (QStringList{"Search 1 [0]", "My Rings [0]", "Search 2 [0]", "+"}));
 }
 
-// #985: MainWindow::OpenSearch is how a search tab comes to hold filters the
+// #985: MainWindow::openSearch is how a search tab comes to hold filters the
 // search form did not write, for Import Trade Link and for the local
 // control's `open_search`. Without a tab it makes one, under the name given;
 // with one it replaces that tab's filters, and the tab keeps its name, its
@@ -2933,7 +2933,7 @@ void MainWindowTest::pendingEditFollowsOutgoingSearch()
 
     name->setFocus();
     QTest::keyClicks(name, "alpha");
-    // No elapsed-time wait: OnTabChange synchronously flushes the 350ms
+    // No elapsed-time wait: onTabChange synchronously flushes the 350ms
     // debounce while Search 1 is still the outgoing search, and the flushed
     // caption targets Search 1's own tab (F41).
     tabs->setCurrentIndex(1);
@@ -3280,7 +3280,7 @@ void MainWindowTest::removalOnlyDeltaIntersects()
     QVERIFY(findBucket(*tree->model(), renamed.getHeader()).isValid());
 }
 
-// A ChildrenReconciled whose expected set excludes visible ghost children
+// A childrenReconciled whose expected set excludes visible ghost children
 // applies immediately as row removals scoped to the parent's bucket (D3) — no
 // timer, no reset — and the applied state persists through a terminal failure
 // (no final snapshot).
@@ -3840,7 +3840,7 @@ void MainWindowTest::priceKeysFollowBuyoutEdits()
 
 // With Price active in By-Item, one buyout command over a many-row selection
 // produces exactly one reorder / model update at command end — the trailing
-// RecomputeRefreshLocks pass included — never one per selected row (D1 rule 4).
+// recomputeRefreshLocks pass included — never one per selected row (D1 rule 4).
 void MainWindowTest::multiSelectionBuyoutEditReordersOnce()
 {
     MainWindowFixture fixture;
@@ -6940,7 +6940,7 @@ void MainWindowTest::modelTesterPassesUnderDeltaStorm()
 }
 
 // The delta path arms a non-resetting single-shot debounce, because one
-// ResizeTreeColumns pass costs ~10 ms. Two clauses: a burst of applied deltas
+// resizeTreeColumns pass costs ~10 ms. Two clauses: a burst of applied deltas
 // within the interval yields exactly ONE resize pass, and an immediate resize
 // (user action or final reconciliation) supersedes a pending debounced one
 // instead of being followed by a redundant second pass.
@@ -7005,7 +7005,7 @@ void MainWindowTest::deltaResizeDebounceCoalescesBurst()
     // Clause 3 (the queued-timeout race): the debounce deadline expires
     // while the event loop is blocked (qSleep processes nothing), so its
     // timeout is queued when the immediate schedule happens. Supersession
-    // must act at scheduling time — a stop only inside ResizeTreeColumns
+    // must act at scheduling time — a stop only inside resizeTreeColumns
     // runs after the queued timeout already fired, two passes.
     fixture.itemsManager
         ->onTabRefreshed(tabA, {makeMainWindowItem("item-a4", "AlphaItem Four", "Sword", tabA)});
@@ -7341,7 +7341,7 @@ void MainWindowTest::removedSelectionResetsPriceEditor()
 }
 
 // #282: the single header row of the By-Item view has no location
-// (ItemLocation::IsValid() is false; the model labels it "All Items"). It
+// (ItemLocation::isValid() is false; the model labels it "All Items"). It
 // cannot be priced, and Check All / Uncheck All skip it, so nothing is
 // stored under an empty id.
 void MainWindowTest::byItemHeaderIsNotPriceable()
@@ -8084,7 +8084,7 @@ void MainWindowTest::rowsAreNotHeldPastAPressThatLosesTheFocus()
 
 // A drag of items would take the mouse from the tree, release included. The
 // tree starts none, so the press has no way to end for one; a tree that came
-// to allow drags would need one (TreeViewController::EndPress).
+// to allow drags would need one (TreeViewController::endPress).
 void MainWindowTest::pressOnTheRowsStartsNoDrag()
 {
     MainWindowFixture fixture;
@@ -10366,7 +10366,7 @@ void MainWindowTest::viewModeSwitchKeepsARowScrolledSideways()
 
 // #298: By Item has no tab headers, so a current tab header is gone after
 // a switch to it, as after a refilter that hides the tab
-// (ReselectCurrentBucket): nothing is current or selected, the details
+// (reselectCurrentBucket): nothing is current or selected, the details
 // pane and the price editor are cleared, and nothing comes back in By Tab.
 void MainWindowTest::viewModeSwitchDropsACurrentTabHeader()
 {

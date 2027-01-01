@@ -23,7 +23,7 @@
 // The files both games' exports have, under the same names. A file added here
 // is missing from every installation older than it: the first start after the
 // upgrade then downloads every file again, whatever the version
-// (OnVersionReceived), and until that has succeeded the game data is built
+// (onVersionReceived), and until that has succeeded the game data is built
 // without the file. mods.min.json is 23 MB for Path of Exile 1, 1.6 MB as
 // served compressed (#551).
 constexpr std::array REPOE_FILES = {"item_classes.min.json", "base_items.min.json", "mods.min.json"};

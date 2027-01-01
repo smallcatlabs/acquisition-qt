@@ -35,7 +35,7 @@ constexpr int NORMAL_BUFFER_MSEC = 100;
 constexpr int MAX_ATTEMPTS = 3;
 
 // The retry deadline is max(now + Retry-After + pad + buffer,
-// GetNextSafeSend(history)) — D3. The pad is unconditional: 60 s is the
+// getNextSafeSend(history)) — D3. The pad is unconditional: 60 s is the
 // largest bucket tier GGG has named for any policy (N12), assumed to cover
 // the legacy policy too; no policy inspection, so the retry path is immune
 // to the initial-vs-sustained question (Q4). The buffer matches the one in
@@ -217,7 +217,7 @@ void PolicyPump::enqueue(std::unique_ptr<RateLimitedRequest> entry)
         return;
     }
     if (!m_policy) {
-        // Held until Update() installs a policy: the drain needs pacing
+        // Held until update() installs a policy: the drain needs pacing
         // state to run (the hub's Update-before-Queue contract).
         return;
     }
@@ -235,9 +235,9 @@ QCoro::Task<> PolicyPump::drain()
             auto entry = std::move(m_queue.front());
             m_queue.pop_front();
             emit queueUpdated(m_policy->name(), static_cast<int>(m_queue.size()));
-            // The scoped completion guard (D2): however ProcessEntry leaves
+            // The scoped completion guard (D2): however processEntry leaves
             // — normally, or by an exception unwinding through here — this
-            // entry's promise is settled before it dies. CompleteRequest is
+            // entry's promise is settled before it dies. completeRequest is
             // a no-op once the entry completed itself, so the guard costs
             // nothing on the normal path and closes the abandoned one.
             struct CompletionGuard
@@ -302,7 +302,7 @@ QCoro::Task<> PolicyPump::processEntry(RateLimitedRequest &entry)
     }
 
     for (int attempt = 1; attempt <= MAX_ATTEMPTS; ++attempt) {
-        // Pacing sleep, for a retry as for the first send: GetNextSafeSend's
+        // Pacing sleep, for a retry as for the first send: getNextSafeSend's
         // arithmetic (N25, N59), plus the normal buffer while the policy is
         // below borderline.
         // The time of day is read once, for the rule and for the wait taken
@@ -353,7 +353,7 @@ QCoro::Task<> PolicyPump::processEntry(RateLimitedRequest &entry)
         // does not mean the token is still live: the gate settles a grant
         // and the waiter resumes through the event loop, so a stop landing
         // in that window still yields a granted permit (gate.cpp's
-        // GrantPass says so explicitly — a granted waiter always resumes).
+        // grantPass says so explicitly — a granted waiter always resumes).
         // Checking only validity would dispatch an already-stopped request,
         // which is the one thing this checkpoint exists to prevent.
         // Releasing without dispatching charges no spacing interval.
@@ -639,7 +639,7 @@ PolicyPump::Observation PolicyPump::recordLandedReply(RateLimitedRequest &entry,
     // Observation follows bookkeeping and precedes classification
     // (D8): the headers are parse-attempted on every landed reply,
     // whatever its status — a 429, a 500, and a 2xx-plus-transport-error
-    // all keep the policy current. Update() applies the Full-and-matching
+    // all keep the policy current. update() applies the Full-and-matching
     // gate and logs failures loudly.
     const Observation observation = update(reply);
     if (observation != Observation::Updated) {

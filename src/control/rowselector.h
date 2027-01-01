@@ -61,7 +61,7 @@ class RowSelector
 {
 public:
     // Reads `argument`, which a tool takes under `name`, as one that asks of
-    // rows with `keys`. Where the call does not give it (IsGiven), nothing is
+    // rows with `keys`. Where the call does not give it (isGiven), nothing is
     // asked, and a key of it that is not given says nothing. An argument
     // that cannot be read, for a key that is not among `keys` or a value
     // that is not of the key's kind, is refused: the error is the sentence

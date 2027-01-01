@@ -403,6 +403,6 @@ void UiSmallTest::infColumnDrawsInfluenceIcons()
     QVERIFY(column.icon(makeItemWithInfluences("")).value<QIcon>().isNull());
 }
 
-// GenerateItemIcon paints on a QPixmap, which needs a GUI application.
+// generateItemIcon paints on a QPixmap, which needs a GUI application.
 ACQ_TEST_MAIN(UiSmallTest)
 #include "tst_uismall.moc"

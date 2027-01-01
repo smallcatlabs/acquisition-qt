@@ -475,7 +475,7 @@ void ItemLocationTest::aFlaggedCharacterIsMarkedInItsHeader()
 }
 
 // A flag that a later list has, or no longer has, changes what the row
-// shows, so the row is drawn again (RendersSameAs is what the model asks),
+// shows, so the row is drawn again (rendersSameAs is what the model asks),
 // and the place is the same place, at the same position. An item under it
 // takes the flag on with the rest of what the list says.
 void ItemLocationTest::aFlagThatChangesIsAChangeOfTheRow()

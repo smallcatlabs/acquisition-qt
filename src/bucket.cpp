@@ -29,7 +29,7 @@ void Bucket::addItems(const Items &items)
     }
 }
 
-// While ReplaceSourceRows emits its notification stream, the bucket's row
+// While replaceSourceRows emits its notification stream, the bucket's row
 // queries answer through this window instead of a physically spliced vector.
 // Two phases:
 //

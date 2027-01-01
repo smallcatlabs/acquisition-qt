@@ -16,7 +16,7 @@ bool matchesAltart(const Item &item);
 bool within(double value, const std::optional<double> &min, const std::optional<double> &max);
 
 // The item's rarity in the word the Rarity filter has for it: the choice of
-// RarityChoices() that means this item's frame and no other, `Rare` or
+// rarityChoices() that means this item's frame and no other, `Rare` or
 // `Unique (Foil)`. Empty for an item that has no rarity: a gem, a currency
 // item, a divination card. The filter matches by it, so what it says of an
 // item is a choice that finds the item.

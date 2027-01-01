@@ -25,9 +25,9 @@ class LocationInventory;
 // (placeselector.cpp): a field has its key, its kind (a text, a number, a
 // flag or a time), what it is of (a stash tab, a character, both), and how
 // it is read from a place. From that
-// table are printed a place's row of an answer (PlaceRow), what the argument
-// `places` asks (SelectPlaces), and the argument as the list of the tools, a
-// refusal and `help` say it (PlacesArgument). So a key of a place's row is a
+// table are printed a place's row of an answer (placeRow), what the argument
+// `places` asks (selectPlaces), and the argument as the list of the tools, a
+// refusal and `help` say it (placesArgument). So a key of a place's row is a
 // key of `places`, and a field added is one row of the table: it is then
 // answered, listed and selectable, in every tool that takes places.
 //
@@ -65,10 +65,10 @@ struct PlaceFacts
     // The places known. A tab's folder is looked up among them.
     const LocationInventory &inventory;
     // Whether a refresh of the checked tabs fetches the place
-    // (BuyoutManager::GetRefreshChecked).
+    // (BuyoutManager::getRefreshChecked).
     std::function<bool(const ItemLocation &)> checked;
     // Whether the place is always refreshed, whatever its checkbox says
-    // (BuyoutManager::GetRefreshLocked).
+    // (BuyoutManager::getRefreshLocked).
     std::function<bool(const ItemLocation &)> locked;
     // How many items are held of the place.
     std::function<int(const ItemLocation &)> items;
@@ -110,7 +110,7 @@ struct PlaceSelection
 };
 
 // The places of `facts.inventory` that `argument` means, which is a tool's
-// argument `places`. Where the call does not give it (IsGiven), every place
+// argument `places`. Where the call does not give it (isGiven), every place
 // is meant (PlaceSelection::every), and a key of it that is not given says
 // nothing; a tool that acts refuses a call that does not give it, before it
 // asks here.

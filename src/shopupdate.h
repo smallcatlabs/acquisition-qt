@@ -26,11 +26,11 @@ struct PostedItem
 {
     // Item::id(): the identity the buyouts and the renderer key items by.
     QString id;
-    // Item::PrettyName().
+    // Item::prettyName().
     QString name;
-    // The price as posted, Buyout::AsText(): "b/o 7 chaos".
+    // The price as posted, Buyout::asText(): "b/o 7 chaos".
     QString price;
-    // Where the item lies, PostedLocation(): `tab "Sale 3"`.
+    // Where the item lies, postedLocation(): `tab "Sale 3"`.
     QString location;
 
     bool operator==(const PostedItem &) const = default;

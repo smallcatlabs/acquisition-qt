@@ -87,7 +87,7 @@ namespace trade_query {
         // Only written: the choice of listings, which are the site's.
         std::optional<glz::raw_json> status{};
         std::optional<QString> term{};
-        // Each a string or a Variant. Reader::ReadName reads them, and leaves
+        // Each a string or a Variant. Reader::readName reads them, and leaves
         // here what it read of them.
         std::optional<glz::raw_json> name{};
         std::optional<glz::raw_json> type{};
@@ -185,7 +185,7 @@ namespace {
         // False when a name is neither of the forms the site writes. A name
         // or a type of `query` that is an object is left as what was read of
         // it, so that the query holds what was read and nothing else, as it
-        // does of every other member (ReadTradeQuery). Without an option
+        // does of every other member (readTradeQuery). Without an option
         // that is nothing: the option is what such an object asks. A name
         // that is empty is not read either, and is not left here.
         bool readName(Query &query)
@@ -225,13 +225,13 @@ namespace {
                 words.append(*query.term);
             }
             // The Name filter reads an item's name and its type, in this
-            // order with a space between them (Item::PrettyName).
+            // order with a space between them (Item::prettyName).
             set("acquisition.name", TextState{words.join(' ')});
             return true;
         }
 
         // Leaves in each value that becomes a state what was read of it
-        // (StateFor).
+        // (stateFor).
         void readFilters(std::map<QString, std::optional<Filters>> &groups)
         {
             for (auto &[group_id, group] : groups) {
@@ -325,7 +325,7 @@ namespace {
             FilterState state = stateFor(m_catalog[index], value);
             if (!isActive(state)) {
                 // Where nothing of the value was read, each key of it is
-                // said as one that nothing reads (ReadTradeQuery).
+                // said as one that nothing reads (readTradeQuery).
                 if (!value.asksNothing()) {
                     note(value.option ? QString("There is no choice here for \"%1\" of \"%2\".")
                                             .arg(*value.option, id)
@@ -345,7 +345,7 @@ namespace {
         // What `value` asks of the filter; nothing when it is not of the
         // filter's kind. This is where a value becomes a state, and it
         // leaves in `value` the members the filter's kind read, so that the
-        // query holds what was read and nothing else (ReadTradeQuery): a
+        // query holds what was read and nothing else (readTradeQuery): a
         // member written beside them is then a key that nothing read.
         static FilterState stateFor(const FilterSpec &spec, FilterValue &value)
         {
@@ -689,7 +689,7 @@ namespace {
         }
 
         // The site's stat for the mod `name` from the first of `sources` that
-        // has it (ModOf); empty when none has.
+        // has it (modOf); empty when none has.
         QString idOfStat(const QStringList &sources, const QString &name)
         {
             const QStringList all = m_game_data.tradeIdsOf(name);

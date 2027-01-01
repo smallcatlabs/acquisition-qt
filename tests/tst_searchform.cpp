@@ -898,7 +898,7 @@ void SearchFormTest::typingAModLogsNothingAtInfo()
 }
 
 // #541: the list follows what is typed at once, with no wait, and offers
-// the best names first (ModNameList::Matches), the first highlighted. A
+// the best names first (ModNameList::matches), the first highlighted. A
 // box emptied offers nothing. Names of the game data.
 void SearchFormTest::typingAModOffersTheBestNamesAtOnce()
 {

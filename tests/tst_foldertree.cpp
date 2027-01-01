@@ -4,8 +4,8 @@
 
 // Folder level in the By-Tab items tree (docs/design/folder-tree.md),
 // driven through the real window the way the refresh pipeline drives it:
-// snapshots through ItemsManager::OnItemsRefreshed, deltas through
-// ItemsManager::OnTabRefreshed. Every scenario runs in an unfiltered and a
+// snapshots through ItemsManager::onItemsRefreshed, deltas through
+// ItemsManager::onTabRefreshed. Every scenario runs in an unfiltered and a
 // filtered search, with QAbstractItemModelTester attached in fatal mode,
 // and checks after each step that the maintained tree equals the tree a
 // fresh refilter of the same published state builds (the convergence

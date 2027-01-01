@@ -15,7 +15,7 @@ namespace {
     // Offered by the game's price dialog but with no market value in that
     // snapshot (the Goddess offerings are not currencies): they share this
     // rank, below every ranked currency, a later row above an earlier one
-    // (Currency::SortKey).
+    // (Currency::sortKey).
     constexpr int kUnrankedRank = 1;
 
     // No longer in the game (Cartographer's Chisel, Perandus Coin, Silver

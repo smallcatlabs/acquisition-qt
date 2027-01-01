@@ -127,7 +127,7 @@ namespace {
         settle(scheduler);
     }
 
-    // Caller-side observations for one SubmitFuture(): the only boundary
+    // Caller-side observations for one submitFuture(): the only boundary
     // the hub speaks (D1).
     struct FutureSubmission
     {
@@ -847,7 +847,7 @@ void RateLimiterTest::resubmitFromCancellationHandlerIsSafe()
 {
     // A default QFuture continuation runs SYNCHRONOUSLY on the completing
     // stack, so a caller can resubmit to the same probing endpoint from
-    // inside its own cancellation handler. That reaches ParkEntry, which
+    // inside its own cancellation handler. That reaches parkEntry, which
     // push_backs onto the very deque the prune is walking — and
     // deque::push_back invalidates all iterators into it. The prune must
     // therefore stabilize the deque before completing, not after.
@@ -905,7 +905,7 @@ void RateLimiterTest::resubmitFromCancellationHandlerIsSafe()
 void RateLimiterTest::cancellationWinsOverAConcurrentSetupFailure()
 {
     // Stopping a parked entry only SCHEDULES its prune. If the HEAD fails
-    // before that callback runs, FailSetup would otherwise complete the
+    // before that callback runs, failSetup would otherwise complete the
     // stopped entry with the setup failure's kind — while on the success
     // path the same entry always ends up Canceled. Cancellation is the
     // caller's own decision, so it must win either way; otherwise the

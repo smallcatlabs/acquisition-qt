@@ -299,7 +299,7 @@ QVariant ItemsModel::folderCheckState(int folder_row) const
 {
     // D10: derived from the members present in this search — all
     // refreshing, none, or mixed; a refresh-locked member counts as
-    // refreshing (GetRefreshChecked includes the lock). No members, no
+    // refreshing (getRefreshChecked includes the lock). No members, no
     // checkbox.
     const int members = m_search.childBucketCount(folder_row);
     if (members == 0) {

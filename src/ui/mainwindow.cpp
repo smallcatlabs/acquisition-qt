@@ -424,7 +424,7 @@ void MainWindow::initializeUi()
     m_login_label->hide();
     statusBar()->addPermanentWidget(m_login_label);
 
-    // Shown while the local control listens (ShowLocalControl).
+    // Shown while the local control listens (showLocalControl).
     m_local_control_label = new QLabel(this);
     m_local_control_label->setObjectName("localControlLabel");
     m_local_control_label->setToolTip(
@@ -432,7 +432,7 @@ void MainWindow::initializeUi()
         "window. Settings > Allow local control switches it off.");
     m_local_control_label->hide();
     statusBar()->addPermanentWidget(m_local_control_label);
-    // The entry is checked again by whoever listens (ShowLocalControl).
+    // The entry is checked again by whoever listens (showLocalControl).
     connect(ui->actionAllowLocalControl, &QAction::triggered, this, &MainWindow::setLocalControl);
 
     m_game_data_label = new QLabel(this);
@@ -451,7 +451,7 @@ void MainWindow::initializeUi()
     statusBar()->addPermanentWidget(m_update_button);
     connect(m_update_button, &QPushButton::clicked, this, [this]() { emit updateCheckRequested(); });
 
-    // Shown only when a backup was made at this start (ShowBackupNotice).
+    // Shown only when a backup was made at this start (showBackupNotice).
     m_backup_notice = new QPushButton(this);
     m_backup_notice->setObjectName("backupNotice");
     m_backup_notice->setFlat(true);
@@ -504,7 +504,7 @@ void MainWindow::initializeUi()
     });
 
     // Resize columns when a tab is expanded/collapsed. Programmatic expansion
-    // (e.g. RestoreViewExpansion after a model reset) emits these signals once
+    // (e.g. restoreViewExpansion after a model reset) emits these signals once
     // per index, so coalesce them into a single deferred resize.
     connect(ui->treeView, &QTreeView::collapsed, this, &MainWindow::scheduleResizeTreeColumns);
     connect(ui->treeView, &QTreeView::expanded, this, &MainWindow::scheduleResizeTreeColumns);
@@ -851,8 +851,8 @@ PricePlan MainWindow::planBuyoutEdit(const PriceTargets &targets,
                                      const PriceEdit &edit,
                                      const Currency &last_used) const
 {
-    // As OnBuyoutCommitted() goes about it, and nothing is written: the
-    // rows as they are now, and the plan ApplyBuyout makes for them.
+    // As onBuyoutCommitted() goes about it, and nothing is written: the
+    // rows as they are now, and the plan applyBuyout makes for them.
     const ResolvedTargets resolved = resolvePriceTargets(targets,
                                                          m_items_manager.items(),
                                                          m_items_manager.locationInventory());
@@ -954,7 +954,7 @@ void MainWindow::onBuyoutsChanged(const BuyoutChangeSet &changes)
             // signals, no persistent-index walk (a scoped pricing pass
             // touching only collapsed buckets rides the delta path for
             // free). Otherwise the tree sorts them, in the scope they have
-            // (TreeViewController::SortAfterPriceChange).
+            // (TreeViewController::sortAfterPriceChange).
             if (buyout_ordered) {
                 m_tree->sortAfterPriceChange(resort_rows);
             }
@@ -1191,9 +1191,9 @@ void MainWindow::onDeleteTabClicked(int index)
     }
     m_searches.erase(m_searches.begin() + index);
 
-    // removeTab emits currentChanged synchronously, re-entering OnTabChange.
-    // When the deleted search was current, FlushPendingSearchFormChange is a
-    // no-op because CurrentSearch() is null, and the view receives its new
+    // removeTab emits currentChanged synchronously, re-entering onTabChange.
+    // When the deleted search was current, flushPendingSearchFormChange is a
+    // no-op because currentSearch() is null, and the view receives its new
     // model before repaint can touch the destroyed search.
     m_tab_bar->removeTab(index);
     saveSearches();
@@ -1313,7 +1313,7 @@ void MainWindow::onRefreshFinished(const RefreshOutcome &outcome)
 
 void MainWindow::onSearchFormChange()
 {
-    // ModelViewRefresh captures expansion and scroll itself: the view is
+    // modelViewRefresh captures expansion and scroll itself: the view is
     // showing this search's model on the form-change path.
     currentSearch()->setRefreshReason(Search::RefreshReason::SearchFormChanged);
     modelViewRefresh();
@@ -1342,7 +1342,7 @@ void MainWindow::refilterCurrentSearch()
     ui->viewComboBox->setCurrentIndex(static_cast<int>(currentSearch()->getViewMode()));
 
     // During a tab-switch flush the tab bar already points at the destination
-    // tab while CurrentSearch() is still the outgoing search, so resolve the
+    // tab while currentSearch() is still the outgoing search, so resolve the
     // caption's tab from the search list rather than the bar (F41).
     for (size_t i = 0; i < m_searches.size(); ++i) {
         if (m_searches[i].get() == currentSearch()) {
@@ -1368,7 +1368,7 @@ void MainWindow::reconcileAfterPriceChange()
     }
     // While a refresh runs, its end decides: the final snapshot re-decides
     // every item, and a refresh that ends without one reconciles in
-    // OnRefreshFinished. The search stays marked meanwhile.
+    // onRefreshFinished. The search stays marked meanwhile.
     if (m_tree->refreshOpen()) {
         m_price_reconcile_deferred = true;
         return;
@@ -1428,7 +1428,7 @@ void MainWindow::openSearch(const SearchFilters &filters,
         return;
     }
     // The tab is shown first. Either line is a change of tab as a click
-    // makes it (OnTabChange), which applies an edit that still waits to the
+    // makes it (onTabChange), which applies an edit that still waits to the
     // tab that is left; the first does nothing where the tab is the one
     // shown.
     if (tab) {
@@ -1614,7 +1614,7 @@ void MainWindow::newSearch()
     m_tree->showSearch(shown, [this, &search] {
         currentSearch()->setRefreshReason(Search::RefreshReason::TabCreated);
 
-        // this can't be done in ctor because it'll call OnSearchFormChange slot
+        // this can't be done in ctor because it'll call onSearchFormChange slot
         // and remove all previous search data
         spdlog::trace("MainWindow::NewSearch() resetting search form and adding the search");
         m_search_form->reset();
@@ -1710,12 +1710,12 @@ void MainWindow::showEmptyListHint()
 
 void MainWindow::onItemsRefreshed(bool initial_refresh)
 {
-    // As a delta's (OnTabRefreshed), the snapshot's own-text names join the
+    // As a delta's (onTabRefreshed), the snapshot's own-text names join the
     // Mods filter's list first. The manager's items are this snapshot's,
     // in the order it was given them. The list is then in the order of
     // these items (#541): the names more of them have come first. A delta
     // counts nothing; the order holds until the refresh ends, here or, for
-    // one that fails, in OnRefreshFinished.
+    // one that fails, in onRefreshFinished.
     m_mod_names.addOwnTextNames(m_items_manager.items());
     m_search_form->modNamesChanged();
     m_mod_names.countItems(m_items_manager.items());

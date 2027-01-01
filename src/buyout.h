@@ -37,7 +37,7 @@ public:
         BUYOUT_TYPE_BUYOUT,
         BUYOUT_TYPE_FIXED,
         // Retired (#568): the price editor never writes it and the game's
-        // "~c/o" is no price (ParseGamePrice). A price stored with it by an
+        // "~c/o" is no price (parseGamePrice). A price stored with it by an
         // earlier version is still read, shown and posted, so that nothing
         // the user set is dropped.
         BUYOUT_TYPE_CURRENT_OFFER,
@@ -71,8 +71,8 @@ public:
 
     // The same price, to the number: everything but the date, the amount
     // exactly (PriceAmount). A price is written unless it is the one stored
-    // (BuyoutManager::Set, SetTab), and a tab's name gives a new price
-    // unless it is the one the name gave before (SetStashTabLocations).
+    // (BuyoutManager::set, setTab), and a tab's name gives a new price
+    // unless it is the one the name gave before (setStashTabLocations).
     // Amounts within a millionth of each other were once called equal
     // (#672).
     bool operator==(const Buyout &o) const;
@@ -102,7 +102,7 @@ public:
     // What one item costs: the value, or for a ratio the value over its lot.
     double unitValue() const;
     // The price is a ratio, for a lot of the item. Such a price is one only
-    // of an item that stacks (Item::Stacks).
+    // of an item that stacks (Item::stacks).
     bool isRatio() const { return m_lot.has_value(); }
     QString buyoutTypeAsTag() const;
     QString buyoutTypeAsPrefix() const;
@@ -113,7 +113,7 @@ public:
 private:
     // The lot a ratio prices: "~price 22/10 chaos" asks 22 chaos (value) for
     // 10 of the item, and is kept as the game wrote it, never reduced
-    // (trade-ground-truth T2). Only the game writes one (ParseGamePrice); a
+    // (trade-ground-truth T2). Only the game writes one (parseGamePrice); a
     // price set in Acquisition is for one item and has none (#25).
     std::optional<double> m_lot;
     friend Buyout parseGamePrice(const QString &text);
@@ -128,7 +128,7 @@ private:
 // each is an error in the log (#568).
 Buyout parseGamePrice(const QString &text);
 
-// What an item's note sets: a price (ParseGamePrice), or for "~skip", which
+// What an item's note sets: a price (parseGamePrice), or for "~skip", which
 // the game writes for "Do not index" (trade-ground-truth T10), an [Ignore]
 // with the game's source (#663). It is known only as an item's note, so a
 // tab's name is not read for it.

@@ -273,7 +273,7 @@ namespace {
     constexpr const char *kThread = "3445874";
 
     // A Shop ready to submit: threads set and a POESESSID present, the two
-    // preconditions SubmitShopToForum checks before it indexes anything.
+    // preconditions submitShopToForum checks before it indexes anything.
     void armForSubmission(ShopFixture &fixture)
     {
         fixture.shop->setThread({kThread});
@@ -543,7 +543,7 @@ namespace {
 // F45: an empty "shop" key must load as no threads, not as one empty
 // thread. Before the fix, QString("").split(";") produced {""}, so
 // m_threads.empty() was never true and the no-threads warning in
-// SubmitShopToForum was unreachable.
+// submitShopToForum was unreachable.
 void ShopTest::freshDatastoreHasNoThreads()
 {
     ShopFixture fixture;
@@ -823,7 +823,7 @@ void ShopTest::activeJobUnaffectedByLocalEdits()
 // update N is requested, the stash-index future is held, N+1 streams a delta
 // that empties the published state — and the generated shop still reflects N's
 // captured input. (Value capture also makes the rebase hazard moot: no shared
-// Item object is retained, so a later FinishUpdate rebasing locations in place
+// Item object is retained, so a later finishUpdate rebasing locations in place
 // cannot reach the capture.)
 void ShopTest::shopSubmissionUsesCapturedSnapshot()
 {
@@ -1153,7 +1153,7 @@ void ShopTest::skippedRefreshDoesNotInvalidateWaitingCapture()
     QVERIFY2(posted.contains(" 2 chaos"), qPrintable(posted));
 }
 
-// D8: an output-affecting local edit (DropWaitingCapture) drops the waiting
+// D8: an output-affecting local edit (dropWaitingCapture) drops the waiting
 // automatic capture; the active job's immutable capture is deliberately
 // unaffected and posts as captured.
 void ShopTest::expireDropsWaitingCapture()

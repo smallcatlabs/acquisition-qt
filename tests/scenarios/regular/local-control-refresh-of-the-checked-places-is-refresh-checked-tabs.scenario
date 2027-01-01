@@ -3,9 +3,9 @@
 # checked tabs fetches: the places whose refresh check box is ticked, and
 # those a price keeps refreshed. The two do not share a function. The entry
 # has the worker read the check boxes of the places it lists
-# (RefreshWorker::Update); the tool selects the places published by the same
+# (RefreshWorker::update); the tool selects the places published by the same
 # boxes (placeselector.h) and refreshes them as Refresh Selected does
-# (MainWindow::RefreshTabs). So they are held side by side here, with a box
+# (MainWindow::refreshTabs). So they are held side by side here, with a box
 # cleared.
 setting local_control true
 start

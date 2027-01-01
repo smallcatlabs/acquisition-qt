@@ -1,6 +1,6 @@
 # The local control's tool `refresh` (docs/user/local-control.md, #930)
 # starts no refresh while one runs. The window refuses a second refresh in a
-# message box that waits for the user (RefreshWorker::Update), so the tool
+# message box that waits for the user (RefreshWorker::update), so the tool
 # asks first and refuses in its answer: no box opens.
 setting local_control true
 start

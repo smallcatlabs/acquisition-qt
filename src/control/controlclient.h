@@ -19,7 +19,7 @@ class QJsonObject;
 // `acquisition` executable that do so, `control` and `mcp`.
 
 // The name of the local socket of the Acquisition that holds `data_dir`.
-// One process holds a data directory (LockDataDirectory), so the directory
+// One process holds a data directory (lockDataDirectory), so the directory
 // names the application, and both ends know it whatever their environment
 // says of temporary files.
 //
@@ -44,7 +44,7 @@ QString controlNotListening(const QDir &data_dir);
 QString controlText(const mcp::Called &called);
 
 // How a call ended: one of these, and what `control` exits with is read from
-// it (ControlEndingOf).
+// it (controlEndingOf).
 enum class ControlOutcome {
     // Nothing listens for the data directory: nothing was asked of anybody.
     NotListening,
@@ -85,7 +85,7 @@ ControlAnswer callControl(const QDir &data_dir,
 // (`wait`), on a thread of its own: the answers are written as they come, in
 // whichever order, and the answers still owed when the input ends are waited
 // for. Both answer the tool `help` themselves
-// (ControlHelpAnswer): it is the table in full, and needs no application.
+// (controlHelpAnswer): it is the table in full, and needs no application.
 // Its one topic that is not of the table, the filters a search can ask, goes
 // to the application as a call does.
 enum class ControlMode { Control, Mcp };

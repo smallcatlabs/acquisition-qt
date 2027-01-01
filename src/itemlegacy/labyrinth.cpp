@@ -13,7 +13,7 @@
 // given one of its enchantments since. The game sends an enchantment as a
 // line among the item's enchantMods, where an anointment, a cluster jewel's
 // passives and a flask's orb enchantment are sent too, so the line has to be
-// one the game data files as the Labyrinth's (GameData::EnchantmentSourceOf)
+// one the game data files as the Labyrinth's (GameData::enchantmentSourceOf)
 // and the item one of the four the font took. Without game data, or on a
 // base it does not know, the rule says nothing.
 std::optional<QString> labyrinthEnchantmentLegacy(const LegacySubject &subject)

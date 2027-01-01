@@ -13,9 +13,9 @@
 // Source-keyed item storage (D3). Both sides of the presentation lane (worker
 // and ItemsManager) hold their items in this store: buckets keyed by
 // FetchSourceKey, plus a lazily rebuilt flat vector for whole-collection
-// consumers. Per-reply operations (ReplaceSource, EraseSourcesIf) touch only
+// consumers. Per-reply operations (replaceSource, eraseSourcesIf) touch only
 // the affected buckets or walk the bucket index, never all items: erase passes
-// over a flat vector were ~99% of the measured cost of a reply. Flat() rebuilds
+// over a flat vector were ~99% of the measured cost of a reply. flat() rebuilds
 // run on snapshot/tick paths only, never per reply.
 //
 // Invariant: every bucket is non-empty and homogeneous — its items were all
@@ -27,7 +27,7 @@ class SourceKeyedItems
 {
 public:
     // Snapshot boundary: regroup everything. The given vector becomes the
-    // flat cache as-is, so a ResetTo followed by Flat() preserves the
+    // flat cache as-is, so a resetTo followed by flat() preserves the
     // caller's ordering without a rebuild.
     void resetTo(Items items)
     {
@@ -92,7 +92,7 @@ public:
     }
 
     // All items, concatenated in bucket-key order (or the order the last
-    // ResetTo/SortFlat established, while no mutation has intervened).
+    // resetTo/sortFlat established, while no mutation has intervened).
     // Rebuilt lazily after a mutation: snapshot and tick consumers only —
     // nothing on the per-reply path may call this.
     const Items &flat() const
@@ -108,9 +108,9 @@ public:
         return m_flat;
     }
 
-    // In-place sort of the flat view (FinishUpdate's deterministic
+    // In-place sort of the flat view (finishUpdate's deterministic
     // presentation order). Stable, so items that tie keep the order they had
-    // in Flat(). The cache stays valid: sorting permutes the same set of
+    // in flat(). The cache stays valid: sorting permutes the same set of
     // items the buckets hold.
     template<typename Comp>
     void sortFlat(Comp comp)
@@ -128,7 +128,7 @@ public:
 
 private:
     std::map<FetchSourceKey, Items> m_buckets;
-    // The lazily rebuilt whole-collection view (D3): mutable so Flat() can
+    // The lazily rebuilt whole-collection view (D3): mutable so flat() can
     // service const readers like ItemsManager::items().
     mutable Items m_flat;
     mutable bool m_flat_dirty{false};

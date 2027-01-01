@@ -10,7 +10,7 @@
 
 class QSqlDatabase;
 
-// The search tabs of each realm, in their order, each as the text WriteSearch
+// The search tabs of each realm, in their order, each as the text writeSearch
 // gives. A realm's leagues share them. This knows nothing of what the text
 // says.
 class SearchRepo

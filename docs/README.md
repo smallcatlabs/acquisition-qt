@@ -134,7 +134,7 @@ file, test suite or log prefix named after a class changed with it.
 |---|---|---|
 | `ItemsManagerWorker` | `RefreshWorker` | `src/refreshworker.*` |
 | `RateLimitManager` | `PolicyPump` | `src/ratelimit/policypump.*`, `tests/tst_policypump.cpp` |
-| `ItemsManager::PropagateTabBuyouts` | `ItemsManager::RecomputeRefreshLocks` | `src/itemsmanager.*` |
+| `ItemsManager::PropagateTabBuyouts` | `ItemsManager::recomputeRefreshLocks` | `src/itemsmanager.*` |
 
 ## Citation rules
 

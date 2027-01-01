@@ -8,7 +8,7 @@
 #include "testfixtures.h"
 #include "testsuite.h"
 
-// #282: the rule lives in BuyoutManager::SetRefreshChecked, so no caller
+// #282: the rule lives in BuyoutManager::setRefreshChecked, so no caller
 // can store a flag under the empty id of the By-Item header row, or for a
 // refresh-locked tab (the checkbox click already refused those).
 

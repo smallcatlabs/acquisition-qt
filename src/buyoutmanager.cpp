@@ -105,7 +105,7 @@ bool BuyoutManager::set(const Item &item, const Buyout &buyout)
         }
         // The map entry is erased only after a successful delete so that a
         // failed delete is retried the next time this entry is cleared,
-        // instead of leaving the row to resurrect at the next Load().
+        // instead of leaving the row to resurrect at the next load().
         if (!m_repo.removeItemBuyout(item)) {
             return false;
         }
@@ -208,7 +208,7 @@ EffectivePrice BuyoutManager::effectiveTab(const ItemLocation &location, bool by
 {
     // The tab name's price; else the price set on the tab in Acquisition.
     // A name that is a ratio prices the tab, and of its items those sold by
-    // the lot (Item::Stacks); for the others it is no price.
+    // the lot (Item::stacks); for the others it is no price.
     const auto it = m_tab_prices.find(location.id());
     if (it == m_tab_prices.end()) {
         return EffectivePrice{};
@@ -271,7 +271,7 @@ Buyout BuyoutManager::getTab(const ItemLocation &location) const
 
 bool BuyoutManager::setTab(const ItemLocation &location, const Buyout &buyout)
 {
-    // Same rules as Set(): no writes unless loaded (#257), no no-op deletes
+    // Same rules as set(): no writes unless loaded (#257), no no-op deletes
     // (F52), and the map changes only after the database did.
     if (!m_loaded) {
         spdlog::debug("BuyoutManager: not saving a tab buyout for {}: buyouts are not loaded",
@@ -320,7 +320,7 @@ BuyoutImportResult BuyoutManager::importBuyouts(std::vector<ItemBuyoutWrite> ite
     for (LocationBuyoutWrite &write : locations) {
         write.buyout.inherited = false;
     }
-    // The same rule as Set() (#257): an import planned against prices that
+    // The same rule as set() (#257): an import planned against prices that
     // could not be read would overwrite them.
     if (!m_loaded) {
         spdlog::error("BuyoutManager: not importing buyouts: buyouts are not loaded");

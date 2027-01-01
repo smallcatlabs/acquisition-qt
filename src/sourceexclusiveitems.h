@@ -24,13 +24,13 @@
 // index from item id to the source holding it, and every way the items change
 // goes through here, where the index changes with them:
 //
-//   ReplaceSource   a reply's items replace their source, and an item
+//   replaceSource   a reply's items replace their source, and an item
 //                   among them that another source still holds leaves that
 //                   source, in one step: the reply that arrived later says
 //                   where it is.
-//   ResetTo         the start, from the stored replies: of two holding one
+//   resetTo         the start, from the stored replies: of two holding one
 //                   item, the one fetched later keeps it.
-//   EraseSourcesIf  a source that is gone lets go of its items.
+//   eraseSourcesIf  a source that is gone lets go of its items.
 //
 // An item without an id is in no index and is never taken from anywhere
 // (#655): the same nothing in two sources is not one item.
@@ -41,7 +41,7 @@ public:
     // row in the store says. A time that is not valid counts as none.
     using FetchTimes = std::map<FetchSourceKey, QDateTime>;
 
-    // What ResetTo left out.
+    // What resetTo left out.
     struct LeftOut
     {
         // Copies of an item that another stored reply, fetched later, holds.
@@ -88,7 +88,7 @@ public:
     // a reply that takes nothing touches no other source.
     Replacement replaceSource(const FetchSourceKey &source, const Items &items);
 
-    // SourceKeyedItems::EraseSourcesIf: the sources erased let go of their
+    // SourceKeyedItems::eraseSourcesIf: the sources erased let go of their
     // items.
     template<typename Pred>
     size_t eraseSourcesIf(Pred pred)

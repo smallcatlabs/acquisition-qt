@@ -49,7 +49,7 @@ namespace {
 SourceExclusiveItems::LeftOut SourceExclusiveItems::resetTo(Items items,
                                                             const FetchTimes &fetched_at)
 {
-    // Who keeps each item. Keeps() orders the sources, so the source an id
+    // Who keeps each item. keeps() orders the sources, so the source an id
     // ends with does not depend on the order the items came in.
     m_source_of.clear();
     m_source_of.reserve(items.size());

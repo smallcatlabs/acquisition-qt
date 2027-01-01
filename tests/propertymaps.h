@@ -11,7 +11,7 @@
 
 // What an item answers of its properties and requirements, by every name it
 // answers to: what the golden files print. The application asks by one name
-// at a time (Item::property_text, property_number, requirement), and these
+// at a time (Item::propertyText, property_number, requirement), and these
 // ask it the same way.
 
 inline std::map<QString, QString> propertyTextsOf(const Item &item)

@@ -11,7 +11,7 @@
 // Who a session runs as: decided once, at login, and passed down by value
 // (#299). Nothing below the login decision reads these from the settings.
 //
-// Only Make() builds one, and it refuses an empty field, so an identity
+// Only make() builds one, and it refuses an empty field, so an identity
 // that exists is complete.
 class SessionIdentity
 {

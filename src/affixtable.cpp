@@ -157,7 +157,7 @@ std::vector<AffixTable::Reading> AffixTable::readingsOf(const QString &mod_text)
     std::vector<Reading> readings;
     for (size_t first = 0; first < lines.size(); ++first) {
         // The key of several lines is their keys with a space between: a
-        // line break is white space to KeyOf.
+        // line break is white space to keyOf.
         Reading run;
         for (size_t last = first; last < lines.size(); ++last) {
             if (last > first) {

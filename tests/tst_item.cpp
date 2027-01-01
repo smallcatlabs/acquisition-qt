@@ -211,7 +211,7 @@ void ItemTest::aModLineIsReadForWhatItSays_data()
         << ModTable{
                {"#% chance to Trigger Socketed Spell on Kill, with a 0.5 second Cooldown", 50.0}};
     // The line is read as it is written; that its mod is another one below
-    // zero is known of the mod (GameData::NegatedNameOf).
+    // zero is known of the mod (GameData::negatedNameOf).
     QTest::newRow("a negated form") << "15% reduced Attack Speed" << true
                                     << "#% reduced Attack Speed" << true << ModNumbers{15.0} << none
                                     << ModTable{{"#% reduced Attack Speed", 15.0},

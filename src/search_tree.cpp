@@ -274,7 +274,7 @@ void Search::installTabBuckets(std::map<LocationInventory::Key, Bucket> grouped)
 
 void Search::arrangeTabTree()
 {
-    // NestingParentRow reads the key map, so build it over the fresh,
+    // nestingParentRow reads the key map, so build it over the fresh,
     // still unordered vector first.
     rebuildKeyLookup();
     std::vector<int> top_level;

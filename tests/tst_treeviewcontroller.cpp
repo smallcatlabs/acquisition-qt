@@ -210,7 +210,7 @@ namespace {
             tree.showSearch(shown, [this] { refilter(); });
         }
         // As the window leaves the shown search for `next`, which refilters
-        // only if it changed while away (Search::FilterItems).
+        // only if it changed while away (Search::filterItems).
         void switchTo(Search &next)
         {
             tree.leaveSearch();

@@ -271,7 +271,7 @@ std::vector<int> Search::invalidateBuyoutOrder(const BuyoutChangeSet &changes, i
 
     // The affected buckets are those that show an affected item, every row
     // of an id that two tabs hold included. A changed tab price is a change
-    // to the price of every item that shows it (BuyoutManager::Effective
+    // to the price of every item that shows it (BuyoutManager::effective
     // falls back to the tab's), so a changed tab's items are affected too. They are found
     // through the By-Tab buckets while those are maintained. By-Item
     // deltas maintain only the flat bucket and leave the By-Tab buckets stale,
@@ -401,7 +401,7 @@ void Search::filterItems(const Items &items)
     // fresh buckets materialized now, so the post-refilter sort pass
     // establishes every visible bucket's order eagerly in one pass and the
     // restore's expansion signals find valid flags. Unfiltered fresh
-    // buckets start collapsed; RestoreViewExpansion's expand signals sort
+    // buckets start collapsed; restoreViewExpansion's expand signals sort
     // exactly the restored ones.
     // A folder bucket holds no items and is never materialized
     // (folder-tree D9).
@@ -457,7 +457,7 @@ template<typename Predicate>
 bool Search::removeBucketRows(int bucket_row, Predicate &&predicate)
 {
     // The By-Tab display bucket the delta resolved. By-Item removals never
-    // come here: they go through Bucket::ReplaceSourceRows.
+    // come here: they go through Bucket::replaceSourceRows.
     Bucket &bucket = activeBuckets()[bucket_row];
     const auto &bucket_items = bucket.items();
     // Contiguous runs, removed back-to-front so earlier runs' rows stay
@@ -833,7 +833,7 @@ Search::SnapshotReconciliation Search::reconcileFinalSnapshot(const Items &publi
         return result;
     }
 
-    // Target display buckets, by the one grouping rule FilterItems uses:
+    // Target display buckets, by the one grouping rule filterItems uses:
     // keys with accepted items, every listed tab for an unfiltered search
     // (filtered searches still hide empty buckets), and the folders
     // present members need (folder-tree D2).
@@ -929,7 +929,7 @@ Search::SnapshotReconciliation Search::reconcileFinalSnapshot(const Items &publi
     // below). The removal predicate is per stable key, not merely global
     // membership: a row is retained only when its item is accepted AND belongs
     // under this bucket's key, so an object parked in the wrong bucket
-    // (reachable through ApplyTabDelta, whose insertions target the delta
+    // (reachable through applyTabDelta, whose insertions target the delta
     // anchor) is removed here and re-inserted under its own key — never
     // duplicated. That guarantee is also what makes the kRetained mark sound:
     // retained ⇒ in exactly its own key's bucket.
@@ -1108,7 +1108,7 @@ void Search::setViewMode(ViewMode mode)
 
 void Search::rebuildTabBucketsFromFlat()
 {
-    // The same grouping FilterItems performs, minus the filter loop:
+    // The same grouping filterItems performs, minus the filter loop:
     // membership is exactly the flat bucket's contents, rendered against
     // the canonical inventory — so metadata deltas that arrived while
     // By-Item was active land here.

@@ -86,7 +86,7 @@
 // a user is in at nearly every start:
 //   - the data directory is one this version of Acquisition made. Its global
 //     store was made, and the version recorded in it, by the application's
-//     own start-up (OpenGlobalStore) while the directory was empty, as
+//     own start-up (openGlobalStore) while the directory was empty, as
 //     at a first run; so the start under test finds its own version and
 //     makes no backup (#292). A directory the fixture filled without it is
 //     one of "UNKNOWN-VERSION", which every start backs up and says so;

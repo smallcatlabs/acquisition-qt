@@ -146,7 +146,7 @@ public:
     // and the final snapshot, for the active search by a delta it could not
     // apply (D3), and for any search with a price-dependent filter
     // active by a price change (#268). Cleared by this search's successful
-    // refilter and by ReconcileFinalSnapshot, which is authoritative.
+    // refilter and by reconcileFinalSnapshot, which is authoritative.
     // Consumed by the same refilter-on-next-activation gate as
     // m_states_dirty.
     bool itemsDirty() const { return m_items_dirty; }
@@ -195,7 +195,7 @@ public:
         std::vector<int> inserted_bucket_rows;
     };
 
-    // Applies a TabRefreshed delta. By-Tab, bucket-scoped operations (D3):
+    // Applies a tabRefreshed delta. By-Tab, bucket-scoped operations (D3):
     // metadata first, so a rename, move or color shows whether or not any item
     // passes the filters; then a source-scoped row replacement within the
     // display bucket, with arrivals merged into the retained sorted order when
@@ -220,7 +220,7 @@ public:
         std::vector<int> inserted_bucket_rows;
     };
 
-    // The authoritative row reconciliation on `ItemsRefreshed` (D3), also run
+    // The authoritative row reconciliation on `itemsRefreshed` (D3), also run
     // after a price change under a price-dependent filter (#268): one pass
     // diffing this search's model against the post-snapshot published state per
     // stable key — buckets and rows for deleted tabs removed, newly listed tabs
@@ -235,7 +235,7 @@ public:
     // the By-Tab side is marked stale for the next mode switch.
     SnapshotReconciliation reconcileFinalSnapshot(const Items &published);
 
-    // Applies a ChildrenReconciled aggregate as row removals (D3):
+    // Applies a childrenReconciled aggregate as row removals (D3):
     // visible items under the parent's stable key whose fetch source is
     // outside the expected set leave via contiguous removeRows batches —
     // scoped to the parent's bucket in By-Tab, to the parent's rows
@@ -315,7 +315,7 @@ private:
     // member names.
     std::map<LocationInventory::Key, Bucket> groupByTab(const Items &accepted) const;
     // Makes `grouped` the By-Tab vector (refilter and mode-switch
-    // rebuilds): each bucket gets a fresh serial, then ArrangeTabTree.
+    // rebuilds): each bucket gets a fresh serial, then arrangeTabTree.
     void installTabBuckets(std::map<LocationInventory::Key, Bucket> grouped);
     // Sorts a freshly built By-Tab vector into tree order and records each
     // bucket's parent.
@@ -351,7 +351,7 @@ private:
     // True when a non-folder bucket naming `folder_id` is present.
     bool hasPresentMembers(const QString &folder_id) const;
     // Final-snapshot settling (folder-tree D7): true when every bucket sits under its
-    // nesting parent in sibling order; SettleTabTree restores that with
+    // nesting parent in sibling order; settleTabTree restores that with
     // move operations.
     bool tabTreeInOrder() const;
     // True when a bucket sits under its nesting parent and between its
@@ -381,7 +381,7 @@ private:
     // Inserts filter-accepted arrivals into a By-Tab bucket: sorted merge
     // into a materialized sorted bucket (D3), arrival-ordered append
     // otherwise. By-Item arrivals never come here: they go through
-    // Bucket::ReplaceSourceRows (ApplyFlatDelta).
+    // Bucket::replaceSourceRows (applyFlatDelta).
     void insertArrivals(int bucket_row, const Items &accepted);
     // The flat bucket's content application (D4): source-scoped erase, then the
     // sorted merge of the accepted arrivals; the visible count and staleness
@@ -401,7 +401,7 @@ private:
     std::vector<FilterState> m_filter_states;
     std::set<FilterGroup> m_groups_off;
     // Made of the filters above and pointing into their states, so whatever
-    // changes them drops it first (MatchesActiveFilters).
+    // changes them drops it first (matchesActiveFilters).
     std::optional<ItemMatcher> m_matcher;
 
     // True when a filter state changed since the last time this search
@@ -454,7 +454,7 @@ private:
     bool m_tab_buckets_stale{false};
 
     QString m_caption;
-    // True when any filter is active (D2 rule 5; see the FilterItems comment):
+    // True when any filter is active (D2 rule 5; see the filterItems comment):
     // stable across deltas, flips only at filter edits. Drives hidden empty
     // buckets and default expansion.
     bool m_filtered;

@@ -26,7 +26,7 @@ public:
     void onPause(int pause, const QString &policy_name);
     void onPolicyUpdate(const RateLimitPolicy &policy);
 
-    // Coalesced (D10): the batch submit emits QueueUpdate once per
+    // Coalesced (D10): the batch submit emits queueUpdate once per
     // queued request in a single loop turn — thousands at the 2,000-tab
     // scale, and the handler runs whether or not the dialog is visible.
     // Applying each one synchronously blocked the UI thread past a frame

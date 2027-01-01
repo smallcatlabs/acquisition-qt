@@ -51,7 +51,7 @@ MARKUP = re.compile(r"\[(?:[^\]|]*\|)?([^\]]*)\]")
 
 
 def key_of(line):
-    """A line with its numbers taken out, as AffixTable::KeyOf writes it."""
+    """A line with its numbers taken out, as AffixTable::keyOf writes it."""
     return " ".join(NUMBER.sub("#", RANGE.sub("#", line)).split())
 
 

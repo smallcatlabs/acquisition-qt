@@ -57,7 +57,7 @@ class LoginDialog;
 // The window:
 //   login                    Login, pressed while it is offered; the bench
 //                            answers as the application does when it can
-//                            start the session (LoginDialog::AcceptLogin)
+//                            start the session (LoginDialog::acceptLogin)
 //   login refused            the same, answered as when it cannot
 //   press login              what a press does, though Login is not offered
 //   league <name>            chosen in the league box; `league none` for none

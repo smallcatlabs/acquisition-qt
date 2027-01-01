@@ -79,7 +79,7 @@ void ControlServer::listen()
     m_problem.clear();
 #ifndef Q_OS_WIN
     // The socket's directory is the control's own, and its owner's alone
-    // (ControlSocketName has the rule and its reason).
+    // (controlSocketName has the rule and its reason).
     const QString directory = QFileInfo(m_name).absolutePath();
     if (!QDir().mkpath(directory)) {
         m_problem = QString("cannot make the directory %1").arg(directory);

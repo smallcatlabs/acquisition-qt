@@ -181,7 +181,7 @@ namespace {
     }
 
     // The names one stat translation file gives that are another name's
-    // number negated (GameData::NegatedNameOf).
+    // number negated (GameData::negatedNameOf).
     void addNegatedNames(const std::vector<repoe::StatTranslation> &translations,
                          ModNameMap &negated_names)
     {
@@ -251,7 +251,7 @@ namespace {
 
     // The sources of enchantment lines (#837): the mods of the two sources
     // that give no enchantment any more, each under the lines of its own
-    // text, as an affix is filed (AffixTable::KeysOf). The game data marks
+    // text, as an affix is filed (AffixTable::keysOf). The game data marks
     // the Labyrinth's by their generation type and the Horticrafting Bench's
     // flask enchantments by their key alone.
     std::unordered_map<QString, EnchantmentSource> buildEnchantmentSources(
@@ -278,7 +278,7 @@ namespace {
     }
 
     // The texts of a base item's implicits, from the ids of their mods
-    // (GameData::BaseImplicitsOf). Not known when the mods were not read
+    // (GameData::baseImplicitsOf). Not known when the mods were not read
     // whole, or do not have one of the ids.
     std::optional<QStringList> implicitTexts(const std::optional<QStringList> &ids,
                                              const std::unordered_map<QString, repoe::Mod> &mods,
@@ -384,7 +384,7 @@ std::shared_ptr<const GameData> GameData::build(const GameDataFiles &files)
     }
 
     // By key, in order: the game data gives some names entries of several
-    // item classes, and ClassOf takes the last of those the frame leaves. In an
+    // item classes, and classOf takes the last of those the frame leaves. In an
     // unordered table that depended on what else was loaded (#390).
     std::map<QString, repoe::BaseItem> base_items;
     // The domains base items have, which say where a mod of one of them can

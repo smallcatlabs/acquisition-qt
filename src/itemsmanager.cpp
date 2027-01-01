@@ -51,7 +51,7 @@ void ItemsManager::onStatusUpdate(ProgramState state, const QString &status)
 void ItemsManager::recomputeRefreshLocks()
 {
     // An item without its own price shows its tab's when it is read
-    // (BuyoutManager::Effective, #293), so no price is written here. The locks
+    // (BuyoutManager::effective, #293), so no price is written here. The locks
     // are handed over whole.
     std::set<QString> locked;
     // A tab whose own price requires a refresh is locked from the tab list,

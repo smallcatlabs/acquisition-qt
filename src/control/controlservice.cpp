@@ -255,7 +255,7 @@ namespace {
         // Said by a row in full alone (`detail` as `full`). It is read for
         // the selecting all the same, whether the answer is in full or not.
         bool in_full;
-        // What the field says of the item, or Nothing().
+        // What the field says of the item, or nothing().
         QJsonValue (*read)(const ItemRead &of);
     };
 
@@ -458,7 +458,7 @@ namespace {
 
     // The item as text, in a rendering the window has: sections of lines,
     // a line of dashes between them. Where the window offers "Copy for PoB"
-    // (Item::Wearable) it is what that copies, the game's own text of an
+    // (Item::wearable) it is what that copies, the game's own text of an
     // item, which names the kind of each line and says the sockets, the item
     // level and the influences. That text is written for no other item, so
     // any other is said as the window's tooltip says it, without the
@@ -722,7 +722,7 @@ mcp::Called ControlService::status() const
         answer.insert("last_refresh_ended", m_last_refresh_ended.toString(Qt::ISODate));
     }
     // Whether a refresh that ends clean posts the forum shop
-    // (Shop::OnRefreshFinished), also one a tool starts. A session whose
+    // (Shop::onRefreshFinished), also one a tool starts. A session whose
     // realm serves no stashes has no shop to post (#643), whatever the
     // setting says, which every session shares.
     if (poe::realmServes(m_identity.realm(), poe::RealmService::Stashes)) {
@@ -738,7 +738,7 @@ PlaceFacts ControlService::placeFacts() const
     // consumer may (ItemsManager::items), at the first place asked for: a
     // call that answers no row and selects by no count makes no pass. It is
     // how many items there are, and the ids they were fetched by
-    // (ItemLocation::fetch_id): the place's own, and for a map or unique
+    // (ItemLocation::fetchId): the place's own, and for a map or unique
     // tab, whose items are its children's, the id of each child that holds
     // one.
     struct Held
@@ -876,7 +876,7 @@ std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject 
 
     // The filters themselves, in the form a search is stored in, read with
     // the window's filters and mod names: whole, or refused in a sentence
-    // that names what there is (ReadFilters, searchjson.h).
+    // that names what there is (readFilters, searchjson.h).
     if (isGiven(filters)) {
         QJsonObject stored{{kFiltersKey, filters}};
         if (isGiven(off)) {
@@ -892,7 +892,7 @@ std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject 
     }
 
     // A trade link, as the window's Import Trade Link reads it and puts it
-    // on the search tab it opens (MainWindow::OnTradeLink). A link that
+    // on the search tab it opens (MainWindow::onTradeLink). A link that
     // cannot be read is refused in the sentence the window says of it.
     if (isGiven(trade)) {
         const auto asked = m_main_window.readTradeSearch(trade.toString());
@@ -903,7 +903,7 @@ std::expected<QStringList, QString> ControlService::setSearch(const QJsonObject 
         // says so in a message. An answer's `notes` come after its rows,
         // and the rows would be those of another search than the one
         // written: `filter` for `filters` asks for every item. So such a
-        // search is refused here, as filters written out are (ReadFilters).
+        // search is refused here, as filters written out are (readFilters).
         if (!asked->unread.isEmpty()) {
             return std::unexpected(
                 QString("the search of this link has %1 that nothing here reads, `%2`, so it is "
@@ -1079,7 +1079,7 @@ std::expected<ControlService::Started, QString> ControlService::startRefresh(
         return std::unexpected(page.error());
     }
     // The window says two things of a refresh in a message box that waits
-    // for the user (RefreshWorker::Update, MainWindow::OnNotifyUser), which
+    // for the user (RefreshWorker::update, MainWindow::onNotifyUser), which
     // this tool has no way to answer: that it keeps one for later while the
     // stored items are loading, and that it refuses one while one runs. So
     // the tool asks both first and refuses in its answer, and keeps none
@@ -1103,11 +1103,11 @@ std::expected<ControlService::Started, QString> ControlService::startRefresh(
     // opened by what is called here, so the answer waits for nobody.
     //
     // Every place is not the places known: a refresh of the places known
-    // (RefreshTabs) fetches a list only where one of them is of its kind,
+    // (refreshTabs) fetches a list only where one of them is of its kind,
     // and leaves the items of a place that the list newly names for a
-    // refresh of every place (RefreshWorker::ProcessTab). So {} is what the
+    // refresh of every place (RefreshWorker::processTab). So {} is what the
     // window's Refresh all tabs is, and with no place known it downloads
-    // the account, where RefreshTabs would start nothing.
+    // the account, where refreshTabs would start nothing.
     if (lists_only) {
         m_main_window.onFetchTabsList();
     } else if (selected->every) {
@@ -1117,10 +1117,10 @@ std::expected<ControlService::Started, QString> ControlService::startRefresh(
     }
     // Whether a refresh runs is read from the worker, not concluded from the
     // places: "started" would be wrong in the last case here. The window
-    // starts none where keys select no place (RefreshTabs). The worker
+    // starts none where keys select no place (refreshTabs). The worker
     // starts none for places of which its own list holds no tab, which the
     // places published can hold after a refresh that failed (M2 D3): it says
-    // so on the status bar, and no RefreshFinished follows. And an update
+    // so on the status bar, and no refreshFinished follows. And an update
     // whose list request is answered inside the call, as that of an endpoint
     // cooling down after a failed setup is (network-redesign D4), has failed
     // and is over by now: `status` says `failed`.
@@ -1172,7 +1172,7 @@ mcp::Called ControlService::items(const QJsonObject &arguments) const
 
     // A search of the control's own over the published items, built for
     // this call and dropped after it: it is no search tab of the window,
-    // which neither shows nor stores it (MainWindow::MakeSearch), and no
+    // which neither shows nor stores it (MainWindow::makeSearch), and no
     // refresh reaches it. Without `search` no filter of it is set, so every
     // place has its bucket, with the items the window shows under that
     // place. With one, a place has a bucket if an item of it matches, as in
@@ -1296,7 +1296,7 @@ QJsonObject ControlService::searchRow(const Search &tab,
     // What the tab asks, under the keys `search` takes it back by, and
     // written by the code that stores a search: so a tab built in the
     // window is an example of the form, and its filters can be given to
-    // `items` with a value changed. WriteFilters says what of a tab is not
+    // `items` with a value changed. writeFilters says what of a tab is not
     // written, and what is written and refused when given back. `off` is
     // left out where no group is switched off, as a caller leaves it out.
     const QJsonObject asked = QJsonDocument::fromJson(writeFilters(tab).toUtf8()).object();
@@ -1408,7 +1408,7 @@ mcp::Called ControlService::openSearch(const QJsonObject &arguments)
         return mcp::text(notes.error(), true);
     }
     // The window gives the tab the filters, as it gives a new tab those of
-    // a trade link (MainWindow::OnTradeLink), and shows it. It opens no
+    // a trade link (MainWindow::onTradeLink), and shows it. It opens no
     // dialog, so it is called here.
     m_main_window.openSearch({.states = asked->filterStates(), .groups_off = asked->groupsOff()},
                              name,

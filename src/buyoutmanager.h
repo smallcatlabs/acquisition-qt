@@ -28,7 +28,7 @@ struct BuyoutChangeSet
 {
     std::set<QString> item_ids;
     std::set<QString> tab_ids;
-    // ReloadBuyouts() rewrites the whole lookup state; consumers treat
+    // reloadBuyouts() rewrites the whole lookup state; consumers treat
     // every visible row as affected.
     bool everything{false};
     // Tabs locked or unlocked for refresh (#148) by the batch: their
@@ -50,7 +50,7 @@ struct BuyoutChangeSet
 // tab's name beats a price set on the tab.
 //
 // Unlistable is none of these: the item sits where it cannot be listed for
-// sale (ItemLocation::CanBeListed), so it has no price from any source.
+// sale (ItemLocation::canBeListed), so it has no price from any source.
 enum class PriceSource { None, Note, ManualItem, TabName, ManualTab, Unlistable };
 
 // A price and where it comes from. Whether it can be posted to the forum
@@ -71,13 +71,13 @@ struct EffectivePrice
     // force, an edit is refused, nothing is posted.
     bool cannotBeListed() const { return source == PriceSource::Unlistable; }
     // A price may be set in Acquisition: the one edit rule, for the price
-    // editor and for an edit made through ApplyBuyout. A price the game set
+    // editor and for an edit made through applyBuyout. A price the game set
     // on this row locks it (an item's note; a tab's name, for the tab). A
     // tab's price shown on an item does not: a price of the item's own wins
     // over its tab's name (T12, #365, #459).
     bool editable() const { return !cannotBeListed() && !(isGameSet() && !buyout.inherited); }
     // The forum may carry it: set in Acquisition, and a price in a currency
-    // the post can name, or "no price" (Buyout::IsPostable).
+    // the post can name, or "no price" (Buyout::isPostable).
     bool isPostable() const { return !isGameSet() && buyout.isPostable(); }
 };
 
@@ -91,7 +91,7 @@ struct ItemInTwoTabs
     std::vector<ItemLocation> locations;
 };
 
-// What BuyoutManager::Import did with a batch of imported prices.
+// What BuyoutManager::importBuyouts did with a batch of imported prices.
 struct BuyoutImportResult
 {
     enum class Status {
@@ -123,11 +123,11 @@ class BuyoutManager : public QObject
     Q_OBJECT
 public:
     // The Refresh Checked boxes are read from `league_settings`, as they were
-    // at login, and saved there by Save().
+    // at login, and saved there by save().
     explicit BuyoutManager(LeagueSettings &league_settings, BuyoutRepo &repo);
     ~BuyoutManager();
 
-    // Batches nest, and only the outermost EndBatch emits BuyoutsChanged: a
+    // Batches nest, and only the outermost endBatch emits buyoutsChanged: a
     // pass or command boundary reached inside an enclosing batch emits nothing
     // of its own (D1). A mutation outside any batch emits immediately as its
     // own batch. Prefer the scoped BuyoutBatch guard to calling these directly.
@@ -135,7 +135,7 @@ public:
     void endBatch();
 
     // True when the stored price now equals `buyout`. False when nothing
-    // was written: the buyouts are not loaded (see BuyoutsLoaded()) or the
+    // was written: the buyouts are not loaded (see buyoutsLoaded()) or the
     // database refused the write. The lookup state then keeps its old value
     // and no change is recorded.
     bool set(const Item &item, const Buyout &buyout);
@@ -200,7 +200,7 @@ public:
 
     // Did the buyouts load? False when either read of the buyout tables
     // failed (#250): the maps then do not reflect the user's prices,
-    // nothing may post them to the forum, and Set()/SetTab() write nothing
+    // nothing may post them to the forum, and set()/setTab() write nothing
     // (#257).
     bool buyoutsLoaded() const { return m_loaded; }
 
@@ -249,7 +249,7 @@ private:
     std::unordered_map<QString, TabPrices> m_tab_prices;
     // Buyouts persist through direct BuyoutRepo calls, made only here; the
     // refresh check state is one JSON value of the league settings, read in
-    // Load() and written in Save() (see F22).
+    // load() and written in save() (see F22).
     std::unordered_map<QString, bool> m_refresh_checked;
     std::set<QString> m_refresh_locked;
     bool m_save_needed;

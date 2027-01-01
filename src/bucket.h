@@ -30,9 +30,9 @@ public:
 
     void addItem(const std::shared_ptr<Item> &item);
     void addItems(const Items &items);
-    // The raw item vector. NOT valid inside a ReplaceSourceRows
+    // The raw item vector. NOT valid inside a replaceSourceRows
     // notification window — model-facing consumers go through size() /
-    // has_item() / item(), which answer through the replace translation
+    // hasItem() / item(), which answer through the replace translation
     // while one is active.
     const Items &items() const { return m_items; }
     int size() const;
@@ -62,7 +62,7 @@ public:
 
     // Row-level content operations for the delta path (D3). Per-call vector
     // splices: fine for By-Tab buckets (capped at 576 rows), never for the
-    // flat bucket — that is ReplaceSourceRows.
+    // flat bucket — that is replaceSourceRows.
     void removeRows(int first, int count);
     void insertRows(int first, const Items &items);
 
@@ -98,14 +98,14 @@ public:
     // The live materialization mark (D1: a materialized bucket is an
     // expanded By-Tab bucket; the By-Item flat bucket is materialized by
     // definition and never consults this). Maintained by the view's
-    // expand/collapse signals and by FilterItems for default-expanded
+    // expand/collapse signals and by filterItems for default-expanded
     // searches.
     bool expanded() const { return m_expanded; }
     void setExpanded(bool expanded) { m_expanded = expanded; }
 
 private:
-    // Active ReplaceSourceRows notification window (null otherwise):
-    // size()/has_item()/item() answer through it. Defined in bucket.cpp;
+    // Active replaceSourceRows notification window (null otherwise):
+    // size()/hasItem()/item() answer through it. Defined in bucket.cpp;
     // points at a stack object alive for the call's duration.
     struct ReplaceWindow;
 

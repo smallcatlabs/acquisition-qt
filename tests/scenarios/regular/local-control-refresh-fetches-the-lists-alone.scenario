@@ -1,7 +1,7 @@
 # The local control's tool `refresh` (docs/user/local-control.md, #985) with
 # `lists_only` fetches the list of the stash tabs and the list of the
 # characters and no place's items, as the window's Tabs > Fetch tabs list
-# does: both call MainWindow::OnFetchTabsList. It is how a stash tab that is
+# does: both call MainWindow::onFetchTabsList. It is how a stash tab that is
 # new in the game comes to be known, as every tab is here.
 setting local_control true
 empty store

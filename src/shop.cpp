@@ -479,7 +479,7 @@ Shop::Shop(AppSettings &settings,
 {
     spdlog::debug("Shop: initializing");
     // SkipEmptyParts: an empty or missing "shop" key must load as no
-    // threads, or the no-threads warning in SubmitShopToForum is
+    // threads, or the no-threads warning in submitShopToForum is
     // unreachable (F45).
     m_threads = m_league_settings.shopThreads().split(";", Qt::SkipEmptyParts);
     m_auto_update = m_settings.shopAutoupdate.get();
@@ -775,7 +775,7 @@ ShopRenderInput Shop::captureInput(HeldBack &held_back) const
     }
     for (const auto &[item, locations] : in_two_tabs) {
         // By the header the item tree shows, whose number tells two tabs of
-        // one label apart; PostedLocation, which the last post is stored
+        // one label apart; postedLocation, which the last post is stored
         // with, has the label alone. Two sub-tabs of a map or unique tab
         // share a header. In a map, so that a state that lasts gives the
         // same line each time.

@@ -26,7 +26,7 @@
 // an item can come by a price. The reader values were recorded from the
 // code before the effective price was introduced (99025f13), and the
 // readers must keep returning them; the provenance columns record what
-// BuyoutManager::Effective says for the same state.
+// BuyoutManager::effective says for the same state.
 class EffectivePriceTest : public QObject
 {
     Q_OBJECT
@@ -157,7 +157,7 @@ namespace {
     }
 
     // Every reader, against the expected values. Last, because it writes
-    // when not refused: a price edit through ApplyBuyout.
+    // when not refused: a price edit through applyBuyout.
     void checkReaders(Fixture &f,
                       const std::shared_ptr<Item> &item,
                       const ItemLocation &tab,
@@ -283,7 +283,7 @@ void EffectivePriceTest::readersAgree_data()
         << "[ignore]"    << false << nokey << 0.0 << false << "null"  << true  << true  << true  << PS::Note       << false;
     QTest::newRow("skip note, manual tab")    << "Dump"          << 3.0 << "~skip "       << none << false
         << "[ignore]"    << false << nokey << 0.0 << false << "null"  << true  << true  << true  << PS::Note       << false;
-    // The per-delta pass (ApplyScopedPricing) as the second pass.
+    // The per-delta pass (applyScopedPricing) as the second pass.
     QTest::newRow("note, delta")              << "Dump"          << 0.0 << "~b/o 5 chaos" << none << true
         << "b/o 5 chaos" << false << chaos << 5.0 << false << "null"   << true  << true  << true  << PS::Note       << false;
     QTest::newRow("tab name, delta")          << "~price 2 chaos" << 0.0 << ""            << none << true

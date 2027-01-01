@@ -1,7 +1,7 @@
 # The local control's tool `close_search` (docs/user/local-control.md, #985)
 # closes the search tab of the window that its argument `name` names, as
 # Delete Tab of the tab's menu and a middle click on it do: all call
-# MainWindow::OnDeleteTabClicked. The tab and its filters are gone for good,
+# MainWindow::onDeleteTabClicked. The tab and its filters are gone for good,
 # and the window asks nothing. The answer names the tabs that are left and
 # the one the window shows.
 setting local_control true

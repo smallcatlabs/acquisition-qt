@@ -131,7 +131,7 @@ private:
     // transport state (stash index, rendered data and hash, request counter),
     // so nothing it reads can be mutated by streamed deltas, local edits, or a
     // later job. Value capture, not retained shared_ptrs: a successful
-    // FinishUpdate rebases the shared Item objects in place, so a pointer
+    // finishUpdate rebases the shared Item objects in place, so a pointer
     // capture would mutate under the submission.
     struct ShopJob
     {
@@ -168,7 +168,7 @@ private:
     // Automatic admission (D8): captures BEFORE applying the busy policy — when
     // a job is active, the capture becomes (or replaces) the single waiting
     // automatic capture instead of being refused. Manual admission
-    // (SubmitShopToForum) still refuses while a job is active.
+    // (submitShopToForum) still refuses while a job is active.
     void submitAutomaticShop();
 
     // What the user is told about. A manual request hears every notice and
@@ -219,7 +219,7 @@ private:
     // newest waiting automatic capture; failure releases the job, drains
     // nothing, and discards the waiting capture, whatever kind of failure it
     // is, so the next clean automatic or manual request recaptures the latest
-    // published state. FailActiveJob is the only failure exit: it always sets
+    // published state. failActiveJob is the only failure exit: it always sets
     // the status line, tells the user by Warn's rule, and for a rejected
     // session also turns automatic updates off and asks for the POESESSID to be
     // cleared.
@@ -269,7 +269,7 @@ private:
     QString m_shop_template;
     bool m_auto_update;
     std::set<std::pair<Notice, int>> m_warned;
-    // The lines the last evaluation of the shop gave LogInTwoTabs.
+    // The lines the last evaluation of the shop gave logInTwoTabs.
     QStringList m_in_two_tabs;
 
     // The submission desired state (D8): at most one active job and at most one

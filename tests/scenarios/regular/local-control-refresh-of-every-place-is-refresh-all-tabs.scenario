@@ -1,6 +1,6 @@
 # The local control's tool `refresh` (docs/user/local-control.md, #985) with
 # {} for `places` refreshes every stash tab and character, as the window's
-# Tabs > Refresh all tabs does: both call MainWindow::OnRefreshAllTabs. So it
+# Tabs > Refresh all tabs does: both call MainWindow::onRefreshAllTabs. So it
 # fetches both lists and the items of every place they name, also of a place
 # that Acquisition did not know, which every tab is here: nothing is stored.
 # A selection by a key is of the places known, as Refresh Selected is.

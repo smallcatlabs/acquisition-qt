@@ -12,7 +12,7 @@
 namespace poe {
 
     // Every request that names a realm is built here and nowhere else, and
-    // only for a realm known to serve it (poe::RealmServes, poe/realm.h).
+    // only for a realm known to serve it (poe::realmServes, poe/realm.h).
     // For any other realm a function gives nothing, so there is no request
     // to send: a caller has to say what it does without one (#642).
     //

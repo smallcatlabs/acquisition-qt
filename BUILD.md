@@ -910,7 +910,7 @@ stored replies, and prints one line for each thing it measured:
 - a refilter, for eleven searches (none, a flag, an item level, an armour and
   a DPS range, a name's text, a category, and four of modifiers): the share
   of the items that matches, the matching alone, the whole of
-  `Search::FilterItems` in each view, and the sort pass the window makes
+  `Search::filterItems` in each view, and the sort pass the window makes
   after it;
 - a sort of every item by four columns (name, armour, DPS, price);
 - a delta: one stash replaced while a filter is active (the item level, and

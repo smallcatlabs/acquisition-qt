@@ -50,7 +50,7 @@ private:
         search.setFilterState(index, std::move(state));
     }
 
-    // The names a caller's modifier is looked for in (ReadFilters).
+    // The names a caller's modifier is looked for in (readFilters).
     static ModNameList modNames()
     {
         ModNameList names;

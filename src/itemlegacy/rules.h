@@ -11,7 +11,7 @@
 
 // The rules, one for each LegacyKind and each in a file of its own. A rule
 // says why the item is of its kind, or nothing when it is not. It is asked
-// only of an item that passed the gate (LegacyGate), so it does not look at
+// only of an item that passed the gate (legacyGate), so it does not look at
 // the league or the realm.
 //
 // A new kind is a name in LegacyKind, a file here with its rule, a

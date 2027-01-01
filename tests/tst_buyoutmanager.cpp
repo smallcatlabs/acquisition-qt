@@ -213,7 +213,7 @@ void BuyoutManagerTest::stringToBuyout()
 
     QVERIFY(parseGamePrice("not a buyout").isNull());
     // A type word the trade site does not know: no price, and a null one,
-    // which Item::HasNotePrice relies on.
+    // which Item::hasNotePrice relies on.
     const Buyout unknown_type = parseGamePrice("~level 5 chaos");
     QVERIFY(unknown_type.isNull());
     QCOMPARE(unknown_type.type, Buyout::BUYOUT_TYPE_INHERIT);
@@ -1411,7 +1411,7 @@ void BuyoutManagerTest::clearingTabBuyoutRemovesRepoRow()
 // a pass that clears every item would otherwise issue one no-op DELETE for
 // each. Pinned by seeding a row behind the manager's back: with the guard, the
 // row survives the clear. This is the accepted tradeoff: a desynced row lasts
-// until the next Load() picks it up.
+// until the next load() picks it up.
 void BuyoutManagerTest::clearingAbsentBuyoutSkipsRepo()
 {
     BuyoutManagerFixture fixture;
@@ -1425,7 +1425,7 @@ void BuyoutManagerTest::clearingAbsentBuyoutSkipsRepo()
     QVERIFY(fixture.repo->loadItemBuyouts().value().contains(item.id()));
 }
 
-// SetTab carries the same F52 guard as Set; pin the tab side too.
+// setTab carries the same F52 guard as Set; pin the tab side too.
 void BuyoutManagerTest::clearingAbsentTabBuyoutSkipsRepo()
 {
     BuyoutManagerFixture fixture;
@@ -1441,7 +1441,7 @@ void BuyoutManagerTest::clearingAbsentTabBuyoutSkipsRepo()
 
 // The map entry must survive a failed repo delete so a later clear retries
 // it — otherwise the F52 guard would skip every retry and the undeleted row
-// would resurrect at the next Load(). A BEFORE DELETE trigger forces the
+// would resurrect at the next load(). A BEFORE DELETE trigger forces the
 // failure without disturbing the row, so both states are observable after
 // the failed clear and the retry deletes both for real.
 void BuyoutManagerTest::failedDeleteKeepsEntryForRetry()
@@ -1841,7 +1841,7 @@ void BuyoutManagerTest::unparseableRefreshChecksAreReplaced()
 }
 
 // #458: a save whose write failed was taken for done, so the check-box
-// change was not saved by a later Save() either, and was lost at exit.
+// change was not saved by a later save() either, and was lost at exit.
 void BuyoutManagerTest::failedSaveOfRefreshChecksIsRetried()
 {
     BuyoutManagerFixture fixture;

@@ -229,7 +229,7 @@ poe::Item makeTestWireItem(const char *json);
 poe::Item makeTestWireItemWithId(const char *id);
 
 // No game data: no categories, no mod names. What the item helpers below
-// build from unless a test passes its own (GameData::Build).
+// build from unless a test passes its own (GameData::build).
 const GameData &emptyGameData();
 
 // The bytes of a scene: a real reply that tests assert on, from

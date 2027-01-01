@@ -17,7 +17,7 @@
 #include "ratelimit/ratelimitpolicy.h"
 #include "testsuite.h"
 
-// Pins for the queue-update coalesce (D10): the batch submit emits QueueUpdate
+// Pins for the queue-update coalesce (D10): the batch submit emits queueUpdate
 // once per queued request in a single loop turn, so the dialog parks the latest
 // value per policy and applies it on a short single-shot flush timer instead of
 // touching the tree per emission. The slot is a public slot, so the scenarios

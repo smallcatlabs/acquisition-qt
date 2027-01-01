@@ -114,8 +114,8 @@ private slots:
 
     // The update token is the sole identity: a successful straggler from a
     // failed update must not touch a subsequent active update's state. One
-    // coroutine fetches every kind of reply (FetchReply) and asks the
-    // post-await gate (ProcessIfLive) with the token it names: asked with
+    // coroutine fetches every kind of reply (fetchReply) and asks the
+    // post-await gate (processIfLive) with the token it names: asked with
     // the active update's token (the mutant REF10), each of these fails, for
     // what its own kind of reply would do to the next update.
     void oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate();          // W-IDENTITY (stash)
@@ -515,7 +515,7 @@ namespace {
         }
     };
 
-    // A worker wired to a fake typed facade, with the last ItemsRefreshed
+    // A worker wired to a fake typed facade, with the last itemsRefreshed
     // emission captured for inspection.
     //
     // The facade's continuations are context-bound, so a delivery lands on a
@@ -587,7 +587,7 @@ namespace {
                                  last_initial = initial;
                                  ++refresh_count;
                              });
-            // Capture every StatusUpdate with the counter snapshot live at its
+            // Capture every statusUpdate with the counter snapshot live at its
             // emission, so a test can pin monotonic progress and the single
             // terminal Ready/failure transition.
             QObject::connect(worker.get(),
@@ -949,7 +949,7 @@ namespace {
         int manager_delta_reemits{0};
         int manager_reconcile_reemits{0};
 
-        // Every NotifyUser message, in order — used to pin that a refused update
+        // Every notifyUser message, in order — used to pin that a refused update
         // notifies the user.
         QStringList notify_messages;
 
@@ -963,7 +963,7 @@ namespace {
         int character_list_replaced{0};
         QStringList stash_children_replaced_parents;
 
-        // Every StatusUpdate the worker emitted, with the counter snapshot live
+        // Every statusUpdate the worker emitted, with the counter snapshot live
         // when it fired. Progress messages report received/needed; the terminal
         // is a single Ready transition (success or failure).
         struct StatusRecord
@@ -1445,7 +1445,7 @@ void WorkerUpdateTest::vanishedMapChildItemsAreRemovedOnParentRefresh()
 
 // The emitted Items share Item objects with ItemsManager and the UI, so
 // rebasing surviving item locations may only happen when an update
-// finishes successfully (in FinishUpdate, just before the emit). Rebasing
+// finishes successfully (in finishUpdate, just before the emit). Rebasing
 // at list receipt would mutate the already-published snapshot mid-update —
 // and a terminal failure would leave it mutated indefinitely, with no emit
 // to rebuild the search buckets around the new metadata.
@@ -2072,7 +2072,7 @@ void WorkerUpdateTest::readyFirstListRunsInlineWithoutCorruptingCounters()
     f.worker->update(TabSelection::All);
     // The ready stash list ran inline during launch: it processed its tab and
     // launched that tab's content batch immediately (network-redesign D6, not held behind the
-    // character list), then RunUpdate issued the character list. The needed
+    // character list), then runUpdate issued the character list. The needed
     // counter was initialized before that inline content launch, so nothing
     // finalized early or corrupted the run.
     QCOMPARE(f.callCount(), size_t(3)); // stash list + sready1 content + character list
@@ -2170,12 +2170,12 @@ void WorkerUpdateTest::exceptionalFetchIsCaughtAndAbortsTheUpdate()
 }
 
 // An exception from inside a fetch continuation is contained by the per-fetch
-// task's WHOLE-body catch-all, which takes the direct terminal AbortUpdate()
+// task's WHOLE-body catch-all, which takes the direct terminal abortUpdate()
 // path. The fault fires from a failure handler AFTER it has already stopped the
-// update token but BEFORE it reaches its own AbortUpdate() — so the catch-all
+// update token but BEFORE it reaches its own abortUpdate() — so the catch-all
 // must NOT gate on the token: a token-guarded catch would misread this
 // still-active update as already cancelled, skip the abort, and wedge. Two
-// things make the unconditional abort safe: AbortUpdate() is idempotent and
+// things make the unconditional abort safe: abortUpdate() is idempotent and
 // WorkerState-guarded, and a genuinely stale straggler never reaches the
 // handler at all (the post-await token gate discards it before the try body
 // runs), so the only throw that can reach this catch belongs to the active
@@ -2189,7 +2189,7 @@ void WorkerUpdateTest::handlerExceptionAbortsToIdleInsteadOfWedging()
 
     const auto s1 = stashJson("shthrow1", "Tab H1", 0);
 
-    // Drive to the content stage with the hook unarmed (so RunUpdate does not
+    // Drive to the content stage with the hook unarmed (so runUpdate does not
     // consume it), then arm it: the content failure's handler stops the token
     // and hits the fault site before setting its completion flags.
     f.worker->update(TabSelection::All);
@@ -2217,7 +2217,7 @@ void WorkerUpdateTest::handlerExceptionAbortsToIdleInsteadOfWedging()
 
 // The root orchestration's own body has a catch-all distinct from the per-fetch
 // tasks'. A throw in orchestration itself — before any list is launched — is
-// contained there and drives the same terminal AbortUpdate(), rather than
+// contained there and drives the same terminal abortUpdate(), rather than
 // escaping into the caller (ItemsManager / the UI). Recovery proves the worker
 // reached Idle.
 void WorkerUpdateTest::rootOrchestrationExceptionAbortsToIdle()
@@ -2226,7 +2226,7 @@ void WorkerUpdateTest::rootOrchestrationExceptionAbortsToIdle()
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    // Armed before Update(): RunUpdate() hits the root fault site at the top of
+    // Armed before update(): runUpdate() hits the root fault site at the top of
     // its body, before launching any list.
     f.access().setFaultHook([] { throw std::runtime_error("orchestration exploded"); });
     f.worker->update(TabSelection::All);
@@ -2507,9 +2507,9 @@ void WorkerUpdateTest::stoppedSiblingResumesCanceledAndMutatesNothing()
 // The character list succeeds and launches its content while the stash list is
 // still outstanding; then the stash list fails. First-failure must terminate
 // the update immediately (network-redesign D6): the list-failure branch takes
-// the direct terminal AbortUpdate() path, which returns the worker to Idle at
+// the direct terminal abortUpdate() path, which returns the worker to Idle at
 // once regardless of the completion counters, abandoning the in-flight
-// character content as a stopped straggler. Waiting for CheckUpdateFinished's
+// character content as a stopped straggler. Waiting for checkUpdateFinished's
 // success-equality instead would hang here, because the abandoned character
 // content is never received. The worker is not wedged: it accepts and completes
 // a fresh update afterward.
@@ -2814,7 +2814,7 @@ void WorkerUpdateTest::readyChildErrorStillLaunchesTheRestAndParentStaysRetryabl
 // A mid-batch failure must not run progress backward. With a three-tab content
 // batch (needed=3) reporting 0/3 then 1/3, the first failure takes the direct
 // terminal path — it does NOT count the failed fetch as received or snap
-// `needed` down to fake CheckUpdateFinished's success equality — so the
+// `needed` down to fake checkUpdateFinished's success equality — so the
 // reported counters stay monotonic, and the failed update emits exactly one
 // terminal Ready transition.
 void WorkerUpdateTest::failureKeepsProgressMonotonicWithOneTerminalTransition()
@@ -2928,7 +2928,7 @@ void WorkerUpdateTest::tabsOnlyRequestsBothListsButNoContent()
 // The observable is constructed so the old success WOULD corrupt the new update
 // if it were processed: the new update fetches the same tab, needs exactly that
 // one content fetch, and the straggler carries a different item set. Without
-// the post-await gate in ProcessIfLive the straggler would finalize the new
+// the post-await gate in processIfLive the straggler would finalize the new
 // update early with the stale item. Every fetch routes through that one
 // helper, and names the token it asks it with: this variant is a stash
 // reply, and the variants below are the other three kinds.
@@ -3348,7 +3348,7 @@ void WorkerUpdateTest::replyThatArrivesWhileAnotherIsBeingHandledWaitsForIt()
 //
 // A map tab's reply is counted as received before the children it lists are
 // counted as needed. The character list, the update's last other reply,
-// arrives inside a slot of ChildrenReconciled, between the two: for that
+// arrives inside a slot of childrenReconciled, between the two: for that
 // moment every other reply is in and the counts agree. It waits. The map
 // tab's handler counts and launches the three children and returns, and only
 // then is the list handled: the check made after it finds the children owed,
@@ -3638,8 +3638,8 @@ void WorkerUpdateTest::repliesThatWaitedAreHandledInTheOrderTheyArrived()
 
 // A failure that arrives while a reply is being handled waits its turn like
 // any other reply (#693). It is not looked at until then: the update's token
-// is live and the update active inside the slot, and an Update() or an
-// AutoUpdate() made there is refused because the update is active.
+// is live and the update active inside the slot, and an update() or an
+// autoUpdate() made there is refused because the update is active.
 //
 // The handler under way is not disturbed. It counts its reply, sends its
 // signals, and counts and launches the three children, for an update that
@@ -3648,8 +3648,8 @@ void WorkerUpdateTest::repliesThatWaitedAreHandledInTheOrderTheyArrived()
 // every signal of the handler that was under way and never among them.
 //
 // The character list fails inside a slot of a signal a map tab's handler
-// emits: TabRefreshed, before the reply is counted and its progress
-// reported, or ChildrenReconciled, before its children are launched.
+// emits: tabRefreshed, before the reply is counted and its progress
+// reported, or childrenReconciled, before its children are launched.
 //
 // A fetch whose future is exceptional is a failure like any other here. It
 // is made one where the exception is caught, which is inside the slot, and
@@ -3740,8 +3740,8 @@ void WorkerUpdateTest::failureThatArrivesWhileAReplyIsBeingHandledWaitsItsTurn()
 
     // The failure arrived inside the slot and waited there: the update was
     // active, its token live, and no terminal event had gone out. Both
-    // attempts to start an update were refused, Update() with its notice
-    // and AutoUpdate() silently, and no call was made.
+    // attempts to start an update were refused, update() with its notice
+    // and autoUpdate() silently, and no call was made.
     QCOMPARE(in_slot.waiting, size_t(1));
     QCOMPARE(in_slot.terminals, size_t(0));
     QVERIFY(in_slot.updating);
@@ -4052,7 +4052,7 @@ void WorkerUpdateTest::replyThatWaitedAndCannotBeBuiltEndsTheUpdateAndTheRestAre
 
 // An update asked for while replies wait is refused (#693). Replies wait
 // only while another is being handled, and then the update they belong to
-// is active: Update() is refused with its notice and AutoUpdate() silently,
+// is active: update() is refused with its notice and autoUpdate() silently,
 // as from any slot during an update. The reply that waited is not lost to
 // it.
 void WorkerUpdateTest::updateAskedForWhileRepliesWaitIsRefused()
@@ -4123,7 +4123,7 @@ void WorkerUpdateTest::updateAskedForWhileRepliesWaitIsRefused()
     QVERIFY(items.contains(helmet_item));
 }
 
-// An Update() issued while an initialized update is already active is refused —
+// An update() issued while an initialized update is already active is refused —
 // it notifies the user, submits nothing, and neither stops, replaces, nor
 // queues behind the running update. (Deferral while the worker is still
 // initializing is a separate branch, exercised elsewhere.)
@@ -4153,7 +4153,7 @@ void WorkerUpdateTest::updateDuringActiveUpdateRefusesWithoutDisturbingIt()
     const size_t calls_before = f.callCount();
     const int notifies_before = int(f.notify_messages.size());
 
-    // A second Update() while the first is active is refused: notify, submit
+    // A second update() while the first is active is refused: notify, submit
     // nothing, do not stop or replace the active token/update.
     f.worker->update(TabSelection::All);
     QVERIFY(WorkerFixture::drainUntilIdle());
@@ -4596,7 +4596,7 @@ void WorkerUpdateTest::characterReplyWhoseItemsCannotBeBuiltIsNotPersisted()
 }
 
 // #573 (F62) and the two lanes of M2 D3: an accepted reply is persisted
-// before its delta goes out. The store is read from a slot of TabRefreshed,
+// before its delta goes out. The store is read from a slot of tabRefreshed,
 // for a stash and for a character, and already holds the reply the delta
 // belongs to.
 void WorkerUpdateTest::acceptedReplyIsPersistedBeforeItsDelta()
@@ -4678,11 +4678,11 @@ void WorkerUpdateTest::folderReplyIsPersistedThoughItsItemsAreNotKept()
 }
 
 // D3, the worker's half: every accepted content reply emits exactly one
-// primary TabRefreshed whose key is the reply's FetchSourceKey and whose items
+// primary tabRefreshed whose key is the reply's FetchSourceKey and whose items
 // are exactly the applied replacement, sharing the worker's shared_ptrs —
 // after the atomic replace, before the counter increment, and before the
 // terminal emit. A top-level stash reply is followed by exactly one
-// ChildrenReconciled, in that order; character replies emit none. The cached
+// childrenReconciled, in that order; character replies emit none. The cached
 // initial load stays one snapshot with no deltas, and an empty reply still
 // emits its (empty) delta — an emptied fetch source, never a deletion.
 void WorkerUpdateTest::deltaMatchesAppliedReplacement()
@@ -4791,7 +4791,7 @@ void WorkerUpdateTest::deltaMatchesAppliedReplacement()
 }
 
 // A top-level parent reply that stops listing a child yields one
-// ChildrenReconciled whose expected set is the parent's own fetch source plus
+// childrenReconciled whose expected set is the parent's own fetch source plus
 // its currently listed children (D3) — the same condition as the worker's own
 // ghost erase (fetch_id == id), not the narrower Map/Unique persistence
 // condition. Child replies (fetch_id != id) reconcile nothing. The published
@@ -4958,7 +4958,7 @@ void WorkerUpdateTest::emptyDeltaEmptiesFetchSourceOnly()
 // Update N's list deletes parent P (worker memory and datastore drop P and its
 // child's items at list arrival), then N fails, so the published copy keeps
 // both. When N+1 lists P again and P's reply no longer lists the child,
-// applying N+1's ChildrenReconciled erases the child's published items even
+// applying N+1's childrenReconciled erases the child's published items even
 // though the worker had nothing left to erase.
 void WorkerUpdateTest::reconcileErasesGhostsAcrossFailedUpdates()
 {
@@ -5087,7 +5087,7 @@ void WorkerUpdateTest::scopedPricingConvergesToFinalPass()
 
 // D7: after deltas followed by a terminal failure, every published item whose
 // buyout requires a refresh has its tab refresh-locked, pre-existing locks
-// survive (the scoped pass only adds locks, AddRefreshLocks), and the
+// survive (the scoped pass only adds locks, addRefreshLocks), and the
 // tab-buyout table equals its pre-update state — the rename-to-price label the
 // update's list carried leaked nothing without a final pass.
 void WorkerUpdateTest::scopedPricingIsFailSafeAcrossFailedUpdate()
@@ -5217,10 +5217,10 @@ void WorkerUpdateTest::parentBucketMayMixChildGenerationsMidRefresh()
     QCOMPARE(sortedItemIds(f.manager->items()), QStringList({"m1-new", "m2-new", "p1-new"}));
 }
 
-// D4: RefreshFinished fires exactly once per accepted Update() —
-// CompletedRefresh (empty skipped) after the final ItemsRefreshed on success,
-// FailedRefresh with the FIRST terminal error on failure; a refused Update()
-// emits nothing, and settling stragglers adds nothing. RefreshStarted comes
+// D4: refreshFinished fires exactly once per accepted update() —
+// CompletedRefresh (empty skipped) after the final itemsRefreshed on success,
+// FailedRefresh with the FIRST terminal error on failure; a refused update()
+// emits nothing, and settling stragglers adds nothing. refreshStarted comes
 // once before it, for the same updates.
 void WorkerUpdateTest::terminalEventExactlyOncePerUpdate()
 {
@@ -5228,7 +5228,7 @@ void WorkerUpdateTest::terminalEventExactlyOncePerUpdate()
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
     QCOMPARE(f.terminals.size(), size_t(0)); // the cached load is not an update
-    // RefreshStarted is the terminal event's pair: once for each accepted
+    // refreshStarted is the terminal event's pair: once for each accepted
     // update, before its terminal event, and never for a refused one.
     int started = 0;
     QObject::connect(f.worker.get(), &RefreshWorker::refreshStarted, f.worker.get(), [&started] {
@@ -5247,7 +5247,7 @@ void WorkerUpdateTest::terminalEventExactlyOncePerUpdate()
     const auto &completed = f.terminals[0];
     QVERIFY(std::holds_alternative<CompletedRefresh>(completed.outcome));
     QVERIFY(std::get<CompletedRefresh>(completed.outcome).skipped.empty());
-    // Pinned ordering: final ItemsRefreshed precedes the terminal event.
+    // Pinned ordering: final itemsRefreshed precedes the terminal event.
     QCOMPARE(completed.refresh_count_at_emit, 2);
     QCOMPARE(started, 1);
 
@@ -5257,7 +5257,7 @@ void WorkerUpdateTest::terminalEventExactlyOncePerUpdate()
     const size_t calls_during = f.callCount();
     QCOMPARE(started, 2);
 
-    // A refused Update() (already updating) emits nothing.
+    // A refused update() (already updating) emits nothing.
     f.worker->update(TabSelection::All);
     QVERIFY(WorkerFixture::drainUntilIdle());
     QCOMPARE(f.callCount(), calls_during);
@@ -5276,8 +5276,8 @@ void WorkerUpdateTest::terminalEventExactlyOncePerUpdate()
     QCOMPARE(started, 2);
 }
 
-// D4: the ordering guarantee IS the identity — every TabRefreshed and
-// ChildrenReconciled of an update precedes its RefreshFinished, and nothing of
+// D4: the ordering guarantee IS the identity — every tabRefreshed and
+// childrenReconciled of an update precedes its refreshFinished, and nothing of
 // that update follows it, even when a stopped straggler later resolves with
 // SUCCESS.
 void WorkerUpdateTest::deltasNeverFollowTerminalEvent()
@@ -5318,9 +5318,9 @@ void WorkerUpdateTest::deltasNeverFollowTerminalEvent()
     QCOMPARE(f.terminals.size(), size_t(1));
 }
 
-// D4: the update is over during the terminal fan-out, but an Update() arriving
+// D4: the update is over during the terminal fan-out, but an update() arriving
 // inside it is refused — otherwise a fail-fast N+1 could nest its own signals
-// inside N's fan-out — and the timer's AutoUpdate() is dropped. A restart
+// inside N's fan-out — and the timer's autoUpdate() is dropped. A restart
 // queued to the next event-loop turn is accepted normally.
 void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
 {
@@ -5328,7 +5328,7 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
     f.start();
     QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
 
-    // From inside the RefreshFinished fan-out, try to start the next update
+    // From inside the refreshFinished fan-out, try to start the next update
     // synchronously and record what happened.
     bool updating_inside = true;
     size_t calls_inside = 0;
@@ -5360,7 +5360,7 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
     // that is updating refuses in the same words.
     QVERIFY2(!updating_inside, "RefreshFinished saw a worker still updating");
 
-    // The reentrant Update() was refused: nothing submitted, the user
+    // The reentrant update() was refused: nothing submitted, the user
     // notified, and no nested terminal event was delivered.
     QCOMPARE(calls_inside, calls_before_terminal);
     QVERIFY(notifies_inside > 0);
@@ -5389,9 +5389,9 @@ void WorkerUpdateTest::terminalFanOutRefusesReentrantUpdate()
 }
 
 // M2 D4, the failed update: its last signals are the "Update failed" status
-// and then RefreshFinished, and the update is over for both. An Update() from
+// and then refreshFinished, and the update is over for both. An update() from
 // a slot of either is refused as one inside a completed update's fan-out is,
-// and the timer's AutoUpdate() is dropped.
+// and the timer's autoUpdate() is dropped.
 void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
 {
     WorkerFixture f("d4-failed-reentrant");
@@ -5401,7 +5401,7 @@ void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
     const SceneStash tab = sceneStash("stash-two-items.json");
     const QString id = tab.content.id;
 
-    // What an Update() and then an AutoUpdate() did, made from inside a slot.
+    // What an update() and then an autoUpdate() did, made from inside a slot.
     struct Attempt
     {
         QStringList notices_from_update;
@@ -5467,7 +5467,7 @@ void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
     QVERIFY2(!updating_at_status, "the \"Update failed\" status saw a worker still updating");
     QVERIFY2(!updating_at_terminal, "RefreshFinished saw a worker still updating");
 
-    // From a slot of either, the Update() was refused with the notice an
+    // From a slot of either, the update() was refused with the notice an
     // active update gives, the tick was dropped quietly (#279), and nothing
     // was submitted.
     for (const Attempt &attempt : {*in_status, *in_terminal}) {
@@ -5490,9 +5490,9 @@ void WorkerUpdateTest::failedUpdateLastSignalsRefuseReentrantUpdate()
 
 // #575: the terminal delivery is a state the worker cannot be left in. The
 // injected fault throws inside it, once the update's work is done and before
-// the RefreshFinished emit, which is where a throw out of the fan-out
+// the refreshFinished emit, which is where a throw out of the fan-out
 // surfaces. The per-fetch catch-all receives it with nothing left to abort,
-// and the worker is Idle: the next Update() is accepted and completes. The
+// and the worker is Idle: the next update() is accepted and completes. The
 // fault hook stands in for a slot that throws, which Qt does not define.
 void WorkerUpdateTest::throwOutOfCompletedDeliveryLeavesTheWorkerIdle()
 {
@@ -5503,9 +5503,9 @@ void WorkerUpdateTest::throwOutOfCompletedDeliveryLeavesTheWorkerIdle()
     const SceneStash tab = sceneStash("stash-two-items.json");
     const QString id = tab.content.id;
 
-    // Drive to the last reply with the hook unarmed, so that RunUpdate's site
+    // Drive to the last reply with the hook unarmed, so that runUpdate's site
     // does not consume it, then arm it. The reply completes the update, and
-    // the next fault site reached is the delivery FinishUpdate asks for.
+    // the next fault site reached is the delivery finishUpdate asks for.
     f.worker->update(TabSelection::All);
     f.deliverStashList({tab.listed});
     f.deliverCharacterList({});
@@ -5520,8 +5520,8 @@ void WorkerUpdateTest::throwOutOfCompletedDeliveryLeavesTheWorkerIdle()
     f.deliverStash(id, tab.content);
 
     // The fault fired in the delivery of a completed update: its status line
-    // and the final ItemsRefreshed are out, the terminal event is not, and
-    // the catch-all's AbortUpdate ran no abort after it.
+    // and the final itemsRefreshed are out, the terminal event is not, and
+    // the catch-all's abortUpdate ran no abort after it.
     QVERIFY(fired);
     QCOMPARE(f.refresh_count, 2);
     QCOMPARE(f.terminals.size(), size_t(0));
@@ -5546,11 +5546,11 @@ void WorkerUpdateTest::throwOutOfCompletedDeliveryLeavesTheWorkerIdle()
 }
 
 // #575, the failed update. Here the fault throws at every site it reaches, as
-// a slot that throws does at every emit. The delivery AbortUpdate asks for
+// a slot that throws does at every emit. The delivery abortUpdate asks for
 // has its site first, before the "Update failed" status and the terminal
 // event, so the throw there stands for a throw out of either. The worker is
-// Idle afterwards: the AbortUpdate of the catch-all finds the update already
-// terminal and reaches no site, and the next Update() is accepted.
+// Idle afterwards: the abortUpdate of the catch-all finds the update already
+// terminal and reaches no site, and the next update() is accepted.
 void WorkerUpdateTest::throwOutOfFailedDeliveryLeavesTheWorkerIdle()
 {
     WorkerFixture f("d4-throw-failed");
@@ -5566,7 +5566,7 @@ void WorkerUpdateTest::throwOutOfFailedDeliveryLeavesTheWorkerIdle()
     QVERIFY(f.hasPendingStash(id));
 
     // The hook is one-shot, and a failing reply reaches the failure handler's
-    // site (StopUpdateForFailure) before the delivery. The first firing
+    // site (stopUpdateForFailure) before the delivery. The first firing
     // passes that site and arms a throw that arms itself again each time.
     int thrown = 0;
     std::function<void()> throw_at_every_site = [&] {
@@ -6397,7 +6397,7 @@ namespace {
 // #358: with every tab unchecked, Refresh Checked would fetch nothing. It is
 // refused before it starts, from the menu and from the timer alike: no
 // terminal event, so no automatic shop submission (which waits for a clean
-// CompletedRefresh, Shop::OnRefreshFinished). The user is told on the status
+// CompletedRefresh, Shop::onRefreshFinished). The user is told on the status
 // line, not in a message box.
 void WorkerUpdateTest::refreshCheckedWithNothingCheckedIsRefused()
 {
@@ -7668,7 +7668,7 @@ void WorkerUpdateTest::
 // reply's own delta is not sent.
 //
 // The worker's items are whole all the same. The reply took the jewel and
-// replaced its tab in one step (SourceExclusiveItems::ReplaceSource), before
+// replaced its tab in one step (SourceExclusiveItems::replaceSource), before
 // any delta went out: the jewel is in the second tab, once, and the index
 // says so. The published copy is behind by the delta that was not sent, the
 // jewel in neither tab, until the next update that completes publishes what

@@ -81,7 +81,7 @@ namespace RateLimit {
 
     // Retry-After grammar and product policy in one place (D3): accepted
     // iff present, an integer, nonnegative, and at or below the cap. 0 is
-    // valid (the retry pad and GetNextSafeSend dominate the deadline
+    // valid (the retry pad and getNextSafeSend dominate the deadline
     // formula). Anything else is nullopt: the 429 is terminal.
     std::optional<int> parseRetryAfter(QNetworkReply *const reply);
 

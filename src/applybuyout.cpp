@@ -33,8 +33,8 @@ namespace {
     // item left was deleted in the game (M2 D6, "What is left"). A reply
     // is one reading of one tab, child or character, and the game lists an
     // item once in it; each item of a reply is taken once
-    // (AppendWireItems), and a source holds one reply
-    // (SourceKeyedItems::ReplaceSource; the cache loads one row a source).
+    // (appendWireItems), and a source holds one reply
+    // (SourceKeyedItems::replaceSource; the cache loads one row a source).
     // The display tab is too coarse: the children of a Map or Unique tab
     // share it (ItemLocation::id()).
     using Shown = std::pair<FetchSourceKey, QString>;
@@ -358,7 +358,7 @@ ApplyBuyoutResult applyBuyout(BuyoutManager &buyouts,
     // reach the model as one update. The pass's own boundary nests inside
     // this one and emits nothing (M3 D1).
     const BuyoutBatch batch(buyouts);
-    // The plan's rows are the tabs and then the items (PlanBuyout). An item
+    // The plan's rows are the tabs and then the items (planBuyout). An item
     // that is written is the only row of its id.
     size_t row = 0;
     for (const ItemLocation &tab : targets.tabs) {

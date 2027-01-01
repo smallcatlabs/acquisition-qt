@@ -18,11 +18,11 @@ class GameData;
 // What becomes of a line that fits no mod name of the game data (#429).
 // Filed under its own text, each number is written "#" (a sign before it
 // stays in the text) and the value is the mean of the numbers, 0 if there
-// are none. Item::unnamed_lines says which items' lines are filed.
+// are none. Item::unnamedLines says which items' lines are filed.
 enum class UnnamedLine { Dropped, FiledUnderItsText };
 
 // What a mod line says, whatever item it is on: the mod it is of and the
-// numbers it has. Its value is their mean (MeanOf). With the game data, all
+// numbers it has. Its value is their mean (meanOf). With the game data, all
 // that the line adds to follows from it (ModLineTable).
 struct ModReading
 {
@@ -43,11 +43,11 @@ ModReading readModLine(const GameData &game_data,
                        UnnamedLine unnamed = UnnamedLine::Dropped);
 
 // The sources of the trade site's stats that a line can have here: explicit,
-// implicit, crafted, fractured and enchant. Item::LoadModifiers says which
+// implicit, crafted, fractured and enchant. Item::loadModifiers says which
 // a line has.
 const QStringList &statSources();
 
-// The same, each by its place in StatSources().
+// The same, each by its place in statSources().
 enum class ModSource : std::uint8_t { Explicit, Implicit, Crafted, Fractured, Enchant };
 inline constexpr size_t kModSourceCount = static_cast<size_t>(ModSource::Enchant) + 1;
 

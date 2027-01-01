@@ -72,7 +72,7 @@ private:
     qint64 m_offset{0};
 };
 
-// A RateLimiter whose SubmitFuture() records requests instead of touching
+// A RateLimiter whose submitFuture() records requests instead of touching
 // the network (D1). Tests complete them with resolve()/reject(), synchronously
 // and in any order. Used by the facade and Shop tests; the worker suite drives
 // the typed facade fake one level up (tests/fakeapiclient.h).

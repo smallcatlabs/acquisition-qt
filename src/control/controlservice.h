@@ -56,7 +56,7 @@ public:
                    MainWindow &main_window,
                    QObject *parent = nullptr);
 
-    // Does the tool, which is one of ControlTools(), and answers it: before
+    // Does the tool, which is one of controlTools(), and answers it: before
     // it returns, but for a call that waits (below).
     void call(const mcp::Tool &tool, const QJsonObject &arguments, mcp::Protocol::Answer answer);
 
@@ -147,7 +147,7 @@ private:
                                                                const QJsonObject &arguments) const;
 
     // What `places` answers for the places selected: how many there are, a
-    // row for each of those `page` asks for (PlaceRow), how many there are
+    // row for each of those `page` asks for (placeRow), how many there are
     // after them, and what of the argument matched nothing, under the
     // argument's name. Every tool that answers places answers this, so a
     // place has one row.
@@ -179,7 +179,7 @@ private:
     // What a search of a call's own shows in `in_places`: how many items, and
     // a row for each of those `asked` says, place after place. `search`
     // has its filters set (setSearch, Search::setFilters) and filters the
-    // published items here, once (Search::FilterItems). `items` answers
+    // published items here, once (Search::filterItems). `items` answers
     // this, and `searches` counts a search tab with it.
     struct Found
     {
@@ -202,7 +202,7 @@ private:
     std::vector<ItemLocation> everyPlace() const;
 
     // The window's search tabs named `name`, each by its place in
-    // MainWindow::SearchTabs(). A name is no id: two tabs can have one, and
+    // MainWindow::searchTabs(). A name is no id: two tabs can have one, and
     // nothing then says which is meant. So wherever a call names a tab
     // (`name` of open_search and close_search, `tab` of a search), a name
     // that two or more have is refused, and this is the one lookup.

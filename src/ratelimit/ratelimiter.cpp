@@ -206,11 +206,11 @@ void RateLimiter::pruneParkedEntry(const QString &endpoint, unsigned long id)
     spdlog::debug("Rate limiter: a request parked for '{}' was canceled before setup finished",
                   endpoint);
 
-    // Stabilize the deque BEFORE completing, the way EstablishEndpoint and
-    // FailSetup already do. A default QFuture continuation runs
+    // Stabilize the deque BEFORE completing, the way establishEndpoint and
+    // failSetup already do. A default QFuture continuation runs
     // synchronously on the completing stack, so a caller can resubmit to
     // this very endpoint from its cancellation handler — that reaches
-    // ParkEntry, which push_backs onto this same deque and invalidates
+    // parkEntry, which push_backs onto this same deque and invalidates
     // every iterator into it. Erasing after completing would then be
     // undefined behavior.
     auto slot = std::move(*it);
@@ -329,7 +329,7 @@ void RateLimiter::processHeadResponse(const QString &endpoint,
     // Any other non-2xx status. The status governs even though Qt also
     // reports these as reply errors — InternalServerError for a 500, and
     // so on (D8 precedence rule 2). A pure transport failure carries no
-    // status line at all (ParseStatus yields 0) and belongs to the
+    // status line at all (parseStatus yields 0) and belongs to the
     // network branch below. The reply's own Qt error code is kept on the
     // FetchError for diagnostics; the message carries the classification.
     if (status != 0 && (status < 200 || status > 299)) {
@@ -438,7 +438,7 @@ void RateLimiter::failSetup(const QString &endpoint, SetupFailure failure)
     //
     // The re-entrancy is bounded by state, not by a queued hop: the
     // fail-fast path completes SYNCHRONOUSLY on the future boundary
-    // (SubmitFuture), which is safe precisely because the cooldown here and
+    // (submitFuture), which is safe precisely because the cooldown here and
     // the parked deque below are both stabilized before anything settles, so
     // a re-entrant submission always sees consistent state.
     m_cooldowns[endpoint] = failure;

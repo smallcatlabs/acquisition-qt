@@ -29,7 +29,7 @@ struct LegacyImportContext
     QDir data_dir;
     // Called once buyouts were written, before the summary is shown, inside
     // the import's buyout batch: what it changes reaches the window in the
-    // import's one BuyoutsChanged.
+    // import's one buyoutsChanged.
     std::function<void()> imported;
 };
 

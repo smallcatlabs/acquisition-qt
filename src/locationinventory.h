@@ -16,7 +16,7 @@
 // the freshest tab metadata the UI has seen per stable (type, id) display key.
 // Every delta's location anchor is ingested, empty deltas included; a delta's
 // location supersedes embedded item metadata, and the final snapshot supersedes
-// everything (ResetTo, which is also where tab deletions take effect; deletion
+// everything (resetTo, which is also where tab deletions take effect; deletion
 // never streams).
 class LocationInventory
 {

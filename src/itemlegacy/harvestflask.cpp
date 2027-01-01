@@ -10,7 +10,7 @@
 // which loses a little of its value every time the flask is used, until
 // 3.28 took those crafts away and left the flasks that had one. An
 // Instilling or an Enkindling Orb enchants a flask still, so the line has to
-// be one of the bench's four (GameData::EnchantmentSourceOf) and the item a
+// be one of the bench's four (GameData::enchantmentSourceOf) and the item a
 // flask. Without game data, or on a base it does not know, the rule says
 // nothing.
 std::optional<QString> harvestFlaskEnchantmentLegacy(const LegacySubject &subject)

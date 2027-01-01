@@ -2217,7 +2217,7 @@ private:
         ItemsManager &items = m_fixture->access().itemsManager();
         if (!items.property("acq_driver_watched").toBool()) {
             // When the stored items are in; how each refresh ends; and from
-            // the worker's RefreshStarted to its RefreshFinished, a refresh
+            // the worker's refreshStarted to its refreshFinished, a refresh
             // is on its way.
             items.setProperty("acq_driver_watched", true);
             QObject::connect(&items, &ItemsManager::itemsRefreshed, &items, [this](bool initial) {

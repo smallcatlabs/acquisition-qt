@@ -54,7 +54,7 @@ namespace {
 
     // Takers model the pump: acquire, then stamp the dispatch at the "send
     // site" (the moment after resume, same event-loop iteration). A stopped
-    // wait yields an invalid permit, which MarkDispatched ignores.
+    // wait yields an invalid permit, which markDispatched ignores.
     QCoro::Task<> take(Taker &taker,
                        RateLimit::Gate &gate,
                        std::vector<int> *order = nullptr,

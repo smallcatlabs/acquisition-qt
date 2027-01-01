@@ -4,7 +4,7 @@
 // Mod-match census (#265, #296): not a test, run by hand. It loads RePoE
 // stat translation files given on the command line through the
 // application's own code, renders every translation the way the game
-// prints it, feeds each line to AddModToTable, and reports which mod names
+// prints it, feeds each line to addModToTable, and reports which mod names
 // the mods filter offers that no line can reach, by cause.
 //
 //   modmatch_census <out.tsv> <stat_translations.min.json> [more files...]

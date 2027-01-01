@@ -140,7 +140,7 @@ void StopSleepTest::pastDeadlineCompletesThroughTheEventLoop()
     Probe probe;
     auto task = run(probe, scheduler, 50ms, stop.get_token());
 
-    // Delivery is never synchronous within CallAt, and the fake delivers
+    // Delivery is never synchronous within callAt, and the fake delivers
     // only from inside an advance.
     QVERIFY(!probe.done);
     drainEvents();

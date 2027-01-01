@@ -337,7 +337,7 @@ Item::Item(const GameData &game_data, const poe::Item &item, const ItemLocation 
         // Maps carry their tier in the base type, "Map (Tier 16)", and no
         // "Map Tier" property (#229). A blighted or blight-ravaged map is
         // named after its map, "Blighted Map (Tier 11)" (#669): the two
-        // words GameData::ClassOf takes off to find a map's class.
+        // words GameData::classOf takes off to find a map's class.
         static const QRegularExpression map_tier(
             R"(^(?:Blighted |Blight-ravaged )?Map \(Tier ([1-9][0-9]?)\)$)");
         // Tier 1 is monster level 68, and each tier is one level more.
@@ -467,7 +467,7 @@ namespace {
         return sources;
     }
 
-    // Whether a line's header names a side (Item::GameText), so that the
+    // Whether a line's header names a side (Item::gameText), so that the
     // side of its affix is looked up: a fractured, a crafted and a rare-only
     // line. Only an explicit mod is an affix. The flags say which header the
     // line gets and nothing about the side: a line both crafted and
@@ -498,7 +498,7 @@ namespace {
     }
 
     // Whether the game flags a line fractured and crafted, whatever else it
-    // flags it: Item::GameText then writes the header the game's copy has
+    // flags it: Item::gameText then writes the header the game's copy has
     // for such a line, which names both kinds (#668).
     bool craftedAndFractured(const poe::ItemMod::Flags &flags)
     {
@@ -512,7 +512,7 @@ namespace {
     //
     // One pair of kinds is not reported: an explicit line that is fractured
     // and crafted and nothing else. The game sends it and has a header of
-    // its own for it, which GameText writes (#668): nothing is assumed about
+    // its own for it, which gameText writes (#668): nothing is assumed about
     // it that a report could show to be wrong. With a third kind, or on an
     // implicit, the line is reported as before.
     void probeFlags(const poe::Item &item,
@@ -621,7 +621,7 @@ void Item::loadModifiers(const GameData &game_data, const poe::Item &item, const
 
     // The lines of the allocated nodes of the crucible tree, which arrive
     // apart from the arrays of mods (#675): each node's together, the nodes
-    // in the order of their numbers. Of a node itself only what GameText
+    // in the order of their numbers. Of a node itself only what gameText
     // writes over its lines is kept (#666).
     if (item.crucible) {
         for (const AllocatedCrucibleNode &node :

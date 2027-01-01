@@ -11,7 +11,7 @@
 
 namespace {
 
-    // A name's source, by its place in StatSources(), where the name (case
+    // A name's source, by its place in statSources(), where the name (case
     // folded) begins with one.
     std::optional<size_t> sourceOf(const QString &folded, const QString &rest)
     {

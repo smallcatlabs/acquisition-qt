@@ -53,7 +53,7 @@ struct PropertyLine
     PropertyKind kind;
     ItemProperty shown;
     // The name it is looked up by, which is not always the one it shows
-    // (Item::property_text, Item::requirement). None for a line that has no
+    // (Item::propertyText, Item::requirement). None for a line that has no
     // value and for the damage of an element.
     std::optional<QString> key{};
     // Its first value, without what decorates it: "20" of "+20%" quality.

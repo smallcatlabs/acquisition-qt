@@ -44,7 +44,7 @@
 using namespace std::chrono_literals;
 
 // The two league lists' state machines (LeagueList). They change only through
-// EnterLeagueList(), and only while the list of the realm chosen is in Have
+// enterLeagueList(), and only while the list of the realm chosen is in Have
 // can a league be chosen or Login pressed.
 //
 // m_league_list, of the realms that serve a league list:
@@ -70,7 +70,7 @@ using namespace std::chrono_literals;
 // whatever account is signed in next.
 //
 // A request on its way when its list leaves Asking otherwise is dropped, and
-// its answer never arrives here (EnterLeagueList).
+// its answer never arrives here (enterLeagueList).
 
 namespace {
 
@@ -247,7 +247,7 @@ LoginDialog::LoginDialog(AppSettings &settings,
     // What the dialog shows and offers of the login follows its state.
     connect(&m_oauth_manager, &OAuthManager::stateChanged, this, &LoginDialog::showLogin);
 
-    // Use OnLoginTabChanged to do things like enable the login button.
+    // Use onLoginTabChanged to do things like enable the login button.
     onLoginTabChanged(ui->loginTabs->currentIndex());
 
     chooseRealm();
@@ -492,7 +492,7 @@ void LoginDialog::showLeagueList()
     // While a league list is on its way the box keeps what it held of the
     // one before. The characters' leagues are never left standing.
     if (have || !editable || !box.isEditable()) {
-        // Refilling the box must not reach OnLeagueChanged: clearing it would
+        // Refilling the box must not reach onLeagueChanged: clearing it would
         // save an empty league.
         const QSignalBlocker blocker(box);
         box.clear();
@@ -511,7 +511,7 @@ void LoginDialog::showLeagueList()
             // be a private league. When no character is in it any more, none
             // is chosen for the user. With none saved, the box shows the
             // first league, and nothing is saved: the setting is written only
-            // from the box, when the user picks a league (OnLeagueChanged) or
+            // from the box, when the user picks a league (onLeagueChanged) or
             // logs in (#480).
             const QString saved = m_settings.league(ui->realmComboBox->currentText()).get();
             if (saved.isEmpty()) {
@@ -562,12 +562,12 @@ void LoginDialog::onAuthenticateButtonClicked()
 void LoginDialog::onLoginButtonClicked()
 {
     clearError();
-    // Until the login is decided; EndLoginAttempt gives the button back.
+    // Until the login is decided; endLoginAttempt gives the button back.
     ui->loginButton->setEnabled(false);
     ui->loginButton->setText("Logging in...");
 
     // Refuse the login here: a session only starts from a complete identity
-    // (LoginWithOAuth builds it, and writes it to the settings only once it
+    // (loginWithOAuth builds it, and writes it to the settings only once it
     // is valid), and once a session exists it cannot be replaced (the
     // shutdown invariant in network-redesign.md), so a failure after that
     // point would leave no way back to this dialog.
@@ -582,7 +582,7 @@ void LoginDialog::onLoginButtonClicked()
 void LoginDialog::loginWithOAuth()
 {
     spdlog::info("Starting OAuth authentication");
-    // A session starts only on an Active login. UpdateLoginButton offers
+    // A session starts only on an Active login. updateLoginButton offers
     // Login for no other; the press is checked here all the same, so that
     // nothing that calls this slot starts a session on another.
     switch (m_oauth_manager.state()) {
@@ -598,7 +598,7 @@ void LoginDialog::loginWithOAuth()
         return;
     case OAuthManager::LoginState::Retrying:
     case OAuthManager::LoginState::Ended:
-        // ShowErrors says these already, from the state.
+        // showErrors says these already, from the state.
         endLoginAttempt();
         return;
     }
@@ -615,7 +615,7 @@ void LoginDialog::loginWithOAuth()
         return;
     }
     // Nothing is saved or ended yet: the application answers with
-    // AcceptLogin or RefuseLogin (#295).
+    // acceptLogin or refuseLogin (#295).
     emit loginRequested(*identity);
 }
 
@@ -799,7 +799,7 @@ void LoginDialog::clearError()
     showErrors();
 }
 
-// A press of Login is over without a session: OnLoginButtonClicked()
+// A press of Login is over without a session: onLoginButtonClicked()
 // disabled the button for the attempt, and it is Login's again, offered as
 // the login's state says.
 void LoginDialog::endLoginAttempt()

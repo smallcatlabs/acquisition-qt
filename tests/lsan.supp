@@ -27,7 +27,7 @@
 
 # The worker's per-fetch coroutine (src/refreshworker.cpp), one template for
 # every kind of reply. The frames of a template's instance are named without
-# its class (`FetchReply<poe::StashListWrapper, ...>`), so a line that begins
+# its class (`fetchReply<poe::StashListWrapper, ...>`), so a line that begins
 # with `RefreshWorker::` matches none of them.
 leak:fetchReply<
 

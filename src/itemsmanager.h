@@ -49,14 +49,14 @@ public:
 
     void onAutoRefreshTimer();
     void onStatusUpdate(ProgramState state, const QString &status);
-    // A whole snapshot: the start-up cache seed (RefreshWorker::Seed)
+    // A whole snapshot: the start-up cache seed (RefreshWorker::seed)
     // when `initial_refresh`, otherwise the end of a refresh.
     void onItemsRefreshed(const Items &items,
                           const std::vector<ItemLocation> &tabs,
                           bool initial_refresh);
     // Streaming delta application (items-pipeline M2, D3/D6): each worker
     // delta replaces its source in the published copy
-    // (SourceKeyedItems::ReplaceSource, no whole-collection pass), is
+    // (SourceKeyedItems::replaceSource, no whole-collection pass), is
     // priced for the delta's items only (D7), and is re-emitted for the UI.
     void onTabRefreshed(const ItemLocation &location, const Items &items);
     // An aggregate child reconciliation applies the authoritative expected set
@@ -83,7 +83,7 @@ signals:
 private:
     // Scoped per-delta pricing (M2 D7): item-local, fail-safe on both
     // outcomes, O(delta items). The final whole-collection pass at
-    // ItemsRefreshed stays authoritative.
+    // itemsRefreshed stays authoritative.
     void applyScopedPricing(const Items &delta_items);
     // Whether an item's price in force, or its tab's, needs the tab
     // refreshed to stay current (refresh locks).
@@ -100,7 +100,7 @@ private:
 };
 
 // Route the manager's refresh requests to the worker: the user's through
-// Update, which may notify, and the timer's through AutoUpdate, which never
+// Update, which may notify, and the timer's through autoUpdate, which never
 // does (#279), and only while `may_refresh_automatically` says so: for the
 // application, while the login is Active (#500). The one place these
 // connections are made, for Application and the tests alike.

@@ -63,7 +63,7 @@ std::expected<TradeSearch, QString> readTradeQuery(const QByteArray &json,
 // read into, so it has the keys that are read and no other.
 QByteArray tradeQueryExample();
 
-// Writes what ReadTradeLink reads: a link of the Path of Exile 1 trade site to
+// Writes what readTradeLink reads: a link of the Path of Exile 1 trade site to
 // the search `search` asks for, in `league` of `realm`. The search's own notes
 // are not read.
 TradeLink writeTradeLink(const TradeSearch &search,

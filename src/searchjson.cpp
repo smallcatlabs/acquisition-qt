@@ -84,13 +84,13 @@ namespace search_json {
         std::map<QString, glz::raw_json> filters;
     };
 
-    // What a caller writes of it (ReadFilters), and what is written for one
-    // (WriteFilters).
+    // What a caller writes of it (readFilters), and what is written for one
+    // (writeFilters).
     struct AskedFilters
     {
         std::map<QString, glz::raw_json> filters;
         // By the names they are stored under. Which of them a caller can
-        // switch off is not the format's to say (SwitchedGroups).
+        // switch off is not the format's to say (switchedGroups).
         std::vector<QString> off;
     };
 
@@ -133,7 +133,7 @@ namespace {
         std::string why;
     };
 
-    // Reads the filters of a search, as WriteSearch wrote them by their ids:
+    // Reads the filters of a search, as writeSearch wrote them by their ids:
     // gives `set` the state of each with its place in the catalogue, and
     // `refuse` each that is not understood, which is one of no id in the
     // catalogue or one whose state is not of its kind. Every reading of a
@@ -280,7 +280,7 @@ namespace {
         // form the kind has (StoredOf), and what of it may be left out or
         // put in its place.
         QString plain;
-        // What that asks of an item (DescribeFilters).
+        // What that asks of an item (describeFilters).
         QString asks;
         // A state as it is stored, likewise, where that is another form
         // than the plain one, and what it asks that the plain form cannot.
@@ -289,7 +289,7 @@ namespace {
     };
 
     // What the stats ask as they are stored, in groups, for
-    // DescribeFilters: what a group of each type asks (MatchesGroup,
+    // describeFilters: what a group of each type asks (MatchesGroup,
     // filters/filtermatchers.cpp).
     QString groupsAsk()
     {
@@ -429,7 +429,7 @@ namespace {
     // text, for {"value":"Rare"} and {"query":"dump"}: each a flag or a
     // text where a state is an object. A range and sockets have no plainer
     // form. The modifiers' short form is an object as their state is, and is
-    // told from it by the keys: a state has its own (StoredKeys), and the
+    // told from it by the keys: a state has its own (storedKeys), and the
     // short form has names of modifiers.
     //
     // The one thing refused here is of the short form, which has values of
@@ -463,7 +463,7 @@ namespace {
         // The short form: under the name of each modifier a range, or true
         // for an item that has it. It is one group that asks all of them,
         // which is the group the search form starts with for the stats
-        // (ModsState). The names are checked where a row's are (RefusedOf).
+        // (ModsState). The names are checked where a row's are (refusedOf).
         // An object without a key is the state without one, as before.
         Read operator()(const ModsPayload &) const
         {
@@ -523,7 +523,7 @@ namespace {
 
     // The names of the list nearest to what was written for a modifier:
     // those that hold it, or else those that hold its words in any order
-    // (ModNameList::Matches). A number is read as the `#` a name has for it.
+    // (ModNameList::matches). A number is read as the `#` a name has for it.
     QStringList nearestNames(const ModNameList &mod_names, const QString &written)
     {
         static const QRegularExpression number(R"(\d+(?:\.\d+)?)");
@@ -647,7 +647,7 @@ std::expected<SearchFilters, QString> readFilters(const QString &json,
 
     // A caller names a filter by its key or by its id. What was asked is
     // put under the ids here, which is how a search is stored and how
-    // ReadStates reads one, with the name each filter was given, for the
+    // readStates reads one, with the name each filter was given, for the
     // sentence that refuses something of it. A name that is neither stays
     // as it is, and is refused below as an id that no filter has.
     //
@@ -704,7 +704,7 @@ std::expected<SearchFilters, QString> readFilters(const QString &json,
             }
             Kind kind = std::visit(KindOf{}, filter.spec->payload);
             // A list by a choice of its own, and with its choices, as a
-            // choice it does not have is refused (RefusedOf): the kind's
+            // choice it does not have is refused (refusedOf): the kind's
             // example is another list's.
             if (const auto *list = std::get_if<ComboPayload>(&filter.spec->payload)) {
                 if (const QStringList choices = choicesOf(*list); !choices.isEmpty()) {
@@ -735,7 +735,7 @@ namespace {
     // `state` without the stats that name no modifier: a row without one,
     // and a group without a row that has one. The search form holds a row the
     // user added and has not filled and a group that has none yet; they ask
-    // nothing, and a caller is refused both (RefusedOf). What a name is, the
+    // nothing, and a caller is refused both (refusedOf). What a name is, the
     // matching says (ModRow::named, which ModRow::takesPart asks), and
     // nothing here: a row is left out only where the search passes it over
     // for having none, so what is written asks what the search asks. What is

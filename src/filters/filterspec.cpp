@@ -90,7 +90,7 @@ void FilterCatalog::setGameData(const GameData &gameData)
 
 // Every filter but the ones that read a price. It is not given the
 // BuyoutManager, so a filter built here cannot read a price; those come in
-// already built and marked (PricedFilter).
+// already built and marked (pricedFilter).
 static std::vector<FilterSpec> buildSpecs(FilterSpec priced, const GameData &gameData)
 {
     using enum RefreshMode;

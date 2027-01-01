@@ -283,7 +283,7 @@ void ControlTest::theMcpServerKeepsNoCallBehindOneThatWaits()
     call(1, "status");
     QVERIFY(QTest::qWaitFor([&] { return kept.size() == 1; }, 20000));
     call(2, "places");
-    // Less than a call waits for its answer (CallControl): a server that
+    // Less than a call waits for its answer (callControl): a server that
     // answered one call after the other would get here only after that.
     QVERIFY(QTest::qWaitFor([&] { return answered(2); }, 20000));
     QCOMPARE(answers.value(2), "places answered at once");

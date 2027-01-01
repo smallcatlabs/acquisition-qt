@@ -80,10 +80,10 @@ struct LegacySubject
     const GameData &game_data;
 };
 
-// The legacy kinds of an item, each once, in the order of LegacyKinds().
+// The legacy kinds of an item, each once, in the order of legacyKinds().
 //
 // An item has none unless it is in a permanent league of Path of Exile 1,
-// whatever its lines say (LegacyGate): what is in a challenge league was
+// whatever its lines say (legacyGate): what is in a challenge league was
 // made in the current version of the game.
 std::vector<ItemLegacy> legacyOf(const LegacySubject &subject);
 

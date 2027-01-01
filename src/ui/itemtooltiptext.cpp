@@ -169,7 +169,7 @@ std::vector<QString> generateMods(const Item &item)
     }
     // The crucible lines are a section of their own after the main one,
     // where the game's own tooltip has them, and before what
-    // GenerateItemInfo ends an item with ("Corrupted").
+    // generateItemInfo ends an item with ("Corrupted").
     if (!crucibleMods.isEmpty()) {
         sections.push_back(crucibleMods);
     }
@@ -181,7 +181,7 @@ QString generateItemInfo(const Item &item, const QString &key, bool fancy)
     std::vector<QString> sections;
 
     QString properties_text = formatProperties(item.textProperties());
-    // Where the game's own copy of a flask has them (Item::GameText).
+    // Where the game's own copy of a flask has them (Item::gameText).
     if (!item.utilityMods().empty()) {
         properties_text += (properties_text.isEmpty() ? "" : "<br>")
                            + colorLines(item.utilityMods(), "#88f");

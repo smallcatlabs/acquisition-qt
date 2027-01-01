@@ -110,10 +110,10 @@ private:
         std::unique_ptr<AppSettings> settings;
         std::unique_ptr<NetworkManager> network_manager;
         std::unique_ptr<GlobalStore> global_store;
-        // Why every login is refused, if one is (OpenGlobalStore).
+        // Why every login is refused, if one is (openGlobalStore).
         std::optional<QString> data_refusal;
         // What the session's window says of a backup this start made, if it
-        // made one (OpenGlobalStore).
+        // made one (openGlobalStore).
         std::optional<QString> backup_notice;
         std::unique_ptr<UpdateChecker> update_checker;
         std::unique_ptr<OAuthManager> oauth_manager;

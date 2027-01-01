@@ -36,7 +36,7 @@ struct GameDataFiles
     // The main one first.
     std::vector<QByteArray> stat_translations{};
     // mods.min.json: what gives a mod line's side (SideOf, #551) and an
-    // enchantment line's source (EnchantmentSourceOf, #837).
+    // enchantment line's source (enchantmentSourceOf, #837).
     QByteArray mods{};
     // The legacy reference dataset (legacyreference.h, #840), which the
     // application carries; RePoE does not publish it. Empty for a game that
@@ -90,7 +90,7 @@ public:
     // One line for each file that could not be parsed, in the order read.
     const QStringList &errors() const { return m_errors; }
 
-    // Mod matching (modlist.h, ReadModLine).
+    // Mod matching (modlist.h, readModLine).
     const ModCatalogue &mods() const { return m_mods; }
 
     // Every mod line an item built from this game data has, held once. The
@@ -119,7 +119,7 @@ public:
     };
     TradeStat tradeStatOf(const QString &id) const;
 
-    // TradeStatOf the other way round: the ids of the site's stats, of every
+    // tradeStatOf the other way round: the ids of the site's stats, of every
     // source and in the game data's order, whose mod name is `name`.
     QStringList tradeIdsOf(const QString &name) const;
 
@@ -142,7 +142,7 @@ public:
     const QStringList &modNames() const { return m_mod_names; }
 
     // What the game data says an item is: the item class of the base item
-    // its reply names (ClassOf). Empty when it names none.
+    // its reply names (classOf). Empty when it names none.
     struct ItemClass
     {
         // The name of the game data's base items the item was found by.
@@ -151,7 +151,7 @@ public:
         // the class has none.
         QString name;
         // Whether Path of Building imports the item
-        // (IsPathOfBuildingItemClass).
+        // (isPathOfBuildingItemClass).
         bool path_of_building{false};
         // The domain of the base item ("item", "flask", "jewel", "area"),
         // which says which affixes can be on the item (SideOf).
@@ -197,13 +197,13 @@ public:
 
     // The affixes that show a line and can be on an item of the class (#845),
     // each with its groups and its values: the ones SideOf asks. `line_key`
-    // is AffixTable::KeyOf the line.
+    // is AffixTable::keyOf the line.
     std::vector<AffixTable::Affix> affixesOf(const ItemClass &item_class,
                                              const QString &line_key) const;
 
     // The source of an enchantment line (#837): `line` is the line as the
     // item holds it, without markup, and it is compared with a mod's text as
-    // a line is for its side (AffixTable::KeyOf), so the value an item
+    // a line is for its side (AffixTable::keyOf), so the value an item
     // shows need not be one the mod gives today.
     //
     // - Labyrinth: the mod's generation type is "enchantment". Every such
@@ -246,7 +246,7 @@ public:
 
     // Whether Path of Building imports items of this RePoE item class id:
     // gear (a class the game can give influence tags) or one of
-    // PathOfBuildingNonGearClassIds().
+    // pathOfBuildingNonGearClassIds().
     bool isPathOfBuildingItemClass(const QString &class_id) const;
 
 private:
@@ -285,7 +285,7 @@ private:
     ModNameMap m_negated_names; // name -> the site's name
     AffixTable m_affixes;
     LegacyReference m_legacy_reference;
-    // AffixTable::KeyOf a line -> where the enchantment comes from.
+    // AffixTable::keyOf a line -> where the enchantment comes from.
     std::unordered_map<QString, EnchantmentSource> m_enchantment_sources;
 };
 

@@ -51,7 +51,7 @@ namespace {
     }
 
     // A name one of an item's lines adds to. `source` is the source's place
-    // in StatSources(), or nothing for the name by itself.
+    // in statSources(), or nothing for the name by itself.
     struct NameOfItem
     {
         ModLineTable::ModKey key;

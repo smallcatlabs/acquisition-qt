@@ -65,7 +65,7 @@ public:
     [[nodiscard]] bool setShopThreads(const QString &threads);
     [[nodiscard]] bool setShopTemplate(const QString &shop_template);
     [[nodiscard]] bool setShopHash(const QString &hash);
-    // What the last post listed, as Shop writes it (WriteShopPost), so that
+    // What the last post listed, as Shop writes it (writeShopPost), so that
     // the next update, in this session or a later one, is compared with it
     // (#521). Stored with the post's hash, together or not at all: the two
     // describe the same post.

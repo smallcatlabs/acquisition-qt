@@ -437,7 +437,7 @@ void ItemLegacyTest::aFracturedUniqueIsFracturedUnique()
                     : std::vector<ItemLegacy>{});
 }
 
-// An item of two kinds, in the order of LegacyKinds() whatever the order of
+// An item of two kinds, in the order of legacyKinds() whatever the order of
 // its members, is an item case: a-scourged-item.json
 // (tests/fixtures/items).
 

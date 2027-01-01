@@ -36,7 +36,7 @@ namespace poe {
             // optional is engaged.
             //
             // Whether any flag that says what kind of mod this is is set.
-            // Item::LoadModifiers does not call this: it routes each line by
+            // Item::loadModifiers does not call this: it routes each line by
             // its flags itself (fractured, mutated, crafted and vestigial
             // lines get sections of their own), and a line whose flags it has
             // no branch for, including a flag field added to FlagFields

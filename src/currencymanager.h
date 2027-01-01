@@ -64,7 +64,7 @@ public:
                              ItemsManager &items_manager);
     ~CurrencyManager();
     void clearCurrency();
-    // Called from CurrencyManager::Update.
+    // Called from CurrencyManager::update.
     void parseSingleItem(const Item &item);
     const std::vector<std::shared_ptr<CurrencyItem>> &currencies() const { return m_currencies; }
     double totalDivineValue();
@@ -93,7 +93,7 @@ private:
     ItemsManager &m_items_manager;
 
     // One per currency a price could ever be set in (a retired one too:
-    // CurrencyInfo::InCurrencyDialog), in table order: the dialog's rows.
+    // CurrencyInfo::inCurrencyDialog), in table order: the dialog's rows.
     // The history string and its CSV columns are positional over them.
     std::vector<std::shared_ptr<CurrencyItem>> m_currencies;
     // The currencies counted in the wisdom total, from the table.

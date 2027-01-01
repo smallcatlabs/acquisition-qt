@@ -1,7 +1,7 @@
 # The local control's tool `refresh` (docs/user/local-control.md, #930) while
 # Acquisition still loads what it stored. A refresh asked for in the window
 # then is kept for later, and the window says so in a message box that waits
-# for the user (RefreshWorker::Update). So the tool asks first and refuses in
+# for the user (RefreshWorker::update). So the tool asks first and refuses in
 # its answer, whatever it is asked to refresh: no box opens, and no refresh
 # is kept for later.
 setting local_control true

@@ -162,7 +162,7 @@ namespace {
 
     // Interleave queued coroutine resumptions with scheduler callbacks at the
     // current fake instant: a resumed frame may schedule more work due now, so
-    // AdvanceBy(0) then drain, repeatedly (the tst_ratelimiter idiom).
+    // advanceBy(0) then drain, repeatedly (the tst_ratelimiter idiom).
     void settle(FakeScheduler &scheduler)
     {
         for (int i = 0; i < 10; ++i) {
@@ -255,7 +255,7 @@ namespace {
                 auto recording = std::make_unique<RecordingApiClient>(*limiter);
                 recorder = recording.get();
                 api = std::move(recording);
-                // EnableCapture must precede the first submission (hub contract).
+                // enableCapture must precede the first submission (hub contract).
                 limiter->enableCapture(capturePath());
             } else {
                 api = std::make_unique<PoeApiClient>(*limiter);
@@ -307,7 +307,7 @@ namespace {
 
         // True if the hub's capture recorded a landed reply for a URL matching
         // `url_contains` with the given HTTP status. A reply is captured in
-        // RecordLandedReply — BEFORE the post-land cancellation checkpoint — so
+        // recordLandedReply — BEFORE the post-land cancellation checkpoint — so
         // a record here proves the reply landed and was recorded even though
         // its caller was later completed Canceled. Capture is flushed per line,
         // so it is readable while the limiter is still alive.
@@ -331,7 +331,7 @@ namespace {
         // Seed N stash tabs into the datastore so a Selected update of them needs
         // exactly the stash list — one endpoint. The Selected list-need logic
         // keys off already-known tabs (m_tabs), so an unseeded selection would
-        // fetch nothing. Returns the locations to pass to Update().
+        // fetch nothing. Returns the locations to pass to update().
         std::vector<ItemLocation> seedStashTabs(int n)
         {
             std::vector<poe::StashTab> stashes;
@@ -357,11 +357,11 @@ namespace {
             return locations;
         }
 
-        // Seed one stash tab, then run the worker to Idle: StartCacheLoad
+        // Seed one stash tab, then run the worker to Idle: startCacheLoad
         // starts the (real) load thread, which reads the cache and emits the initial
-        // ItemsRefreshed. Wait for that on the event loop, not the fake scheduler
+        // itemsRefreshed. Wait for that on the event loop, not the fake scheduler
         // (the load thread is a real thread unrelated to the hub's clock).
-        // Stores the seeded tabs' locations for Update() to select.
+        // Stores the seeded tabs' locations for update() to select.
         void seedAndReachIdle(int tab_count = 1)
         {
             selections = seedStashTabs(tab_count);
@@ -773,7 +773,7 @@ void WorkerIntegrationTest::i_cancel_flight()
     QCOMPARE(rig.access().outstandingFetchTasks(), size_t(0));
 
     // The two halves the worker-visible state cannot show, isolating the pump's
-    // post-land cancellation checkpoint (PolicyPump::ProcessEntry):
+    // post-land cancellation checkpoint (PolicyPump::processEntry):
     // (1) the pump delivered the victim Canceled — NOT a success the worker's own
     //     token gate then discarded (that would leave the assertions above
     //     identical). A mutation that skipped the post-land token check would make
@@ -783,7 +783,7 @@ void WorkerIntegrationTest::i_cancel_flight()
              "the pump must deliver a failure, not a success the worker discarded");
     QCOMPARE(rig.recorder->stash_list.kind, RateLimit::FetchError::Kind::Canceled);
     // (2) the reply LANDED and was RECORDED before that cancellation (checkpoint
-    //     placement — after RecordLandedReply, not before): the capture holds a
+    //     placement — after recordLandedReply, not before): the capture holds a
     //     200 reply record for the victim URL even though its caller got Canceled.
     //     A mutation moving cancellation before the record would fail this.
     QVERIFY2(rig.captureHasReply("/stash/Standard", 200),

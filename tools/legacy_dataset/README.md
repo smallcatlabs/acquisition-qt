@@ -240,7 +240,7 @@ item (`src/itemlegacy/retiredmod.cpp`). An entry has:
 - `name`, for whoever reads the file, and `since` and `source`: the version
   of the note and its address. All three are required.
 - `lines`: each line with `#` for every number and no sign before it, as
-  `AffixTable::KeyOf` writes an item's line. Take the text from the mod's
+  `AffixTable::keyOf` writes an item's line. Take the text from the mod's
   row in RePoE's `mods.json`, which keeps a retired mod with its weights at
   zero, and not from the note, which describes a modifier in its own words.
 - `item_classes`, as the game writes them: "Daggers", "Abyss Jewels".

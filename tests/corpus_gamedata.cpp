@@ -88,7 +88,7 @@ namespace {
     }
 
     // A mod line whose affix side an item asks the game data for, as
-    // Item::LoadModifiers asks: an explicit line the game flags fractured,
+    // Item::loadModifiers asks: an explicit line the game flags fractured,
     // crafted or rare-only. A line of one item is one line, in however many
     // replies the item is: an item is known again by its id. An item the
     // game sent without one is not known again, and each of its lines
@@ -103,7 +103,7 @@ namespace {
     };
 
     // The item class of one item of a reply, by the application's own lookup
-    // (GameData::ClassOf). The base type is read as Item reads it, after any
+    // (GameData::classOf). The base type is read as Item reads it, after any
     // <<set:...>> marker.
     GameData::ItemClass classOf(const GameData &game_data, const poe::Item &item)
     {
@@ -129,7 +129,7 @@ namespace {
         // The enchantment lines, without markup: an item's legacy kinds ask
         // the game data where each comes from (#837).
         std::set<QString> enchant_lines;
-        // The keys (AffixTable::KeyOf) whose mods' values an item's legacy
+        // The keys (AffixTable::keyOf) whose mods' values an item's legacy
         // kinds ask for (#845), each with the item class that asks.
         std::map<QString, std::vector<GameData::ItemClass>> valued_keys;
     };
@@ -158,7 +158,7 @@ namespace {
     }
 
     // The lines of one item that ask for a side. A line goes where
-    // Item::LoadModifiers files it: fractured before crafted, and a mutated
+    // Item::loadModifiers files it: fractured before crafted, and a mutated
     // or a vestigial line asks nothing.
     void addSidedLines(const poe::Item &item, const GameData::ItemClass &item_class, Asked &asked)
     {
@@ -439,13 +439,13 @@ namespace {
     //
     // Cut the same way are the mods that say where an enchantment comes
     // from (#837): an entry is kept when, loaded alone, it gives one of the
-    // corpus's enchantment lines a source (GameData::EnchantmentSourceOf).
+    // corpus's enchantment lines a source (GameData::enchantmentSourceOf).
     // A line has the source of the one kind of mod that shows it, so the
     // excerpt gives each line of the corpus the source the whole does.
     //
     // And the mods whose values a line is held against (#845): an entry is
     // kept when, loaded alone, it is among the affixes of one of the
-    // corpus's keys (GameData::AffixesOf).
+    // corpus's keys (GameData::affixesOf).
     //
     // And every mod that `implicits` names, the implicits of the base items
     // the excerpt has (#838), whatever its text: GameData knows a base
@@ -453,7 +453,7 @@ namespace {
     //
     // A mod gives a line a side only if it is filed under the line's key,
     // so the lines are indexed by key once, and an entry is loaded alone
-    // only when one of the keys of its text (AffixTable::KeysOf, as the
+    // only when one of the keys of its text (AffixTable::keysOf, as the
     // table files it) is a line's, and asked those lines only. The work
     // is one reading of each entry, whatever the number of lines.
     std::set<QString> cutMods(const QString &from,

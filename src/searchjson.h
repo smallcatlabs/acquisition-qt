@@ -23,7 +23,7 @@ class Search;
 // it, nor how it is shown beyond the view.
 QString writeSearch(const Search &search);
 
-// Reads what WriteSearch wrote into `search`, which is a new one. A filter
+// Reads what writeSearch wrote into `search`, which is a new one. A filter
 // that is not in the search's catalogue, or whose state is not of its kind, is
 // left empty, and the log says so. Text that is no search, or one of a later
 // format, is refused with the reason, and `search` is as it was.
@@ -38,7 +38,7 @@ struct SearchFilters
 };
 
 // Reads what a caller asks, in the form a search is stored in: the object
-// `filters` of what WriteSearch writes, and beside it `off`, the groups that
+// `filters` of what writeSearch writes, and beside it `off`, the groups that
 // are switched off. Either may be left out.
 //
 //   {"filters": {"misc_filters.ilvl": {"min": 75}}, "off": ["weapon"]}
@@ -68,38 +68,38 @@ struct SearchFilters
 // differ in what becomes of what is not understood: a store leaves it out and
 // goes on, since a search another version stored is the user's all the same,
 // and a caller is refused, since a search that asks less than was written
-// finds items nobody asked for. So this refuses what ReadSearch leaves out,
+// finds items nobody asked for. So this refuses what readSearch leaves out,
 // and what a stored search may hold and the search form marks or cannot
 // show: a choice a list does not have, a modifier that `mod_names` does not
 // hold, a row that names none, and a group that has no switch. The error is
 // one sentence that says what is wrong and names what there is: the filters,
 // what a filter of the kind takes, the list's choices, the nearest names
-// (ModNameList::Matches), with the filters by their keys and the filter that
+// (ModNameList::matches), with the filters by their keys and the filter that
 // is refused by the name the caller gave it. A choice is read whatever its
 // case, and is held as the search form holds it.
 std::expected<SearchFilters, QString> readFilters(const QString &json,
                                                   const FilterCatalog &catalog,
                                                   const ModNameList &mod_names);
 
-// What `search` asks, as ReadFilters reads it: the `filters` of what
-// WriteSearch writes, written by the same code, and `off` beside it, which is
+// What `search` asks, as readFilters reads it: the `filters` of what
+// writeSearch writes, written by the same code, and `off` beside it, which is
 // empty where no group is switched off. So what is written here can be given
-// to ReadFilters, and then asks what `search` asks.
+// to readFilters, and then asks what `search` asks.
 //
 // One thing a stored search holds is not written: stats that name no
 // modifier (ModRow::named, which is what the matching asks), which are a row
 // the user added to the search form and has not filled, and a group without
-// a row that is. They ask nothing, and ReadFilters refuses them, so that a
+// a row that is. They ask nothing, and readFilters refuses them, so that a
 // caller who left out a row's `mod` is told.
 //
 // What a search asks and a caller may not is written as it is: text typed
 // into the Type list that is none of its choices (#777), a modifier's name
 // that `mod_names` no longer holds, a name of white space, which the search
 // form stores none of. Leaving it out would write another search.
-// ReadFilters refuses it in the sentence that names what there is.
+// readFilters refuses it in the sentence that names what there is.
 QString writeFilters(const Search &search);
 
-// What ReadFilters reads, said for a caller who has not seen a stored search:
+// What readFilters reads, said for a caller who has not seen a stored search:
 // how `filters` and `off` are written, what a filter of each kind takes in
 // words and what it asks, how the kind is stored where that is another form
 // (said once, at the kind), and every filter of `catalog` by its group, with

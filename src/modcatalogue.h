@@ -51,7 +51,7 @@ public:
     static QString generic(const QString &line);
 
     // The numbers a mod line that fits a template has at its "#":
-    // MatchMod("+# to Life", "+12.3 to Life") is 12.3 alone. Nothing when the
+    // matchMod("+# to Life", "+12.3 to Life") is 12.3 alone. Nothing when the
     // line does not fit.
     static std::optional<ModNumbers> matchMod(QStringView match, QStringView mod);
 

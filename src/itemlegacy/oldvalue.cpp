@@ -21,7 +21,7 @@
 // change (#845).
 //
 // The modifiers asked are the prefixes and suffixes of the game data that
-// show the line on an item of this domain (GameData::AffixesOf). They are
+// show the line on an item of this domain (GameData::affixesOf). They are
 // too many: the game data keeps tiers the game took out of the pool, and
 // does not say so. That errs one way only. An old value one of them has is
 // not found, and no value of today is missing.

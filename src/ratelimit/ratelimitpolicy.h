@@ -42,7 +42,7 @@ class QNetworkReply;
 // all of limitations for each item of every rule within that policy are checked.
 //
 // Parsing is a total function (network-redesign spec, D8): validation IS the
-// parser — RateLimitPolicy::Parse() either yields a policy whose every triplet
+// parser — RateLimitPolicy::parse() either yields a policy whose every triplet
 // is three in-range integers, or a description of the first grammar failure.
 // Nothing downstream ever indexes an unvalidated header fragment.
 
@@ -139,7 +139,7 @@ private:
     RateLimit::Status m_status;
     int m_maximum_hits;
 
-    // This report is generated whenever GetNextSafeSend() is called, which should
+    // This report is generated whenever getNextSafeSend() is called, which should
     // only be when a rate limit policy is about to be violated. Then if a violation
     // occurs the report can be written to the log.
     QString m_report;

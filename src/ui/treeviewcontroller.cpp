@@ -30,7 +30,7 @@ TreeViewController::TreeViewController(QTreeView &view, QObject *parent)
 {
     // The D2 materialization hooks: expanding a bucket sorts it first if its
     // flag is invalid; a collapsed one keeps its order and flag. Programmatic
-    // expansion (RestoreViewExpansion, expandToDepth) emits the same signals,
+    // expansion (restoreViewExpansion, expandToDepth) emits the same signals,
     // so restored expansions sort exactly the restored buckets.
     //
     // The same signals maintain the search's set of user-collapsed folders
@@ -129,7 +129,7 @@ void TreeViewController::sortAfterPriceChange(const std::vector<int> &bucket_row
         // The buckets keep their rows where they are, with the mark that
         // their order is invalid, and the model is not sorted: as a
         // background search waits for its activation (M3 D2), and whatever
-        // sorts first finds them, a delta, a reset or FinishPress, which
+        // sorts first finds them, a delta, a reset or finishPress, which
         // sorts the ones still marked.
         m_waiting.sort = true;
         model.setSorted(false);
@@ -242,7 +242,7 @@ void TreeViewController::expandAll()
     const int bucket_count = static_cast<int>(m_search->buckets().size());
     if (m_search->getViewMode() == Search::ViewMode::ByTab) {
         // Every tab is about to be materialized, so mark them all and
-        // establish their order in one pass first (as FilterItems does for
+        // establish their order in one pass first (as filterItems does for
         // a default-expanded search): the expansions below then find valid
         // flags and sort nothing. Left to sort-on-expand, each nested tab's
         // sort would leave the view a pending relayout that the next
@@ -655,7 +655,7 @@ void TreeViewController::clearViewCurrentIndex()
 
 void TreeViewController::reconcileSelectionIntent(const SelectionCapture *capture)
 {
-    // Only ever settling (SettleSelection): the price editor is shown the
+    // Only ever settling (settleSelection): the price editor is shown the
     // result afterwards, so nothing here shows it.
     if (!m_search) {
         return;
@@ -707,8 +707,8 @@ void TreeViewController::reconcileSelectionIntent(const SelectionCapture *captur
             setCurrentRow(NothingCurrent{}, CurrentRowDraw::WhenSettled);
         }
     }
-    // An item is lapsed only while a refresh is open (LapseCurrentRow,
-    // EndRefresh).
+    // An item is lapsed only while a refresh is open (lapseCurrentRow,
+    // endRefresh).
     if (const auto *lapsed = std::get_if<LapsedItem>(&row())) {
         // Re-adoption by id among the visible items: any delta
         // inserting an item with the intent's id — any bucket — restores
@@ -717,7 +717,7 @@ void TreeViewController::reconcileSelectionIntent(const SelectionCapture *captur
         // it was selected when it left.
         //
         // The row is made current through the view, and the view's
-        // currentChanged makes it current here (OnCurrentItemChanged), as a
+        // currentChanged makes it current here (onCurrentItemChanged), as a
         // click would: the intent's id becomes the item's again by the same
         // transition as the user's, and the pane draws it once settled.
         // `lapsed` does not outlive that call.
@@ -762,7 +762,7 @@ void TreeViewController::resetModel(LostScrollAnchor lost_anchor, const std::fun
         // Capture expansion and scroll immediately before every reset, so that
         // the restore never replays stale state (D6). Capture only when the
         // view is actually showing this search's model: during a tab switch it
-        // still shows the outgoing search, whose state LeaveSearch already
+        // still shows the outgoing search, whose state leaveSearch already
         // saved.
         if (viewShowsSearch()) {
             saveViewExpansion(*m_search);
@@ -782,7 +782,7 @@ void TreeViewController::resetModel(LostScrollAnchor lost_anchor, const std::fun
         // does, so that the current row follows it and the intent is the
         // item's id again by the same transition as a click. The price
         // editor is not told on the way: it is shown the selection once,
-        // when it has settled (SettleSelection, #298).
+        // when it has settled (settleSelection, #298).
         const QScopedValueRollback settling(m_phase, TreePhase::Settling);
         // A search shown again keeps its own selection model (#298): unless
         // its model was reset, it still holds the current row and the
@@ -958,7 +958,7 @@ void TreeViewController::reselectCurrentItem(QItemSelectionModel::SelectionFlags
         //
         // The order matters. The replacement object is made current above,
         // before the view is touched; the view's currentChanged then makes
-        // the same object current again through OnCurrentItemChanged, as a
+        // the same object current again through onCurrentItemChanged, as a
         // click would, which is what keeps the intent the item's id. The
         // pane, asked to draw the object it was just given, draws it once
         // (resetKeepingTheCurrentItemDoesNotDrawItAgain).
@@ -1018,7 +1018,7 @@ void TreeViewController::leaveSearch()
     saveViewExpansion(*m_search);
     // Scroll is captured here too: this is the last moment the view still shows
     // the outgoing search's model. When the dirty search is reactivated,
-    // ResetModel's capture gate correctly skips it (the view shows the other
+    // resetModel's capture gate correctly skips it (the view shows the other
     // search), so THIS save is what its restore replays.
     saveViewScroll(*m_search);
     // The search keeps its current row and its selection, in its own
@@ -1043,7 +1043,7 @@ void TreeViewController::showSearch(Search &incoming, const std::function<void()
     const QItemSelectionModel &selection = selectionModelOf(incoming);
     SearchSwitch shown;
     shown.kept.current_selected = selection.isSelected(selection.currentIndex());
-    // Recorded as NoteCurrentRowSelection records it, for a lapse.
+    // Recorded as noteCurrentRowSelection records it, for a lapse.
     if (auto *current = std::get_if<CurrentItem>(&row())) {
         current->selected = shown.kept.current_selected;
     }

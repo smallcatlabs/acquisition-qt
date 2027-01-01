@@ -57,7 +57,7 @@ class GameData;
 
 // The sections an item's mod lines are shown and searched in. They are
 // declared in the order an item holds its lines and its sums take them
-// (Item::LoadModifiers): of lines whose names differ only in case the first
+// (Item::loadModifiers): of lines whose names differ only in case the first
 // spells the name, and a sum of fractions depends on the order in its last
 // digit. What shows an item has its own order.
 enum class ModSection : unsigned char {
@@ -71,8 +71,8 @@ enum class ModSection : unsigned char {
     Rune,
     Vestigial,
     // What the scourging gave an item. It is summed as the others are, after
-    // them, and is none of the sections of Item::text_mods: whoever shows or
-    // judges an item asks for these lines by themselves (Item::scourge_mods).
+    // them, and is none of the sections of Item::textMods: whoever shows or
+    // judges an item asks for these lines by themselves (Item::scourgeMods).
     Scourge
 };
 // Without the scourge lines.
@@ -89,13 +89,13 @@ struct ItemModLine
     ModLineTable::LineId id;
     ModSection section;
     // The sources of the trade site's stats that the line has, a bit each
-    // (SourceBit, modlist.h).
+    // (sourceBit, modlist.h).
     std::uint8_t sources;
-    // The side of its affix, for the header GameText writes. It is looked up
-    // only for a line whose header names one (Item::LoadModifiers).
+    // The side of its affix, for the header gameText writes. It is looked up
+    // only for a line whose header names one (Item::loadModifiers).
     AffixSide side;
     // A line of the fractured section that the game flags crafted as well.
-    // GameText names both kinds in its header (#668), and the item is
+    // gameText names both kinds in its header (#668), and the item is
     // crafted by it (Item::crafted, #680); everything else reads the line as
     // a fractured one.
     bool crafted_too;
@@ -115,7 +115,7 @@ using ItemMods = std::ranges::transform_view<std::span<const ItemModLine>, ModLi
 // One allocated node of an item's crucible tree, as far as the header the
 // game's copy writes over its lines needs it: its tier, when the API sends
 // one, and how many lines are its own. The lines are in the item's crucible
-// section (Item::text_mods), each node's together and the nodes in order.
+// section (Item::textMods), each node's together and the nodes in order.
 struct ItemCrucibleNode
 {
     std::optional<unsigned> tier;
@@ -167,7 +167,7 @@ public:
     const QString &id() const { return m_uid; }
     const QString &name() const { return m_name; }
     const QString &typeLine() const { return m_typeLine; }
-    // The base type the item's class was found by (GameData::ClassOf).
+    // The base type the item's class was found by (GameData::classOf).
     const QString &baseType() const { return m_baseType; }
     QString prettyName() const;
     bool identified() const { return m_identified; }
@@ -205,11 +205,11 @@ public:
     // The line the game writes on an item for an influence, or for being
     // synthesised or fractured: "Shaper Item", "Fractured Item". Empty for
     // NONE. It is the one list of these words: the game's copy of an item
-    // (GameText) writes them, and the local control's `items` says them.
+    // (gameText) writes them, and the local control's `items` says them.
     static QString influenceLine(INFLUENCE_TYPES influence);
     // The kinds of legacy item this one is, each with what decided it, in
-    // the order of LegacyKinds(); none for most items, and none for an item
-    // outside a permanent league of Path of Exile 1 (LegacyGate). They are
+    // the order of legacyKinds(); none for most items, and none for an item
+    // outside a permanent league of Path of Exile 1 (legacyGate). They are
     // worked out once, when the item is built (#836).
     const std::vector<ItemLegacy> &legacy() const { return m_legacy; }
     bool isLegacy(LegacyKind kind) const
@@ -231,7 +231,7 @@ public:
     // for columns and other display; Quality and Level are without what
     // decorates them. "Quality (<kind>)" is "Quality" here, and what Path of
     // Exile 2 names "Critical Hit Chance" and "Block chance" has Path of Exile
-    // 1's names; text_properties() has the game's own.
+    // 1's names; textProperties() has the game's own.
     std::optional<QString> propertyText(const QString &name) const;
     bool hasProperty(const QString &name) const { return propertyLine(name) != nullptr; }
     // The value where it is a single number: a leading "+" and a trailing
@@ -252,7 +252,7 @@ public:
     const std::vector<ItemProperty> &grantedSkills() const { return m_granted_skills; }
     // What a utility flask or a Path of Exile 2 charm does while it is in
     // use: the game shows these lines after the properties. They are not
-    // among mod_lines(), which are summed, since the item gives them only
+    // among modLines(), which are summed, since the item gives them only
     // then (#645).
     const std::vector<QString> &utilityMods() const { return m_utility_mods; }
     // The mods the scourging gave an item, and the tier it was scourged to; a
@@ -305,7 +305,7 @@ public:
     const QString &note() const { return m_note; }
     // The price the note sets, or [Ignore] for "Do not index" (#663), parsed
     // once when the item is built; a null buyout when the note sets neither
-    // (ParseItemNote returns an active buyout or a null one), so a type other
+    // (parseItemNote returns an active buyout or a null one), so a type other
     // than inherit means the note prices it.
     const Buyout &notePrice() const { return m_note_price; }
     // The reply gave the item a maximum stack size. A ratio prices a lot, so
@@ -327,7 +327,7 @@ public:
     // order they had: every sort of items is stable.
     bool operator<(const Item &other) const;
     // Whether Path of Building imports this item: decided by its item class
-    // (GameData::ClassOf) when the item was built.
+    // (GameData::classOf) when the item was built.
     bool wearable() const { return m_wearable; }
     // The item as the game's Ctrl+Alt+C copies it, which Path of Building
     // and Awakened PoE Trade both read. The API sends no affix name, tier
@@ -342,7 +342,7 @@ public:
 private:
     void loadInfluences(const poe::Item &item);
     // The side of the affix one of this item's lines shows: the game data's
-    // answer for the item's class (GameData::SideOf).
+    // answer for the item's class (GameData::sideOf).
     using SideOf = std::function<AffixSide(const QString &)>;
     std::span<const ItemModLine> linesOf(ModSection section) const
     {
@@ -373,7 +373,7 @@ private:
     bool m_wearable{false};
     bool m_stacks{false};
     // The API's doubleCorrupted (corrupted() is true too) and duplicated,
-    // which only the game's copy of the item writes (GameText), and the tier
+    // which only the game's copy of the item writes (gameText), and the tier
     // of its scourged.
     bool m_double_corrupted{false};
     bool m_mirrored{false};
@@ -399,7 +399,7 @@ private:
     // Of a map without the property: from its base type or its monster level.
     std::optional<int> m_map_tier;
     std::vector<ItemProperty> m_granted_skills;
-    // By section (mod_lines()).
+    // By section (modLines()).
     std::vector<ItemModLine> m_mod_lines;
     // Beside the lines, since a search reads both. The item shares the table
     // with the game data it was built from, and so can outlive that and
@@ -411,8 +411,8 @@ private:
     // numbers in the tree, which is the order the game's copy writes them in
     // (#666). Their lines are the crucible section's, each node's
     // together and in that order, where the item's other readers find them
-    // (#675); here is what GameText writes over each node's lines, and only
-    // GameText reads it. The API's `crucibleMods` is one list of lines, in
+    // (#675); here is what gameText writes over each node's lines, and only
+    // gameText reads it. The API's `crucibleMods` is one list of lines, in
     // an order that takes a node's lines apart, so it is not what is kept; a
     // node that gives a support gem takes its line from that list. With it,
     // the section holds all the lines of the allocated nodes of every item

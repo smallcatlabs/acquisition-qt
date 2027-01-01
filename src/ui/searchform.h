@@ -111,7 +111,7 @@ public:
     void reset();
     // Asks the catalog again for the choices each list offers. The category
     // list comes from the game data, which can arrive after the form was
-    // built (#386, FilterCatalog::SetGameData).
+    // built (#386, FilterCatalog::setGameData).
     void refreshChoices();
     // To be called when the form's `modNames` has gained or lost names.
     void modNamesChanged();

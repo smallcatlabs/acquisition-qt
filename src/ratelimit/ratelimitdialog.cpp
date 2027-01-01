@@ -137,7 +137,7 @@ void RateLimitDialog::onQueueUpdate(const QString &policy_name, int queued_reque
 void RateLimitDialog::flushQueueUpdates()
 {
     // Rows are looked up by name at flush time, not captured at arrival:
-    // OnPolicyUpdate replaces the row object wholesale, and a replacement
+    // onPolicyUpdate replaces the row object wholesale, and a replacement
     // between arrival and flush would leave a captured pointer dangling.
     const auto pending = std::exchange(m_pending_queue_updates, {});
     for (auto it = pending.cbegin(); it != pending.cend(); ++it) {

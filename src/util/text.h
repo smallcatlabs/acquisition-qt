@@ -18,7 +18,7 @@ namespace Util {
 
     // A mod line of the game's with its tags read as the text they hold:
     // "<uniqueitem>{Staff}", a divination card's reward, is "Staff" (#859).
-    // WithoutMarkup leaves them, because it also reads game data, where
+    // withoutMarkup leaves them, because it also reads game data, where
     // "{0}" is the place of a value.
     QString withoutTags(const QString &line);
 
