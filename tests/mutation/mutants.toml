@@ -131,6 +131,19 @@ if (token.stop_requested()) {
     }'''
 new = 'Q_UNUSED(token);'
 
+# The other end of the shop's gate (M2 D8): the outcome a refresh ends with.
+# The shop posts by itself after a completed refresh that skipped nothing, so
+# a refresh that loses its skips is a clean one to it.
+
+[[mutant]]
+id = "REF15"
+area = "refresh"
+kind = "data"
+file = "src/refreshworker.cpp"
+what = "A refresh that skipped a tab or a character ends as a clean one (the automatic shop update posts the skipped tab's old items as if fresh)"
+old = 'deliverTerminal(RefreshOutcome{CompletedRefresh{m_skipped_sources}});'
+new = 'deliverTerminal(RefreshOutcome{CompletedRefresh{}});'
+
 [[mutant]]
 id = "NET01"
 area = "network"
@@ -905,6 +918,58 @@ file = "src/shop.cpp"
 what = "The post an earlier session left is not read at the start (the first update says nothing of what it dropped, #521)"
 old = 'm_last_post = readShopPost(m_league_settings.shopLastPost());'
 new = 'm_last_post = readShopPost(QString());'
+
+# The two rules of AGENTS.md, "Pricing and shop", that must never break: a
+# price set in the game is never posted to the forum, and the shop is posted
+# by itself only after a clean completed refresh. PRC02 and PRC06 aim at them
+# too. A game price carries two signs and is refused at two places on its way
+# to a post. Where the shop takes the prices it posts, the price in force is
+# asked where it comes from (PRC12) and its buyout which source it carries
+# (PRC02, which PRC14 feeds); the renderer asks the buyout again (PRC13). Each
+# of the four leaves a refusal standing, so with one of them alone the
+# application posts no game price: what fails is a test of the refusal itself.
+
+[[mutant]]
+id = "PRC12"
+area = "pricing"
+kind = "logic"
+file = "src/buyoutmanager.h"
+what = "Whether a price in force may be posted is no longer decided from where it comes from (a note's or a tab name's price counts as postable unless its buyout says otherwise)"
+old = 'bool isPostable() const { return !isGameSet() && buyout.isPostable(); }'
+new = 'bool isPostable() const { return buyout.isPostable(); }'
+
+[[mutant]]
+id = "PRC13"
+area = "pricing"
+kind = "logic"
+file = "src/shoprender.cpp"
+what = "The shop renderer lists an item whose price the game set, when it is handed one"
+old = 'if (!item.buyout.isPostable()) {'
+new = 'if (!item.buyout.isPostable() && !item.buyout.isGameSet()) {'
+
+[[mutant]]
+id = "PRC14"
+area = "pricing"
+kind = "data"
+file = "src/buyout.cpp"
+what = "A price read from an item's note or a tab's name is marked as set in Acquisition, not in the game"
+old = '''
+parsed.source = Buyout::BUYOUT_SOURCE_GAME;
+    return parsed.isActive() ? parsed : Buyout();'''
+new = '''
+parsed.source = Buyout::BUYOUT_SOURCE_MANUAL;
+    return parsed.isActive() ? parsed : Buyout();'''
+
+[[mutant]]
+id = "PRC15"
+area = "pricing"
+kind = "wiring"
+file = "src/shop.cpp"
+what = "The automatic shop update runs after a refresh that failed"
+old = 'if (!completed) {'
+new = '''
+if (!completed) {
+        submitAutomaticShop();'''
 
 [[mutant]]
 id = "STO01"
