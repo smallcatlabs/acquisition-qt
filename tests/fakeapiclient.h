@@ -251,6 +251,20 @@ public:
     // deliverable finders above, which deliberately EXCLUDE stopped stragglers
     // (so a new update's same-identity call is the one delivery settles).
     // qFatal unless exactly one stopped straggler matches.
+    size_t stoppedStashList(const QString &realm, const QString &league) const
+    {
+        return findStopped("list-stashes", Call::Kind::ListStashes, [&](const Call &c) {
+            return c.realm == realm && c.league == league;
+        });
+    }
+
+    size_t stoppedCharacterList(const QString &realm) const
+    {
+        return findStopped("list-characters", Call::Kind::ListCharacters, [&](const Call &c) {
+            return c.realm == realm;
+        });
+    }
+
     size_t stoppedStash(const QString &stash_id, const QString &substash_id = {}) const
     {
         return findStopped("get-stash", Call::Kind::GetStash, [&](const Call &c) {
