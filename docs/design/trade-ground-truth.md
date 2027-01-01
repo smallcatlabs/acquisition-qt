@@ -941,7 +941,7 @@ code; the C++ post limit is a 50,000-character constant; the C++ app
 never posted a game-sourced price.** [CODE — what worked once; C++
 `master` at 33928a87, Procurement at its last commit (December 22,
 2022), read September 3–4, 2026]
-The C++ app (`src/itemlocation.cpp`, `GetForumCode`): the stash form
+The C++ app (`src/itemlocation.cpp`, `getForumCode`): the stash form
 takes the tab index and writes `Stash<index + 1>`; the character form
 writes the item's `inventoryId` as `location` and the character's
 name; both end with `realm="<r>"`, the realm from settings.
@@ -952,7 +952,7 @@ value is formatted with up to 15 significant digits; a no-price row
 gets an empty title); pages cut at `kMaxCharactersInPost = 50000`,
 each page substituted for the one `[items]` token of the shop template
 and wrapped in a plain `[spoiler]`; the page set is hashed (MD5) to
-skip an unchanged post. `src/buyout.cpp`: `IsPostable` is `source !=
+skip an unchanged post. `src/buyout.cpp`: `isPostable` is `source !=
 game && (priced || no_price)` — a price read from a tab name or an item
 note was never written to the forum; `src/currency.cpp` holds the 19
 tags (T9 compares them). The C++ user documentation states the forum's

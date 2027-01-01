@@ -79,7 +79,7 @@ wins.
 **View modes and folders**
 
 - The delta path maintains only the active view mode's buckets. The
-  other mode's are not kept current: `Search::SetViewMode` rebuilds
+  other mode's are not kept current: `Search::setViewMode` rebuilds
   them at the next mode switch if a delta left them stale (a D6
   rebuild boundary). Rules below marked "In By-Tab" do not bind the
   By-Item flat bucket, which D4 governs. (D4, D6)
@@ -106,7 +106,7 @@ wins.
   build. The order and the sorted flag persist. (D1 and D2 as amended)
 - Only visible order is paid for. A collapsed bucket keeps arrival
   order with its flag cleared and is sorted on expansion if invalid
-  (`ItemsModel::OnBucketExpanded`). The flat bucket is always sorted.
+  (`ItemsModel::onBucketExpanded`). The flat bucket is always sorted.
   (D2)
 - A switch of the column or a flip of the direction clears every flag and
   re-sorts the materialized buckets (`ItemsModel::sort`). (D1, D2)
@@ -116,36 +116,36 @@ wins.
 **Refresh path**
 
 - No refresh-driven path resets the model. Resets happen only in
-  `Search::FilterItems` and `Search::SetViewMode`. (D3, D6;
+  `Search::filterItems` and `Search::setViewMode`. (D3, D6;
   `noModelResetDuringRefresh`)
 - In By-Tab, the active search applies each delta as bucket-scoped row
-  operations (`Search::ApplyTabDelta`): remove exactly the rows of the
+  operations (`Search::applyTabDelta`): remove exactly the rows of the
   delta's `FetchSourceKey`, insert the arrivals that pass
-  `MatchesActiveFilters`. Sibling sources are untouched; there is no
+  `matchesActiveFilters`. Sibling sources are untouched; there is no
   item-level diff. A visible bucket merges sorted arrivals into its
   order; a collapsed one appends and clears its flag. (D3)
 - By-Item applies a delta as one source-scoped erase plus a sorted
-  merge in one pass (`Bucket::ReplaceSourceRows`), notified as
+  merge in one pass (`Bucket::replaceSourceRows`), notified as
   contiguous row batches; the result equals a full keyed sort, but for
   the order of items that tie. (D4; D5 as amended;
   `byItemMergeMatchesFullSort`)
 - In By-Tab, bucket metadata (rename, move, colour, new empty tab)
   applies at once, whatever the item intersection
-  (`ApplyBucketMetadata`). (D3)
+  (`applyBucketMetadata`). (D3)
 - In By-Tab, an empty delta in an unfiltered search empties a bucket
   and never removes it; deleted tabs leave at the final snapshot. A
   filtered search drops a bucket a delta empties. A bucket whose kind
   changes between folder and tab leaves at once and is inserted anew.
   (D3; `folder-tree.md` D5 and its kind-change amendment)
 - After a refresh, the active search reconciles against the published
-  state once, by row operations (`Search::ReconcileFinalSnapshot`). (D3)
+  state once, by row operations (`Search::reconcileFinalSnapshot`). (D3)
 - Per delta: in By-Tab, O(delta + affected bucket + log tabs), plus an
   O(tabs) remap for structural changes; in By-Item, O(n + d). While
   the current item is gone in a refresh, each delta also looks through
   the visible items for its id, O(n). (D3 as amended, D4)
 - Nothing indexes the visible items by id. What asks for an id looks
   through them (`Search::visibleItemById`; a price change, in
-  `Search::InvalidateBuyoutOrder` and `ItemsModel::RepaintBuyoutCells`).
+  `Search::invalidateBuyoutOrder` and `ItemsModel::repaintBuyoutCells`).
   Only their count is kept. (D3 as amended)
 - A delta the active search processed leaves it clean; a skipped one
   marks it dirty. Background searches are marked dirty by every delta
@@ -154,9 +154,9 @@ wins.
   (`Search::rowForSerial`). (D3; `folder-tree.md`)
 - Selection intent is the current item's stable id: a removal during a
   refresh keeps it, a later delta showing the id re-adopts it, and
-  every `RefreshFinished` outcome closes the window and forgets it.
+  every `refreshFinished` outcome closes the window and forgets it.
   Outside a refresh a removal leaves nothing current and no intent
-  (`TreeViewController::LapseCurrentRow`, #529). Other selected
+  (`TreeViewController::lapseCurrentRow`, #529). Other selected
   rows stay selected while their item stays in its tab. (D3)
 - Each search keeps its own selection model for as long as it lives: shown
   again, it has the selection and the current row it was left with, a
@@ -169,21 +169,21 @@ wins.
 **Buyouts**
 
 - Every change to buyout lookup state reports through
-  `BuyoutManager::RecordChange`. Commands and pricing passes hold a
-  `BuyoutBatch`; only the outermost batch emits `BuyoutsChanged`, so
+  `BuyoutManager::recordChange`. Commands and pricing passes hold a
+  `BuyoutBatch`; only the outermost batch emits `buyoutsChanged`, so
   one command is one model update. The snapshot's pricing in
   `ItemsManager` runs inside one batch. (D1 rule 4)
 - A buyout batch repaints affected Price and Date cells under any sort
   column, and reorders only when Price or Date sorts, and then only the
-  affected buckets (`Search::InvalidateBuyoutOrder`). (D1)
+  affected buckets (`Search::invalidateBuyoutOrder`). (D1)
 - With a price-dependent filter active, a price change is followed by
   one row-operation reconciliation after the command returns, or at the
-  end of a running refresh (`ReconcileAfterPriceChange`). (D1, #268)
+  end of a running refresh (`reconcileAfterPriceChange`). (D1, #268)
 - While a mouse press is open on the tree's rows, a price change moves
   none of them: the reorder and the reconciliation wait until the press
   has ended, and the repaint does not. `TreeViewController` owns the
-  press and what waits for it (`Press`, `SortAfterPriceChange`,
-  `HoldPriceReconciliation`); nothing else moves a row for a price. A
+  press and what waits for it (`Press`, `sortAfterPriceChange`,
+  `holdPriceReconciliation`); nothing else moves a row for a price. A
   refresh is not held: its deltas and its final snapshot are applied
   when they arrive. (D1, #639)
 
@@ -208,23 +208,23 @@ anchors before implementing against any section, and re-verify the
 whole list if the model layer or the delta path has been touched
 since:
 
-- **Delta application (M2 D9)**: `MainWindow::OnTabRefreshed` /
-  `OnChildrenReconciled` (`ui/mainwindow.cpp:709-736`) mark every
+- **Delta application (M2 D9)**: `MainWindow::onTabRefreshed` /
+  `onChildrenReconciled` (`ui/mainwindow.cpp:709-736`) mark every
   search items-dirty (rule 1), intersection-gate against the current
   search, and call `ScheduleThrottledRefilter()`
   (`ui/mainwindow.cpp:756`) — a non-resetting trailing throttle with
   period S = 60 s (`m_delta_throttle`). `OnDeltaThrottleTimeout` →
-  `ModelViewRefresh` (`ui/mainwindow.cpp:828`), which captures
+  `modelViewRefresh` (`ui/mainwindow.cpp:828`), which captures
   expansion and scroll, refilters, resets the model, and restores
-  (`RestoreViewExpansion`, `ReselectCurrentItem`, the scroll anchor).
+  (`restoreViewExpansion`, `reselectCurrentItem`, the scroll anchor).
 - **The reset**: `ItemsModel::beginUpdate()` is literally
   `beginResetModel()` (`items_model.h:28`). One sort column and order
   per model (`m_sort_column`/`m_sort_order`; the pinned default is
   column 0 = Name, descending) with a lazy `m_sorted` flag:
-  `Search::FilterItems` ends with `SetSorted(false)` and the sort
+  `Search::filterItems` ends with `setSorted(false)` and the sort
   actually runs on activation (`search.cpp:461-466`) via
-  `ItemsModel::sort` → `Search::Sort` (`search.cpp:201`) →
-  `Bucket::Sort` (`bucket.cpp:41`), a per-bucket `std::sort` calling
+  `ItemsModel::sort` → `Search::sort` (`search.cpp:201`) →
+  `Bucket::sort` (`bucket.cpp:41`), a per-bucket `std::sort` calling
   `Column::lt` per comparison.
 - **Comparator surface**: 26 columns (`search.cpp:33-59`), three
   comparator implementations — the `Column::lt`/`Column::multivalue`
@@ -243,18 +243,18 @@ since:
   (`search.h:86`). Buckets hold `std::shared_ptr<Item>` vectors;
   per-tab caps bound a display bucket at 576 items (quad tab).
 - **The M2 signal surface is settled ground**: worker
-  `TabRefreshed(location, items)` and
-  `ChildrenReconciled(parent, expected)` deltas, the typed
-  `RefreshFinished` terminal, the unchanged final `ItemsRefreshed`
+  `tabRefreshed(location, items)` and
+  `childrenReconciled(parent, expected)` deltas, the typed
+  `refreshFinished` terminal, the unchanged final `itemsRefreshed`
   snapshot (M2 D8), scoped per-delta pricing in `ItemsManager` (M2
   D7), and `SourceKeyedItems` on both worker and manager (the M2-M2
   remedy pair). M3 changes none of it; this spec touches only Layer 3
   (search/model/view).
 - **Initial cached load**: the parse thread publishes one snapshot
-  (`ItemsRefreshed(..., true)`); the first population of a search's
+  (`itemsRefreshed(..., true)`); the first population of a search's
   model has no view state to preserve. *(Post-freeze amendment,
-  November 12, 2026 — #294: the load is now `LoadCachedItems` in
-  `src/cacheload.cpp`, and `ItemsManagerWorker::Seed` publishes the
+  November 12, 2026 — #294: the load is now `loadCachedItems` in
+  `src/cacheload.cpp`, and `RefreshWorker::seed` publishes the
   snapshot.)*
 
 ## Scope
@@ -302,7 +302,7 @@ about as long as before, and turning the direction round, which used the
 kept keys, takes longer.)*
 
 Sorting never calls `Column::lt` per comparison. When a bucket sorts,
-a key vector is built for its items and `Bucket::Sort` orders
+a key vector is built for its items and `Bucket::sort` orders
 `(key, item)` pairs with plain tuple comparison; the bucket adopts
 the resulting item order.
 
@@ -315,11 +315,11 @@ truth, and keys are derived from it, never a second definition:
   tie-break suffix.
 - `PriceColumn`: `(currency rank, value)` plus the suffix.
 - `DateColumn`: `(last_update)` plus the suffix.
-- The tie-break suffix is `(PrettyName, uid, hash)` — the intended
+- The tie-break suffix is `(prettyName, uid, hash)` — the intended
   order per D5. *(Post-freeze amendment, December 27, 2026: the suffix
-  is `(PrettyName, uid)`; see D5.)*
+  is `(prettyName, uid)`; see D5.)*
 
-The two identical `PrettyName` strings on the base string path (`s2`
+The two identical `prettyName` strings on the base string path (`s2`
 and the suffix's first element) share one buffer; `uid` and `hash`
 are CoW copies of the `Item`'s own members and cost nothing while the
 item lives. Both facts are measured (spike section 4).
@@ -416,36 +416,36 @@ invalidation observable and bounded:
 - **User commands batch at command scope (R2-5)**: a single UI
   command can loop over every selected row and then trigger
   propagation (`OnBuyoutChange`, `ui/mainwindow.cpp:541-567` —
-  `SetTab`/`Set` per selected row), so "immediate" means **one batch
+  `setTab`/`set` per selected row), so "immediate" means **one batch
   at command end** — with Price or Date active, one reorder of the
-  affected visible scope per command, never per `Set`
-  (`multiSelectionBuyoutEditReordersOnce`). Per-`Set` reordering is
+  affected visible scope per command, never per `set`
+  (`multiSelectionBuyoutEditReordersOnce`). Per-`set` reordering is
   forbidden at every batch boundary, pass or command.
 - **Pricing passes batch**: the scoped per-delta pass and the final
   passes accumulate invalidations and emit **one** batch at pass
   end when the pass is outermost (the nesting and snapshot rules
   below take over when it is not) — at most one reorder/model
-  update per pass, never one per `Set`
+  update per pass, never one per `set`
   (`pricingPassYieldsSingleModelUpdate` pins it; the quadratic
-  per-`Set` reorder of the flat bucket is the failure this rule
+  per-`set` reorder of the flat bucket is the failure this rule
   exists to prevent).
 - **Nested batches coalesce; only the outermost boundary emits
   (R3-3)**: the two rules above compose, because a command can
   contain a pass — `OnBuyoutChange` ends by calling
-  `PropagateTabBuyouts` (`ui/mainwindow.cpp:578`), a pricing pass
+  `recomputeRefreshLocks` (`ui/mainwindow.cpp:578`), a pricing pass
   in its own right. A pass or command boundary reached while an
   enclosing batch is open emits nothing; its invalidations
   accumulate into the enclosing batch, which emits once at its own
   end. One user command is therefore one model update even when it
   triggers propagation.
 - **The snapshot's pricing sequence is one batch (R3-4)**:
-  `OnItemsRefreshed` runs `MigrateBuyouts` → `ApplyAutoTabBuyouts`
-  → `ApplyAutoItemBuyouts` → `PropagateTabBuyouts` back-to-back
+  `onItemsRefreshed` runs `MigrateBuyouts` → `ApplyAutoTabBuyouts`
+  → `ApplyAutoItemBuyouts` → `recomputeRefreshLocks` back-to-back
   (`itemsmanager.cpp:152-155`), and nothing observes UI state
   between them. The sequence **must** run inside one outer
   model-invalidation batch — a single model update per snapshot,
   never up to four, each a potential full By-Item reorder.
-  Persistence writes (`BuyoutManager::Save`) are outside batching
+  Persistence writes (`BuyoutManager::save`) are outside batching
   and unchanged; only model invalidation coalesces
   (`snapshotPricingSequenceEmitsOneModelBatch`).
 - **Cell repaint is independent of the active sort column**:
@@ -458,7 +458,7 @@ invalidation observable and bounded:
 *Amendment, 2026-11-12 (#268).* With a price-dependent filter active
 (Priced), a price change is followed, after the command or pass returns,
 by one membership reconciliation of the active search as row operations
-(`ReconcileFinalSnapshot`, never a reset). It is separate work from the
+(`reconcileFinalSnapshot`, never a reset). It is separate work from the
 batch's repaint and reorder of the rows whose price changed, and both
 stay: one command can produce two model updates. During a refresh the
 reconciliation waits for the refresh's end
@@ -478,8 +478,8 @@ press when the command runs inside one.
 
 The press is one explicit state, `TreeViewController::Press`, and the
 window keeps none of its own: it asks the tree for the reorder
-(`SortAfterPriceChange`) and asks it before reconciling
-(`HoldPriceReconciliation`). A press opens when a button goes down on the
+(`sortAfterPriceChange`) and asks it before reconciling
+(`holdPriceReconciliation`). A press opens when a button goes down on the
 rows (None to Down). It is over (Down to Ending) when the last button
 comes up there, or when the tree can no longer count on being given that
 release: a context menu is asked for on the rows, the view loses the
@@ -493,7 +493,7 @@ and the model not sorted, as a background search's are until it is shown
 The end of the press sorts the materialized buckets still marked, in the
 scope rule 4 gives a batch: none, and no layout operation; one, and the
 operation is that bucket's; several, and one view-wide pass
-(`ItemsModel::SortInvalidBuckets`,
+(`ItemsModel::sortInvalidBuckets`,
 `sortThatWaitedIsDoneInTheScopeItHas`).
 
 A refresh is not held by a press. Its deltas and its final snapshot are
@@ -545,7 +545,7 @@ model), and the flag-and-order lifecycle is a complete state machine
    expansion proceeds. Cost is bounded
    by the 576-item bucket cap: ~3 ms even with the *current*
    comparator, microseconds keyed — imperceptible against the expand
-   paint itself. The same rule serves `RestoreViewExpansion`:
+   paint itself. The same rule serves `restoreViewExpansion`:
    restoring N expanded buckets sorts exactly those whose flags are
    invalid. Expanding a bucket whose flag is valid does no sort
    work — and builds no keys: the bucket is sorted-but-keyless
@@ -618,7 +618,7 @@ current search (the M2 D9 intersection test — item half inherited
 as-is, metadata half added below, R2-6), it is applied as
 fine-grained operations scoped to the affected bucket:
 
-- **Content replacement** (`TabRefreshed`): a **source-scoped**
+- **Content replacement** (`tabRefreshed`): a **source-scoped**
   replace within the display bucket (R1-1) — remove exactly the rows
   whose items were fetched from the delta's `FetchSourceKey`, insert
   the arriving items that pass the active filters; arrival-ordered
@@ -640,7 +640,7 @@ fine-grained operations scoped to the affected bucket:
   is still deliberately rejected: M2 D2/D3 define the delta as a
   whole-fetch-source replacement, so source-scoped replace is the
   delta's native grain.
-- **Child reconciliation** (`ChildrenReconciled`): the erase becomes
+- **Child reconciliation** (`childrenReconciled`): the erase becomes
   row removals scoped to the parent's bucket — already
   source-predicate-shaped (keys outside the expected set), matching
   the replacement's grain.
@@ -707,7 +707,7 @@ fine-grained operations scoped to the affected bucket:
 **The D9 throttle is retired for the current search.** Its reason to
 exist — reset-plus-restore too expensive to pay per delta — is gone:
 a bucket-scoped application is O(delta) work (filter the arriving
-items with `MatchesActiveFilters`, keyed sort of ≤ 576 items, row
+items with `matchesActiveFilters`, keyed sort of ≤ 576 items, row
 ops). Deltas apply as they arrive; the freshness bound M2 D9 stated
 becomes trivially "immediate", and M2's hard constraint ("no
 per-delta uncoalesced model reset") is honored by having no reset at
@@ -731,9 +731,9 @@ window — but it is an authoritative row reconciliation, not just a
 metadata pass (R1-2).** M2 D6 keeps three worker mutations
 snapshot-boundary-only that no delta expresses: deleted tabs dropped
 with their items, newly discovered unfetched tabs, and the location
-rebase (`RebaseItemLocations`, success only). A metadata-and-moves
+rebase (`rebaseItemLocations`, success only). A metadata-and-moves
 pass would therefore retain deleted content and omit new empty tabs
-indefinitely. On `ItemsRefreshed` after a refresh, the active search
+indefinitely. On `itemsRefreshed` after a refresh, the active search
 performs **one reconciliation pass diffing its model against the
 post-snapshot published state per stable key**: buckets (and rows)
 for deleted tabs removed, newly listed tabs inserted at their
@@ -759,7 +759,7 @@ held independently of row existence. During an active refresh
 row keeps the intent alive (the visual selection may lapse); any
 later delta inserting an item with that id — any bucket, any view —
 re-adopts the selection through the global identity index.
-**Every `RefreshFinished` outcome closes the intent window (R2-1)**:
+**Every `refreshFinished` outcome closes the intent window (R2-1)**:
 on success, the final reconciliation clears the intent if the id is
 absent; on failure — which emits no final snapshot (M2 D4) — the
 terminal event itself performs the same absence check against the
@@ -909,9 +909,9 @@ on.
 
 *(Post-freeze amendment, December 27, 2026 — the maintainer's ruling:
 the order is `(name, uid)`, and the hash is deleted. Every sort of
-items is stable instead: `Bucket::Sort`, the arrivals of a delta in
-either view (`Search::InsertArrivals`, `Bucket::ReplaceSourceRows`) and
-the worker's snapshot (`SourceKeyedItems::SortFlat`). Items equal in the
+items is stable instead: `Bucket::sort`, the arrivals of a delta in
+either view (`Search::insertArrivals`, `Bucket::replaceSourceRows`) and
+the worker's snapshot (`SourceKeyedItems::sortFlat`). Items equal in the
 sorted column, name and id keep the order they had, in both directions,
 and an arrival goes after the rows it ties with. So sorting again moves
 none of them, but their order is that of arrival: a merge and a full
@@ -926,7 +926,7 @@ nothing to a user. Pinned by `tieBreakOrdersByNameThenId` and
 ### D6. The user-initiated refilter: kept, and cheap by the same levers
 
 Filter edits, view-mode switches, and search switches keep today's
-shape — capture, `FilterItems`, reset, restore (R6-3 machinery
+shape — capture, `filterItems`, reset, restore (R6-3 machinery
 unchanged) — because a changed filter genuinely invalidates the whole
 derived view. What changes is the price: the post-reset sort
 disappears into D1/D2 (collapsed buckets sort nothing; restored
@@ -956,7 +956,7 @@ honest full rebuild affordable.
   master-per-sort-order problem. Reopen only if D1's invalidation
   proves intractable in practice.
 - **Regex micro-optimization as a lever.** Bounded strictly below A
-  (the toString/PrettyName floor leaves ~1.5–2.5 s at 1m) and
+  (the toString/prettyName floor leaves ~1.5–2.5 s at 1m) and
   unprototyped. Permitted silently as an implementation detail
   *inside* the key build (D1 rule 2's 0.37 s column-switch rebuild is
   ~90% multivalue machinery), forbidden as a substitute for keys.
@@ -969,7 +969,7 @@ honest full rebuild affordable.
   in well under a second at any realistic scale; persisting a cache
   of derived strings buys nothing and adds an invalidation surface to
   the datastore. Rejected, not deferred.
-- **`QueueUpdated` coalescing (M1-M2)** stays a post-M2 follow-up
+- **`queueUpdated` coalescing (M1-M2)** stays a post-M2 follow-up
   where M2 left it; nothing here changes its standing. **Discharged
   July 31, 2026, after M3's implementation:** the measurement ran,
   the gate fired (~23 ms of synchronous status-widget handler time
@@ -1047,7 +1047,7 @@ Sort-correctness:
   sort of a mixed dataset (double path, range paths, string path,
   heavy ties, id-less items) is identical to a direct `Column::lt`
   sort with the D5-fixed comparator, both directions.
-- `intendedTieBreakRestored` — id-less items tying on `PrettyName`
+- `intendedTieBreakRestored` — id-less items tying on `prettyName`
   order deterministically by hash across repeated sorts and merges
   (F67 resolved). *(Replaced by `tieBreakOrdersByNameThenId` and
   `tiesKeepTheirOrder`: the December 27, 2026 amendment in D5.)*
@@ -1116,16 +1116,16 @@ Sort-correctness:
   in By-Item, one buyout command over a many-row selection produces
   exactly one reorder / model update at command end (probe:
   model-update count), never one per selected row — **the command's
-  trailing `PropagateTabBuyouts` call included: the propagation
+  trailing `recomputeRefreshLocks` call included: the propagation
   pass's batch nests inside the command batch and emits nothing of
   its own (R3-3)**.
 - `pricingPassYieldsSingleModelUpdate` (R1-6) — a scoped or final
   pricing pass touching many items produces at most one reorder /
   model update per pass on the active search (probe: model-update
-  count), never one per `Set`.
+  count), never one per `set`.
 - `snapshotPricingSequenceEmitsOneModelBatch` (R3-4) — one final
   snapshot's `MigrateBuyouts` → `ApplyAutoTabBuyouts` →
-  `ApplyAutoItemBuyouts` → `PropagateTabBuyouts` sequence produces
+  `ApplyAutoItemBuyouts` → `recomputeRefreshLocks` sequence produces
   at most one reorder / model update on the active search (probe:
   model-update count), never one per pass; buyout persistence
   writes still occur.

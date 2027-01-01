@@ -50,7 +50,7 @@ Read-only inspection of a cached userstore, November 11, 2026
 - E2. Tab indexes are global. Each folder's tabs occupy the indexes
   immediately after the folder's own.
 - E3. No folder has a `folder` of its own.
-- E4. Every `folder` value names a row of type `Folder`.
+- E4. Every `folder` value names a row of type `folder`.
 - E5. Unique tabs occur inside folders; none had cached sub-tabs, so a
   Map/Unique tab with sub-tabs inside a folder is unobserved.
 
@@ -95,7 +95,7 @@ the owner on November 11, 2026. They bind as written.
   vector. It stays the bucket handle throughout `Search`, `ItemsModel`
   and `MainWindow`.
 - **Folder bucket**: a By-Tab bucket whose location is a stash of tab
-  type `Folder`.
+  type `folder`.
 - **Member**: a stash location whose folder id equals a folder's id.
 - **Nested bucket**: a bucket currently rendered under a folder bucket.
 
@@ -104,10 +104,10 @@ the owner on November 11, 2026. They bind as written.
 ### D1. `ItemLocation` carries folder membership
 
 `ItemLocation` gains the folder id (from `poe::StashTab::folder`, empty
-when absent) and an is-folder test (stash type `Folder`).
+when absent) and an is-folder test (stash type `folder`).
 `rebaseTabMetadata` copies the folder id, so a tab moved between folders
 in game is a metadata change. The folder id takes no part in
-`operator==`, `operator<`, `GetLegacyHash` or `GetHeader`. No schema
+`operator==`, `operator<`, `GetLegacyHash` or `getHeader`. No schema
 change and no network change: the field is already parsed and already
 cached (E1).
 
@@ -140,7 +140,7 @@ by both the ordering and the row mapping.
 
 ### D4. Row mapping
 
-`RebuildRowLookups` additionally derives, for the active mode: the
+`rebuildRowLookups` additionally derives, for the active mode: the
 bucket rows of the top-level buckets, and for each bucket row its
 parent bucket row (or none) and its row within that parent. Cost stays
 O(tab count) per structural operation, which M3 already accepted.
@@ -169,7 +169,7 @@ derived check state (D10) and no buyout suffix (D11).
 ### D7. Structural operations
 
 All are row operations. The required end state after any delta or
-snapshot is the tree a fresh `FilterItems` over the same published
+snapshot is the tree a fresh `filterItems` over the same published
 state would build.
 
 - **Insert.** A bucket is inserted under its nesting parent at its tree
@@ -187,12 +187,12 @@ state would build.
   Every site that applies the rule goes through one predicate. An empty
   delta for a folder bucket therefore never removes a folder that has
   members.
-- **Metadata.** After `SetLocation`, the bucket is repositioned under
+- **Metadata.** After `setLocation`, the bucket is repositioned under
   tree order: within its parent when only its index changed, across
   parents when its folder id changed (D8). A folder bucket's move
   carries its nested run in the vector. The presence rule is applied to
   the folder left and the folder entered.
-- **Final snapshot.** `ReconcileFinalSnapshot` converges to the same
+- **Final snapshot.** `reconcileFinalSnapshot` converges to the same
   tree. Surviving buckets' metadata is refreshed and membership settled
   before any folder bucket is removed. A clean snapshot still pays one
   O(tab count) ordered check and no moves.
@@ -377,10 +377,10 @@ amendment changes one, the amendment governs.
   mapping would change the moment a folder appeared — before any row
   operation told Qt — so `QAbstractItemModel`'s contract would break.
   Instead each bucket records the folder it is currently rendered under
-  (`Bucket::parentSerial`). `RebuildRowLookups` derives the model's
+  (`Bucket::parentSerial`). `rebuildRowLookups` derives the model's
   structure from that record, and the one function
-  (`Search::NestingParentRow`) decides the *target*: the refilter's
-  ordering (`ArrangeTabTree`) and every structural operation place
+  (`Search::nestingParentRow`) decides the *target*: the refilter's
+  ordering (`arrangeTabTree`) and every structural operation place
   buckets by it, each through one row operation. The two agree after
   every operation; the convergence tests check exactly that.
 - **November 11, 2026 — S3: final-snapshot order of work.** D7 says
@@ -425,13 +425,13 @@ amendment changes one, the amendment governs.
   expansion and selection (S0). Members are not contiguous at the top
   level, so one multi-row move cannot replace them. A metadata delta
   that does not move its bucket stays O(1) plus one key lookup (a
-  neighbour check, `Search::BucketInPlace`).
+  neighbour check, `Search::bucketInPlace`).
 - **November 11, 2026 — review: a reselection never expands.** D9 keeps
   a user-collapsed folder collapsed. A refresh that replaced the
   selected item re-opened the folder holding it: making the re-adopted
   row current had the view expand every collapsed ancestor, and the
   expanded signal dropped the folder from the user-collapsed set. The
-  refresh's reselections (`MainWindow::SelectWithoutExpanding`) now make
+  refresh's reselections (`MainWindow::selectWithoutExpanding`) now make
   the row current where it is, hidden or not. The mechanism predates the
   folder level, so a collapsed tab holding the selected item now stays
   collapsed through a refresh too. Pinned by
@@ -453,5 +453,5 @@ amendment changes one, the amendment governs.
   amendment above).
 - **November 12, 2026 — cache load moved (#294).** `ParseCachedItems`,
   named in the S1 amendment above (a Folder reply's children), is now
-  `LoadCachedItems` in `src/cacheload.cpp`; the filing it describes is
+  `loadCachedItems` in `src/cacheload.cpp`; the filing it describes is
   unchanged.

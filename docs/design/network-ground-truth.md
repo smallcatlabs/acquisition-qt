@@ -198,10 +198,10 @@ website or other tools.
 Confirmed]
 Docs verbatim: "These limits are dynamic and can change at any time
 depending on our requirements." The client must tolerate mid-session
-policy changes, and does: `PolicyPump::Update` adopts a changed
+policy changes, and does: `PolicyPump::update` adopts a changed
 definition that arrives under the policy's own name. A change of
-limits within the same shape is logged (`RateLimitPolicy::Check`); a
-change of shape (`RateLimitPolicy::HasSameShape`) also clears the
+limits within the same shape is logged (`RateLimitPolicy::check`); a
+change of shape (`RateLimitPolicy::hasSameShape`) also clears the
 request history recorded against the old counters; a reply that names
 another policy changes nothing (network-redesign D8, F65;
 `tst_policypump`'s `updateAdoptsChangedPolicyDefinition`,
@@ -343,8 +343,8 @@ of the bug history.
 ever.** [INCIDENT + CODE — Confirmed as a constraint we impose]
 Direct lesson of N2, held by the gate (`src/ratelimit/gate.h`;
 network-redesign D4 and D5; F5 in `docs/cleanup/findings.md`). A probe
-(`RateLimiter::ProbeEndpoint`) sends its HEAD only under the exclusive
-permit of `Gate::AcquireHead`: the permit is granted when nothing else
+(`RateLimiter::probeEndpoint`) sends its HEAD only under the exclusive
+permit of `Gate::acquireHead`: the permit is granted when nothing else
 is in flight, nothing else is granted while it is held
 (`m_head_active`), and a second HEAD waits its turn behind the first
 (`m_heads`), so endpoints set up at the same time probe one after the
@@ -371,9 +371,9 @@ N16 chronology) were both server-side breakages of exactly the
 mechanism the client's startup depends on — each live for an extended
 period, each fixed only after Tom reported it. Design consequence: the
 client must degrade gracefully when a HEAD comes back partial, and
-does: `RateLimiter::ProcessHeadResponse` has no fatal path. A probe
+does: `RateLimiter::processHeadResponse` has no fatal path. A probe
 reply whose headers do not parse into a complete policy
-(`RateLimitPolicy::Parse`; the Dec-2023 shape, policy present and rules
+(`RateLimitPolicy::parse`; the Dec-2023 shape, policy present and rules
 absent, is one) fails its endpoint's setup: the requests waiting on the
 probe complete with a `FetchError`, and the endpoint is not probed
 again until a cooldown has passed. It never runs unpaced, and no policy
@@ -424,7 +424,7 @@ regime: no `X-Rate-Limit-*` protocol, limits signaled in the response
 HTML ("You must wait N seconds."), POESESSID-only, and it also breaks
 if an OAuth bearer token is present.** [TOM + CODE — Confirmed]
 The client detects limits by scraping the body and resubmitting
-(`Shop::OnShopSubmitted`), entirely outside the rate limiter. It
+(`Shop::onShopSubmitted`), entirely outside the rate limiter. It
 shares the user's IP, so layer 1 sees this traffic regardless of how
 separate the protocol is.
 
@@ -1198,7 +1198,7 @@ is not this application's client and did not carry its `User-Agent`.
 `GET https://api.pathofexile.com/leagues?type=main&compact=1&realm=pc`
 
 That is the address the login asks for `pc`
-(`poe::MakeLeagueListRequest`, `src/poe/poe_utils.cpp`). The answer was
+(`poe::makeLeagueListRequest`, `src/poe/poe_utils.cpp`). The answer was
 200 over HTTP/2, `content-type: application/json`, with these headers
 and no `x-rate-limit-account`:
 
@@ -1239,11 +1239,11 @@ address. `poe2` was asked fifteen minutes later (N57).
 **What the application sends.** [CODE — read December 14, 2026, at pull
 request #695] The login sends this request itself, through the
 `NetworkManager` and not through the rate limiter
-(`LoginDialog::RequestLeagues`): login traffic stays outside the hub
+(`LoginDialog::requestLeagues`): login traffic stays outside the hub
 (network-redesign D5). It is sent once when the dialog is built, once
-for each change of the realm box (`OnRealmChanged`), and once more when
+for each change of the realm box (`onRealmChanged`), and once more when
 the same realm is chosen in the box again after its list could not be
-had (`OnRealmActivated`). Nothing spaces these requests, and nothing
+had (`onRealmActivated`). Nothing spaces these requests, and nothing
 reads the rate-limit headers of their replies. A request still on its
 way when the next is sent is aborted; whether an aborted one was
 counted is not known.
@@ -1303,7 +1303,7 @@ entry's `id` and does not look at the entry's `realm`
 (`LoginDialog::OnLeaguesReceived`). That is the kind of answer the rule
 of #492 was made for, that a realm is asked only for what it has been
 seen to serve. The application sends no such request:
-`poe::MakeLeagueListRequest` builds none for `poe2`, and in the table
+`poe::makeLeagueListRequest` builds none for `poe2`, and in the table
 of `src/poe/realm.cpp` the cell stays a no, now for what was seen where
 it was for want of asking. Where a Path of Exile 2 login gets its
 leagues is for #643, and this says only that it is not from here. N50
@@ -1357,7 +1357,7 @@ carries the evidence in full. In short:
 
 So one period after a reply, nothing that reply counted is left,
 whichever client of the account sent it. That is the wait
-`RateLimitPolicy::GetNextSafeSend` makes, plus 1 s (#709).
+`RateLimitPolicy::getNextSafeSend` makes, plus 1 s (#709).
 
 Limits: observed, not stated by GGG. The timed run was one account on
 one day, with 29 GETs. No 60 s window has been seen full.
@@ -1576,11 +1576,11 @@ endpoint label, managers deduplicated by policy name):
 
 | Label | URL | Issued from |
 |---|---|---|
-| `List Stashes` | `api.pathofexile.com/stash[/{realm}]/{league}` | `ItemsManagerWorker::SubmitStashListRequest` |
-| `List Characters` | `api.pathofexile.com/character[/{realm}]` | `SubmitCharacterListRequest` |
-| `Get Stash` | `api.pathofexile.com/stash[/{realm}]/{league}/{id}[/{sub}]` | `ProcessTab` / folder-children path |
-| `Get Character` | `api.pathofexile.com/character[/{realm}]/{name}` | `OnCharacterListReceived` |
-| (URL as key) | `www.pathofexile.com/character-window/get-stash-items?...` | `Shop::UpdateStashIndex` (POESESSID cookie; no bearer) |
+| `List Stashes` | `api.pathofexile.com/stash[/{realm}]/{league}` | `RefreshWorker::submitStashListRequest` |
+| `List Characters` | `api.pathofexile.com/character[/{realm}]` | `submitCharacterListRequest` |
+| `Get Stash` | `api.pathofexile.com/stash[/{realm}]/{league}/{id}[/{sub}]` | `processTab` / folder-children path |
+| `Get Character` | `api.pathofexile.com/character[/{realm}]/{name}` | `onCharacterListReceived` |
+| (URL as key) | `www.pathofexile.com/character-window/get-stash-items?...` | `Shop::updateStashIndex` (POESESSID cookie; no bearer) |
 
 All with a 10s transfer timeout and a versioned `User-Agent`.
 
@@ -1596,13 +1596,13 @@ HTML), RePoE static files, GitHub release check, poecdn images, imgur
 upload, Sentry.
 
 **Concurrency, today:** strictly serial twice over. Each
-`RateLimitManager` sends one request at a time per policy; on top of
-that, `ItemsManagerWorker` (since `ea9dd95`, v0.17.0) keeps one item
+`PolicyPump` sends one request at a time per policy; on top of
+that, `RefreshWorker` (since `ea9dd95`, v0.17.0) keeps one item
 request in flight globally and its queue is stashes-first — the F56
 starvation. Net effect: at most one API request in flight at any
 moment, ever (which incidentally satisfies N18 and keeps bursts at 1).
 
-**Pacing arithmetic** (`RateLimitPolicy::GetNextSafeSend`): if any
+**Pacing arithmetic** (`RateLimitPolicy::getNextSafeSend`): if any
 rule's state has `current-hits >= max-hits`, look back `max_hits`
 events in that manager's reply history; for that event take
 `max(request_time, received_time, server Date)`; add the rule's period;
@@ -1616,7 +1616,7 @@ resends — but the caller's `RateLimitedReply` is destroyed by the
 nulling line in `ReceiveReply`, so the caller never hears the retry's
 outcome (F57: worker counters never reconcile; update wedges until
 restart). On 429 without `Retry-After`: logged, no retry. Violations
-increment a session counter (`RateLimiter::OnViolation`) and dump
+increment a session counter (`RateLimiter::onViolation`) and dump
 policy history at error level.
 
 **HEAD setup:** first request to an unknown endpoint triggers a HEAD

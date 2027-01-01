@@ -30,7 +30,7 @@ QML-specific work has significant costs for this application:
   selection, context menus) in QML is the largest single cost of the migration
   and delivers little user-visible benefit.
 - The investigation surfaced latent correctness problems in the core
-  (threading in `ItemsManagerWorker`, model/view signal hygiene, layering
+  (threading in `RefreshWorker`, model/view signal hygiene, layering
   inversions) that would undermine a QML port and should be fixed first in any
   case.
 - The project has no automated test suite, making any large UI rewrite risky.

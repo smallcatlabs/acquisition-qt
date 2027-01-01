@@ -5,10 +5,10 @@ coalesce was built the same day and validated by the rerun appended
 at the bottom of this document** (2,000-entry burst 23.0 ms → 0.9 ms
 with the dialog connected; the status widget's marginal cost is now
 indistinguishable from measurement noise). A 2,000-entry
-`QueueUpdated` burst blocked the UI thread for ~23 ms, over one 60 Hz
+`queueUpdated` burst blocked the UI thread for ~23 ms, over one 60 Hz
 frame (16.7 ms), and ~95% of that was the status widget's
 per-emission handler — which runs whether or not the dialog is
-visible, because `MainWindow::InitializeRateLimitDialog` constructs
+visible, because `MainWindow::initializeRateLimitDialog` constructs
 and connects it unconditionally at startup. Per D10 the conditional
 is determinate: the fix is the UI-side coalesce of the existing
 signal (D9's non-resetting single-shot throttle pattern, much smaller
@@ -24,14 +24,14 @@ last release that has it: `git show v0.20.0-beta.2:tests/m1m2_benchmark.cpp`.
 
 ## What was measured
 
-Network-redesign D6 left the batch-submit `QueueUpdated` burst to
+Network-redesign D6 left the batch-submit `queueUpdated` burst to
 "coalesce on the UI side if the status dialog measurably stutters";
 M2's D10 froze that as a measurement gate. The production shape being
 reproduced: the worker's batch submit queues one request per tab in a
-single loop turn; every `Enqueue` on the draining pump emits
-`QueueUpdated` synchronously (`ratelimitmanager.cpp`), which fans
-through the hub's re-emit (`RateLimiter::OnQueueUpdated` →
-`QueueUpdate`) into `RateLimitDialog::OnQueueUpdate` — all direct
+single loop turn; every `enqueue` on the draining pump emits
+`queueUpdated` synchronously (`ratelimitmanager.cpp`), which fans
+through the hub's re-emit (`RateLimiter::onQueueUpdated` →
+`queueUpdate`) into `RateLimitDialog::onQueueUpdate` — all direct
 connections on the UI thread. The measured unit is the wall time of
 the whole submission loop, which is exactly how long the UI thread is
 blocked, since the burst completes inside one loop turn.
@@ -39,7 +39,7 @@ blocked, since the burst completes inside one loop turn.
 The harness (`tests/m1m2_benchmark.cpp`, run by hand, offscreen, in a
 Release build) drives the real stack: a real `RateLimiter` over the
 offline `FakeNetworkManager`, the endpoint established through the
-real HEAD-probe path, and the real `RateLimitManager` pump suspended
+real HEAD-probe path, and the real `PolicyPump` pump suspended
 in its pacing sleep on the `FakeScheduler` — never advanced during
 the burst, so every enqueue takes the draining branch and emits, and
 nothing is ever sent. Three receiver configurations attribute the
@@ -102,16 +102,16 @@ coalesce.
 
 ## Remedy (D10, prescribed)
 
-`RateLimitDialog::OnQueueUpdate` parks the latest value per policy in
+`RateLimitDialog::onQueueUpdate` parks the latest value per policy in
 a map and returns; a non-resetting single-shot flush timer
 (S = 100 ms, started only when idle) applies the whole batch in one
-pass, looking rows up by name at flush time (a `PolicyUpdate` row
+pass, looking rows up by name at flush time (a `policyUpdate` row
 rebuild between arrival and flush would dangle a captured row
 pointer). A single-loop-turn burst of any size becomes one apply, the
 displayed queue depth is never more than S behind the real queue, and
 steady-state arrivals (one per reply, seconds apart) each flush on
 their own expired window as before. The hub's pre-establishment
-parked-path `QueueUpdate` emissions share the same handler and are
+parked-path `queueUpdate` emissions share the same handler and are
 coalesced by the same mechanism. Pins: `tst_ratelimitdialog`
 (`burstCoalescesToOneApply`, `flushAppliesLatestValuePerPolicy`,
 `rowRebuildBetweenArrivalAndFlushStillLands`).

@@ -46,10 +46,10 @@ per-fetch pyramid collapsed into coroutines, but the root is a
 counter-driven join and the `m_has_*` list-arrival flags are irreducible
 under it; the prose is reconciled to the (already correct) implementation, and the
 ceremonial root task handle — dead weight for a root that never suspends —
-is removed (RunUpdate becomes a synchronous method; R4-3 amended). No design
+is removed (runUpdate becomes a synchronous method; R4-3 amended). No design
 or observable-behavior change. Rev 11 (July 21, 2026) reconciles the R5-1
 exception-policy text with the realized worker: a per-fetch throw finalizes
-through the direct, counter-independent `AbortUpdate()`, not "count the
+through the direct, counter-independent `abortUpdate()`, not "count the
 completion then `request_stop()`" — counting a failed fetch is functionally
 dead and drove reported progress non-monotonic (P-STATUS), so the frozen text,
 not the code, was wrong. No code or observable-behavior change. **Amended
@@ -106,7 +106,7 @@ wins.
 - Every rate-limited call goes through `PoeApiClient` and returns
   `QFuture<std::expected<T, FetchError>>`. No caller sees the
   `QNetworkRequest` or `QNetworkReply` of a rate-limited call. Errors
-  are values: root coroutines, `RunUpdate` and the parse continuation
+  are values: root coroutines, `runUpdate` and the parse continuation
   catch everything and finish with one. (D1, D7)
 - One exception, by ruling of December 14, 2026 (#643): the login dialog
   sends `GET /character/poe2` itself, for the leagues of the account's
@@ -118,7 +118,7 @@ wins.
   either wait. It is looked at again when GGG serves more of Path of Exile 2,
   or if the login takes the other realms' leagues from an OAuth endpoint.
   (D5, D7)
-- Every promise reaches a final state. `CompleteRequest` settles an
+- Every promise reaches a final state. `completeRequest` settles an
   entry once; the drain's guard settles an abandoned one as
   `Internal`. (D2)
 - Never call `QFuture::cancel()` or `cancelChain()`, and never call
@@ -130,7 +130,7 @@ wins.
   gate and after the reply lands. A stopped request already in flight
   lands and is recorded before it completes `Canceled`. (D2)
 - Everything runs on the main thread, where the hub lives. In every
-  build `RateLimiter::SubmitFuture` refuses a submission unless it
+  build `RateLimiter::submitFuture` refuses a submission unless it
   arrives on the hub's thread and that thread is the application's
   main thread: an error in the log and a future already finished
   `Internal`. (D7)
@@ -138,17 +138,17 @@ wins.
 **Worker**
 
 - One `std::stop_source` per update; every call in it carries that
-  token. A terminal failure goes to `AbortUpdate()`. Each per-fetch
+  token. A terminal failure goes to `abortUpdate()`. Each per-fetch
   coroutine checks the token after each `co_await`: after its fetch,
   so that a reply of an update that is over never waits, and after
-  the wait for its reply's turn (`ProcessIfLive`). (D2, D6)
+  the wait for its reply's turn (`processIfLive`). (D2, D6)
 - An update's token is stopped when the update is over, however it
   ended: its first failure stops it when that failure is handled, and
-  `DeliverTerminal` stops it for every update, a completed one
+  `deliverTerminal` stops it for every update, a completed one
   included. The check discards whatever resumes, or has its turn,
   after that. A completed update still finishes only when every list
-  and fetch it launched has come back (`CheckUpdateFinished`). No
-  handler makes that check: `ProcessIfLive` makes it when a handler
+  and fetch it launched has come back (`checkUpdateFinished`). No
+  handler makes that check: `processIfLive` makes it when a handler
   has returned, because a handler counts its reply before it counts
   what the reply discovered. (D6; F27)
 - A reply is handled alone. One that arrives while another's handler
@@ -158,7 +158,7 @@ wins.
   and a failure does not stop the update yet. When the handler has
   returned and the check is made, the replies that waited are
   handled, the one that waited longest first
-  (`HandleRepliesThatWaited`). A reply arrives during a handler in
+  (`handleRepliesThatWaited`). A reply arrives during a handler in
   two ways: ready at once, for a fetch that handler launched (a
   setup cooldown, a pump that has failed), or in a slot of the
   handler's signal that runs the event loop, which no slot does. So
@@ -172,13 +172,13 @@ wins.
   its whole batch in source order. Replies that have arrived wait
   their turn to be handled; no request waits and nothing is paced.
   Counters are set before the first launch. (D6; F56)
-- `m_fetch_tasks` owns every per-fetch task; `SweepTasks` runs queued
+- `m_fetch_tasks` owns every per-fetch task; `sweepTasks` runs queued
   and destroys completed tasks only. (D6)
 
 **Pumps and the gate**
 
 - Each `PolicyPump` drains a plain deque with an on-demand
-  `Drain()` task. A throw there fails the pump for the session: later
+  `drain()` task. A throw there fails the pump for the session: later
   submissions fail fast with `Internal`. (D3; Exception policy)
 - Every landed reply records history and capture, and every 429 a
   violation, before any stop or retry decision; headers are parsed
@@ -189,12 +189,12 @@ wins.
   (`Protocol`). (D8)
 - A 429 is sent at most `MAX_ATTEMPTS` (3) times, waiting until
   `max(now + Retry-After + 60 s + 1 s,
-  GetNextSafeSend)`. `ParseRetryAfter`
+  getNextSafeSend)`. `parseRetryAfter`
   accepts integers from 0 to 900 only; anything else makes the 429
   terminal `RateLimited`. The `Retry-After` part of the wait
   holds the pump, whichever request asks next and however the refused
   one ended. (D3, D8; N12, N23)
-- `GetNextSafeSend` waits out a full limit for one period plus 1 s from
+- `getNextSafeSend` waits out a full limit for one period plus 1 s from
   the last reply that reported the state, a HEAD's too, whoever sent the
   requests it counted. A request since then that brought no usable state
   may have been counted: it adds one to each limit for the same time. No
@@ -250,8 +250,8 @@ wins.
 ## The problem being solved
 
 Today there are two queues and two in-flight trackers stacked on top of
-each other: each `RateLimitManager` has a queue and an active-request
-slot, and `ItemsManagerWorker` has another queue (`m_queue`) with its own
+each other: each `PolicyPump` has a queue and an active-request
+slot, and `RefreshWorker` has another queue (`m_queue`) with its own
 one-in-flight discipline. The worker layer exists only as a workaround
 (`ea9dd95`, v0.17.0) for an abort-desync problem that itself traces to an
 unclear ownership contract on `RateLimitedReply` (F59). The visible
@@ -312,10 +312,10 @@ Five layers, each speaking one language, each testable alone:
 
 | Layer | Class | Speaks | Owns |
 |---|---|---|---|
-| Orchestration | `ItemsManagerWorker` | tabs, characters, selections | what to fetch, in what order, when an update is done |
+| Orchestration | `RefreshWorker` | tabs, characters, selections | what to fetch, in what order, when an update is done |
 | Typed facade | `PoeApiClient` (new) | PoE domain types ↔ HTTP | request building, response parsing, error taxonomy |
 | Hub | `RateLimiter` | endpoints, policies, the IP | endpoint→policy topology, HEAD setup, the gate, capture |
-| Policy pump | `RateLimitManager` | one policy's pacing | queue, timing, send, 429 retry, history |
+| Policy pump | `PolicyPump` | one policy's pacing | queue, timing, send, 429 retry, history |
 | Policy arithmetic | `RateLimitPolicy` | header math | next-safe-send calculation — arithmetic **unchanged** (N25, N26); parsing becomes a total function (D8) |
 
 ### D1. The boundary type: `QFuture<std::expected<T, FetchError>>`
@@ -451,7 +451,7 @@ hazard is unconstructible:
 
 ### D3. Policy managers become coroutine pumps
 
-**Revised July 19 (IR round):** each `RateLimitManager` owns a plain
+**Revised July 19 (IR round):** each `PolicyPump` owns a plain
 `std::deque` of entries and an **on-demand drain coroutine** — the
 earlier long-lived awaitable FIFO is deleted (its retention rationale
 was circular; see the review history). Submission pushes an entry and starts the
@@ -468,7 +468,7 @@ drain():                                   // started by submit when none is run
     while not m_deque.empty():
         entry = m_deque.pop_front()
         if stopped(entry): complete Canceled; continue
-        co_await sleepUntil(m_policy->GetNextSafeSend(m_history), entry)  // stop-interruptible
+        co_await sleepUntil(m_policy->getNextSafeSend(m_history), entry)  // stop-interruptible
         if stopped(entry): complete Canceled; continue
         for attempt in 1..MAX_ATTEMPTS:            // 3 total sends: 1 original + 2 retries
             permit = co_await m_gate.acquire()     // global gate, D5
@@ -503,7 +503,7 @@ server counted them all, N25).
 | Landed reply (after bookkeeping) | Outcome |
 |---|---|
 | entry stopped (its token) | complete `Canceled` (the violation of a stopped 429 is already recorded) |
-| 429, valid `Retry-After`, attempt < `MAX_ATTEMPTS` | stop-interruptible sleep to `max(now + RetryAfter + RETRY_BUCKET_PAD + buffer, GetNextSafeSend(history))`, then re-send |
+| 429, valid `Retry-After`, attempt < `MAX_ATTEMPTS` | stop-interruptible sleep to `max(now + RetryAfter + RETRY_BUCKET_PAD + buffer, getNextSafeSend(history))`, then re-send |
 | 429, valid `Retry-After`, attempt = `MAX_ATTEMPTS` | complete `FetchError{RateLimited}` **immediately — never sleep on an exhausted attempt** |
 | 429, no acceptable `Retry-After` (missing, non-numeric, negative, or above the cap) | complete `FetchError{RateLimited}` (non-retryable; violation already recorded; unified kind — R7) |
 | any other non-2xx status | complete `FetchError{Http}` |
@@ -527,7 +527,7 @@ remain ordinary definition updates and retain history.
   P-A (graceful 429 recovery is a first-class requirement) is satisfied
   structurally: a 429 can no longer wedge anything (F57).
 - **Retry timing (ER7, resolved):** the retried send is scheduled at
-  `max(now + RetryAfter + maxBucket + buffer, GetNextSafeSend(updated
+  `max(now + RetryAfter + maxBucket + buffer, getNextSafeSend(updated
   history))`, and it passes the gate like every send — so the three
   deadlines (server's, policy's, gate's) reconcile by construction.
   `maxBucket` is an **unconditional named constant,
@@ -544,13 +544,13 @@ remain ordinary definition updates and retain history.
   (reworded R7; the old [1, 900] "validity" window mislabeled both
   ends):** the grammar accepts any nonnegative integer — RFC 9110
   delay-seconds permits 0 and arbitrary lengths; 0 is valid and
-  costs nothing (the pad and `GetNextSafeSend` dominate the
+  costs nothing (the pad and `getNextSafeSend` dominate the
   formula). A **product-policy cap**, `RETRY_AFTER_CAP_SECS = 900`
   (longest observed restriction 600 s, N23, plus headroom), declines
   longer waits as terminal `RateLimited` — not because they are
   invalid HTTP but because obeying a never-observed multi-hour wait
   is continuation through the unexpected; the pause would be visible
-  (`Paused`) and stop-interruptible and permit-free, so nothing
+  (`paused`) and stop-interruptible and permit-free, so nothing
   wedges — containment simply prefers a clean, actionable error.
   Missing, non-numeric, and negative values are non-retryable the
   same way (terminal `RateLimited`, D8).
@@ -561,11 +561,11 @@ remain ordinary definition updates and retain history.
   reply lands, before the token is checked and whatever the attempt; it
   never moves earlier, and it outlives the request. A request that is
   stopped or out of attempts still completes at once: only the next send
-  of that policy waits. Reason: `GetNextSafeSend` knows a rule's period
+  of that policy waits. Reason: `getNextSafeSend` knows a rule's period
   and not its penalty, so after a 429 on a 10 s limit with a 60 s penalty
   the next refresh could send after 11 s. The retry no longer has a sleep
   of its own: each attempt is paced as the first is, to the later of
-  `GetNextSafeSend` and the hold, which is the deadline of the table
+  `getNextSafeSend` and the hold, which is the deadline of the table
   above.
 - **Retry sleeps are permit-free (R4-1):** the permit is released the
   moment the reply finishes (D5's permit span) and each attempt
@@ -611,8 +611,8 @@ remain ordinary definition updates and retain history.
   saturated policies (scoped R7)**; Q4's initial-vs-sustained
   classification remains a known, independent risk, deliberately out
   of scope (see the items-pipeline interaction section). The pump
-  calls the same `GetNextSafeSend(m_history)`.
-- Existing UI signals (`PolicyUpdated`, `QueueUpdated`, `Paused`,
+  calls the same `getNextSafeSend(m_history)`.
+- Existing UI signals (`policyUpdated`, `queueUpdated`, `paused`,
   `Violation`) are preserved — the status bar and rate-limit dialog keep
   working. The capture instrument keeps its hooks (record every
   exchange including retries, `scheduled` updated on retry).
@@ -696,7 +696,7 @@ one policy (ER2 resolved structurally).
   failure mode: it must never crash (the D8 total parse removes
   today's UB path — a degraded reply crashes the current parser) and
   it must never run unpaced. A synthetic default policy remains
-  rejected (inventing pacing numbers GGG never sent). `FatalError`
+  rejected (inventing pacing numbers GGG never sent). `fatalError`
   leaves the hub entirely.
 - **Setup-failure cooldown** (round 2): every failure-driven reset to
   `Unknown` records `earliest_next_probe = now +
@@ -784,7 +784,7 @@ contract rules:
   absolute deadline is exactly the machinery containment declines to
   build). R4 called the 10 s timeout "existing behavior";
   that was **false for the legacy stash-index request**, which today
-  has no transfer timeout at all (`Shop::UpdateStashIndex` builds a
+  has no transfer timeout at all (`Shop::updateStashIndex` builds a
   bare request; only the OAuth builders set one — F60). The invariant
   is therefore *established by the facade* (D7), which sets the
   timeout on every request it builds — all five — with a test over
@@ -913,7 +913,7 @@ forum and login traffic as-is, documented here.
   reconciles the counters triggers finalization, exactly as today's
   handlers do.
 - **Batch-submit signal volume (R4 minor):** submitting thousands of
-  entries fires as many synchronous `QueueUpdated` emissions in one
+  entries fires as many synchronous `queueUpdated` emissions in one
   loop. Not a correctness issue; if the status dialog measurably
   stutters, coalesce on the UI side (M2's coalescing work), not in
   the limiter.
@@ -925,7 +925,7 @@ forum and login traffic as-is, documented here.
   must not mutate state that now belongs to a later update. The
   token is stopped when the update is over, however it ended: the
   first failure stops it at once, and the terminal delivery
-  (`DeliverTerminal`), the one place an update ends, stops it for
+  (`deliverTerminal`), the one place an update ends, stops it for
   every update. So a completed update's token is stopped as a failed
   one's is, and the check keeps out whatever resumes afterward
   without resting on the completion count, which still decides when
@@ -934,7 +934,7 @@ forum and login traffic as-is, documented here.
   surface is small; pinned with ready-future tests. (Amended December
   14, 2026, #693: each has two await sites, its facade future and then
   its reply's turn, and the token is asked after each: a fetch whose
-  update is over does not wait, and `ProcessIfLive` asks again after
+  update is over does not wait, and `processIfLive` asks again after
   the wait. Between the two it touches nothing of any update. "At
   once" means when the failure is handled: "A reply is handled alone",
   below.)
@@ -963,7 +963,7 @@ forum and login traffic as-is, documented here.
   durable progress.
 - Failure semantics at the update level are unchanged from M1: a terminal
   failure aborts the update (`request_stop()` on the update's stop_source,
-  no `ItemsRefreshed`, no rebase). Replies already processed and atomically
+  no `itemsRefreshed`, no rebase). Replies already processed and atomically
   applied before the failure remain applied; a consumer that resumes after
   stop applies nothing. Canceled siblings return silently, do not add request
   failures, and cannot produce another terminal transition. The first terminal
@@ -1021,7 +1021,7 @@ forum and login traffic as-is, documented here.
   - **The turn.** When a handler has returned, the completion check
     is made, and then the fetch that ran it gives the replies that
     waited their turn, the one that has waited longest first
-    (`HandleRepliesThatWaited`), before it returns to the event loop.
+    (`handleRepliesThatWaited`), before it returns to the event loop.
     Each is taken as a fetch that resumes at that moment, and what
     arrives while it is handled goes behind those already waiting.
     The order of handling is therefore the order of arrival, which is
@@ -1069,7 +1069,7 @@ boundary between domain and network:
   `getStash`, `listCharacters`, `getCharacter`, `getLegacyStashIndex`.
   Each takes the caller's `std::stop_token` (D2; callers with no abort
   story pass a default never-stopped token), builds the request
-  (absorbing `poe::MakeStashRequest` et al.),
+  (absorbing `poe::makeStashRequest` et al.),
   submits to the limiter with the token attached, and chains parsing
   (absorbing the `json::read*Wrapper` calls and their error handling)
   into a `.then()` continuation. Returns
@@ -1094,7 +1094,7 @@ boundary between domain and network:
   module header, `<QNetworkAccessManager>`, `util/networkmanager.h`
   or the request builders (`poe/poe_utils.h`), and name none of those
   types, not even the error code: the worker reads a failure through
-  its kind and `DescribeForUser`. (Amended July 28, 2026,
+  its kind and `describeForUser`. (Amended July 28, 2026,
   with the F62 fix — the original statement was "the worker never sees
   bytes": the facade captures each stash/character reply's sub-object
   losslessly (`glz::raw_json`), parses the typed payload from that
@@ -1150,7 +1150,7 @@ parser: a total factory in the shape
 error>` replaces the current throwing/UB constructors. A separate
 validator in front of the existing parser would implement the same
 grammar twice and let the two drift. The arithmetic methods
-(`GetNextSafeSend` and friends) are untouched — empirically
+(`getNextSafeSend` and friends) are untouched — empirically
 validated for the captured, saturated policies (N25, N26; Q4's
 classification risk stands apart, R7). **Full** means the parse
 succeeds, which requires (tightened R7): a nonempty policy name; a
@@ -1210,7 +1210,7 @@ simplification pass's log-and-continue rule).** A clean 2xx whose
 rate-limit headers fail to parse, or parse to a policy name that does
 not match the pump's, records its history event and capture record,
 logs loudly, and completes `FetchError{Protocol}`. The
-log-and-continue rule was unsound: `GetNextSafeSend` is
+log-and-continue rule was unsound: `getNextSafeSend` is
 *state-driven*, not history-driven — it returns "send now" whenever
 the stored status is below BORDERLINE (`ratelimitpolicy.cpp:274`) and
 consults history only for rules the stored state says are saturated.
@@ -1252,7 +1252,7 @@ destroying suspended frames.** Rev 4 required queued resumptions and
 a live event loop during shutdown — but `Application` is destroyed
 after `a.exec()` returns (`src/main.cpp`), when the loop is already
 gone, and `UserSession`'s member order destroys `Shop` and
-`ItemsManagerWorker` *before* `RateLimiter` (`src/application.h`), so
+`RefreshWorker` *before* `RateLimiter` (`src/application.h`), so
 a hub-driven drain of worker tasks was unreachable. Rather than build
 an asynchronous shutdown subsystem for consumers that are already
 destroyed, shutdown is now **destruction order, not choreography** —
@@ -1281,7 +1281,7 @@ existed solely for the deleted choreography).
 **Shutdown = destruction, in the existing order:**
 
 1. Consumers die first (`UserSession` member order): `Shop`, then
-   `ItemsManagerWorker`, with the facade following (R6-2), still
+   `RefreshWorker`, with the facade following (R6-2), still
    ahead of the hub. `Shop` has no tasks — its context-bound
    continuation dies with it (D7, R6-2). The worker destroys its
    task handles: completed frames are destroyed outright, suspended
@@ -1368,7 +1368,7 @@ Therefore:
   running, the next session starts clean).
 - A per-fetch task's catch-all takes the same first-failure path as a
   `FetchError{Internal}` result: a direct, counter-independent
-  `AbortUpdate()` that requests the stop and returns the worker to idle
+  `abortUpdate()` that requests the stop and returns the worker to idle
   on the first failure — the update aborts cleanly instead of waiting
   forever on a counter that will never move. It deliberately does **not**
   count the throwing fetch as a completion (rev. 11): the terminal
@@ -1377,7 +1377,7 @@ Therefore:
   below `received` and made reported progress non-monotonic (P-STATUS).
   The anti-wedge guarantee is stronger for the direct abort — it does not
   depend on every straggler counting, only on the first failure reaching
-  `AbortUpdate()`, which is idempotent and guards on `WorkerState`.
+  `abortUpdate()`, which is idempotent and guards on `WorkerState`.
 - Every dequeued or parked entry keeps its **scoped completion
   guard**: if the promise has not been completed when the guard
   unwinds — any exceptional path included — it completes
@@ -1393,13 +1393,13 @@ worker's `m_queue` /
 `m_queue_id` / `SubmitNextItemRequest` / `FetchItems`'s queue walk, the
 five error-path queue clears with counter-snapping, `DiscardIfStale`
 and the generation-tag plumbing outright (D2/D6), the `SetupEndpoint`
-nested event loop, the hub's `FatalError` paths (D4: setup failures
+nested event loop, the hub's `fatalError` paths (D4: setup failures
 fail the affected requests cleanly instead of killing the app), F58's
 dead `last_send` block, the dead `RateLimitPolicy::EstimateDuration`
 (zero callers; contains the one reachable `/ max_hits` divide — R7),
 and `tests/fakenetwork.h`'s `FakeRateLimiter`
 (replaced by a facade fake). The pinball machine
-(`ActivateRequest`/`SendRequest`/`ReceiveReply` state smear) is
+(`ActivateRequest`/`sendRequest`/`ReceiveReply` state smear) is
 replaced by the drain loop.
 
 ## Dependency: QCoro
@@ -1448,7 +1448,7 @@ battle-tested code in the app. (Revised in the IR round: pins added
 for IR1–IR6; primitives are now the gate and the stop-interruptible
 sleep.)
 
-1. **Manager harness before any rewrite.** A `RateLimitManager`-level
+1. **Manager harness before any rewrite.** A `PolicyPump`-level
    test rig with a fake sender serving synthetic `X-Rate-Limit-*`
    headers (the F57 entry's demand — this layer has zero coverage today,
    which is exactly how F57 shipped). Pin current behavior: pacing
@@ -1536,7 +1536,7 @@ sleep.)
    `FakeRateLimiter`, and it makes the worker suite's unit boundary
    explicit. (Corrected in 4b: the earlier wording claimed this closed
    a fake-bypasses-the-managers blind spot, which was wrong — a
-   `FakeRateLimiter` overrides `SubmitFuture`, so no `RateLimiter`,
+   `FakeRateLimiter` overrides `submitFuture`, so no `RateLimiter`,
    hub, gate, or pump code runs under it either. Both fakes bypass the
    managers equally; manager behavior is covered by the dedicated
    manager and hub harnesses and by item 6's integration coverage,
@@ -1568,7 +1568,7 @@ sleep.)
    just before `request_stop()` resumes its consumer afterward and
    mutates nothing (post-await identity); **R5-1 pin**: a per-fetch
    task whose body throws triggers the first-failure abort — a direct,
-   counter-independent `AbortUpdate()` (rev. 11) — so the update finishes
+   counter-independent `abortUpdate()` (rev. 11) — so the update finishes
    (aborted), never wedges, without counting the throwing fetch;
    the handle sweep runs outside any completing coroutine (the last
    completion does not destroy its own frame); **R6-2 pin**: a
@@ -1648,7 +1648,7 @@ sleep.)
    are built against is `RateLimit::Scheduler`
    (`src/ratelimit/scheduler.{h,cpp}`; `TimerScheduler` is the
    production implementation on precise timers). The primitives are
-   `RateLimit::SleepUntil` (`src/ratelimit/stopsleep.{h,cpp}`) and
+   `RateLimit::sleepUntil` (`src/ratelimit/stopsleep.{h,cpp}`) and
    `RateLimit::Gate` (`src/ratelimit/gate.{h,cpp}`), pinned
    standalone per testing-plan item 4 by `tests/tst_stopsleep.cpp`
    and `tests/tst_gate.cpp` against a fake scheduler
@@ -1661,13 +1661,13 @@ sleep.)
    dispatch stamp (recorded at waiter resume), not from grant time —
    a queued resume delayed by a busy main thread would otherwise let
    two sends land back-to-back inside the floor.
-3. Pump rewrite inside `RateLimitManager`; hub gains the gate and async
+3. Pump rewrite inside `PolicyPump`; hub gains the gate and async
    HEAD setup. Boundary still the old `Submit` shape via a thin adapter
    so the worker compiles unchanged. Resolves F57, F58, F5-modernization.
    **Executed July 20, 2026**, in four green commits: the gate's
    dispatch stamp moved to the real send site
-   (`Permit::MarkDispatched()`; a no-send release charges no spacing);
-   the D8 total parse (`RateLimitPolicy::Parse`, `tst_ratelimitpolicy`
+   (`Permit::markDispatched()`; a no-send release charges no spacing);
+   the D8 total parse (`RateLimitPolicy::parse`, `tst_ratelimitpolicy`
    — pulled forward from phase 4 because the pump's Full-check and
    D4's unparseable-HEAD detection both need it, and the spec forbids
    a separate validator); the drain-loop pump
@@ -1704,13 +1704,13 @@ sleep.)
    `Submit()`, so deleting `RateLimitedReply` forces the worker-test
    fake to migrate in the same commit as the boundary change — two
    large, unrelated diffs landing together. Keeping the legacy `Submit`
-   as a thin wrapper over `SubmitFuture` for one phase lets
+   as a thin wrapper over `submitFuture` for one phase lets
    `tst_workerupdate` survive 4a untouched.
 
    **4a — executed July 20, 2026** (three green commits): `FetchError`
    and `FetchOutcome` (`src/ratelimit/fetcherror.h`); the queue entry
    gains a `stop_token` and a `QPromise`, and the free
-   `CompleteRequest()` settles it exactly once, which is what makes the
+   `completeRequest()` settles it exactly once, which is what makes the
    drain's scoped completion guard safe; the pump's stop checkpoints and
    the D8 classification order; `Update()` returns an observation, which
    lands the deferred `Protocol` outcome half (both flavors) and F50's
@@ -1728,7 +1728,7 @@ sleep.)
    stop behavior is harness-pinned only.
 
    **4b — executed July 20, 2026.** The worker's call sites moved to the
-   facade: `ItemsManagerWorker` takes a `PoeApiClient` instead of a
+   facade: `RefreshWorker` takes a `PoeApiClient` instead of a
    `RateLimiter`, the queue carries a fetch intent (`StashFetch` /
    `CharacterFetch`) rather than a prebuilt `QNetworkRequest`, and every
    handler takes one already-classified

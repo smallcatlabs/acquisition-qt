@@ -117,24 +117,15 @@ Finished work. Not authority; read it to resolve a citation.
   measured with, and their dataset generator `tests/spikedataset.h`, are no
   longer in the tree: `v0.20.0-beta.2` is the last release that has them,
   and each result names its own.
+- `archive/names-that-changed.md` — the names classes and functions had
+  before a rename, where the new name cannot be guessed from the old. Open
+  it for an old name met where nothing is rewritten: an issue, a pull
+  request, a commit message, a recorded output.
 - `adr/0001-qml-ui-migration-strategy.md` — superseded: incremental QML
   migration proposal. Its plan was on the `prepare-qml` branch, which is
   gone: the plan is in no branch, tag or pull request of this repository.
 - `adr/0002-defer-qml-migration.md` — accepted: defer the QML migration,
   do the interior design cleanup instead.
-
-## Names that changed
-
-Classes and methods renamed since the specs were written. The bodies of the
-frozen specs, the resolved ledger, other dated records and `archive/` keep
-the old name; the code, and each spec's "Current rules", have the new one. A
-file, test suite or log prefix named after a class changed with it.
-
-| Old name | New name | File |
-|---|---|---|
-| `ItemsManagerWorker` | `RefreshWorker` | `src/refreshworker.*` |
-| `RateLimitManager` | `PolicyPump` | `src/ratelimit/policypump.*`, `tests/tst_policypump.cpp` |
-| `ItemsManager::PropagateTabBuyouts` | `ItemsManager::recomputeRefreshLocks` | `src/itemsmanager.*` |
 
 ## Citation rules
 
@@ -188,6 +179,10 @@ file, test suite or log prefix named after a class changed with it.
     `// Decisions: M2 and M3`); where it does not, the line is prose.
   - A `D<n>` in a comment that is no decision of the four specs is written
     `non-spec D<n>`. One in a string is no citation.
+- The documents name classes and functions as the code does. A pull
+  request that renames one updates them in the same change, the frozen
+  specs, the resolved ledger and `archive/` included: names alone, and no
+  decision, claim or number with them.
 - Retired documents live in git history, not in the tree: the cleanup
   plan, the phase-5 execution plan and its handoff notes, the QCoro spike
   (`spikes/qcoro/`), the M2 and M3 sequencing documents, the S1-M2 spike

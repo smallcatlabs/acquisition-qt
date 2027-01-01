@@ -25,9 +25,9 @@ cheaper**; a precomputed-key prototype sorts them ~40× cheaper
 Three groups, at both scales (100k and 1m presets):
 
 1. **The live full-refilter split** on the real production path:
-   `MainWindow::OnItemsRefreshed` → `Search::FilterItems` (begin-reset
+   `MainWindow::onItemsRefreshed` → `Search::filterItems` (begin-reset
    / filter loop / bucket display ordering / end-reset) →
-   `setSortingEnabled(true)` → `ItemsModel::sort` → `Search::Sort`
+   `setSortingEnabled(true)` → `ItemsModel::sort` → `Search::sort`
    over every bucket — reconfirming the S1-M2 whole numbers on
    current master, now with the sort's interior attributed.
 2. **Comparator attribution**: live comparator invocation counts and
@@ -36,7 +36,7 @@ Three groups, at both scales (100k and 1m presets):
    `Item::operator<`); micro-benchmarks on copies of the published
    collection — per-column bucket-sort cost, and per-call component
    costs of the NameColumn comparator (QVariant `value()`,
-   `toString()`, the two regexes, `PrettyName()`, the tie-break).
+   `toString()`, the two regexes, `prettyName()`, the tie-break).
 3. **Lever bounds** (prototype quality, no decisions): a
    precomputed-sort-key variant and a sort-only-expanded-buckets
    variant, on the same bucket shapes the live path sorts, plus the
@@ -68,7 +68,7 @@ cmake --build build-release --target m3_sort_benchmark -j 8
   (Darwin 25.6.0)
 - Compiler: Apple clang 21.0.0 (clang-2100.1.1.101), arm64
 - Qt 6.11.1 (release build), offscreen QPA platform
-- Build: CMake `Release` (`-O3`), separate `build-release/` tree
+- Build: CMake `release` (`-O3`), separate `build-release/` tree
 - Allocator: system malloc (no substitution)
 - Logging: spdlog level `info` (production default)
 
@@ -84,8 +84,8 @@ the recorded M2-M2 runs; irrelevant to sort cost):
 | 1m | 2600 | 400 | 0.80 | 975,711 |
 
 The collection is published once through the production snapshot path
-(`ItemsManager::OnItemsRefreshed`), then the measured unit is
-`MainWindow::OnItemsRefreshed()` — the worst-case unfiltered
+(`ItemsManager::onItemsRefreshed`), then the measured unit is
+`MainWindow::onItemsRefreshed()` — the worst-case unfiltered
 refilter-plus-resort of the whole collection on the single unfiltered
 default search, By-Tab view, default sort (column 0 = Name,
 **descending** — the model's pinned default). 1 warmup + 5 measured
@@ -98,16 +98,16 @@ All values ms, median. "—" marks components below 0.01 ms.
 
 | Component | 100k | 1m |
 |---|---|---|
-| **whole `OnItemsRefreshed`** | **422.5** | **5,561.9** |
-| `FilterItems` total | 35.2 | 398.1 |
+| **whole `onItemsRefreshed`** | **422.5** | **5,561.9** |
+| `filterItems` total | 35.2 | 398.1 |
 | — begin reset (`beginResetModel`) | — | — |
 | — filter loop + bucketing | 34.4 | 391.3 |
 | — bucket display ordering | 0.8 | 6.8 |
 | — end reset (view rebuild) | 0.01 | 0.01 |
 | `setSortingEnabled(true)` → `ItemsModel::sort` | 386.8 | 5,163.0 |
-| — `Search::Sort` (per-bucket `std::sort`) | 386.8 | 5,162.9 |
+| — `Search::sort` (per-bucket `std::sort`) | 386.8 | 5,162.9 |
 | — everything else in `ItemsModel::sort`¹ | — | — |
-| `RestoreViewExpansion` | 0.04 | 0.06 |
+| `restoreViewExpansion` | 0.04 | 0.06 |
 | Reselect + scroll restore | 0.6 | 0.7 |
 
 ¹ `layoutAboutToBeChanged`/`layoutChanged` emits, the persistent-index
@@ -121,12 +121,12 @@ This reconfirms the S1-M2 whole numbers on current master: their
 422 / 5,562 (sort 387 / 5,163) — same shape, within ~5–10% across a
 somewhat different measured boundary (S1-M2's window was the throttled
 tick, capture → scroll restored; ours is the plain
-`OnItemsRefreshed` call).
+`onItemsRefreshed` call).
 
 **The model reset itself is ~free; the "reset cost" is the re-sort.**
 `beginResetModel`/`endResetModel` are microseconds. The filter loop is
 the only other real cost (~7% of the total at both scales), and the
-sort is ~92–93%, all of it inside `Bucket::Sort`'s `std::sort` calls.
+sort is ~92–93%, all of it inside `Bucket::sort`'s `std::sort` calls.
 
 Live comparator counts (Name column, descending):
 
@@ -166,10 +166,10 @@ the cost of doing that work for both sides of one comparison):
 | Component (both sides) | 100k ns/call | 1m ns/call |
 |---|---|---|
 | **full `Column::lt`** | **773** | **911** |
-| `value()` (QVariant of `PrettyName`) | 96 | 134 |
+| `value()` (QVariant of `prettyName`) | 96 | 134 |
 | `value().toString()` | 119 | 166 |
 | toString + **both regexes** | 721 | 862 |
-| `PrettyName()` alone | 80 | 116 |
+| `prettyName()` alone | 80 | 116 |
 | replicated multivalue (full key build) | 910–994 | 1,030 |
 | `Item::operator<` tie-break alone | 95 | 124 |
 
@@ -178,16 +178,16 @@ Attribution reading (ratios, not exact addends — see caveats): of a
 for ~93–95%, and subtracting the toString cost leaves **the two
 `QRegularExpression::contains` evaluations at roughly 600–700 ns per
 comparison — about three quarters of the whole comparator**. The
-QVariant/QString conversions and the `PrettyName()` allocations
+QVariant/QString conversions and the `prettyName()` allocations
 (1 QString concatenation per call for named items) are the next terms
 at roughly 10–20% combined; the tie-break, when reached, adds ~100 ns
-(two more `PrettyName` allocations plus QString compares). The
+(two more `prettyName` allocations plus QString compares). The
 `std::sort` machinery itself is ~12–13 ns/compare (measured by the
 keyed sort below).
 
 For the default Name sort both regexes *always* fail (item names never
 look like `12`, `+16%`, or `12-14`), so the string path runs
-every time: 4 regex evaluations + 4 `PrettyName()`-class allocations +
+every time: 4 regex evaluations + 4 `prettyName()`-class allocations +
 2 QString tuple copies per comparison, at ~10M comparisons per 1m
 refilter.
 
@@ -262,7 +262,7 @@ strings are copies of the `Item`'s own members, so Qt's implicit
 sharing makes them free while the item lives (they are tallied
 separately above, not in the accounted total). Roughly a third of the
 fresh-heap term (44 MB at 1m) disappears if the two identical
-`PrettyName` strings (`s2`/`pretty`) share one buffer, which any real
+`prettyName` strings (`s2`/`pretty`) share one buffer, which any real
 implementation would do. The RSS delta understates the accounted
 total because the allocator reuses pages freed by earlier harness
 sections; the accounted number is the honest per-item figure. Memory
@@ -323,7 +323,7 @@ keys under lever B) scales down linearly with the keyed item count.
 
 1. **The suspected driver is confirmed and localized.** The sort is
    comparator-bound; the comparator is regex-bound (~3/4 of each
-   call), with QVariant/QString conversion and `PrettyName`
+   call), with QVariant/QString conversion and `prettyName`
    allocation as the second-order terms. Any lever that stops paying
    `multivalue` per comparison captures most of the available win —
    and conversely, micro-optimizing the regexes alone (e.g. cheaper

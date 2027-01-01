@@ -79,7 +79,7 @@ on the current API wire format. This is why the approach is immune to the
 - `location_buyouts`: PRIMARY KEY `location_id` (GGG stash id or
   character name).
 
-`BuyoutManager::Load()` reads **only** these tables. There is currently no
+`BuyoutManager::load()` reads **only** these tables. There is currently no
 code path from a legacy file into the new store.
 
 ## Existing bridge code and its defects

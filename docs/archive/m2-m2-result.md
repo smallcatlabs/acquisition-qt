@@ -36,7 +36,7 @@ pricing → UI intersection/fan-out — from the moment the facade future
 resolves until the event loop is quiescent again. The harness
 (`tests/m2m2_benchmark.cpp`, written fresh for this checkpoint) wires
 the production objects exactly the way `Application` does: the real
-`ItemsManagerWorker`, a real sqlite `UserStore` on the persistence
+`RefreshWorker`, a real sqlite `UserStore` on the persistence
 lane, the real `ItemsManager` (streaming apply + scoped pricing), and
 the real `MainWindow` (D9 intersection and rule-1 fan-out) — driven
 through the typed facade fake, which is the worker suite's standard
@@ -66,7 +66,7 @@ Excluded from the measured windows, deliberately:
   (Darwin 25.6.0)
 - Compiler: Apple clang 21.0.0 (clang-2100.1.1.101), arm64
 - Qt 6.11.1 (release build), offscreen QPA platform
-- Build: CMake `Release` (`-O3`), separate `build-release/` tree
+- Build: CMake `release` (`-O3`), separate `build-release/` tree
 - Allocator: system malloc (no substitution)
 - Logging: spdlog level `info` (production default); the per-reply
   debug lines inside the measured path are gated off at this level
@@ -219,7 +219,7 @@ Consequences under the spec's frozen conditional (D3, R5-4):
   shows it is negligible on these shapes (no notes in the dataset;
   tab-inheritance lookups only).
 - "manager reconcile" is the manager's expected-set erase driven by
-  `ChildrenReconciled` — emitted for every top-level stash reply, so
+  `childrenReconciled` — emitted for every top-level stash reply, so
   each measured reply pays it.
 
 ## Remedy validation rerun (R6-6) — July 29, 2026
@@ -239,7 +239,7 @@ Same harness, datasets, shapes, seed, statistic, and environment as
 the original measurement above; same commit for everything except the
 remedy itself. One harness change: the erase micro-benchmarks became
 replace micro-benchmarks — they time the production bucket op
-(`ReplaceSource`) on store mirrors seeded from each side's
+(`replaceSource`) on store mirrors seeded from each side's
 post-populate state, since the flat erase they used to time no longer
 exists on the path.
 

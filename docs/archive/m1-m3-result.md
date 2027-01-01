@@ -33,22 +33,22 @@ freeze; no code drifted.** The drift record:
   the staleness preamble's "sort actually runs on activation" and D2's
   "existing pattern" reason). The *claim* is correct; its actual sites
   are:
-  `Search::FilterItems` ends by invalidating the model's sorted flag
-  (`m_model.SetSorted(false)`, `search.cpp:352`), and the sort runs on
-  activation via `MainWindow::ModelViewRefresh`'s
+  `Search::filterItems` ends by invalidating the model's sorted flag
+  (`m_model.setSorted(false)`, `search.cpp:352`), and the sort runs on
+  activation via `MainWindow::modelViewRefresh`'s
   `setSortingEnabled(true)` (`ui/mainwindow.cpp:854`) → the header's
   sort-indicator path → `ItemsModel::sort` (`items_model.cpp:220`,
-  lazy `m_sorted` gate at `:227`) → `Search::Sort` (`search.cpp:200`)
-  → `Bucket::Sort` (`bucket.cpp:42`). `Search::SetViewMode`
+  lazy `m_sorted` gate at `:227`) → `Search::sort` (`search.cpp:200`)
+  → `Bucket::sort` (`bucket.cpp:42`). `Search::setViewMode`
   (`search.cpp:435-444`) is the other sort-on-activation site.
 
 Every other anchor verified at (or within a line of) its citation:
 
 | Preamble claim | Cited | Verified at `a2ed4d96` |
 |---|---|---|
-| `OnTabRefreshed` / `OnChildrenReconciled`: rule-1 dirty marking, intersection gate, `ScheduleThrottledRefilter()` | `ui/mainwindow.cpp:709-736` | `:708-737` |
+| `onTabRefreshed` / `onChildrenReconciled`: rule-1 dirty marking, intersection gate, `ScheduleThrottledRefilter()` | `ui/mainwindow.cpp:709-736` | `:708-737` |
 | Non-resetting trailing throttle, S = 60 s, `m_delta_throttle` | `ui/mainwindow.cpp:756` | `ScheduleThrottledRefilter` `:755-765`; `DELTA_THROTTLE_INTERVAL_MS = 60 * 1000` `:71`, single-shot `:138` |
-| `OnDeltaThrottleTimeout` → `ModelViewRefresh` (capture, refilter, reset, restore) | `ui/mainwindow.cpp:828` | `ModelViewRefresh` `:827` (timeout handler `:767`); capture `:842-844`, restore `:855/:876/:877` |
+| `OnDeltaThrottleTimeout` → `modelViewRefresh` (capture, refilter, reset, restore) | `ui/mainwindow.cpp:828` | `modelViewRefresh` `:827` (timeout handler `:767`); capture `:842-844`, restore `:855/:876/:877` |
 | `beginUpdate()` is literally `beginResetModel()` | `items_model.h:28` | exact (moved by S0's own probe edit, behavior identical) |
 | One sort column/order per model; pinned default column 0 = Name, descending; lazy `m_sorted` | — | `items_model.cpp:21-23` |
 | 26 columns | `search.cpp:33-59` | `:32-58`, 26 entries |
@@ -57,11 +57,11 @@ Every other anchor verified at (or within a line of) its citation:
 | `Item::operator<` hash term dead (F67) | `item.cpp` | `:667-672`; `:671` compares `m_hash` on both sides |
 | Search state: `m_bucket_by_tab`/`m_bucket_by_item`, `m_expanded_keys`, `m_visible_by_id`, `m_visible_sources`(`_by_tab`), scroll anchor | `search.h` | members present (`:155-160`, `ScrollAnchor` `:59`) |
 | `defaultExpanded()` is `m_filtered \|\| ByItem` | `search.h:86` | exact |
-| M2 signal surface: `TabRefreshed`, `ChildrenReconciled`, typed `RefreshFinished`, final `ItemsRefreshed`, `SourceKeyedItems` both sides | — | `itemsmanager.h:74-79/:98`, `itemsmanagerworker.h:115-151/:328` |
-| Scoped per-delta pricing in `ItemsManager` (M2 D7) | — | `OnTabRefreshed` `itemsmanager.cpp:160` calls `ApplyScopedPricing` `:176` (defined `:202`) |
-| Buyout mutation surface: `OnBuyoutChange` `SetTab`/`Set` per selected row, trailing `PropagateTabBuyouts`; `MigrateItem`; snapshot pricing sequence | `ui/mainwindow.cpp:541-567/:578`, `buyoutmanager.cpp:370`, `itemsmanager.cpp:152-155` | `:541-577` (`Set` `:567`) / `:578`; `:370` exact; `:152-155` exact |
+| M2 signal surface: `tabRefreshed`, `childrenReconciled`, typed `refreshFinished`, final `itemsRefreshed`, `SourceKeyedItems` both sides | — | `itemsmanager.h:74-79/:98`, `itemsmanagerworker.h:115-151/:328` |
+| Scoped per-delta pricing in `ItemsManager` (M2 D7) | — | `onTabRefreshed` `itemsmanager.cpp:160` calls `applyScopedPricing` `:176` (defined `:202`) |
+| Buyout mutation surface: `OnBuyoutChange` `setTab`/`set` per selected row, trailing `recomputeRefreshLocks`; `MigrateItem`; snapshot pricing sequence | `ui/mainwindow.cpp:541-567/:578`, `buyoutmanager.cpp:370`, `itemsmanager.cpp:152-155` | `:541-577` (`set` `:567`) / `:578`; `:370` exact; `:152-155` exact |
 | Per-tab caps bound a display bucket at 576 items (quad tab) | — | structural, not an enforced cap in model code: a display bucket aggregates one tab, and a quad stash is 24×24 = 576 slots (`QuadStash` handling `itemlocation.cpp:102-106`; the dataset generator encodes the same cap, `tests/spikedataset.h`) |
-| Initial cached load: the parse thread publishes one snapshot (`ItemsRefreshed(..., true)`) | — | `StartParseThread` runs `ParseCachedItems` on a dedicated `QThread` (`itemsmanagerworker.cpp:119-140/:142`); completion emits `ItemsRefreshed(..., true)` `:274`; `ItemsManager` re-emits `itemsmanager.cpp:125/:157` |
+| Initial cached load: the parse thread publishes one snapshot (`itemsRefreshed(..., true)`) | — | `StartParseThread` runs `ParseCachedItems` on a dedicated `QThread` (`itemsmanagerworker.cpp:119-140/:142`); completion emits `itemsRefreshed(..., true)` `:274`; `ItemsManager` re-emits `itemsmanager.cpp:125/:157` |
 
 ## S0 — probe surface and datasets
 
@@ -102,7 +102,7 @@ sequence continues to S4 — no remedy decision needed.
 
 | Row | 100k | 1m | Budget (100k / 1m) | Verdict |
 |---|---|---|---|---|
-| Worst-case unfiltered By-Tab refilter, default collapsed (median of 5, end-to-end `OnSearchFormChange`) | 39.1 ms | 418.3 ms | ≤ 60 ms / ≤ 500 ms | **PASS** |
+| Worst-case unfiltered By-Tab refilter, default collapsed (median of 5, end-to-end `onSearchFormChange`) | 39.1 ms | 418.3 ms | ≤ 60 ms / ≤ 500 ms | **PASS** |
 | — sort share of the above | 0 ms | 0 ms | ≤ 5 ms | **PASS** (probe-attributed: 0 bucket sorts, 0 key builds, 0 keyed compares — the toll disappears, not merely cheapens) |
 | Single-bucket expand, cold keys (576-item quad, median of 5) | 0.55 ms | 0.59 ms | ≤ 10 ms | **PASS** |
 | Broad-filter default-expanded refilter (ilvl ≥ 2, ~99% match, every bucket visible — R1-8) | 94.9 ms | 980.8 ms | ≤ 150 ms / ≤ 1.2 s | **PASS** |
@@ -113,7 +113,7 @@ Per-component attribution (M2-M2 discipline, micros on identical data
 outside the timed windows):
 
 - Unfiltered refilter is filter-loop-bound as designed: bare
-  `FilterItems` micro 35.5 ms @100k / 464.8 ms @1m of the 39.1 / 418.3
+  `filterItems` micro 35.5 ms @100k / 464.8 ms @1m of the 39.1 / 418.3
   end-to-end; the remainder is the model reset + restore machinery.
 - Broad refilter @1m: 471.4 ms filter loop + the eager key build/sort
   of ~everything (982.0 ms measured as one flat-bucket build+sort micro,
@@ -129,7 +129,7 @@ outside the timed windows):
   lands (S5) and at S7.
 
 **S3 review round 1 rerun (July 30, 2026).** The round's fixes changed
-`Bucket::Sort`'s mechanics (the permutation now applies in place —
+`Bucket::sort`'s mechanics (the permutation now applies in place —
 sorting no longer transiently duplicates the ~144 B/item key vector,
 which at a one-million-item By-Item sort would have added ~144 MB of
 untracked peak on top of the resident estimate) and scoped the buyout
@@ -147,7 +147,7 @@ no remedy decision needed.
 
 | Row | 100k | 1m | Budget (1m) | Verdict |
 |---|---|---|---|---|
-| Delta application on the current search, By-Tab visible bucket (576-item full source replacement into the expanded quad bucket — removal runs plus a maximal merge; median of 5, end-to-end `OnTabRefreshed`) | 0.344 ms | 0.352 ms | ≤ 5 ms | **PASS** (100k informational — the spec states the budget at 1m) |
+| Delta application on the current search, By-Tab visible bucket (576-item full source replacement into the expanded quad bucket — removal runs plus a maximal merge; median of 5, end-to-end `onTabRefreshed`) | 0.344 ms | 0.352 ms | ≤ 5 ms | **PASS** (100k informational — the spec states the budget at 1m) |
 
 Attribution (probe-attributed, same run): exactly one bucket sort — the
 R2-2 merge itself, counted as the bucket's order-refresh event — zero
@@ -210,7 +210,7 @@ sequence is paused here** pending a remedy decision.
 
 | Row | 100k | 1m | Budget (100k / 1m) | Verdict |
 |---|---|---|---|---|
-| By-Item full refilter (median of 3, end-to-end `OnSearchFormChange`) | 116.7 ms | 1471.5 ms | ≤ 250 ms / ≤ 1.5 s | **PASS** |
+| By-Item full refilter (median of 3, end-to-end `onSearchFormChange`) | 116.7 ms | 1471.5 ms | ≤ 250 ms / ≤ 1.5 s | **PASS** |
 | Clean By-Item reactivation — eager key hydration, R3-1 (end-to-end tab switch; probe-attributed: 0 refilters, 1 key build, 0 resets) | 46.3 ms | 446.6 ms | ≤ 100 ms / ≤ 0.5 s | **PASS** |
 | Worst-shape resident key memory (process footprint delta across entering By-Item; gauge 35.7 MB / 344.2 MB is the known over-estimate) | 21.8 MB | 223.9 MB | ≤ 300 MB aggregate at 1m | **PASS** |
 | **By-Item merge** (D4 rule 2: interleaved child-source replacement, 576 retained-source rows scattered through the resident order + 576 arrivals, median of 5) | 168.0 ms | **1397.9 ms** | ≤ 50 ms at 1m | **MISS (~28×)** |
@@ -250,7 +250,7 @@ the rule's complexity claim and budget ("a single merge pass … O(n + d)
 per delta … at 1m that is tens of milliseconds", ≤ 50 ms) describe a
 single compaction+merge pass, which Qt permits only under **one** model
 operation per delta (the bucket-scoped layout-change protocol
-`ApplySort` already uses, with persistent-index remapping) — not under
+`applySort` already uses, with persistent-index remapping) — not under
 per-run row-op batches. R2-2 corrected the batch count from O(1) to
 O(runs) without anyone noticing that per-run consistency multiplies the
 run count into the vector length. The S4 By-Tab row never sees this
@@ -307,10 +307,10 @@ what each changed:
    *and* its complexity claim; the spec is not internally
    inconsistent, the implementation was naive.
 3. *The benchmark omits production-path pricing* — accepted; the
-   harness gained manager-path rows (`ItemsManager::OnTabRefreshed`
+   harness gained manager-path rows (`ItemsManager::onTabRefreshed`
    end to end: source-keyed replacement, inventory ingest, scoped
    pricing, then the window's merge), with priced arrivals carrying a
-   fresh `~b/o N chaos` note per rep so every rep's 576 `Set`s are
+   fresh `~b/o N chaos` note per rep so every rep's 576 `set`s are
    real state changes. Measured (same build/environment):
 
    | Shape | 100k | 1m |
@@ -327,7 +327,7 @@ what each changed:
    finding said. The priced-Name blowup is NOT the pricing writes
    (576 sqlite upserts are milliseconds) and NOT the merge: it is the
    **rule-5 repaint's single spanning `dataChanged` rectangle**.
-   `RepaintBuyoutCells` emits one first-to-last rectangle per bucket;
+   `repaintBuyoutCells` emits one first-to-last rectangle per bucket;
    in By-Item under a non-buyout sort the affected ids scatter, so the
    span approaches the whole flat bucket, and Qt's per-row handling
    costs ~44 µs/row — a constant that reproduces across all three
@@ -400,7 +400,7 @@ Tom prescribed:
    runs) rectangles, By-Item tab-level changes resolve to the tab's
    rows by item location, `everything` keeps the single full
    rectangle. New pin `buyoutRepaintScopesToAffectedRuns`.
-3. `a737ad3a` — **A′**: `Bucket::ReplaceSourceRows` — one O(n + d)
+3. `a737ad3a` — **A′**: `Bucket::replaceSourceRows` — one O(n + d)
    rebuild (removal-run scan; arrival sort + insertion runs against
    the compacted retained keys; removals notified back-to-front on
    the intact old vector, the final vector then built by MOVING
@@ -445,20 +445,20 @@ verdicts are what is load-bearing).
 No hold point (per the sequence); this entry records what landed and
 the renegotiations reviewers must see.
 
-**Landed.** `Search::ReconcileFinalSnapshot` — the R1-2 authoritative
-row reconciliation on `ItemsRefreshed`: one O(collection) filter pass
+**Landed.** `Search::reconcileFinalSnapshot` — the R1-2 authoritative
+row reconciliation on `itemsRefreshed`: one O(collection) filter pass
 deciding target membership, then deleted buckets/rows removed (one
 top-level removal takes the subtree), metadata refreshed against the
 rebased locations, bucket order corrected by a selection pass of move
 ops (zero moves on a clean refresh), newly listed tabs inserted at
 their display positions (unfiltered searches), and a row-level diff
 by item identity (the worker publishes the Item objects the deltas
-delivered — worker comment at `FinishUpdate` — so a clean search's
+delivered — worker comment at `finishUpdate` — so a clean search's
 surviving buckets diff to nothing, and a skipped delta's stale
 content is authoritatively replaced, licensing the R1-7 dirty-flag
 clear). By-Item runs the same diff as one A′ flat replace and marks
 the By-Tab side stale. The final-snapshot reset seam in
-`MainWindow::OnItemsRefreshed` is deleted: resets now exist only on
+`MainWindow::onItemsRefreshed` is deleted: resets now exist only on
 D6's enumerated user-initiated paths and initial population
 (`initial_refresh` now reaches the slot). Background searches keep
 rule 1 at the snapshot boundary — flagged items-dirty, refiltered by
@@ -507,7 +507,7 @@ covers D9-era pins only; recorded here loudly instead).**
   reset machinery.
 
 New probe: `final_reconciliations` (site:
-`Search::ReconcileFinalSnapshot`).
+`Search::reconcileFinalSnapshot`).
 
 ### S6 review round 1 (Tom, July 31, 2026): four findings, all verified and remedied
 
@@ -546,7 +546,7 @@ order; focused tests after each, full suite once at the end).
 - **P3 — diff was global-by-pointer, storm couldn't see it.**
   Confirmed, including reachability sharper than first assessed: the
   wrong-bucket state is fabricable through the PUBLIC API —
-  `ApplyTabDelta(tabA, {itemLocatedInTabB})` parks the arrival under
+  `applyTabDelta(tabA, {itemLocatedInTabB})` parks the arrival under
   the delta anchor's bucket (insertions target the anchor). Remedy:
   the removal predicate is per stable key (accepted AND the item's
   (type, id) matches the bucket's key), which re-homes a parked item
@@ -621,10 +621,10 @@ Per-component attribution (M2-M2 discipline — probes on the live
 windows, micros on identical data outside them):
 
 - Unfiltered refilter is filter-loop-bound as designed: bare
-  `FilterItems` micro 20.2 / 328.8 ms of the 23.6 / 282.3 end-to-end;
+  `filterItems` micro 20.2 / 328.8 ms of the 23.6 / 282.3 end-to-end;
   probes prove zero sort or key work.
 - Broad refilter: 2000 / 2600 bucket sorts and key builds, 717k / 9.7M
-  keyed compares, zero comparator calls; broad `FilterItems` micro
+  keyed compares, zero comparator calls; broad `filterItems` micro
   19.0 / 329.3 ms; one-flat-bucket build+sort of the same visible
   result 74.2 / 1009.9 ms (upper bound the amortized per-bucket work
   stays under).
@@ -655,7 +655,7 @@ checked before recording S7 numbers. Checked and rerun (same build and
 environment):
 
 - The harness populates through the production non-initial path (the
-  worker's `FinishUpdate` emits `initial_refresh=false`), which since
+  worker's `finishUpdate` emits `initial_refresh=false`), which since
   S6 means its "populate update" includes the row reconciliation
   rather than a reset — the labels are accurate, the number's meaning
   changed. It also no longer compiled: it still called
@@ -671,7 +671,7 @@ environment):
   budgets (< 2 ms / < 16 ms) with the M3 model application now
   included (ui primary 0.02 / 0.27 ms).
 - **The surfaced observation:** the flat tail was profiled (macOS
-  `sample`) to `MainWindow::ResizeTreeColumns` — the 0 ms single-shot
+  `sample`) to `MainWindow::resizeTreeColumns` — the 0 ms single-shot
   `m_delayed_resize_columns` timer, armed by the S4/S6 handlers on
   every `model_changed` delta and firing on the next event-loop pass.
   Its ~10 ms cost is scale-independent (Qt bounds
@@ -716,7 +716,7 @@ the delta-path arming becomes a **non-resetting single-shot debounce**
 considered and deliberately not added. Remedy, pin, and measured
 effect below.
 
-**Step 2 (the remedy).** `MainWindow::ScheduleDeltaResizeTreeColumns`
+**Step 2 (the remedy).** `MainWindow::scheduleDeltaResizeTreeColumns`
 arms a new non-resetting 250 ms single-shot
 (`DELTA_RESIZE_DEBOUNCE_MS`); the one delta-path site is
 `FinishDeltaApplication`, where both per-reply delta forms (content
@@ -727,7 +727,7 @@ staleness AND bounded work) instead of one per applied delta. Every
 user-initiated site (mode switch, expand/collapse signals and
 commands, buyout command, refilter) and the once-per-refresh final
 reconciliation keep the immediate 0 ms same-turn coalescer, and —
-Tom's refinement — `ResizeTreeColumns` itself stops the pending
+Tom's refinement — `resizeTreeColumns` itself stops the pending
 debounce, so an immediate resize supersedes a queued delta resize
 rather than being followed by a redundant second pass. New probe
 `column_resizes` counts actual resize passes.
@@ -752,11 +752,11 @@ synchronous model application now included in the unit. Suite green,
 
 **Step 2 follow-up (Tom's review of the remedy, July 31).** One
 supersession race: stopping the debounce only inside
-`ResizeTreeColumns` is too late when the debounce deadline has
+`resizeTreeColumns` is too late when the debounce deadline has
 already expired and its timeout sits queued ahead of the freshly
 started 0 ms timer — the queued timeout fires first, two passes.
-`ScheduleResizeTreeColumns` now stops the debounce at scheduling
-time; the stop inside `ResizeTreeColumns` is retained defensively.
+`scheduleResizeTreeColumns` now stops the debounce at scheduling
+time; the stop inside `resizeTreeColumns` is retained defensively.
 Pin clause 3 reproduces the window deterministically (`qSleep` lets
 the deadline expire unprocessed, so the timeout is queued when the
 immediate schedule happens) and was verified RED with the
@@ -773,9 +773,9 @@ here. Key evidence per criterion:
 
 1. **No refresh-driven reset.** The only reset primitive is
    `ItemsModel::beginUpdate` with exactly two call sites:
-   `Search::FilterItems` (sole caller `ModelViewRefresh`, whose five
+   `Search::filterItems` (sole caller `modelViewRefresh`, whose five
    call chains are all user-initiated or the `initial_refresh` branch
-   of `OnItemsRefreshed`) and `Search::SetViewMode` (user mode
+   of `onItemsRefreshed`) and `Search::setViewMode` (user mode
    switch). Both delta handlers and the non-initial snapshot route
    through row operations only.
 2. **Delta path O(delta + affected bucket + log tab-count).** The
@@ -783,7 +783,7 @@ here. Key evidence per criterion:
    stable-key map (`m_row_by_key`, `std::map` — O(log tabs), the
    deliberate S4 round 1 finding-6 design; the serial map is the
    hashed sibling); the only O(n) pass is D4's stated
-   `Bucket::ReplaceSourceRows`. The bounded terms outside the
+   `Bucket::replaceSourceRows`. The bounded terms outside the
    criterion's original phrasing — the log-factor lookup, the
    O(tab-count) row-lookup remap on structural ops (both accepted
    at S4 review round 1, addendum above), and the By-Item
@@ -793,15 +793,15 @@ here. Key evidence per criterion:
 3. **Single ordering truth.** Every column family's `lt` and `key`
    derive from one private computation (`Column::parts`,
    `PriceColumn::head`, `DateColumn::head`); the shared suffix equals
-   `Item::operator<`'s `(PrettyName, uid, hash)` exactly;
+   `Item::operator<`'s `(prettyName, uid, hash)` exactly;
    equivalence pinned by `keyedOrderMatchesComparatorOrder`.
 4. **Choke point complete; batching holds.** Every public mutation of
-   the buyout lookup state reports through `RecordChange` (Set,
-   SetTab, both Compress passes, Clear, MigrateItem — the latter
+   the buyout lookup state reports through `recordChange` (Set,
+   setTab, both Compress passes, Clear, MigrateItem — the latter
    under its own internal batch); nested batches emit only at the
    outermost boundary; the snapshot pricing sequence is one batch;
-   `RepaintBuyoutCells` runs unconditionally of the sort column. One
-   latent hole found and closed this stage: `BuyoutManager::Load()`
+   `repaintBuyoutCells` runs unconditionally of the sort column. One
+   latent hole found and closed this stage: `BuyoutManager::load()`
    rewrote the lookup state wholesale, without recording, as a
    PUBLIC method (benign — sole caller is the constructor,
    pre-model) — now private with the constraint documented.
