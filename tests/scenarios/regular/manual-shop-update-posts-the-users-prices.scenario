@@ -70,7 +70,7 @@ check status
 # which lists the item the user priced and none the game priced. Nothing in
 # it is left unencoded.
 check post title hash notify_owner post_submit content
-  | title=GERWARIC's Standard Shop
+  | title=ExampleAccount's Standard Shop
   | content=[spoiler][spoiler=" ~b/o 7 chaos"][linkItem location="Stash16" league="Hardcore" x="5" y="2" realm="pc"][/spoiler][/spoiler]
   | notify_owner=0
   | hash=0123456789abcdef0123456789abcdef-fedcba9876543210fedcba9876543210
