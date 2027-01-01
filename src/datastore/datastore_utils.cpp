@@ -57,9 +57,10 @@ void ds::logQueryError(const char *context, const QSqlQuery &q)
 {
     const QString err = q.lastError().text();
 
-    // For some drivers, executedQuery() can be more informative than lastQuery()
-    const QString sql = (q.executedQuery().isEmpty() ? q.lastQuery() : q.executedQuery())
-                            .simplified();
+    // lastQuery() is the statement the call was given. executedQuery() is the
+    // last one that ran: after an exec(sql) that failed, an earlier statement
+    // (#1036).
+    const QString sql = q.lastQuery().simplified();
 
     const QStringList names = q.boundValueNames();
     const QVariantList values = q.boundValues();
