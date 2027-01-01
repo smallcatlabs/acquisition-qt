@@ -121,6 +121,7 @@ private slots:
     void oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate();          // W-IDENTITY (stash)
     void oldSuccessfulCharacterStragglerDoesNotCorruptASubsequentUpdate(); // W-IDENTITY (character)
     void oldSuccessfulStashListStragglerDoesNotCorruptASubsequentUpdate(); // W-IDENTITY (stash list)
+    void oldSuccessfulCharacterListStragglerDoesNotCorruptASubsequentUpdate(); // W-IDENTITY (character list)
     // #693: a reply is handled alone. One that arrives while another is being
     // handled waits for it.
     void replyThatArrivesWhileAnotherIsBeingHandledWaitsForIt();
@@ -406,6 +407,26 @@ namespace {
         SceneStash scene{*stash, *stash};
         scene.listed.items.reset();
         return scene;
+    }
+
+    // A real reply's character (a scene) as a character list names it: the
+    // seven fields of a list's entry and none of its items, in this test's
+    // league, since the worker fetches only the characters of its league.
+    poe::Character listedSceneCharacter(const QString &file_name)
+    {
+        const auto character = json::readCharacter(readScene(file_name));
+        if (!character) {
+            qFatal("test bug: %s is not a character", qPrintable(file_name));
+        }
+        poe::Character listed;
+        listed.id = character->id;
+        listed.name = character->name;
+        listed.realm = character->realm;
+        listed.class_ = character->class_;
+        listed.league = kLeague;
+        listed.level = character->level;
+        listed.experience = character->experience;
+        return listed;
     }
 
     poe::Character characterOf(const QByteArray &json)
@@ -3104,6 +3125,57 @@ void WorkerUpdateTest::oldSuccessfulStashListStragglerDoesNotCorruptASubsequentU
     QCOMPARE(f.stash_list_replaced, 1);
     QCOMPARE(f.last_tabs.size(), size_t(1));
     QCOMPARE(f.last_tabs.front().id(), helmet.content.id);
+}
+
+// And for the character list (FetchCharacterList): the stash list's failure
+// ends the update with the character list still in flight, and that list
+// comes back with a value in the next update. Taken as that update's list it
+// would be saved over the stored one, and its character fetched and counted.
+void WorkerUpdateTest::oldSuccessfulCharacterListStragglerDoesNotCorruptASubsequentUpdate()
+{
+    WorkerFixture f("widentity-char-list");
+    f.start();
+    QTRY_COMPARE_WITH_TIMEOUT(f.refresh_count, 1, 10000);
+
+    const poe::Character listed = listedSceneCharacter("character-guardian.json");
+    QCOMPARE(listed.realm, QString(kRealm));
+
+    // Update 1 (All): both lists are in flight under token1 when the stash
+    // list fails, leaving the character list a stopped straggler.
+    f.worker->Update(TabSelection::All);
+    const std::stop_token token1 = f.api.tokenForCharacterList(kRealm);
+    f.failStashList();
+    QVERIFY(token1.stop_requested());
+    QCOMPARE(f.refresh_count, 1);
+    QCOMPARE(f.api.stoppedStragglerCount(), size_t(1)); // the character list
+
+    // Update 2 (All): its own two lists, under a fresh, unstopped token2.
+    f.worker->Update(TabSelection::All);
+    const std::stop_token token2 = f.api.tokenForCharacterList(kRealm);
+    QVERIFY(token2 != token1);
+    QVERIFY(!token2.stop_requested());
+    QCOMPARE(f.callCount(), size_t(4));
+
+    // The OLD list resolves SUCCESSFULLY, naming a character of this league.
+    // On the stopped token1 its consumer discards the reply: no list is
+    // saved, its character is neither fetched nor counted, and update 2 still
+    // waits for its own list.
+    f.api.resolveCharacterList(f.api.stoppedCharacterList(kRealm), {listed});
+    QVERIFY(WorkerFixture::drainUntilIdle());
+    QCOMPARE(f.character_list_received, 0);
+    QCOMPARE(f.character_list_replaced, 0);
+    QCOMPARE(f.callCount(), size_t(4));
+    QCOMPARE(f.access().progressCounters().characters_needed, size_t(0));
+    QVERIFY(f.hasPendingCharacterList());
+    QCOMPARE(f.api.stoppedStragglerCount(), size_t(0)); // the straggler is now settled
+
+    // Update 2 then finishes on its OWN lists (token2), which name nothing.
+    // The character of the stale list is nowhere in the result.
+    f.deliverStashList({});
+    f.deliverCharacterList({});
+    QCOMPARE(f.refresh_count, 2);
+    QCOMPARE(f.character_list_replaced, 1);
+    QVERIFY(f.last_tabs.empty());
 }
 
 namespace {

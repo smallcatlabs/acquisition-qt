@@ -258,6 +258,13 @@ public:
         });
     }
 
+    size_t stoppedCharacterList(const QString &realm) const
+    {
+        return findStopped("list-characters", Call::Kind::ListCharacters, [&](const Call &c) {
+            return c.realm == realm;
+        });
+    }
+
     size_t stoppedStash(const QString &stash_id, const QString &substash_id = {}) const
     {
         return findStopped("get-stash", Call::Kind::GetStash, [&](const Call &c) {
