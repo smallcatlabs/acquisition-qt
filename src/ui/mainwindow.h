@@ -317,7 +317,6 @@ private: // reactions to the menus' signals
     void onListCurrency();
     void onExportCurrency();
 
-private slots: // called by name: tests use QMetaObject::invokeMethod
     // Buyouts menu actions
 #ifdef ACQ_LEGACY_IMPORT
     void onImportLegacyBuyouts();
@@ -325,7 +324,6 @@ private slots: // called by name: tests use QMetaObject::invokeMethod
 #endif
     void onLegacyBuyoutsImported();
 
-private: // reactions to the menus' signals
     // Theme submenu actions
     void onSetDarkTheme(bool toggle);
     void onSetLightTheme(bool toggle);
@@ -335,6 +333,11 @@ private: // reactions to the menus' signals
     void onSetLogging(spdlog::level::level_enum level);
 
 private:
+    // The test-only seam into the window, as for the worker: only named a
+    // friend here and defined in a test-only header
+    // (tests/mainwindowtestaccess.h).
+    friend class MainWindowTestAccess;
+
     // Opens the backups folder in the system's file manager, making it
     // first if there is none yet (#292).
     void openBackupsFolder();
