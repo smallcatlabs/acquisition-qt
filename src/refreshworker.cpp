@@ -39,6 +39,36 @@ namespace {
         return error;
     }
 
+    // What a fetch is called, by the type of its reply: in the log, and in
+    // the two failures a fetch makes of a throw. The first of those is built
+    // where nothing may allocate (FetchReply), so it is a literal's own data.
+    template<typename Reply>
+    struct FetchWords;
+    template<>
+    struct FetchWords<poe::StashListWrapper>
+    {
+        static constexpr const char *name = "stash list";
+        static QString fetchThrew() { return QStringLiteral("the stash list fetch threw"); }
+    };
+    template<>
+    struct FetchWords<poe::CharacterListWrapper>
+    {
+        static constexpr const char *name = "character list";
+        static QString fetchThrew() { return QStringLiteral("the character list fetch threw"); }
+    };
+    template<>
+    struct FetchWords<poe::StashPayload>
+    {
+        static constexpr const char *name = "stash";
+        static QString fetchThrew() { return QStringLiteral("the stash fetch threw"); }
+    };
+    template<>
+    struct FetchWords<poe::CharacterPayload>
+    {
+        static constexpr const char *name = "character";
+        static QString fetchThrew() { return QStringLiteral("the character fetch threw"); }
+    };
+
     // Folder-tree D12: a tab listed under a folder's `children` should name
     // that folder as its own `folder`. A mismatch is logged, as an API-change
     // tripwire; no fallback is applied.
@@ -114,6 +144,9 @@ RefreshWorker::~RefreshWorker() = default;
 template<typename Handler>
 void RefreshWorker::ProcessIfLive(const std::stop_token &token, Handler &&handler)
 {
+    static_assert(std::is_void_v<std::invoke_result_t<Handler, const LiveReply &>>,
+                  "F28: a reply's handler returns void. One that returns a task is a "
+                  "coroutine, and would suspend after the check.");
     if (token.stop_requested()) {
         return;
     }
@@ -121,7 +154,10 @@ void RefreshWorker::ProcessIfLive(const std::stop_token &token, Handler &&handle
         Q_ASSERT(!m_handling_reply);
         m_handling_reply = true;
         const auto returned = qScopeGuard([this]() noexcept { m_handling_reply = false; });
-        std::forward<Handler>(handler)();
+        // On this stack, and gone when the handler has returned: before the
+        // fetch that called can reach another await.
+        const LiveReply live;
+        std::forward<Handler>(handler)(live);
     }
     CheckUpdateFinished();
 }
@@ -554,13 +590,25 @@ void RefreshWorker::FireFaultHook()
 void RefreshWorker::SubmitStashListRequest()
 {
     spdlog::trace("RefreshWorker: requesting the stash list");
-    m_fetch_tasks.push_back(FetchStashList(m_stop_source.get_token()));
+    LaunchFetch<poe::StashListWrapper>(
+        [this](const std::stop_token &token) {
+            return m_api.listStashes(m_identity.realm(), m_identity.league(), token);
+        },
+        [this](const LiveReply &live, const Result<poe::StashListWrapper> &result) {
+            OnStashListReceived(live, result);
+        });
 }
 
 void RefreshWorker::SubmitCharacterListRequest()
 {
     spdlog::trace("RefreshWorker: requesting the character list");
-    m_fetch_tasks.push_back(FetchCharacterList(m_stop_source.get_token()));
+    LaunchFetch<poe::CharacterListWrapper>(
+        [this](const std::stop_token &token) {
+            return m_api.listCharacters(m_identity.realm(), token);
+        },
+        [this](const LiveReply &live, const Result<poe::CharacterListWrapper> &result) {
+            OnCharacterListReceived(live, result);
+        });
 }
 
 // Each per-fetch task wraps its ENTIRE body in a catch-all: a throw from the
@@ -598,22 +646,23 @@ void RefreshWorker::SubmitCharacterListRequest()
 // (the inner try, above). So its catch-all's AbortUpdate() is reached only
 // from its own reply's turn: never under another reply's handler, and never
 // in a fetch whose update is over.
-QCoro::Task<> RefreshWorker::FetchStashList(std::stop_token token)
+template<typename Reply, typename Ask, typename Handle>
+QCoro::Task<> RefreshWorker::FetchReply(std::stop_token token, Ask ask, Handle handle)
 {
     try {
-        Result<poe::StashListWrapper> result;
+        Result<Reply> result;
         try {
             // Move the payload out: the worker is the single consumer.
-            auto future = m_api.listStashes(m_identity.realm(), m_identity.league(), token);
+            auto future = ask(token);
             result = co_await qCoro(future).takeResult();
         } catch (...) {
-            result = std::unexpected(
-                MakeInternalError(QStringLiteral("the stash list fetch threw")));
+            result = std::unexpected(MakeInternalError(FetchWords<Reply>::fetchThrew()));
         }
         co_await ReplyTurn{*this, token};
-        ProcessIfLive(token, [&] { OnStashListReceived(result); });
+        ProcessIfLive(token, [&](const LiveReply &live) { handle(live, result); });
     } catch (...) {
-        spdlog::error("RefreshWorker: a stash list continuation threw; aborting the update");
+        spdlog::error("RefreshWorker: a {} continuation threw; aborting the update",
+                      FetchWords<Reply>::name);
         // A handler that reached this catch ran because the token was live at the
         // post-await gate, so it belongs to the active update — even if its own
         // failure branch stopped the token before throwing. Abort it. A resumed
@@ -622,85 +671,19 @@ QCoro::Task<> RefreshWorker::FetchStashList(std::stop_token token)
         // so an already-terminal update is left untouched. RecordFirstError is
         // first-wins, so a handler that already recorded its own error (the
         // fault-hook window) keeps it (M2 D4).
-        RecordFirstError(MakeInternalError("a stash list continuation threw"));
+        RecordFirstError(
+            MakeInternalError(QString("a %1 continuation threw").arg(FetchWords<Reply>::name)));
         AbortUpdate();
     }
     ScheduleSweep();
     HandleRepliesThatWaited();
 }
 
-QCoro::Task<> RefreshWorker::FetchCharacterList(std::stop_token token)
+template<typename Reply, typename Ask, typename Handle>
+void RefreshWorker::LaunchFetch(Ask ask, Handle handle)
 {
-    try {
-        Result<poe::CharacterListWrapper> result;
-        try {
-            auto future = m_api.listCharacters(m_identity.realm(), token);
-            result = co_await qCoro(future).takeResult();
-        } catch (...) {
-            result = std::unexpected(
-                MakeInternalError(QStringLiteral("the character list fetch threw")));
-        }
-        co_await ReplyTurn{*this, token};
-        ProcessIfLive(token, [&] { OnCharacterListReceived(result); });
-    } catch (...) {
-        spdlog::error("RefreshWorker: a character list continuation threw; aborting the update");
-        RecordFirstError(MakeInternalError("a character list continuation threw"));
-        AbortUpdate();
-    }
-    ScheduleSweep();
-    HandleRepliesThatWaited();
-}
-
-QCoro::Task<> RefreshWorker::FetchStash(ItemLocation location,
-                                        QString stash_id,
-                                        QString substash_id,
-                                        std::stop_token token)
-{
-    try {
-        Result<poe::StashPayload> result;
-        try {
-            auto future = m_api.getStash(m_identity.realm(),
-                                         m_identity.league(),
-                                         stash_id,
-                                         substash_id,
-                                         token);
-            result = co_await qCoro(future).takeResult();
-        } catch (...) {
-            result = std::unexpected(MakeInternalError(QStringLiteral("the stash fetch threw")));
-        }
-        co_await ReplyTurn{*this, token};
-        ProcessIfLive(token, [&] { OnStashReceived(result, location); });
-    } catch (...) {
-        spdlog::error("RefreshWorker: a stash continuation threw; aborting the update");
-        RecordFirstError(MakeInternalError("a stash continuation threw"));
-        AbortUpdate();
-    }
-    ScheduleSweep();
-    HandleRepliesThatWaited();
-}
-
-QCoro::Task<> RefreshWorker::FetchCharacter(ItemLocation location,
-                                            QString name,
-                                            std::stop_token token)
-{
-    try {
-        Result<poe::CharacterPayload> result;
-        try {
-            auto future = m_api.getCharacter(m_identity.realm(), name, token);
-            result = co_await qCoro(future).takeResult();
-        } catch (...) {
-            result = std::unexpected(
-                MakeInternalError(QStringLiteral("the character fetch threw")));
-        }
-        co_await ReplyTurn{*this, token};
-        ProcessIfLive(token, [&] { OnCharacterReceived(result, location); });
-    } catch (...) {
-        spdlog::error("RefreshWorker: a character continuation threw; aborting the update");
-        RecordFirstError(MakeInternalError("a character continuation threw"));
-        AbortUpdate();
-    }
-    ScheduleSweep();
-    HandleRepliesThatWaited();
+    m_fetch_tasks.push_back(
+        FetchReply<Reply>(m_stop_source.get_token(), std::move(ask), std::move(handle)));
 }
 
 void RefreshWorker::ProcessTab(const poe::StashTab &tab, std::vector<ItemsRequest> &batch)
@@ -744,7 +727,8 @@ void RefreshWorker::ProcessTab(const poe::StashTab &tab, std::vector<ItemsReques
     }
 }
 
-void RefreshWorker::OnStashListReceived(const Result<poe::StashListWrapper> &result)
+void RefreshWorker::OnStashListReceived(const LiveReply &live,
+                                        const Result<poe::StashListWrapper> &result)
 {
     if (!result) {
         spdlog::warn("Aborting update because there was an error fetching the stash list ({}): {}",
@@ -815,10 +799,11 @@ void RefreshWorker::OnStashListReceived(const Result<poe::StashListWrapper> &res
     // whose own content launches from its handler. ProcessTab accumulated the
     // batch above in source traversal order; LaunchContent launches it all at
     // once.
-    LaunchContent(std::move(batch));
+    LaunchContent(live, std::move(batch));
 }
 
-void RefreshWorker::OnCharacterListReceived(const Result<poe::CharacterListWrapper> &result)
+void RefreshWorker::OnCharacterListReceived(const LiveReply &live,
+                                            const Result<poe::CharacterListWrapper> &result)
 {
     if (!result) {
         spdlog::warn("Aborting update because there was an error fetching the character list "
@@ -904,30 +889,31 @@ void RefreshWorker::OnCharacterListReceived(const Result<poe::CharacterListWrapp
 
     // Launch this list's complete character content batch now (D6): it is
     // independent of the stash lane, so it is never held behind the stash list.
-    LaunchContent(std::move(batch));
+    LaunchContent(live, std::move(batch));
 }
 
-void RefreshWorker::PersistReply(const poe::StashPayload &reply)
+void RefreshWorker::PersistReply(const LiveReply &, const poe::StashPayload &reply)
 {
     // The bytes ride along untouched (F62): the facade parsed this stash
     // from exactly this substring of the reply, and the datastore stores it.
     emit stashReceived(reply.stash, reply.bytes, m_identity.realm(), m_identity.league());
 }
 
-void RefreshWorker::PersistReply(const poe::CharacterPayload &reply)
+void RefreshWorker::PersistReply(const LiveReply &, const poe::CharacterPayload &reply)
 {
     // As for a stash: the character's bytes, untouched (F62).
     emit characterReceived(reply.character, reply.bytes, m_identity.realm());
 }
 
 template<typename Payload>
-void RefreshWorker::ApplyAcceptedReply(const Payload &reply,
+void RefreshWorker::ApplyAcceptedReply(const LiveReply &live,
+                                       const Payload &reply,
                                        const ItemLocation &location,
                                        const Items &items)
 {
     // Persistence lane (F62, M2 D3): the reply is accepted, so it is saved,
     // before it replaces anything.
-    PersistReply(reply);
+    PersistReply(live, reply);
 
     // An item of the reply that another source still holds leaves that
     // source (M2 D6 as amended, #653): the item was moved in the game, and
@@ -991,7 +977,8 @@ void RefreshWorker::FireItemBuildFaultHook()
     }
 }
 
-void RefreshWorker::OnStashReceived(const Result<poe::StashPayload> &result,
+void RefreshWorker::OnStashReceived(const LiveReply &live,
+                                    const Result<poe::StashPayload> &result,
                                     const ItemLocation &location)
 {
     // Every failure arrives as one typed FetchError — including a 200 whose
@@ -1055,7 +1042,7 @@ void RefreshWorker::OnStashReceived(const Result<poe::StashPayload> &result,
 
     // Accepted: the reply is persisted, replaces what this request fetched
     // last time, and its delta goes out, in that order.
-    ApplyAcceptedReply(*result, location, delta);
+    ApplyAcceptedReply(live, *result, location, delta);
 
     ++m_stashes_received;
     SendStatusUpdate();
@@ -1163,10 +1150,11 @@ void RefreshWorker::OnStashReceived(const Result<poe::StashPayload> &result,
     // Launch the child batch (D6): reply-discovered Map/Unique children go out
     // as one complete batch. An empty batch (a normal tab, or a parent whose
     // children are disabled) makes this a no-op.
-    LaunchContent(std::move(batch));
+    LaunchContent(live, std::move(batch));
 }
 
-void RefreshWorker::OnCharacterReceived(const Result<poe::CharacterPayload> &result,
+void RefreshWorker::OnCharacterReceived(const LiveReply &live,
+                                        const Result<poe::CharacterPayload> &result,
                                         const ItemLocation &location)
 {
     // As with stashes, a reply without its character sub-object is a facade
@@ -1209,7 +1197,7 @@ void RefreshWorker::OnCharacterReceived(const Result<poe::CharacterPayload> &res
     // Accepted: the reply is persisted, replaces this character's items, and
     // its delta goes out, in that order. A character reply discovers no
     // children, so there is no ChildrenReconciled here.
-    ApplyAcceptedReply(*result, location, delta);
+    ApplyAcceptedReply(live, *result, location, delta);
 
     ++m_characters_received;
     SendStatusUpdate();
@@ -1218,7 +1206,7 @@ void RefreshWorker::OnCharacterReceived(const Result<poe::CharacterPayload> &res
     // whole content batch went out at once when the character list arrived.
 }
 
-void RefreshWorker::LaunchContent(std::vector<ItemsRequest> batch)
+void RefreshWorker::LaunchContent(const LiveReply &, std::vector<ItemsRequest> batch)
 {
     // The whole batch goes out at once (D6, F56): no worker-side pacing, no
     // one-at-a-time submission. Only a reply's handler calls this, for an
@@ -1250,21 +1238,38 @@ void RefreshWorker::LaunchContent(std::vector<ItemsRequest> batch)
     SendStatusUpdate();
     spdlog::debug("Launching a batch of {} item requests.", batch.size());
 
-    const std::stop_token token = m_stop_source.get_token();
-
     // Each entry names the resource, not how to fetch it; launch an owned
     // per-fetch task per entry, in the batch's source traversal order (D6's
     // per-lane FIFO). Every handle lives in m_fetch_tasks — no fire-and-forget.
+    // A fetch outlives this function and its batch: what it keeps of its
+    // entry (`what`, `location`) it captures by value.
     for (const auto &request : batch) {
         const ItemLocation location = request.location;
         std::visit(
             [&](const auto &what) {
                 using What = std::decay_t<decltype(what)>;
                 if constexpr (std::is_same_v<What, StashFetch>) {
-                    m_fetch_tasks.push_back(
-                        FetchStash(location, what.stash_id, what.substash_id, token));
+                    LaunchFetch<poe::StashPayload>(
+                        [this, what](const std::stop_token &token) {
+                            return m_api.getStash(m_identity.realm(),
+                                                  m_identity.league(),
+                                                  what.stash_id,
+                                                  what.substash_id,
+                                                  token);
+                        },
+                        [this, location](const LiveReply &live,
+                                         const Result<poe::StashPayload> &result) {
+                            OnStashReceived(live, result, location);
+                        });
                 } else {
-                    m_fetch_tasks.push_back(FetchCharacter(location, what.name, token));
+                    LaunchFetch<poe::CharacterPayload>(
+                        [this, what](const std::stop_token &token) {
+                            return m_api.getCharacter(m_identity.realm(), what.name, token);
+                        },
+                        [this, location](const LiveReply &live,
+                                         const Result<poe::CharacterPayload> &result) {
+                            OnCharacterReceived(live, result, location);
+                        });
                 }
             },
             request.what);
@@ -1429,3 +1434,15 @@ void RefreshWorker::FinishUpdate()
     // ItemsRefreshed, then the worker leaves Updating, then RefreshFinished.
     DeliverTerminal(RefreshOutcome{CompletedRefresh{m_skipped_sources}});
 }
+
+// What must not compile (F28, F62), checked by every build.
+static_assert(!std::is_default_constructible_v<RefreshWorker::LiveReply>,
+              "F28: only ProcessIfLive makes a LiveReply");
+static_assert(!std::is_copy_constructible_v<RefreshWorker::LiveReply>
+                  && !std::is_move_constructible_v<RefreshWorker::LiveReply>,
+              "F28: a LiveReply is not copied or moved out of the gate");
+static_assert(std::same_as<std::coroutine_traits<QCoro::Task<>,
+                                                 RefreshWorker &,
+                                                 const RefreshWorker::LiveReply &>::promise_type,
+                           NoCoroutineTakesALiveReply>,
+              "F28: a function that takes a LiveReply cannot be a coroutine");

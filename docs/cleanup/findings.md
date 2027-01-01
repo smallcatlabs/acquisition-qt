@@ -51,7 +51,16 @@ The F-numbers refer to the ledger below.
 - **F28, F56 — an update's identity is its `std::stop_token`.** Every
   per-fetch coroutine checks it after each `co_await`, the last time
   in `ProcessIfLive`, before touching worker state, and a reply replaces
-  its source's items atomically (network-redesign D2, D6).
+  its source's items atomically (network-redesign D2, D6). What acts on a
+  reply takes a `RefreshWorker::LiveReply`, which only `ProcessIfLive` makes
+  and no coroutine can take: the four handlers, `ApplyAcceptedReply`,
+  `PersistReply` and `LaunchContent` do not compile when called by code that
+  has not passed the check. The type says the check was passed, not that it
+  asks the fetch's own token: `tst_workerupdate`'s
+  `oldSuccessfulStragglerDoesNotCorruptASubsequentUpdate` and its three
+  twins hold that. Two things stay conventions: a pointer to the
+  `LiveReply` carried out of its handler, and worker state touched after a
+  `co_await` through a function that takes none.
 - **F22 — scope goes in columns, not in filenames.** A setting's or a
   row's scope (realm, league) is kept in the columns of the user store's
   tables, never encoded in a file's name (ruled on #536, December 9, 2026).
@@ -94,8 +103,11 @@ The F-numbers refer to the ledger below.
   items have been built. Only then are its bytes saved, verbatim, from the
   worker's emit, before the reply replaces its source:
   `RefreshWorker::ApplyAcceptedReply` is the one place that emits, and
-  it takes the built items as an argument. A stopped straggler, a failed
-  parse and a reply whose items could not be built never reach the store.
+  it takes the check's `LiveReply` (F28) and the built items as arguments.
+  `PersistReply`, which it emits through, takes the `LiveReply` too, so
+  neither can be called where the check was not passed. A stopped
+  straggler, a failed parse and a reply whose items could not be built
+  never reach the store.
   What the worker keeps of an accepted reply's items is another matter: a
   folder's reply is saved though none of its items is kept
   (folder-tree D12). `tst_workerupdate` checks it:
