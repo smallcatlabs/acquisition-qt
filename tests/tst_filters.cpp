@@ -718,15 +718,21 @@ void FiltersTest::booleanFilter()
 // The Alternate Art filter knows such an item by a part of its icon's
 // address: a file name of the art, or a run of the encoded text that the
 // older addresses had. The one item of the golden files that has alternate
-// art is found by a file name; these are two more, an encoded run, and an
-// icon with none of them.
+// art is found by a file name; these are more of them, one with an encoded
+// space as the trade site sends it, an encoded run, and an icon with none.
 void FiltersTest::alternateArtIsToldByAPartOfTheIconsAddress()
 {
     BuyoutManagerFixture buyoutFixture;
     const FilterCatalog catalog = BuildFilterCatalog(*buyoutFixture.manager, emptyGameData());
     QVERIFY(catalog.indexOf("misc_filters.alternate_art") >= 0);
     const FilterSpec &filter = catalog[catalog.indexOf("misc_filters.alternate_art")];
-    for (const QString part : {"RedBeak2.png", "dGlsbGF0ZUFsdCI7czoy", "WinterHeart.png"}) {
+    for (const QString part : {"RedBeak2.png",
+                               "dGlsbGF0ZUFsdCI7czoy",
+                               "WinterHeart.png",
+                               "DivinationDistillateAlt.png",
+                               "NgamahuTikiALTART%20.png",
+                               "CoralRingAlt.png",
+                               "DemigodsTouch.png"}) {
         const auto item = makeFilterItem("alternate-art",
                                          "",
                                          2,
