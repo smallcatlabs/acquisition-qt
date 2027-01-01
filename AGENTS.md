@@ -142,12 +142,13 @@ for the change in hand:
   "Formatting"); format with that version (`uv sync`, then
   `uv run clang-format`), respect existing `// clang-format off/on` blocks, and keep
   nearby naming and organization.
-- **Names.** A new class has camelCase member functions, static ones
-  included, and signals named as the event that happened (`imageRequested`).
-  Types, enumerators and free functions are PascalCase; data members are
-  `m_snake_case`, locals and struct fields `snake_case`. An older class keeps
-  its own style, also for what is added to it, until it is rewritten for
-  another reason: never rename in bulk.
+- **Names.** Every function is camelCase, the Qt style: member, static and
+  free. A signal is named as the event that happened (`imageRequested`).
+  Types and enumerators are PascalCase; data members are `m_snake_case`,
+  locals and struct fields `snake_case`. The older code, with PascalCase
+  functions, is renamed in one pass of its own (#1030). Until that pass has
+  reached a file, what is added to it is named as its neighbours are, and
+  nothing else is renamed in bulk.
 - **No `slots:` section**, in a new class or an older one, but for what is
   called by name: a string-based connect, `QMetaObject::invokeMethod`, a
   `.ui` file's `on_<object>_<signal>`, a Qt Test function. moc writes code
