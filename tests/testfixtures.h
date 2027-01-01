@@ -276,5 +276,9 @@ std::vector<std::vector<QString>> textsOf(const std::array<ItemMods, kModSection
 QString serializeTestToken(const OAuthToken &token);
 
 Buyout makeChaosBuyout(double value);
+// `price` as the forum shop takes it: as a price set on an item in
+// Acquisition, through the one maker (EffectivePrice::postable). The test
+// fails at this call when the price is one the maker refuses.
+PostablePrice makePostablePrice(const Buyout &price);
 // A whole price entered in the price editor: a buyout of `value` chaos.
 PriceEdit makeChaosEdit(double value);

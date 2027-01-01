@@ -445,7 +445,7 @@ void EffectivePriceTest::upgradeKeepsTheTabPrice()
     QVERIFY(shows_tab_price());
     const auto postable = manager.postablePrices(f.items.items());
     QCOMPARE(postable.size(), size_t(1));
-    QCOMPARE(postable.front().second.value, 3.0);
+    QCOMPARE(postable.front().second.buyout().value, 3.0);
     QVERIFY(manager.getRefreshLocked(tab));
 }
 

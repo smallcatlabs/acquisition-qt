@@ -500,6 +500,11 @@ Buyout makeChaosBuyout(double value)
                   QDateTime::fromSecsSinceEpoch(1));
 }
 
+PostablePrice makePostablePrice(const Buyout &price)
+{
+    return EffectivePrice{.buyout = price, .source = PriceSource::ManualItem}.postable().value();
+}
+
 PriceEdit makeChaosEdit(double value)
 {
     return PriceEdit{.type = Buyout::BUYOUT_TYPE_BUYOUT,

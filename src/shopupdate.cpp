@@ -139,8 +139,10 @@ ShopPost postOfRenderedShop(const RenderedShop &rendered,
     post.posted_at = posted_at;
     for (const auto &[item, page] : rendered.listed) {
         if (page < threads) {
-            post.items.push_back(
-                {item.id, item.pretty_name, item.buyout.asText(), postedLocation(item.location)});
+            post.items.push_back({item.id,
+                                  item.pretty_name,
+                                  item.price.buyout().asText(),
+                                  postedLocation(item.location)});
         }
     }
     std::sort(post.items.begin(), post.items.end(), byId);

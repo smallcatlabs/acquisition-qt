@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <tuple>
+#include <type_traits>
 
 #include "util/text.h"
 
@@ -48,10 +49,10 @@ RenderedShop renderShop(const ShopRenderInput &input)
     RenderedShop shop;
     QString data = "";
 
-    // Only postable buyouts, sorted so items sharing a buyout render
-    // together. A stash item whose tab the index does not list cannot be
-    // linked; it is left out here, before the price groups are formed, so
-    // a price none of whose items can be linked writes no spoiler.
+    // Sorted so items sharing a buyout render together. A stash item whose
+    // tab the index does not list cannot be linked; it is left out here,
+    // before the price groups are formed, so a price none of whose items
+    // can be linked writes no spoiler.
     struct Postable
     {
         const ShopRenderItem *item;
@@ -60,9 +61,6 @@ RenderedShop renderShop(const ShopRenderInput &input)
     std::vector<Postable> postable;
     postable.reserve(input.items.size());
     for (const auto &item : input.items) {
-        if (!item.buyout.isPostable()) {
-            continue;
-        }
         const ItemLocation &loc = item.location;
         if (loc.type() == ItemLocationType::CHARACTER) {
             postable.push_back({&item, loc.getForumCode(input.realm, input.league, 0)});
@@ -81,10 +79,10 @@ RenderedShop renderShop(const ShopRenderInput &input)
     // equal in all three render the same text, so the order is total on
     // what the post holds.
     std::sort(postable.begin(), postable.end(), [](const Postable &a, const Postable &b) {
-        if (buyoutLess(a.item->buyout, b.item->buyout)) {
+        if (buyoutLess(a.item->price.buyout(), b.item->price.buyout())) {
             return true;
         }
-        if (buyoutLess(b.item->buyout, a.item->buyout)) {
+        if (buyoutLess(b.item->price.buyout(), a.item->price.buyout())) {
             return false;
         }
         return std::tie(a.item->pretty_name, a.item->id, a.link)
@@ -95,10 +93,10 @@ RenderedShop renderShop(const ShopRenderInput &input)
     // none of.
     std::vector<ListedItem> listed;
     if (!postable.empty()) {
-        Buyout current_bo = postable[0].item->buyout;
+        Buyout current_bo = postable[0].item->price.buyout();
         data += spoilerBuyout(current_bo);
         for (const auto &[item, item_string] : postable) {
-            const Buyout &bo = item->buyout;
+            const Buyout &bo = item->price.buyout();
             if (bo.type != current_bo.type || bo.currency != current_bo.currency
                 || bo.value != current_bo.value) {
                 current_bo = bo;
@@ -133,3 +131,13 @@ RenderedShop renderShop(const ShopRenderInput &input)
     shop.hash = Util::md5(shop.pages.join(";"));
     return shop;
 }
+
+// AGENTS.md, "Pricing and shop": a price set in the game is never posted.
+static_assert(!std::is_constructible_v<PostablePrice, Buyout>
+                  && !std::is_convertible_v<Buyout, PostablePrice>
+                  && !std::is_default_constructible_v<PostablePrice>,
+              "Only EffectivePrice::postable makes a PostablePrice");
+static_assert(std::is_constructible_v<ShopRenderItem, QString, ItemLocation, PostablePrice, QString>,
+              "The control of the next line: an item is made from its four fields");
+static_assert(!std::is_constructible_v<ShopRenderItem, QString, ItemLocation, Buyout, QString>,
+              "The shop renderer takes no price that has not passed EffectivePrice::postable");

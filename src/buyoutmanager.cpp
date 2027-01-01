@@ -223,7 +223,7 @@ EffectivePrice BuyoutManager::effectiveTab(const ItemLocation &location, bool by
     return EffectivePrice{.buyout = *prices.manual, .source = sourceOf(*prices.manual, false)};
 }
 
-std::vector<std::pair<std::shared_ptr<Item>, Buyout>> BuyoutManager::postablePrices(
+std::vector<std::pair<std::shared_ptr<Item>, PostablePrice>> BuyoutManager::postablePrices(
     const Items &items, std::vector<ItemInTwoTabs> *held_back) const
 {
     // By id: one id can have two published copies, when the tab or
@@ -232,16 +232,15 @@ std::vector<std::pair<std::shared_ptr<Item>, Buyout>> BuyoutManager::postablePri
     // once, #653). A link to the old copy names a place that is gone, which
     // the forum refuses. So no copy is posted, whatever prices the other: a
     // note, or a place where it cannot be listed (#418), among them.
-    std::vector<std::pair<std::shared_ptr<Item>, Buyout>> postable;
+    std::vector<std::pair<std::shared_ptr<Item>, PostablePrice>> postable;
     std::unordered_map<QString, ItemInTwoTabs> copies;
     for (const auto &item : items) {
-        EffectivePrice price = effective(*item);
-        if (price.isPostable()) {
+        if (auto price = effective(*item).postable()) {
             // Items without an id (#655) are not copies of each other.
             if (!item->id().isEmpty()) {
                 copies[item->id()].item = item;
             }
-            postable.emplace_back(item, std::move(price.buyout));
+            postable.emplace_back(item, std::move(*price));
         }
     }
     for (const auto &item : items) {

@@ -53,6 +53,8 @@ struct BuyoutChangeSet
 // sale (ItemLocation::canBeListed), so it has no price from any source.
 enum class PriceSource { None, Note, ManualItem, TabName, ManualTab, Unlistable };
 
+class PostablePrice;
+
 // A price and where it comes from. Whether it can be posted to the forum
 // or edited in Acquisition is decided from where it comes from: a price
 // the game set (a note or a tab name) is never posted, and cannot be edited
@@ -79,7 +81,36 @@ struct EffectivePrice
     // The forum may carry it: set in Acquisition, and a price in a currency
     // the post can name, or "no price" (Buyout::isPostable).
     bool isPostable() const { return !isGameSet() && buyout.isPostable(); }
+    // The price as the forum shop takes it, when it may be posted. This is
+    // the one place a PostablePrice is made.
+    std::optional<PostablePrice> postable() const;
 };
+
+// A price the forum shop may post: one set in Acquisition, never one the
+// game set (AGENTS.md, "Pricing and shop"). Only EffectivePrice::postable
+// makes one, so what the shop renders has passed EffectivePrice::isPostable:
+// a Buyout from anywhere else is not accepted where this is asked for.
+class PostablePrice
+{
+public:
+    const Buyout &buyout() const { return m_buyout; }
+
+private:
+    explicit PostablePrice(const Buyout &buyout)
+        : m_buyout(buyout)
+    {}
+    friend std::optional<PostablePrice> EffectivePrice::postable() const;
+
+    Buyout m_buyout;
+};
+
+inline std::optional<PostablePrice> EffectivePrice::postable() const
+{
+    if (!isPostable()) {
+        return std::nullopt;
+    }
+    return PostablePrice(buyout);
+}
 
 // An item published in more than one source. The worker holds an item in one
 // (#653), so this is what M2 D6 leaves ("What is left"): the tab or character
@@ -171,7 +202,7 @@ public:
     // with that price, by value (M2 D8). No copy of an id is posted while two
     // are published (#653); `held_back`, when given, takes each such item
     // that has a copy with a postable price.
-    std::vector<std::pair<std::shared_ptr<Item>, Buyout>> postablePrices(
+    std::vector<std::pair<std::shared_ptr<Item>, PostablePrice>> postablePrices(
         const Items &items, std::vector<ItemInTwoTabs> *held_back = nullptr) const;
 
     // Stores whether Refresh Checked fetches `tab`. An invalid location

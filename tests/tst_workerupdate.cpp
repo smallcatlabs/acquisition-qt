@@ -6726,7 +6726,7 @@ void WorkerUpdateTest::unloadedSeedKeepsManualTabPrices()
     const auto postable = f.bm.manager->postablePrices(f.manager->items());
     QCOMPARE(postable.size(), size_t(1));
     QCOMPARE(postable.front().first->id(), QString("a1"));
-    QVERIFY(postable.front().second.value == price.value);
+    QVERIFY(postable.front().second.buyout().value == price.value);
 }
 
 // #295: a refresh that fetches only the character list ends in a snapshot whose
@@ -6772,9 +6772,9 @@ void WorkerUpdateTest::refreshOfOneListKeepsManualPricesOfTheOther()
     QCOMPARE(f.bm.manager->getTab(stash_tab), price);
     QCOMPARE(f.bm.manager->effectiveTab(stash_tab).source, PriceSource::ManualTab);
     bool posted = false;
-    for (const auto &[item, buyout] : f.bm.manager->postablePrices(f.manager->items())) {
+    for (const auto &[item, postable] : f.bm.manager->postablePrices(f.manager->items())) {
         if (item->id() == "a1") {
-            posted = (buyout.value == price.value);
+            posted = (postable.buyout().value == price.value);
         }
     }
     QVERIFY(posted);

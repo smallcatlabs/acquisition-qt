@@ -190,7 +190,7 @@ private slots:
     void renderWritesExaltedWithItsTag();
     void renderCharacterItem();
     void renderLeavesOutGameAndUnindexedItems();
-    void renderShopNeverPostsAGamePrice();
+    void renderShopReturnsAnItemOfAnUnlistedTabAsUnlinked();
     void renderShopIgnoresInputOrder();
     void captureNeverTakesANoteOrTabNamePrice();
 
@@ -1903,9 +1903,9 @@ void ShopTest::captureNeverTakesANoteOrTabNamePrice()
                                                makeBuyout(2, Buyout::BUYOUT_TYPE_BUYOUT)));
 
     std::map<QString, double> captured;
-    for (const auto &[item, buyout] :
+    for (const auto &[item, price] :
          fixture.buyoutFixture.manager->postablePrices(fixture.itemsManager->items())) {
-        captured[item->id()] = buyout.value;
+        captured[item->id()] = price.buyout().value;
     }
     const std::map<QString, double> expected{{"manual", 1.0},
                                              {"own-in-named", 2.0},
@@ -1923,49 +1923,36 @@ void ShopTest::captureNeverTakesANoteOrTabNamePrice()
     QVERIFY2(!pages.contains("divine"), qPrintable(pages));
 }
 
-// AGENTS.md: prices set in the game are never posted to the forum. The
-// renderer filters by itself, so a caller that hands it a game-sourced
-// price still cannot get it posted; an item whose tab the stash index does
-// not list comes back as unlinked instead of vanishing.
-void ShopTest::renderShopNeverPostsAGamePrice()
+// An item whose tab the stash index does not list comes back as unlinked
+// instead of vanishing. This test once handed the renderer a price set in
+// the game as well, to see it left out. That cannot be written any more: an
+// item comes with a PostablePrice, which a game price never becomes
+// (EffectivePriceTest::eitherSignOfAGamePriceKeepsItFromThePost).
+void ShopTest::renderShopReturnsAnItemOfAnUnlistedTabAsUnlinked()
 {
     const ItemLocation tab = makeTestStashLocation();
     const ItemLocation unlisted = makeTestStashLocation("stash00003", "Unlisted Tab", 5);
     const auto manual = makeShopItem("manual", tab, 0);
-    const auto game = makeShopItem("game", tab, 1);
     const auto lost = makeShopItem("lost", unlisted, 0);
+    const PostablePrice one = makePostablePrice(makeBuyout(1, Buyout::BUYOUT_TYPE_BUYOUT));
 
     ShopRenderInput input;
     input.shop_template = "[items]";
     input.realm = "pc";
     input.league = "Standard";
     input.tab_index = {{"stash00001", 0}};
-    input.items = {{game->prettyName(),
-                    game->location(),
-                    makeBuyout(5,
-                               Buyout::BUYOUT_TYPE_FIXED,
-                               CurrencyType::CURRENCY_DIVINE_ORB,
-                               Buyout::BUYOUT_SOURCE_GAME),
-                    game->id()},
-                   {manual->prettyName(),
-                    manual->location(),
-                    makeBuyout(1, Buyout::BUYOUT_TYPE_BUYOUT),
-                    manual->id()},
-                   {lost->prettyName(),
-                    lost->location(),
-                    makeBuyout(1, Buyout::BUYOUT_TYPE_BUYOUT),
-                    lost->id()}};
+    input.items = {{manual->prettyName(), manual->location(), one, manual->id()},
+                   {lost->prettyName(), lost->location(), one, lost->id()}};
 
     const RenderedShop shop = renderShop(input);
     QCOMPARE(shop.pages,
              QStringList{R"([spoiler][spoiler=" ~b/o 1 chaos"])" + stashLink(1, 0)
                          + "[/spoiler][/spoiler]"});
-    QVERIFY(!shop.pages.join("").contains("divine"));
     QCOMPARE(shop.unlinked.size(), size_t(1));
     QCOMPARE(shop.unlinked.front().location.id(), QString("stash00003"));
 
-    // A game price alone renders nothing at all.
-    input.items.erase(input.items.begin() + 1, input.items.end());
+    // No item renders nothing at all.
+    input.items.clear();
     QVERIFY(renderShop(input).pages.isEmpty());
 }
 
@@ -1977,7 +1964,7 @@ void ShopTest::renderShopIgnoresInputOrder()
 {
     const ItemLocation tab = makeTestStashLocation();
     const ItemLocation other = makeTestStashLocation("stash00002", "Other Tab", 1);
-    const Buyout one = makeBuyout(1, Buyout::BUYOUT_TYPE_BUYOUT);
+    const PostablePrice one = makePostablePrice(makeBuyout(1, Buyout::BUYOUT_TYPE_BUYOUT));
     std::vector<ShopRenderItem> items;
     for (const auto &item : {makeShopItem("a", tab, 2),
                              makeShopItem("b", tab, 0),
