@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 Tom Holz
 """Mutation check: does the suite still fail when a bug is put into the
-application? Hand-run; `ctest` never runs it. README.md beside this file says
-what it is for and how to read what it prints.
+application? Hand-run; `ctest` runs only its `--check`, which builds nothing
+(the test `mutation_data`). README.md beside this file says what it is for and
+how to read what it prints.
 
     python3 -I tests/mutation/mutate.py [<id> | <area> | <kind> | <file> ...]
         [--compare <result>] [--verbose] [--jobs <n>] [--preset <preset>]

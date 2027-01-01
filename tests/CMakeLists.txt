@@ -438,9 +438,12 @@ add_test(NAME payloads_boundary
 # need a Python interpreter and nothing that
 # is built; where CMake finds none, the tests are left out.
 #
-# What `mutate.py --check` refuses (tests/mutation, #1022) is planted in a
-# small tree, once each, by its cases. mutate.py reads mutants.toml with
-# tomllib, which Python has from 3.11: an older one leaves the test out.
+# The mutation check (tests/mutation) is run by hand, and the mutants and
+# the baseline it is compared with are files that a change to src/ or to a
+# test leaves behind without a word. `mutate.py --check` reads them against
+# the tree as it is and builds nothing (#1022). What it refuses is planted in
+# a small tree, once each, by its cases. mutate.py reads mutants.toml with
+# tomllib, which Python has from 3.11: an older one leaves both tests out.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
     add_test(NAME cut_replies
@@ -463,8 +466,12 @@ if(Python3_Interpreter_FOUND)
             "${acquisition_SOURCE_DIR}/tools/legacy_dataset/test_check_retired_mods.py")
     if(Python3_VERSION VERSION_LESS 3.11)
         message(STATUS "Python ${Python3_VERSION} is older than 3.11: the "
-                       "mutation_data_cases test is not registered.")
+                       "mutation_data and mutation_data_cases tests are not "
+                       "registered.")
     else()
+        add_test(NAME mutation_data
+            COMMAND "${Python3_EXECUTABLE}" -I
+                "${CMAKE_CURRENT_SOURCE_DIR}/mutation/mutate.py" --check)
         add_test(NAME mutation_data_cases
             COMMAND "${Python3_EXECUTABLE}" -I
                 "${CMAKE_CURRENT_SOURCE_DIR}/mutation/test_mutate.py")
@@ -472,8 +479,8 @@ if(Python3_Interpreter_FOUND)
 else()
     message(STATUS "No Python 3 interpreter found: the cut_replies, export_replies, "
                    "stale_examples, watch_dependencies, legacy_dataset, "
-                   "legacy_retired_mods, mutation_data_cases and drive_mcp "
-                   "tests are not registered.")
+                   "legacy_retired_mods, mutation_data, mutation_data_cases "
+                   "and drive_mcp tests are not registered.")
 endif()
 
 # The application finds a TLS backend that supports SSL (#370): a Qt whose

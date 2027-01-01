@@ -6,10 +6,15 @@ out, a comparison inverted, two values swapped. `mutate.py` puts each into
 `src/` alone, builds, runs the whole suite and writes down what failed. A
 mutant that fails something is **killed**; one that fails nothing **survived**.
 
-It is a hand-run diagnostic: `ctest` and the workflows never run it. Its use is
-a pull request that retires, merges or speeds up tests: what was killed before
-it must be killed after it. Tests only have to flag that something is wrong,
-and this says whether they still do.
+It is a hand-run diagnostic: `ctest` and the workflows never run a mutant. Its
+use is a pull request that retires, merges or speeds up tests: what was killed
+before it must be killed after it. Tests only have to flag that something is
+wrong, and this says whether they still do.
+
+What `ctest` does run is `--check`, as the test `mutation_data`: it builds
+nothing, and fails when the files here no longer fit the tree ("Reading the
+result"). So a pull request that changes a line a mutant aims at, or renames
+a test the baseline names, brings the mutant or the row up to date.
 
 ## Running it
 
@@ -17,14 +22,15 @@ It needs Python 3.11, a POSIX system, a tree with nothing uncommitted, and
 `build/release` configured and built (`--preset dev` uses `build/dev`).
 
 ```sh
-python3 -I tests/mutation/mutate.py --compare tests/mutation/baseline.tsv  # all: 20 to 25 minutes
+python3 -I tests/mutation/mutate.py --compare tests/mutation/baseline.tsv  # all: more than an hour
 python3 -I tests/mutation/mutate.py UI04 pricing src/shop.cpp --verbose    # some: by id, area, kind or file
 python3 -I tests/mutation/mutate.py --check                                # is the data right; builds nothing
 python3 -I tests/mutation/mutate.py --read <result> --compare <older one>  # runs nothing
 ```
 
 Each mutant costs an incremental build and a run of the suite, `--jobs <n>`
-tests at a time. The file is put back after each, and the tree built again at
+tests at a time; the baseline's line `# <n> mutants in <s> s` is what all of
+them took last. The file is put back after each, and the tree built again at
 the end, also on an interrupt. A run killed outright can leave a mutant in the
 tree; the next run refuses to start and names the command that restores it. A
 mutant in a file the configuration leaves out (STO08 with
@@ -92,16 +98,16 @@ tests. It has to build with `-DACQ_WERROR=ON`, so a parameter left unused gets
 
 ## What it cannot show
 
-- **That the tests are enough.** A hundred or so bugs in 34,000 lines: a share of
-  them is good to about 10 points either way, and tests that kill them all cover
+- **That the tests are enough.** Some 250 bugs in 42,000 lines: a share of
+  them is good to about 6 points either way, and tests that kill them all cover
   this sample, not the bugs to come. A result says "no worse at these", no more.
 - **Other kinds of bug.** One author's idea of a plausible one-line bug: no
   missing feature, no bug in two places, no race, nothing slow, nothing in a
   header, a `.ui` file, CMake or a workflow. No mutant is in `gunzip`,
   `networkcapture`, `stopsleep`, the timer scheduler, `globalstore`,
   `legacydatastore`, `logging`, `databackup`, `datadirlock`, `updatechecker`,
-  `imagecache`, `currencymanager`, `modsfilterform`, `itemtooltip`,
-  `shophistorydialog` or `main.cpp`, so their suites kill nothing here.
+  `imagecache`, `currencymanager`, `modsfilterform`, `itemtooltip` or
+  `main.cpp`, so their suites kill nothing here.
 - **The worth of tests that guard something else.** The source checks, the
   suites that pin Qt and the tools, and what only Windows, macOS, another
   compiler or a sanitizer shows, cannot fail for a mutant.

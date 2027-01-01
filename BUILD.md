@@ -984,11 +984,19 @@ of them the account has most of.
 
 `tests/mutation/mutate.py` puts bugs of one line into `src/`, one at a time,
 and runs the suite on each, to see which of them no test notices. `ctest` and
-the workflows never run it: all of them take 20 to 25 minutes. A pull request
-that retires, merges or speeds up tests runs it and compares with
+the workflows never run a mutant: all of them take more than an hour. A pull
+request that retires, merges or speeds up tests runs it and compares with
 `tests/mutation/baseline.tsv`, to show that what was caught still is.
 `tests/mutation/README.md` says how to run it, how to read what it prints, how
 a bug is added, and what it cannot show.
+
+Its data is tested, where CMake finds Python 3.11 or later. `mutation_data`
+runs `mutate.py --check`, which builds nothing and fails when a mutant no
+longer aims at the code as it is, when the baseline lacks a mutant's row or
+keeps the row of a mutant that is gone, and when the baseline names a test
+that `tests/` no longer has. `mutation_data_cases`
+(`tests/mutation/test_mutate.py`) plants each of these once in a small tree,
+which the check must refuse.
 
 ### Windows from another machine
 

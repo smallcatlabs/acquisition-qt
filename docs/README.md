@@ -100,7 +100,7 @@ where it came from and how it changes.
   format, and how it is refreshed for a release.
 - `tests/mutation/README.md` — the mutation check, a hand-run gauge of
   whether the suite still notices a bug: how it is run and read, how a bug
-  is added, what it cannot show.
+  is added, what it cannot show, and what `ctest` checks of its data.
 
 ## Historical
 
