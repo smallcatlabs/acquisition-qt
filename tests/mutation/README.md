@@ -19,7 +19,7 @@ It needs Python 3.11, a POSIX system, a tree with nothing uncommitted, and
 ```sh
 python3 -I tests/mutation/mutate.py --compare tests/mutation/baseline.tsv  # all: 20 to 25 minutes
 python3 -I tests/mutation/mutate.py UI04 pricing src/shop.cpp --verbose    # some: by id, area, kind or file
-python3 -I tests/mutation/mutate.py --check                                # which are stale; builds nothing
+python3 -I tests/mutation/mutate.py --check                                # is the data right; builds nothing
 python3 -I tests/mutation/mutate.py --read <result> --compare <older one>  # runs nothing
 ```
 
@@ -56,6 +56,12 @@ the nine joins below. A mutant whose `entries` column holds one name hangs on
 that entry alone: the thinnest places. Most of those are item mutants that only the golden files
 of `tst_golden` notice, so a golden file rewritten without being read lets
 them through.
+
+`--check` says whether these files still fit the tree, and exits with 1 when
+they do not. It refuses a stale mutant; a mutant with no row in the baseline,
+or with two; a row of a mutant that is gone; and a row that names a CTest
+entry or a test function that `tests/` no longer has, which a comparison
+would count as a test that still fails. Each line it prints says what to do.
 
 ## The joins nothing notices
 

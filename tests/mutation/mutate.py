@@ -123,13 +123,59 @@ def try_mutant(mutant, build, ctest, logs):
 
 def read_result(path):
     rows = {}
-    for line in pathlib.Path(path).read_text().splitlines():
+    for line in pathlib.Path(path).read_text(encoding="utf-8").splitlines():
         if line and not line.startswith(("#", "id\t")):
             row = dict(zip(COLUMNS, line.split("\t")))
             for column in COLUMNS[4:]:
                 row[column] = row[column].split() if row[column] != "-" else []
+            if row["id"] in rows:
+                sys.exit(f"{path}: {row['id']} has two rows; a result has one for a mutant")
             rows[row["id"]] = row
     return rows
+
+
+def check(mutants, chosen):
+    """What `--check` refuses, a line for each: a mutant that is stale, and
+    what of baseline.tsv no longer fits the mutants or the tests. It reads
+    the tree as text and builds nothing, so a name the baseline holds is
+    looked for as the tests write it: a suite is a file tests/<suite>.cpp, a
+    scenario a file of tests/scenarios/regular, any other entry a test that
+    tests/CMakeLists.txt adds by that name, and a test function is defined
+    in a suite as `void <Class>::<function>()`."""
+    tests = ROOT / "tests"
+    suites = {path.stem: path.read_text(encoding="utf-8") for path in tests.glob("tst_*.cpp")}
+    cmake = (tests / "CMakeLists.txt").read_text(encoding="utf-8")
+
+    def is_test(name):
+        if "::" in name:
+            return any(f"void {name}()" in text for text in suites.values())
+        suite, _, function = name.partition(".")
+        if suite == "scenario":
+            return (tests / "scenarios" / "regular" / f"{function}.scenario").is_file()
+        if suite.startswith("tst_"):
+            return f"::{function}()" in suites.get(suite, "") if function else suite in suites
+        return f"add_test(NAME {name}\n" in cmake or f"_acq_add_ctest({name} " in cmake
+
+    lines = []
+    rows = read_result(HERE / "baseline.tsv")
+    stale = [m["id"] for m in chosen if not target(m)[2]]
+    if stale:
+        lines.append(f"stale: {' '.join(stale)}. The text of `old` is not in the file exactly "
+                     "once: write the same bug into the code as it is now, or remove the mutant.")
+    rowless = [m["id"] for m in chosen if m["id"] not in rows]
+    if rowless:
+        lines.append(f"no row in baseline.tsv: {' '.join(rowless)}. Run them by id and copy "
+                     "their rows in (README.md, \"Reading the result\").")
+    gone = sorted(set(rows) - {m["id"] for m in mutants})
+    if gone:
+        lines.append(f"a row in baseline.tsv and no mutant in mutants.toml: {' '.join(gone)}. "
+                     "Remove the rows.")
+    for row in rows.values():
+        dead = [name for name in row["entries"] + row["functions"] if not is_test(name)]
+        if dead:
+            lines.append(f"the row of {row['id']} in baseline.tsv names what is not a test of "
+                         f"this tree: {' '.join(dead)}. Run it again by id and copy its row in.")
+    return lines
 
 
 def write_row(file, row):
@@ -192,10 +238,11 @@ def main():
                         help="default: build/<preset>/mutation/result.tsv")
     parser.add_argument("--read", metavar="RESULT", help="run nothing: summarize this result")
     parser.add_argument("--check", action="store_true",
-                        help="run nothing: say which mutants are stale")
+                        help="run nothing: say which mutants are stale, and what of "
+                             "baseline.tsv does not fit the mutants and the tests")
     args = parser.parse_args()
 
-    mutants = tomllib.loads((HERE / "mutants.toml").read_text())["mutant"]
+    mutants = tomllib.loads((HERE / "mutants.toml").read_text(encoding="utf-8"))["mutant"]
     # Read before anything is written: it may be the file this run writes.
     old = read_result(args.compare) if args.compare else None
     if args.read:
@@ -205,9 +252,10 @@ def main():
     if not chosen:
         sys.exit("no mutant has that id, area, kind or file")
     if args.check:
-        stale = [m["id"] for m in chosen if not target(m)[2]]
-        print(f"{len(chosen)} mutants, {len(stale)} stale: {' '.join(stale)}")
-        return 1 if stale else 0
+        lines = check(mutants, chosen)
+        print("\n".join(lines) or f"{len(chosen)} mutants: none is stale, and baseline.tsv "
+                                  "fits them and the tests")
+        return 1 if lines else 0
 
     if tracked_changes():
         sys.exit("the tree has changes that are not committed: commit them or set them aside "

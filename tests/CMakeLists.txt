@@ -437,6 +437,10 @@ add_test(NAME payloads_boundary
 # a RePoE export (#846) is tested there too, on game data written down. They
 # need a Python interpreter and nothing that
 # is built; where CMake finds none, the tests are left out.
+#
+# What `mutate.py --check` refuses (tests/mutation, #1022) is planted in a
+# small tree, once each, by its cases. mutate.py reads mutants.toml with
+# tomllib, which Python has from 3.11: an older one leaves the test out.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_Interpreter_FOUND)
     add_test(NAME cut_replies
@@ -457,11 +461,19 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME legacy_retired_mods
         COMMAND "${Python3_EXECUTABLE}" -I
             "${acquisition_SOURCE_DIR}/tools/legacy_dataset/test_check_retired_mods.py")
+    if(Python3_VERSION VERSION_LESS 3.11)
+        message(STATUS "Python ${Python3_VERSION} is older than 3.11: the "
+                       "mutation_data_cases test is not registered.")
+    else()
+        add_test(NAME mutation_data_cases
+            COMMAND "${Python3_EXECUTABLE}" -I
+                "${CMAKE_CURRENT_SOURCE_DIR}/mutation/test_mutate.py")
+    endif()
 else()
     message(STATUS "No Python 3 interpreter found: the cut_replies, export_replies, "
                    "stale_examples, watch_dependencies, legacy_dataset, "
-                   "legacy_retired_mods and drive_mcp tests are not "
-                   "registered.")
+                   "legacy_retired_mods, mutation_data_cases and drive_mcp "
+                   "tests are not registered.")
 endif()
 
 # The application finds a TLS backend that supports SSL (#370): a Qt whose
