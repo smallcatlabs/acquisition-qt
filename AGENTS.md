@@ -60,6 +60,15 @@ for the change in hand:
   `tests/tst_oauthmanager.cpp` or `tests/tst_logindialog.cpp`. What the whole
   application does is a scenario file, below. Write a test function only for
   what none of these can say.
+- **A source check, without a build.** The tests that read the checkout and
+  need nothing built are listed in `tests/source_checks/CMakeLists.txt`: the
+  boundaries as the sources show them, the decision citations, the scenario
+  files read against the driver's words (`tests/scenario_lint.py`).
+  `cmake -S tests/source_checks -B build/source-checks`, then
+  `ctest --test-dir build/source-checks -j`, runs them in seconds with no Qt
+  and no compiler, and the required Linux job runs them first. A check that needs
+  only a checkout is added to that file, which is also where a build's
+  `ctest` gets it from (`BUILD.md`, "Source checks").
 - **A suite.** `tests/tst_<name>.cpp`. All suites link into one executable:
   `acq_tests <suite> [function]` runs one, `ctest --preset dev -j` runs all.
   `BUILD.md`, "Adding a test", says what to include and where a shared

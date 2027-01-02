@@ -39,8 +39,9 @@ uvx --from cmake==3.31.10 cmake --version
 uvx --from cmake==3.31.10 cmake -D "SOURCE_DIR=$PWD" -P cmake/decision_citations.cmake
 ```
 
-The second line is a script run as its `add_test` in `tests/CMakeLists.txt`
-runs it, with that test's arguments (paths absolute, as CTest gives them).
+The second line is a script run as its `add_test` in
+`tests/source_checks/CMakeLists.txt` runs it, with that test's arguments
+(paths absolute, as CTest gives them).
 When the minimum was set (#614), the `dev` preset configured, built and
 passed its tests under CMake 3.31.10, on Linux.
 
@@ -358,21 +359,73 @@ comes with a test that fails without it.
 
 ### Source checks
 
-Some rules are held by a script that reads the sources as text, run by CTest
-with `cmake -P`: `filters_boundary` and `core_boundary`
-(`cmake/boundary_check.cmake`), `glaze_boundary`, `payloads_boundary`,
-`worker_network_boundary` and `decision_citations`. Such a test is green on a
-tree that keeps the rule whether or not the script still refuses anything. So
-each script but the last carries a control (`cmake/check_control.cmake`):
-on every run it first writes a small tree into the build directory that
-breaks each of its rules once, and fails unless it refuses everything planted
-there; only then does it read the real tree. A script that has stopped seeing
-fails by itself. A rule added to a script comes with a line of the control
-that breaks it, and the pull request that changes a rule says how the
-violation was planted in the tree by hand and seen to fail: the control shows
-that a rule refuses, not what it accepts. `decision_citations` has a second
-test instead, `decision_citations_cases`, which runs it on small trees of
-each rule's cases.
+A source check is a test that reads the checkout and needs nothing that is
+built: the boundaries between libraries as their sources show them, the
+decisions a comment cites, the scenario files, the tests of the scripts.
+`tests/source_checks/CMakeLists.txt` is the list of them, and the only one.
+That file has two readers.
+
+`tests/CMakeLists.txt` adds the directory, so every source check is a CTest
+entry of every build, and `ctest --preset dev` runs it with the suites.
+
+The directory is also a CMake project of its own, with no languages, so it
+configures without Qt and without a compiler:
+
+```sh
+cmake -S tests/source_checks -B build/source-checks
+ctest --test-dir build/source-checks --parallel
+```
+
+The required Linux job runs these two commands before it installs Qt
+("Run the source checks" in `.github/workflows/tests.yml`). A broken rule
+fails there in seconds, and it fails when the build fails too. While the
+checks were entries of the build alone, they reported only after everything
+had compiled, and not at all in a run whose build failed (#1023). From an
+export of the repository with no build directory, the project configures in
+0.2 s and its checks pass in about 5 s on a Mac, run side by side, and in
+twice that while the machine does other work: the time `decision_citations`
+takes, the longest of them. `ctest` ends with the names of the checks that
+failed.
+
+Both readers run the same `add_test` calls, so a check that is added to the
+file is in both, with one command. A check belongs there when its command
+names only files of the checkout, a directory under
+`CMAKE_CURRENT_BINARY_DIR` to write in, and what every CMake run has. A
+check that names a target, a file the build generates or the build's own
+tests stays in `tests/CMakeLists.txt`. Three do: `core_boundary` reads file
+lists that CMake writes when it generates, and the library's archive;
+`smoke_list_names` asks the built tests (#570); `filters_boundary` reads its
+archive. The rule of `filters_boundary` on what the filter core includes
+needs no archive, so it is a source check as well,
+`filters_boundary_includes`.
+
+Some of the source checks are run by Python (`python3 -I`): the tests of the
+scripts under `tests/` and `tools/`, `mutation_data` and its cases, and
+`scenario_lint`. Where CMake finds no Python 3 they are not registered, and
+the configure says which; an interpreter older than 3.11 leaves out the two
+`mutation_data` tests. Under GitHub Actions, which CMake knows by
+`GITHUB_ACTIONS`, as it does for the Qt pin, the configure fails instead: a
+job that left them out would pass, and nobody would see them missing. The
+`source_checks_without_python` test configures the directory without Python
+both ways (`cmake/source_checks_python_test.cmake`).
+
+Some rules are held by a script that reads the sources as text, run with
+`cmake -P`: `filters_boundary_includes`, `filters_boundary` and
+`core_boundary` (`cmake/boundary_check.cmake`), `glaze_boundary`,
+`payloads_boundary`, `worker_network_boundary` and `decision_citations`. Such
+a test is green on a tree that keeps the rule whether or not the script still
+refuses anything. So each script but the last carries a control
+(`cmake/check_control.cmake`): on every run it first writes a small tree into
+the build directory that breaks each of its rules once, and fails unless it
+refuses everything planted there; only then does it read the real tree. A
+script that has stopped seeing fails by itself. A rule added to a script
+comes with a line of the control that breaks it, and the pull request that
+changes a rule says how the violation was planted in the tree by hand and
+seen to fail: the control shows that a rule refuses, not what it accepts.
+`decision_citations` has a second test instead, `decision_citations_cases`,
+which runs it on small trees of each rule's cases. `scenario_lint`
+("Application scenarios", below) carries its control the same way, in the
+script: tables, settings and scenario files with one mistake each.
 
 A script that walks a source's lines gets them from
 `cmake/source_lines.cmake`, not from `file(STRINGS)` as a list: a CMake list
@@ -445,6 +498,31 @@ over the loopback for its coming back.
 ctest --preset dev -R '^scenario\.'
 QT_QPA_PLATFORM=offscreen build/dev/tests/acq_tests scenario tests/scenarios/regular/refresh-checked-keeps-the-view.scenario --trace
 ```
+
+A mistake in a scenario file does not wait for the build. The interpreter
+stops at a file's first mistake, after it has run the lines before it.
+`tests/scenario_lint.py` reads the files and runs nothing (#1025), and it is
+the `scenario_lint` test, one of the source checks:
+
+```sh
+python3 -I tests/scenario_lint.py [<file.scenario> ...]
+```
+
+With no file it reads every file under `tests/scenarios`. It reports every
+line that is none of the driver's words or is not written in the word's
+form, a `check` of a thing the driver cannot show, a line on the wrong side
+of `start`, expected lines that follow no `check`, and a file that holds the
+steps and the expected lines of another. It also reports a `setting` whose
+key `AppSettings` does not name. It keeps no list of words. The forms are
+read from the two tables the driver dispatches on (`tests/appdriver.cpp`),
+and the keys from `src/appsettings.h`; if it
+cannot read one of them as it expects, the test fails and says which. A
+setting that `AppSettings` makes by a function has no key in the header: the
+key is taken to be the function's name, or to begin with it and `_`, as
+`league` and `league_poe2` do, and which of those keys there are the driver
+says when the file is run. What
+only the running application knows it cannot see: a row that the tree does
+not show, a list's entries, what a checkpoint prints.
 
 A scenario does not sit through the application's own waits. What a session
 waits on between requests, the rate limiter's pacing and the shop's pauses,

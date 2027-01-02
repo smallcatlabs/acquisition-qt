@@ -40,6 +40,30 @@ acq_tests scenario tests/scenarios/regular/typed-price-is-saved-on-enter.scenari
   the application does, right or wrong.
 - A directory in place of a file runs each `*.scenario` in it, a process each.
 
+## Before a build: `scenario_lint.py`
+
+`tests/scenario_lint.py` reads a file against the words below and runs
+nothing, so it needs no build:
+
+```sh
+python3 -I tests/scenario_lint.py tests/scenarios/regular/typed-price-is-saved-on-enter.scenario
+```
+
+- With no file it reads every file under `tests/scenarios`. That is the
+  `scenario_lint` test, which the required check runs before it builds.
+- It reports every mistake it can see, not the first: a line that is no
+  word of the tables below or is not written in the word's form, a `check`
+  of a thing that cannot be shown, a line on the wrong side of `start`,
+  expected lines that follow no `check`, a file that holds the steps and the
+  expected lines of another.
+- It reports a `setting` whose key `AppSettings` does not name
+  (`src/appsettings.h`).
+- It reads the words from the two tables the driver dispatches on
+  (`tests/appdriver.cpp`), as `help` does, so a word added there needs no
+  change to it.
+- What only the running application knows it cannot see: `select Vyper
+  Suit` passes it, and fails when the file runs.
+
 ## A line at a time: `acq_drive`
 
 `acq_drive` (`tests/acq_drive.cpp`, built by the default build) is the same
