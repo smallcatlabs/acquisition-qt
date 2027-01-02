@@ -324,6 +324,25 @@ jobs:
             -DCMAKE_AUTOGEN_ORIGIN_DEPENDS=OFF
           cmake --build --preset check --target autogen
 
+      # Clang takes a header for a system header when the include that first
+      # reaches it stands in one, and clang-tidy reports nothing there. CMake's
+      # default passes a target's generated moc and ui files with -isystem, and
+      # ui_mainwindow.h includes headers of src/ui (#1042). acq_first_party
+      # (CMakeLists.txt) passes them with -I. A first-party target that has
+      # -isystem again fails here, and so does this step when it no longer
+      # finds the -I it expects: then its pattern has stopped seeing.
+      - name: Check no generated directory is a system include
+        run: |
+          generated='[^ ]*/build/check/(tests/)?[A-Za-z0-9_]+_autogen/include'
+          if grep -q -E -- "-isystem $generated" build/check/compile_commands.json; then
+            echo "::error::A first-party target passes its generated moc and ui files with -isystem, so clang-tidy is silent on the headers they include first (#1042). Call acq_first_party on the target."
+            exit 1
+          fi
+          if ! grep -q -E -- "-I$generated" build/check/compile_commands.json; then
+            echo "::error::No first-party compile command passes a generated directory with -I: this step no longer sees them."
+            exit 1
+          fi
+
       # run-clang-tidy.py succeeds when its pattern matches no file, so the
       # line that says how many it reads is checked too.
       - name: Run clang-tidy
