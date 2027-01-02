@@ -332,6 +332,12 @@ jobs:
           run-clang-tidy.py -p build/check -quiet "^$PWD/(src|tests)/" | tee clang-tidy.log
           grep -E 'for [1-9][0-9]* files out of' clang-tidy.log
 
+      # A run without a finding says nothing of a check that has stopped
+      # seeing. Each check of .clang-tidy has a violation planted for it, and
+      # must refuse it (BUILD.md, "Static analysis").
+      - name: Check every check refuses its plant
+        run: python3 -I tests/clang_tidy_control.py build/check
+
   # Windows on every pull request, advisory (#379): master's Windows build
   # was once broken from #327 until #352 with no check showing it. The
   # branch ruleset does not require this job, so a failure here shows

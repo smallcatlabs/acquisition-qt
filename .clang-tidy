@@ -1,5 +1,12 @@
-# A short list on purpose: each check here names a fault or holds a convention
-# of this code, and the rest of its group mostly reported code that is right.
+# Each check here names a fault or holds a convention of this code. The tree
+# has no finding for any of them, so a check locks what the code already
+# keeps. Other checks of these groups have findings here: most of what the
+# first of them reported was code that is right, and the rest has not been
+# gone through.
+#
+# Every check has a planted violation that it must refuse, in
+# tests/clang_tidy_control/src/planted.cpp (BUILD.md, "Static analysis"). A
+# check that cannot be planted is not turned on.
 Checks: >
   -*,
   bugprone-dangling-handle,
@@ -14,16 +21,48 @@ Checks: >
   bugprone-use-after-move,
   bugprone-virtual-near-miss,
   cppcoreguidelines-avoid-capturing-lambda-coroutines,
+  cppcoreguidelines-avoid-goto,
+  cppcoreguidelines-misleading-capture-default-by-value,
+  cppcoreguidelines-no-suspend-with-lock,
+  cppcoreguidelines-pro-type-const-cast,
+  cppcoreguidelines-pro-type-cstyle-cast,
+  cppcoreguidelines-rvalue-reference-param-not-moved,
+  cppcoreguidelines-slicing,
+  cppcoreguidelines-virtual-class-destructor,
   google-explicit-constructor,
+  modernize-avoid-bind,
+  modernize-deprecated-headers,
+  modernize-make-shared,
+  modernize-make-unique,
+  modernize-redundant-void-arg,
+  modernize-type-traits,
+  modernize-unary-static-assert,
+  modernize-use-bool-literals,
+  modernize-use-constraints,
   modernize-use-equals-default,
   modernize-use-nullptr,
+  modernize-use-starts-ends-with,
+  modernize-use-std-numbers,
   modernize-use-using,
+  performance-avoid-endl,
   performance-for-range-copy,
+  performance-inefficient-string-concatenation,
   performance-move-const-arg,
+  performance-noexcept-move-constructor,
+  performance-noexcept-swap,
+  performance-prefer-single-char-overloads,
+  performance-trivially-destructible,
   readability-const-return-type,
   readability-container-contains,
   readability-container-size-empty,
-  readability-identifier-naming
+  readability-delete-null-pointer,
+  readability-duplicate-include,
+  readability-identifier-naming,
+  readability-redundant-declaration,
+  readability-redundant-smartptr-get,
+  readability-redundant-string-cstr,
+  readability-reference-to-constructed-temporary,
+  readability-string-compare
 WarningsAsErrors: '*'
 HeaderFilterRegex: '/(src|tests)/'
 ExcludeHeaderFilterRegex: '/_deps/'

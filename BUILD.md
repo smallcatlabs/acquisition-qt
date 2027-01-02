@@ -1201,6 +1201,24 @@ A finding is fixed. Where the code is meant, `// NOLINTNEXTLINE(<check>):` and
 the reason say so; a check that needs that in several places is dropped from
 the list instead.
 
+A run without a finding does not show that a check still sees. So every check
+of `.clang-tidy` has a violation planted for it in
+`tests/clang_tidy_control/src/planted.cpp`, under a line
+`// planted: <check>`. No target compiles that file, and the run over the tree
+does not read it. The job hands it to clang-tidy and fails unless each check
+reports its plant:
+
+```sh
+uv run python3 -I tests/clang_tidy_control.py build/dev
+```
+
+It also fails for a check that is enabled and has no plant. To add a check,
+see that the whole tree has no finding for it, add it to the list, and plant
+its violation.
+
+On macOS the pinned clang-tidy does not find the standard library by itself.
+Set `SDKROOT=$(xcrun --show-sdk-path)` for both commands.
+
 ## Workflows
 
 The required Linux check runs [actionlint](https://github.com/rhysd/actionlint)
