@@ -25,6 +25,7 @@ private slots:
     void texts_data();
     void texts();
     void leagueIsKeptByRealm();
+    void namesItsKeysAndNoOther();
 };
 
 using BoolSetting = Setting<bool> AppSettings::*;
@@ -90,6 +91,11 @@ namespace {
         return "[General]\n" + line + "\n";
     }
 
+    bool named(const QString &key)
+    {
+        return OneLine({}).settings->names(key);
+    }
+
 } // namespace
 
 void AppSettingsTest::bools_data()
@@ -119,6 +125,7 @@ void AppSettingsTest::bools()
     QFETCH(BoolSetting, setting);
     QFETCH(bool, fallback);
     const QString key = QTest::currentDataTag();
+    QVERIFY(named(key));
     QCOMPARE(read(setting, {}), fallback);
     for (const char *value : {"", "0", "false", "False"}) {
         QVERIFY2(!read(setting, line(key, value)), value);
@@ -143,6 +150,7 @@ void AppSettingsTest::numbers()
     QFETCH(NumberSetting, setting);
     QFETCH(int, fallback);
     const QString key = QTest::currentDataTag();
+    QVERIFY(named(key));
     QCOMPARE(read(setting, {}), fallback);
     QCOMPARE(read(setting, line(key, "45")), 45);
     for (const char *value : {"", "soon"}) {
@@ -175,6 +183,7 @@ void AppSettingsTest::texts()
     QFETCH(TextSetting, setting);
     QFETCH(QString, fallback);
     const QString key = QTest::currentDataTag();
+    QVERIFY(named(key));
     QCOMPARE(read(setting, {}), fallback);
     QCOMPARE(read(setting, line(key, "")), QString());
     QCOMPARE(read(setting, line(key, "Example#0000")), QString("Example#0000"));
@@ -199,6 +208,26 @@ void AppSettingsTest::leagueIsKeptByRealm()
     OneLine file({});
     file.settings->league("poe2").set("Early Access");
     QCOMPARE(file.written(), fileOf("league_poe2=Early Access"));
+}
+
+// Whoever writes the file by a key it was handed asks first, as the scenario
+// driver's `setting` line does (#1025): a key that no setting has is read by
+// nothing. A league's key is named before league() was asked for it.
+void AppSettingsTest::namesItsKeysAndNoOther()
+{
+    for (const char *key : {"league", "league_poe2"}) {
+        QVERIFY2(named(key), key);
+    }
+    for (const char *key : {"",
+                            "shop_autoupdat",
+                            "shop_autoupdate ",
+                            "Theme",
+                            "leagues",
+                            "league_pc",
+                            "league_",
+                            "league_poe3"}) {
+        QVERIFY2(!named(key), key);
+    }
 }
 
 ACQ_TEST_GUILESS_MAIN(AppSettingsTest)

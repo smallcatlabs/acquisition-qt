@@ -166,7 +166,7 @@ Before `start` (what the application starts over):
 | `empty store` | no account data: what is shown later came by a refresh. Without it the store holds the scene's three tabs, written by the fixture. The global store stays, with its version and the stored login: the user has signed in here and never logged in |
 | `scene poe2` | a session of the realm `poe2`, which serves characters and no stashes (#643), in place of the three tabs; the store holds its list of characters |
 | `data of version <version>` | the data directory is one that version of Acquisition used last: a start backs it up (#292) |
-| `setting <key> <value>` | a line of `settings.ini` |
+| `setting <key> <value>` | a line of `settings.ini`. The key is one `AppSettings` names (`src/appsettings.h`): any other is refused, since nothing would read it and the scenario would run with the default |
 | `stored token <name>` | the login an earlier run stored is this token, for a scenario that names it afterwards (`<name access>`, `<name refresh>`). Without the line one is stored all the same (`<kept access>`), and the token endpoint grants `<renewed access>` for it |
 | `no stored token` | nobody is signed in: no run stored a login, or the one it stored has ended |
 | `serve token <name>`, `serve token <name> as <account>` | the token endpoint grants this token, to the fixture's account or to the one named (also after `start`) |

@@ -4,10 +4,20 @@
 #pragma once
 
 #include <QDir>
+#include <QSet>
 #include <QSettings>
 #include <QString>
 
 #include <utility>
+
+// settings.ini as AppSettings holds it: the file, and the key of every
+// Setting built over it. A key is written once, where its Setting is built,
+// and this is how it can be asked for (AppSettings::names).
+struct SettingsFile
+{
+    QSettings ini;
+    QSet<QString> keys = {};
+};
 
 // One key of settings.ini, with its type and the value it has while the file
 // does not hold it. A value that is there but does not read as the type is
@@ -17,11 +27,13 @@ template<typename T>
 class Setting
 {
 public:
-    Setting(QSettings &file, QString key, T fallback = {})
-        : m_file(file)
+    Setting(SettingsFile &file, QString key, T fallback = {})
+        : m_file(file.ini)
         , m_key(std::move(key))
         , m_fallback(std::move(fallback))
-    {}
+    {
+        file.keys.insert(m_key);
+    }
 
     T get() const { return m_file.value(m_key, m_fallback).template value<T>(); }
     void set(const T &value) { m_file.setValue(m_key, value); }
@@ -43,7 +55,7 @@ class AppSettings
 {
     Q_DISABLE_COPY_MOVE(AppSettings)
 
-    QSettings m_file;
+    SettingsFile m_file;
 
 public:
     explicit AppSettings(const QDir &data_dir);
@@ -51,6 +63,11 @@ public:
     // Writes what was set to the file now, and says whether it could: for a
     // caller that ends at once and has to say so if nothing was stored.
     bool save();
+
+    // Whether a setting here has this key. For a caller that is handed a key
+    // as text and writes the file itself, as a test does: a key that is not
+    // named is read by nothing.
+    bool names(const QString &key) const;
 
     // The last login. A realm with a league list shares its league with the
     // others that have one; any other realm has a league of its own.
