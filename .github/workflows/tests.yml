@@ -281,6 +281,10 @@ jobs:
       CC: gcc-14
       CXX: g++-14
       ASM: gcc-14
+      # The clang-tidy both steps below run: the one that reads the rules
+      # .clang-tidy writes itself. With plain clang-tidy those are off, the
+      # run over the tree stays green, and only the control says so.
+      TIDY: .github/scripts/clang-tidy.sh
 
     steps:
       - name: Checkout code
@@ -329,14 +333,14 @@ jobs:
       - name: Run clang-tidy
         run: |
           set -o pipefail
-          run-clang-tidy.py -p build/check -quiet "^$PWD/(src|tests)/" | tee clang-tidy.log
+          run-clang-tidy.py -clang-tidy-binary "$PWD/$TIDY" -p build/check -quiet "^$PWD/(src|tests)/" | tee clang-tidy.log
           grep -E 'for [1-9][0-9]* files out of' clang-tidy.log
 
       # A run without a finding says nothing of a check that has stopped
       # seeing. Each check of .clang-tidy has a violation planted for it, and
       # must refuse it (BUILD.md, "Static analysis").
       - name: Check every check refuses its plant
-        run: python3 -I tests/clang_tidy_control.py build/check
+        run: python3 -I tests/clang_tidy_control.py build/check "$PWD/$TIDY"
 
   # Windows on every pull request, advisory (#379): master's Windows build
   # was once broken from #327 until #352 with no check showing it. The

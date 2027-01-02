@@ -1177,7 +1177,8 @@ clang-format's, and `uv sync` installs it. It reads the compile commands of a
 tree that has been built, as it needs the generated `moc` and `ui` files:
 
 ```sh
-uv run run-clang-tidy.py -p build/dev -quiet -j 8 "^$PWD/(src|tests)/"
+uv run run-clang-tidy.py -clang-tidy-binary "$PWD/.github/scripts/clang-tidy.sh" \
+    -p build/dev -quiet -j 8 "^$PWD/(src|tests)/"
 ```
 
 That is the whole tree, in about a minute at 8 jobs of up to 1 GB
@@ -1209,12 +1210,24 @@ does not read it. The job hands it to clang-tidy and fails unless each check
 reports its plant:
 
 ```sh
-uv run python3 -I tests/clang_tidy_control.py build/dev
+uv run python3 -I tests/clang_tidy_control.py build/dev .github/scripts/clang-tidy.sh
 ```
 
 It also fails for a check that is enabled and has no plant. To add a check,
 see that the whole tree has no finding for it, add it to the list, and plant
 its violation.
+
+Some rules of this code have no stock check: `QSettings` is named only in
+`src/appsettings.*`, `QNetworkAccessManager` only in
+`src/util/networkmanager.*`, nothing in `src/` connects by the name of a
+signal or slot, and nothing in `src/` takes a logger's sinks to change them
+(F42). `.clang-tidy` writes each as a query over the syntax tree, under
+`CustomChecks`, and it is then the check `custom-<Name>`, with a `NOLINT` and
+a plant like any other. This clang-tidy reads them only with
+`--experimental-custom-checks`. `.github/scripts/clang-tidy.sh` is clang-tidy
+with that flag, which is why both commands name it: with plain `clang-tidy`
+those rules are off and the run over the tree says nothing. The control then
+fails, since their plants are not refused.
 
 On macOS the pinned clang-tidy does not find the standard library by itself.
 Set `SDKROOT=$(xcrun --show-sdk-path)` for both commands.
