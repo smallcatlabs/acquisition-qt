@@ -70,6 +70,7 @@
 #include "ui/itemdetailspanel.h"
 #include "ui/logpanel.h"
 #include "ui/mainwindowhelpers.h"
+#include "ui/onerowheight.h"
 #include "ui/searchform.h"
 #include "ui/shophistorydialog.h"
 #include "ui/treeviewcontroller.h"
@@ -394,6 +395,7 @@ void MainWindow::initializeUi()
     ui->treeView->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->treeView->setSelectionMode(QAbstractItemView::ExtendedSelection);
     ui->treeView->setSortingEnabled(true);
+    giveRowsOneHeight(*ui->treeView);
 
     m_context_menu.setObjectName("itemListMenu");
     m_refresh_selected = m_context_menu.addAction("Refresh Selected",

@@ -93,9 +93,10 @@ protected:
 // kind (Column::rowKind). A flag's cell holds a mark where the item has the
 // flag, and the row says true. A number's cell is the number: one with a
 // fraction (the DPS columns) is held to six significant digits, which is how
-// the window's item list shows it, since the list has Qt's default delegate,
-// and that writes a number so (QStyledItemDelegate::displayText). A list
-// given a delegate of its own would show another number than a row says, and
+// the window's item list shows it, since the list's delegate writes a number
+// as Qt's default one does (QStyledItemDelegate::displayText; the delegate of
+// ui/onerowheight.cpp changes a cell's height only). A list whose delegate
+// wrote numbers its own way would show another number than a row says, and
 // this is the line to change with it. A number's cell that holds a text is
 // the number where the text is wholly one (`20`, `1.40`) or one followed by
 // `%` (`5.00%`, `26%`). One followed by `/` and a number is the first number:
