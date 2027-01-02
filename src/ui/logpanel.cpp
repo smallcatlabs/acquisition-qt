@@ -4,6 +4,7 @@
 #include "ui/logpanel.h"
 
 #include <algorithm>
+#include <utility>
 
 #include <QFontDatabase>
 #include <QObject>
@@ -59,7 +60,7 @@ LogPanel::LogPanel(MainWindow *window, Ui::MainWindow *ui)
     // installed, never directly to the logger: the logger's sink vector is
     // not synchronized against logging threads, while the hub's
     // add_sink/remove_sink share the delivery mutex (F42).
-    for (const auto &sink : logger->sinks()) {
+    for (const auto &sink : std::as_const(*logger).sinks()) {
         m_sink_hub = std::dynamic_pointer_cast<spdlog::sinks::dist_sink_mt>(sink);
         if (m_sink_hub) {
             break;
