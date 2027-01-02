@@ -140,16 +140,39 @@ add_test(NAME qt_pin
 # when the dataset the application carries is not what the script writes from
 # data/legacy. The script that checks the dataset's retired modifiers against
 # a RePoE export (#846) is tested there too, on game data written down. They
-# need a Python interpreter and nothing that is built; where CMake finds none,
-# the tests are left out.
+# need a Python interpreter and nothing that is built.
 #
 # The mutation check (tests/mutation) is run by hand, and the mutants and
 # the baseline it is compared with are files that a change to src/ or to a
 # test leaves behind without a word. `mutate.py --check` reads them against
 # the tree as it is and builds nothing (#1022). What it refuses is planted in
 # a small tree, once each, by its cases. mutate.py reads mutants.toml with
-# tomllib, which Python has from 3.11: an older one leaves both tests out.
+# tomllib, which Python has from 3.11.
+#
+# Where CMake finds no Python, or one older than 3.11, the tests that need it
+# are left out, and the configure says which. Under GitHub Actions it fails
+# instead: a job that left them out would pass, and nobody would see them
+# missing. GITHUB_ACTIONS is how the top-level CMakeLists.txt knows a job
+# there too, for the Qt pin.
 find_package(Python3 COMPONENTS Interpreter)
+set(left_out "")
+if(NOT Python3_Interpreter_FOUND)
+    string(CONCAT left_out
+        "No Python 3 interpreter found: the cut_replies, export_replies, "
+        "stale_examples, watch_dependencies, legacy_dataset, legacy_retired_mods, "
+        "mutation_data and mutation_data_cases tests are not registered.")
+elseif(Python3_VERSION VERSION_LESS 3.11)
+    string(CONCAT left_out
+        "Python ${Python3_VERSION} is older than 3.11: the mutation_data and "
+        "mutation_data_cases tests are not registered.")
+endif()
+if(left_out AND "$ENV{GITHUB_ACTIONS}" STREQUAL "true")
+    message(FATAL_ERROR "${left_out}\n"
+        "Under GitHub Actions no test is left out for want of a Python: the job "
+        "would pass without it (tests/source_checks/CMakeLists.txt).")
+elseif(left_out)
+    message(STATUS "${left_out}")
+endif()
 if(Python3_Interpreter_FOUND)
     add_test(NAME cut_replies
         COMMAND "${Python3_EXECUTABLE}" -I
@@ -169,11 +192,7 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME legacy_retired_mods
         COMMAND "${Python3_EXECUTABLE}" -I
             "${repository}/tools/legacy_dataset/test_check_retired_mods.py")
-    if(Python3_VERSION VERSION_LESS 3.11)
-        message(STATUS "Python ${Python3_VERSION} is older than 3.11: the "
-                       "mutation_data and mutation_data_cases tests are not "
-                       "registered.")
-    else()
+    if(NOT Python3_VERSION VERSION_LESS 3.11)
         add_test(NAME mutation_data
             COMMAND "${Python3_EXECUTABLE}" -I
                 "${repository}/tests/mutation/mutate.py" --check)
@@ -181,9 +200,15 @@ if(Python3_Interpreter_FOUND)
             COMMAND "${Python3_EXECUTABLE}" -I
                 "${repository}/tests/mutation/test_mutate.py")
     endif()
-else()
-    message(STATUS "No Python 3 interpreter found: the cut_replies, export_replies, "
-                   "stale_examples, watch_dependencies, legacy_dataset, "
-                   "legacy_retired_mods, mutation_data and mutation_data_cases "
-                   "tests are not registered.")
 endif()
+
+# Where CMake finds no Python the tests above are left out, and under GitHub
+# Actions that is an error. This configures this directory without Python,
+# outside GitHub Actions and under it (cmake/source_checks_python_test.cmake).
+add_test(NAME source_checks_without_python
+    COMMAND ${CMAKE_COMMAND}
+        -D "SOURCE_DIR=${CMAKE_CURRENT_LIST_DIR}"
+        -D "BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/source_checks_without_python"
+        -D "GENERATOR=${CMAKE_GENERATOR}"
+        -D "MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+        -P "${repository}/cmake/source_checks_python_test.cmake")
