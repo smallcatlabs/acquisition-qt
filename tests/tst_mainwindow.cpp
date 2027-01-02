@@ -41,10 +41,12 @@
 #include <QTreeView>
 #include <QWindow>
 
+#include <algorithm>
 #include <chrono>
 #include <memory>
 #include <optional>
 #include <random>
+#include <vector>
 
 #include <spdlog/logger.h>
 #include <spdlog/sinks/dist_sink.h>
@@ -365,6 +367,8 @@ private slots:
     void rowPressedAfterTypingATabPriceStaysUnderThePointer();
     void priceReconciliationWaitsForThePressAndTheRefresh_data();
     void priceReconciliationWaitsForThePressAndTheRefresh();
+    void aRefreshKeepsNoItemItReplaced_data();
+    void aRefreshKeepsNoItemItReplaced();
 
 private:
     std::shared_ptr<spdlog::logger> m_main_logger;
@@ -10794,6 +10798,83 @@ void MainWindowTest::theArtworkIsNotRemovedWhileItDownloads()
     network.sent(sent).reply->finish({}, 500, QNetworkReply::InternalServerError);
     QTRY_VERIFY(download->isEnabled());
     QVERIFY(remove->isEnabled());
+}
+
+void MainWindowTest::aRefreshKeepsNoItemItReplaced_data()
+{
+    QTest::addColumn<bool>("by_item");
+    QTest::newRow("by tab") << false;
+    QTest::newRow("by item") << true;
+}
+
+// A refresh replaces every item by a new object. A search keeps its items
+// twice, by tab and as the one list By Item shows, and a refresh maintains
+// the one in view only. The other must not go on holding what the refresh
+// replaced: it did until the next refilter or view switch, and the process
+// held every item of the account twice (42 MB of 43,570 items).
+void MainWindowTest::aRefreshKeepsNoItemItReplaced()
+{
+    QFETCH(bool, by_item);
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    QVERIFY(tree);
+    const ItemLocation tabA = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
+    const ItemLocation tabB = makeTestStashLocation("stash-bravo", "Bravo Tab", 1);
+    // The same ids each time, as a refresh of unchanged tabs brings them.
+    const auto itemsOf = [](const ItemLocation &tab, const QString &prefix) {
+        Items items;
+        for (int n = 0; n < 3; ++n) {
+            items.push_back(makeMainWindowItem(prefix + QString::number(n),
+                                               prefix + QString::number(n),
+                                               "Sword",
+                                               tab));
+        }
+        return items;
+    };
+
+    std::vector<std::weak_ptr<Item>> replaced;
+    {
+        Items stored = itemsOf(tabA, "a");
+        const Items in_b = itemsOf(tabB, "b");
+        stored.insert(stored.end(), in_b.begin(), in_b.end());
+        replaced.assign(stored.begin(), stored.end());
+        fixture.itemsManager->onItemsRefreshed(stored, {tabA, tabB}, true);
+    }
+    if (by_item) {
+        switchToByItemView(fixture);
+    }
+
+    // The refresh: a reply for each tab, then the list of all that is held.
+    {
+        const Items in_a = itemsOf(tabA, "a");
+        const Items in_b = itemsOf(tabB, "b");
+        fixture.itemsManager->onTabRefreshed(tabA, in_a);
+        fixture.itemsManager->onTabRefreshed(tabB, in_b);
+        Items all = in_a;
+        all.insert(all.end(), in_b.begin(), in_b.end());
+        fixture.itemsManager->onItemsRefreshed(all, {tabA, tabB}, false);
+    }
+    QCoreApplication::processEvents();
+
+    const auto alive = std::count_if(replaced.begin(), replaced.end(), [](const auto &item) {
+        return !item.expired();
+    });
+    QCOMPARE(alive, 0);
+
+    // The other view is made again from the one the refresh kept up.
+    auto *view = fixture.window->findChild<QComboBox *>("viewComboBox");
+    QVERIFY(view);
+    const int other = by_item ? 0 : 1;
+    view->setCurrentIndex(other);
+    emit view->activated(other);
+    const QAbstractItemModel &model = *tree->model();
+    QStringList shown;
+    for (int row = 0; row < model.rowCount(); ++row) {
+        shown += bucketItemNames(model, model.index(row, 0));
+    }
+    shown.sort();
+    QCOMPARE(shown,
+             QStringList({"a0 Sword", "a1 Sword", "a2 Sword", "b0 Sword", "b1 Sword", "b2 Sword"}));
 }
 
 ACQ_TEST_MAIN(MainWindowTest)
