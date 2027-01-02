@@ -177,6 +177,19 @@ jobs:
           git ls-files -z 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h' \
             | xargs -0 clang-format --dry-run -Werror
 
+      # The checks that read the checkout and need nothing built
+      # (tests/source_checks/CMakeLists.txt, which is the list of them): the
+      # boundaries, the decision citations, the tests of the scripts. That
+      # directory is a CMake project with no languages, configured here
+      # without Qt or a compiler, so a broken rule fails in seconds, and fails
+      # when the build below does too (#1023). The Test step runs the same
+      # entries again with the suites, from the same file. ctest ends with
+      # the names of the checks that failed, under what each printed.
+      - name: Run the source checks
+        run: |
+          cmake -S tests/source_checks -B "$RUNNER_TEMP/source-checks"
+          ctest --test-dir "$RUNNER_TEMP/source-checks" --output-on-failure --parallel --no-tests=error
+
       # The suffix is the AppImage job's: the same image, so the same saved Qt.
       - name: Setup Qt
         # Normally 30 to 75 seconds; see sanitizers.yml for why this is capped.

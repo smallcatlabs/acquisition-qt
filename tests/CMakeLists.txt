@@ -269,22 +269,12 @@ acq_first_party(corpus_audit)
 target_link_libraries(corpus_audit PRIVATE acq_testsupport)
 acq_add_test(tst_corpusaudit GUILESS)
 
-# Four specs number their decisions from one, so a comment that cites a number
-# says whose it is: its file declares a spec or the citation names one, and
-# the number is a heading of that spec (#574).
-add_test(NAME decision_citations
-    COMMAND ${CMAKE_COMMAND}
-        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
-        -P "${acquisition_SOURCE_DIR}/cmake/decision_citations.cmake")
-
-# The checker is run on small trees of each rule's cases, which it must refuse
-# or accept as the rule says.
-add_test(NAME decision_citations_cases
-    COMMAND ${CMAKE_COMMAND}
-        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
-        -D "CHECKER=${acquisition_SOURCE_DIR}/cmake/decision_citations.cmake"
-        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/decision_citations_cases"
-        -P "${acquisition_SOURCE_DIR}/cmake/decision_citations_test.cmake")
+# The source checks, which need a checkout and nothing that is built, are the
+# tests of source_checks/CMakeLists.txt, which says what belongs there. They
+# are CTest entries of this build, and that directory is a project of its own
+# as well, so that they run where nothing is built: the required Linux job
+# runs them before it installs Qt (#1023).
+add_subdirectory(source_checks)
 
 # The checks below that read sources as text are green on a tree that keeps
 # their rules whether or not they still refuse anything. So each is given a
@@ -301,15 +291,6 @@ add_test(NAME filters_boundary
         -D "ARCHIVE=$<TARGET_FILE:acquisition_filters>"
         -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/filters_boundary_control"
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake")
-
-# The refresh pipeline holds no request or reply of a rate-limited call
-# (network-redesign D7, #573). FetchError carries Qt's error code, so
-# <QNetworkReply> reaches the worker and the compiler cannot hold this.
-add_test(NAME worker_network_boundary
-    COMMAND ${CMAKE_COMMAND}
-        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
-        -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/worker_network_boundary_control"
-        -P "${acquisition_SOURCE_DIR}/cmake/worker_network_boundary.cmake")
 
 # The core library must stay free of the UI as well (#299): its sources may
 # not include a widget header or a header of the GUI library, and its archive
@@ -374,14 +355,6 @@ add_test(NAME core_boundary
         -P "${acquisition_SOURCE_DIR}/cmake/boundary_check.cmake"
     WORKING_DIRECTORY "${acquisition_SOURCE_DIR}")
 
-# glaze is reached only through util/json_glaze.h, and only from .cpp files
-# (#476): a file that went around it would compile and use other JSON keys.
-add_test(NAME glaze_boundary
-    COMMAND ${CMAKE_COMMAND}
-        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
-        -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/glaze_boundary_control"
-        -P "${acquisition_SOURCE_DIR}/cmake/glaze_boundary.cmake")
-
 # _DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR is a definition of every directory of
 # the build (F78). cmake/mutex_definition.cmake makes it and checks it, and
 # the top-level CMakeLists.txt must be what includes it: without that include
@@ -389,98 +362,12 @@ add_test(NAME glaze_boundary
 # to ask: in every directory but the top-level one the module stops the
 # configure before it defines the function, so the function exists only when
 # the definition was made in the top-level directory and the check starts
-# there.
+# there. The module itself is held by a test of source_checks/CMakeLists.txt.
 if(NOT COMMAND acq_check_mutex_definition)
     message(FATAL_ERROR "The top-level CMakeLists.txt does not include "
         "cmake/mutex_definition.cmake, which makes "
         "_DISABLE_CONSTEXPR_MUTEX_CONSTRUCTOR a definition of every directory "
         "and checks that it is (F78 in docs/cleanup/findings.md).")
-endif()
-
-# This test holds the module itself. It configures a small build with no
-# languages (fixtures/cmake/mutex_definition) in a directory of its own, with
-# this build's generator. The fixture is the F78 regression: a dependency
-# added ahead of the module. The test passes only if the configure fails,
-# names the dependency's directory and cites F78. The fixture writes the
-# definition out for itself as well, so the test fails if the module's
-# changes. What the module must accept is not tried here: this build's own
-# configure is that case, on every platform.
-add_test(NAME mutex_definition_refuses_a_dependency_added_before
-    COMMAND ${CMAKE_COMMAND}
-        -D "FIXTURE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/cmake/mutex_definition"
-        -D "BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}/mutex_definition"
-        -D "MODULE=${acquisition_SOURCE_DIR}/cmake/mutex_definition.cmake"
-        -D "GENERATOR=${CMAKE_GENERATOR}"
-        -D "MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
-        -D "REFUSES=mutex_definition/dependency"
-        -P "${acquisition_SOURCE_DIR}/cmake/mutex_definition_test.cmake")
-
-# The files of the sample of real replies are added, refreshed and retired, so
-# no test names one of them; a test that asserts on a reply reads a scene (#557).
-add_test(NAME payloads_boundary
-    COMMAND ${CMAKE_COMMAND}
-        -D "SOURCE_DIR=${acquisition_SOURCE_DIR}"
-        -D "CONTROL_DIR=${CMAKE_CURRENT_BINARY_DIR}/payloads_boundary_control"
-        -P "${acquisition_SOURCE_DIR}/cmake/payloads_boundary.cmake")
-
-# The script that cuts a real reply to the items named (#560) is tested by a
-# script of its own, which cuts the scenes; and so is the script that writes
-# a store's replies out with its names and notes replaced, by one that
-# exports a store it makes; and the one that lists the items of the sample an
-# export holds differently (#705). The script that watches the fetched libraries
-# (#671) is tested on replies written down, without the network; its test
-# also fails when a library in CMakeLists.txt is not pinned by commit with its
-# tag in the comment. The script that writes the legacy reference dataset
-# (#840) is tested beside it, in tools/legacy_dataset; its test also fails
-# when the dataset the application carries is not what the script writes from
-# data/legacy. The script that checks the dataset's retired modifiers against
-# a RePoE export (#846) is tested there too, on game data written down. They
-# need a Python interpreter and nothing that
-# is built; where CMake finds none, the tests are left out.
-#
-# The mutation check (tests/mutation) is run by hand, and the mutants and
-# the baseline it is compared with are files that a change to src/ or to a
-# test leaves behind without a word. `mutate.py --check` reads them against
-# the tree as it is and builds nothing (#1022). What it refuses is planted in
-# a small tree, once each, by its cases. mutate.py reads mutants.toml with
-# tomllib, which Python has from 3.11: an older one leaves both tests out.
-find_package(Python3 COMPONENTS Interpreter)
-if(Python3_Interpreter_FOUND)
-    add_test(NAME cut_replies
-        COMMAND "${Python3_EXECUTABLE}" -I
-            "${CMAKE_CURRENT_SOURCE_DIR}/test_cut_replies.py")
-    add_test(NAME export_replies
-        COMMAND "${Python3_EXECUTABLE}" -I
-            "${CMAKE_CURRENT_SOURCE_DIR}/test_export_replies.py")
-    add_test(NAME stale_examples
-        COMMAND "${Python3_EXECUTABLE}" -I
-            "${CMAKE_CURRENT_SOURCE_DIR}/test_stale_examples.py")
-    add_test(NAME watch_dependencies
-        COMMAND "${Python3_EXECUTABLE}" -I
-            "${CMAKE_CURRENT_SOURCE_DIR}/test_watch_dependencies.py")
-    add_test(NAME legacy_dataset
-        COMMAND "${Python3_EXECUTABLE}" -I
-            "${acquisition_SOURCE_DIR}/tools/legacy_dataset/test_build_legacy_dataset.py")
-    add_test(NAME legacy_retired_mods
-        COMMAND "${Python3_EXECUTABLE}" -I
-            "${acquisition_SOURCE_DIR}/tools/legacy_dataset/test_check_retired_mods.py")
-    if(Python3_VERSION VERSION_LESS 3.11)
-        message(STATUS "Python ${Python3_VERSION} is older than 3.11: the "
-                       "mutation_data and mutation_data_cases tests are not "
-                       "registered.")
-    else()
-        add_test(NAME mutation_data
-            COMMAND "${Python3_EXECUTABLE}" -I
-                "${CMAKE_CURRENT_SOURCE_DIR}/mutation/mutate.py" --check)
-        add_test(NAME mutation_data_cases
-            COMMAND "${Python3_EXECUTABLE}" -I
-                "${CMAKE_CURRENT_SOURCE_DIR}/mutation/test_mutate.py")
-    endif()
-else()
-    message(STATUS "No Python 3 interpreter found: the cut_replies, export_replies, "
-                   "stale_examples, watch_dependencies, legacy_dataset, "
-                   "legacy_retired_mods, mutation_data, mutation_data_cases "
-                   "and drive_mcp tests are not registered.")
 endif()
 
 # The application finds a TLS backend that supports SSL (#370): a Qt whose
@@ -517,19 +404,6 @@ if(NOT ACQ_SANITIZE)
         PASS_REGULAR_EXPRESSION " ${app_version_pattern}[ \t\r\n]*$")
     _acq_test_dll_path(app_version)
 endif()
-
-# Under GitHub Actions the configure step refuses a Qt that is not the pinned
-# one (#572). A configure that passes shows none of its refusals, so the rule
-# is tried here on workflow files the test writes, and the script the
-# workflows read the pin with is given the same files and must agree (not on
-# Windows, where "bash" can be the launcher of WSL).
-add_test(NAME qt_pin
-    COMMAND ${CMAKE_COMMAND}
-        -D "MODULE=${acquisition_SOURCE_DIR}/cmake/qt_pin.cmake"
-        -D "SCRIPT=${acquisition_SOURCE_DIR}/.github/scripts/qt-version.sh"
-        -D "WORKFLOW=${acquisition_SOURCE_DIR}/.github/workflows/tests.yml"
-        -D "SCRATCH=${CMAKE_CURRENT_BINARY_DIR}/qt_pin"
-        -P "${acquisition_SOURCE_DIR}/cmake/qt_pin_test.cmake")
 
 acq_add_test(tst_appsettings GUILESS)
 acq_add_test(tst_buyout GUILESS)
@@ -662,7 +536,11 @@ if(NOT ACQ_SANITIZE)
     # `acq_drive --mcp` answers an agent's client (test_drive_mcp.py): the
     # server is started and spoken to as a client does it, logs in and
     # refreshes in its sandbox, and the transcript it leaves runs as a
-    # scenario.
+    # scenario. It needs a Python interpreter, as some of the source checks
+    # do; what source_checks/CMakeLists.txt found is that directory's own, so
+    # it is looked for here too, and where CMake finds none the test is left
+    # out.
+    find_package(Python3 COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
         add_test(NAME drive_mcp
             COMMAND "${Python3_EXECUTABLE}" -I
@@ -672,6 +550,9 @@ if(NOT ACQ_SANITIZE)
             ENVIRONMENT "${test_environment}"
             TIMEOUT 300)
         _acq_test_dll_path(drive_mcp)
+    else()
+        message(STATUS "No Python 3 interpreter found: the drive_mcp test is not "
+                       "registered.")
     endif()
 endif()
 
@@ -711,13 +592,6 @@ acq_add_scenario_test(tst_workerintegration GUILESS)
 # (RELEASE.md, "The smoke list") as scenarios, one per process (appfixture.h
 # says why).
 acq_add_scenario_test(tst_appsmoke)
-
-# PRIVACY.md is shown by the Windows installer, which reads plain ASCII right
-# on every system (cmake/privacy_policy_is_ascii.cmake, #960).
-add_test(NAME privacy_policy_is_ascii
-    COMMAND ${CMAKE_COMMAND}
-        -D "FILE=${acquisition_SOURCE_DIR}/PRIVACY.md"
-        -P "${acquisition_SOURCE_DIR}/cmake/privacy_policy_is_ascii.cmake")
 
 # The release smoke list (RELEASE.md, "The smoke list") names the tests that
 # run each of its steps. Every name is a test CTest runs, so a renamed test

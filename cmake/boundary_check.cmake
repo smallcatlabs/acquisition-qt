@@ -52,7 +52,9 @@
 #   SRC_DIR         the directory includes are relative to (src/), with
 #   FORBIDDEN_FILE  optionally, a file listing headers of other libraries the
 #                   sources may not include, one path per line
-#   ARCHIVE         the library's archive, for check 2
+#   ARCHIVE         the library's archive, for check 2; without it the
+#                   includes alone are checked, which needs nothing built
+#                   (filters_boundary_includes, tests/source_checks)
 #   LINKS_FILE      optionally, for check 3, what CMake wrote when it
 #                   generated, a line each:
 #                     asked <target> <1 or 0>  for the library and for each
@@ -270,6 +272,8 @@ if(NM_EXECUTABLE AND EXISTS "${ARCHIVE}")
     else()
         acq_boundary_symbols("${ARCHIVE}" "${undefined_symbols}" violations)
     endif()
+elseif(NOT DEFINED ARCHIVE)
+    message(STATUS "${BOUNDARY} boundary check: no archive given, checking includes only")
 else()
     message(STATUS "${BOUNDARY} boundary check: nm unavailable, checking includes only")
 endif()
