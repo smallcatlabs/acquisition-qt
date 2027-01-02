@@ -328,13 +328,14 @@ run.
 
 A struct that glaze reads or writes by reflection cannot be in an anonymous
 namespace: Clang and MSVC refuse it, and GCC does not, so the Linux check
-passes and only the advisory jobs fail.
+passes, and the clang-tidy and Windows jobs fail.
 Use a standard container or a wire type; if a struct of the suite's own is
 needed, put it in a namespace named after the suite.
 
 `.github/workflows/tests.yml` builds the `check` preset on Linux with GCC 14,
 the AppImage's compiler, and runs the whole suite on every pull request and
-every push to `master`; that job is the one required check. The preset sets
+every push to `master`; that job is one of the two required checks, and the
+clang-tidy job is the other ("Static analysis"). The preset sets
 `ACQ_WERROR`, which makes a warning in first-party code an error, and the
 Windows job does too; `dev` does not. It compiles without optimization, because that is quicker and the tests
 run about as fast, and it keeps assertions on. Some warnings appear only in an
@@ -1185,10 +1186,10 @@ each. For a few files, name them in the pattern: `"^$PWD/src/search"`. A finding
 in a header is reported with a file that includes it. `-fix` makes the edits
 clang-tidy knows; format after it, and read them.
 
-On a pull request `Clang-tidy (advisory)` does the same with GCC 14's compile
-commands, and is red when there is a finding. It builds nothing, but it is the
-one job where Clang reads the code: it fails on what Clang refuses and GCC
-accepts.
+On a pull request the `Clang-tidy` job does the same with GCC 14's compile
+commands, and fails when there is a finding. It is a required check
+("Protected Branch"). It builds nothing, but it is the one job where Clang
+reads the code: it fails on what Clang refuses and GCC accepts.
 
 One check holds a convention and no fault: `readability-identifier-naming`
 is set so that every function is camelCase (`AGENTS.md`, "Names"). It reads a
@@ -1290,7 +1291,8 @@ When each check runs:
 | Sanitizers (`sanitizers.yml`) | only when the change touches the worker, the API client and its request builders, `src/ratelimit/`, the network manager, the login manager, the login dialog, the integration runner or the workflow itself; not a required check | no | yes | nightly on `master`, on demand |
 | CodeQL (`codeql.yml`) | no | no | yes | weekly on `master`, on demand |
 
-A pull request waits on the test suite and nothing else. CodeQL and the
+A pull request waits on the two required jobs of `tests.yml` and nothing
+else. CodeQL and the
 sanitizer run are slow (17 to 83 minutes from start to result in November
 2026) and rarely find anything, so they run on a schedule and when a release
 is tagged, not when a change merges.
@@ -1310,7 +1312,8 @@ job on a tag therefore means a clean scan. The weekly run keeps the alerts for
 ## Protected Branch
 
 The repository's `Protect default branch` ruleset applies to `master`. Changes
-must arrive through a pull request, the `Build + CTest (Linux)` check must pass,
+must arrive through a pull request, the `Build + CTest (Linux)` and
+`Clang-tidy` checks must pass,
 and all review conversations must be resolved. No approval is
 required while the repository has a single maintainer, and a branch need not be
 rebased onto the latest `master` before merging. Force pushes and deletion of
@@ -1319,9 +1322,14 @@ the default branch are blocked.
 The same workflow (`.github/workflows/tests.yml`) builds and tests on Windows
 as `Build + CTest (Windows, advisory)`. The ruleset does not require that job:
 it shows a broken Windows build on the pull request that breaks it, and blocks
-nothing. Nor does it require `Clang-tidy (advisory)` ("Static analysis").
+nothing.
 
-The required check builds on the AppImage's image with its compilers
+The ruleset finds a required check by the name of its job. To rename one of
+the two jobs, change the ruleset in the same moment the rename reaches
+`master`. While the two disagree, every pull request waits for a check that
+no job reports.
+
+The required Linux check builds on the AppImage's image with its compilers
 ("Platform Notes"), so code that only a newer GCC accepts fails there and not
 when a release is tagged (#631). To move the AppImage to another image or
 compiler, move this job with it; a comment beside each says so, and nothing
@@ -1334,7 +1342,7 @@ and the clang-tidy job on `ubuntu-24.04`, the AppImage's image, and the
 sanitizer job on `ubuntu-latest`. From November to December 2026 the required
 and the sanitizer job ran on a pool of the
 project's own machines. It took two jobs at a time, and over three days the
-required check's median from queued to done was 19 minutes there and 6 on
+required Linux check's median from queued to done was 19 minutes there and 6 on
 GitHub's runners.
 
 The clang-tidy job compiles nothing. The others build through ccache, each with a cache of its own, as another
