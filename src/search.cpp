@@ -528,7 +528,7 @@ Search::DeltaApplication Search::applyTabDelta(const ItemLocation &location, con
         // kind (folder-tree D5): the old bucket leaves and the delta inserts
         // it anew.
         if (removeTabBucket(bucket_row, true)) {
-            m_flat_bucket_stale = true;
+            markFlatBucketStale();
             result.content_changed = true;
         }
         bucket_row = -1;
@@ -546,7 +546,7 @@ Search::DeltaApplication Search::applyTabDelta(const ItemLocation &location, con
         }
         inserted = insertTabBucket(canonical, accepted);
         if (!accepted.empty() && !canonical.isFolder()) {
-            m_flat_bucket_stale = true;
+            markFlatBucketStale();
             result.content_changed = true;
         }
         return finish();
@@ -570,7 +570,7 @@ Search::DeltaApplication Search::applyTabDelta(const ItemLocation &location, con
         }
 
         if (removed || !accepted.empty()) {
-            m_flat_bucket_stale = true;
+            markFlatBucketStale();
             result.content_changed = true;
             result.model_changed = true;
         }
@@ -638,7 +638,7 @@ Search::DeltaApplication Search::applyFlatDelta(const FetchSourceKey &source, co
     // unconditionally and the next mode switch rebuilds it from the flat
     // collection against the canonical inventory (fresh metadata by
     // construction).
-    m_tab_buckets_stale = true;
+    markTabBucketsStale();
 
     // Defensive: the flat bucket is always visible and must never keep
     // stale order past a delta (D4 rule 1, staleOrderNeverSurvivesDelta).
@@ -689,7 +689,7 @@ Search::DeltaApplication Search::applyChildReconciliation(
             result.content_changed = true;
             result.model_changed = true;
         }
-        m_tab_buckets_stale = true; // the aggregate carries a fresh anchor too
+        markTabBucketsStale(); // the aggregate carries a fresh anchor too
         result.processed = true;
         return result;
     }
@@ -702,7 +702,7 @@ Search::DeltaApplication Search::applyChildReconciliation(
         // (folder-tree D5): the bucket leaves; a later delta or the snapshot
         // inserts it anew.
         if (removeTabBucket(bucket_row, true)) {
-            m_flat_bucket_stale = true;
+            markFlatBucketStale();
             result.content_changed = true;
         }
         result.model_changed = true;
@@ -727,7 +727,7 @@ Search::DeltaApplication Search::applyChildReconciliation(
         return !allowed.contains(FetchSourceKey::forLocation(item.location()));
     });
     if (removed) {
-        m_flat_bucket_stale = true;
+        markFlatBucketStale();
         result.content_changed = true;
         result.model_changed = true;
         // Same filtered-empty convergence as the content delta, through the one
@@ -823,7 +823,7 @@ Search::SnapshotReconciliation Search::reconcileFinalSnapshot(const Items &publi
         // The snapshot rebased every anchor and settled the tab list; the
         // By-Tab side rebuilds against the canonical inventory at the
         // next mode switch.
-        m_tab_buckets_stale = true;
+        markTabBucketsStale();
         // Defensive: the flat bucket must never keep stale order past the
         // reconciliation (staleOrderNeverSurvivesDelta's corner).
         if (result.content_changed && !flat.sorted()) {
@@ -979,7 +979,7 @@ Search::SnapshotReconciliation Search::reconcileFinalSnapshot(const Items &publi
     }
 
     if (result.content_changed) {
-        m_flat_bucket_stale = true;
+        markFlatBucketStale();
     }
     m_items_dirty = false; // authoritative
 
@@ -1104,6 +1104,28 @@ void Search::setViewMode(ViewMode mode)
     // restore sorts the ones whose flags are invalid (D2 rule 2).
     m_model.setSorted(true);
     m_model.endUpdate();
+}
+
+void Search::markFlatBucketStale()
+{
+    Q_ASSERT(m_current_mode == ViewMode::ByTab);
+    // The bucket stays, without its items: the caption reads whether there
+    // is one, and the rebuild at the mode switch keeps its serial.
+    if (!m_bucket_by_item.empty()) {
+        Bucket emptied{ItemLocation()};
+        emptied.setSerial(m_bucket_by_item.front().serial());
+        m_bucket_by_item.front() = std::move(emptied);
+    }
+    m_flat_bucket_stale = true;
+}
+
+void Search::markTabBucketsStale()
+{
+    Q_ASSERT(m_current_mode == ViewMode::ByItem);
+    // The key map is of these buckets whatever the mode: it goes with them.
+    m_bucket_by_tab.clear();
+    rebuildKeyLookup();
+    m_tab_buckets_stale = true;
 }
 
 void Search::rebuildTabBucketsFromFlat()

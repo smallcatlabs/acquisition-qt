@@ -391,6 +391,13 @@ private:
     // when leaving By-Item mode: By-Item deltas mark the By-Tab side stale
     // instead of maintaining two structures per delta.
     void rebuildTabBucketsFromFlat();
+    // The delta path's staleness marks. A side that goes stale gives up its
+    // items there and then: nothing reads them before the rebuild at the
+    // next mode switch or refilter, and a refresh replaces every item, so a
+    // stale side that kept its rows kept a second copy of the whole
+    // collection alive.
+    void markFlatBucketStale();
+    void markTabBucketsStale();
 
     BuyoutManager &m_bo_manager;
     const LocationInventory *m_location_inventory{nullptr};
@@ -449,7 +456,8 @@ private:
     // Staleness marks: the delta path maintains the ACTIVE mode's buckets and
     // the indexes; the inactive mode's buckets rebuild at the next mode switch.
     // At most one of the two marks is set: each mode's application stales the
-    // other side, and a refilter clears both.
+    // other side, and a refilter clears both. A stale side holds no items
+    // (markFlatBucketStale, markTabBucketsStale).
     bool m_flat_bucket_stale{false};
     bool m_tab_buckets_stale{false};
 
