@@ -28,6 +28,7 @@
 #include <QTabBar>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QTreeWidget>
 #include <QUrlQuery>
@@ -41,6 +42,7 @@
 #include <spdlog/spdlog.h>
 
 #include "appfixture.h"
+#include "appsettings.h"
 #include "control/controlclient.h"
 #include "datastore/globalstore.h"
 #include "oauthtestaccess.h"
@@ -334,7 +336,7 @@ public:
             {"data of version <version>", When::BeforeStart, true, &Impl::dataOfVersion,
              "the data directory is one that version of Acquisition used last"},
             {"setting <key> <value>", When::BeforeStart, true, &Impl::setting,
-             "a line of settings.ini"},
+             "a line of settings.ini, by a key src/appsettings.h names"},
             {"stored token <name>", When::BeforeStart, true, &Impl::storedToken,
              "the login an earlier run stored is this token, for a scenario that names it. "
              "Without it one is stored all the same, and refreshed at the start"},
@@ -721,11 +723,20 @@ private:
         return {};
     }
 
+    // The key is one AppSettings names, or the line is refused: any other
+    // would be written, read by nothing, and the scenario run with the
+    // default (#1025). What AppSettings names is the same over any
+    // directory; the one asked here stays empty, since nothing is set.
     QString setting(const QString &rest)
     {
-        m_given.push_back([rest](AppFixture &f) {
+        const QString key = rest.section(' ', 0, 0);
+        const QTemporaryDir nowhere;
+        if (!AppSettings(QDir(nowhere.path())).names(key)) {
+            return QString("settings.ini has no key `%1`; src/appsettings.h names them").arg(key);
+        }
+        m_given.push_back([key, value = rest.section(' ', 1)](AppFixture &f) {
             QSettings settings(f.dir.filePath("settings.ini"), QSettings::IniFormat);
-            settings.setValue(rest.section(' ', 0, 0), rest.section(' ', 1));
+            settings.setValue(key, value);
         });
         return {};
     }
