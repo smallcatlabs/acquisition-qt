@@ -33,6 +33,11 @@
 #include <utility>
 
 #include <QCoroTask>
+#include <QNetworkAccessManager>
+#include <QObject>
+#include <QSettings>
+
+#include <spdlog/logger.h>
 
 namespace planted {
 
@@ -150,6 +155,23 @@ namespace planted {
     void notMoved(std::string &&text)
     {
         use(text);
+    }
+
+    void rulesOfThisCode(QObject *object, spdlog::logger &logger)
+    {
+        // planted: custom-settings-through-appsettings
+        const QSettings settings("settings.ini", QSettings::IniFormat);
+        useSize(settings.allKeys().size());
+
+        // planted: custom-one-access-manager
+        QNetworkAccessManager manager;
+        manager.clearAccessCache();
+
+        // planted: custom-connect-by-function-pointer
+        QObject::connect(object, SIGNAL(destroyed()), object, SLOT(deleteLater()));
+
+        // planted: custom-sinks-are-read-only
+        logger.sinks().clear();
     }
 
     void redundantBranch(bool on)
