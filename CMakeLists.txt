@@ -797,12 +797,20 @@ include(cmake/compile_pool.cmake)
 # links the warning flags first, so a dependency's own flags (glaze's
 # -Wno-missing-braces) come after them on every target alike. It also puts
 # the target's compiles in the memory-sized job pool.
+#
+# The directory of the target's generated moc and ui files is passed with -I,
+# where CMake's default is -isystem. Clang takes a header for a system header
+# when the include that first reaches it stands in one, and clang-tidy reports
+# nothing in a system header: ui_mainwindow.h includes three headers of
+# src/ui, and nothing was reported in them for the sources that include it
+# first (#1042). So the generated files are held to the warning flags too.
 function(acq_first_party target)
     set_target_properties(${target} PROPERTIES
         CXX_STANDARD 23
         CXX_STANDARD_REQUIRED YES
         CXX_EXTENSIONS NO
         JOB_POOL_COMPILE acq_compile
+        AUTOGEN_USE_SYSTEM_INCLUDE OFF
     )
     target_link_libraries(${target} PRIVATE acq_warnings)
 endfunction()
