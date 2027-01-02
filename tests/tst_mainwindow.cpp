@@ -24,6 +24,7 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QPainter>
+#include <QProxyStyle>
 #include <QPushButton>
 #include <QScopeGuard>
 #include <QScreen>
@@ -34,6 +35,8 @@
 #include <QStatusBar>
 #include <QStyle>
 #include <QStyleOptionComboBox>
+#include <QStyleOptionViewItem>
+#include <QStyledItemDelegate>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTimer>
@@ -206,6 +209,12 @@ private slots:
     void sortColumnSwitchResortsVisibleBucketsOnly();
     void reactivatedCleanSearchSortsNothing();
     void buyoutReorderScopedToAffectedMaterializedBuckets();
+
+    // The rows of the tree are one height, so that a layout measures one of
+    // them.
+    void aSortMeasuresNoMoreCellsForMoreRows();
+    void noRowIsShorterThanACellOfItAsks_data();
+    void noRowIsShorterThanACellOfItAsks();
 
     // Bucket-scoped delta operations, the metadata half, the dirty flag, and
     // the selection intent (D3).
@@ -5086,6 +5095,241 @@ void MainWindowTest::buyoutReorderScopedToAffectedMaterializedBuckets()
     QCOMPARE(QModelIndex(layout_parents.front()), bucketA);
     probes.enabled = false;
     QCOMPARE(bucketItemNames(*model, bucketA), QStringList({"Bravo Sword", "Alpha Sword"}));
+}
+
+// A style that scrolls an item view by pixel, as the macOS style does and no
+// style a test runs under, and counts the cells a view has it measure.
+class PixelScrollingStyle : public QProxyStyle
+{
+public:
+    int styleHint(StyleHint hint,
+                  const QStyleOption *option,
+                  const QWidget *widget,
+                  QStyleHintReturn *data) const override
+    {
+        if (hint == SH_ItemView_ScrollMode) {
+            return QAbstractItemView::ScrollPerPixel;
+        }
+        return QProxyStyle::styleHint(hint, option, widget, data);
+    }
+
+    QSize sizeFromContents(ContentsType type,
+                           const QStyleOption *option,
+                           const QSize &size,
+                           const QWidget *widget) const override
+    {
+        if (type == CT_ItemViewItem) {
+            ++cells_measured;
+        }
+        return QProxyStyle::sizeFromContents(type, option, size, widget);
+    }
+
+    mutable qint64 cells_measured = 0;
+};
+
+// The cells the item tree measures for a change of the sort, with `rows`
+// items expanded under a style that scrolls by pixel. Negative: the window
+// did not come up.
+static qint64 cellsMeasuredForASort(int rows)
+{
+    PixelScrollingStyle style;
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    if (!tree) {
+        return -1;
+    }
+    tree->setStyle(&style);
+
+    const ItemLocation tab = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
+    Items items;
+    for (int n = 0; n < rows; ++n) {
+        items.push_back(
+            makeMainWindowItem(QString("item-%1").arg(n), QString("Name %1").arg(n), "Sword", tab));
+    }
+    fixture.itemsManager->onItemsRefreshed(items, {tab}, true);
+    fixture.window->show();
+    if (!QTest::qWaitForWindowExposed(fixture.window.get())) {
+        return -1;
+    }
+    const auto settle = [&style] {
+        qint64 seen = -1;
+        while (seen != style.cells_measured) {
+            seen = style.cells_measured;
+            QTest::qWait(20);
+        }
+    };
+    tree->expandAll();
+    tree->header()->setSortIndicator(0, Qt::AscendingOrder);
+    settle();
+
+    style.cells_measured = 0;
+    tree->header()->setSortIndicator(0, Qt::DescendingOrder);
+    settle();
+    return style.cells_measured;
+}
+
+// To place a scroll bar in pixels a tree needs the height of every row, and
+// asks each cell of each row for it after every change unless it knows the
+// rows to be one height. On macOS, whose style scrolls by pixel, a filter, a
+// sort or a refresh reply cost 1.3 s over 36,000 rows that way. What a sort
+// measures must not grow with the rows: the columns are sized from a fixed
+// number of them.
+void MainWindowTest::aSortMeasuresNoMoreCellsForMoreRows()
+{
+    // The control: a tree takes the way it scrolls from this style.
+    {
+        PixelScrollingStyle style;
+        QTreeView plain;
+        plain.setStyle(&style);
+        QCOMPARE(plain.verticalScrollMode(), QAbstractItemView::ScrollPerPixel);
+    }
+
+    const int fewer = 2000;
+    const int more = 4000;
+    const qint64 for_fewer = cellsMeasuredForASort(fewer);
+    const qint64 for_more = cellsMeasuredForASort(more);
+    QVERIFY(for_fewer > 0);
+    QVERIFY(for_more > 0);
+    // Less than one cell for each row added, where measuring every row asks
+    // every column of it.
+    QVERIFY2((for_more - for_fewer) < (more - fewer),
+             qPrintable(QString("a sort of %1 rows measured %2 cells and one of %3 rows %4: the "
+                                "tree measures each row")
+                            .arg(fewer)
+                            .arg(for_fewer)
+                            .arg(more)
+                            .arg(for_more)));
+}
+
+// The option a tree hands its delegate for a cell, which a view keeps
+// protected.
+class TreeOption : public QTreeView
+{
+public:
+    static QStyleOptionViewItem of(const QTreeView &tree)
+    {
+        QStyleOptionViewItem option;
+        (tree.*&TreeOption::initViewItemOption)(&option);
+        return option;
+    }
+};
+
+void MainWindowTest::noRowIsShorterThanACellOfItAsks_data()
+{
+    QTest::addColumn<bool>("by_item");
+    QTest::addColumn<bool>("first_column_out_of_view");
+    QTest::addColumn<bool>("font_shrank");
+
+    QTest::newRow("by tab") << false << false << false;
+    QTest::newRow("by item") << true << false << false;
+    QTest::newRow("by tab, the first column out of view") << false << true << false;
+    QTest::newRow("by item, the first column out of view") << true << true << false;
+    QTest::newRow("by tab, after the font shrank") << false << false << true;
+}
+
+// The tree is told that its rows are one height, and takes that height from
+// its first row, over the columns from the first in view to the last. The
+// kinds of row ask for different heights: a tab's cell has a check box, an
+// item's has room for an icon, the one row above the items of By Item has
+// neither. So the first row must ask for what the tallest kind asks, in each
+// of its cells, or the rows under it are cut.
+void MainWindowTest::noRowIsShorterThanACellOfItAsks()
+{
+    QFETCH(bool, by_item);
+    QFETCH(bool, first_column_out_of_view);
+    QFETCH(bool, font_shrank);
+
+    MainWindowFixture fixture;
+    auto *tree = fixture.window->findChild<QTreeView *>("treeView");
+    QVERIFY(tree);
+    const QFont font = tree->font();
+    if (font_shrank) {
+        QFont large = font;
+        large.setPointSizeF(font.pointSizeF() * 3);
+        tree->setFont(large);
+    }
+
+    const ItemLocation tab_a = makeTestStashLocation("stash-alpha", "Alpha Tab", 0);
+    const ItemLocation tab_b = makeTestStashLocation("stash-bravo", "Bravo Tab", 1);
+    Items items;
+    for (int n = 0; n < 3; ++n) {
+        items.push_back(
+            makeMainWindowItem(QString("a%1").arg(n), QString("a%1").arg(n), "Sword", tab_a));
+        items.push_back(
+            makeMainWindowItem(QString("b%1").arg(n), QString("b%1").arg(n), "Sword", tab_b));
+    }
+    fixture.itemsManager->onItemsRefreshed(items, {tab_a, tab_b}, true);
+    fixture.window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(fixture.window.get()));
+    if (by_item) {
+        switchToByItemView(fixture);
+    }
+    tree->expandAll();
+    // The columns are sized a moment after the rows are shown.
+    QTest::qWait(300);
+
+    if (font_shrank) {
+        tree->setFont(font);
+    }
+    if (first_column_out_of_view) {
+        // Each column as wide as the tree, and the tree at its last one.
+        for (int column = 0; column < tree->header()->count(); ++column) {
+            tree->header()->resizeSection(column, tree->viewport()->width());
+        }
+        tree->horizontalScrollBar()->setValue(tree->horizontalScrollBar()->maximum());
+        QVERIFY(tree->header()->visualIndexAt(0) > 0);
+    }
+    // A new layout, as a filter, a sort or a refresh brings one.
+    tree->doItemsLayout();
+    QTest::qWait(50);
+
+    const QAbstractItemModel &model = *tree->model();
+    const QStyleOptionViewItem option = TreeOption::of(*tree);
+    const QStyledItemDelegate stock;
+    struct Row
+    {
+        QString name;
+        int asked;
+        int drawn;
+    };
+    std::vector<Row> rows;
+    const std::function<void(const QModelIndex &)> read = [&](const QModelIndex &parent) {
+        for (int row = 0; row < model.rowCount(parent); ++row) {
+            const QModelIndex index = model.index(row, 0, parent);
+            int asked = 0;
+            for (int column = 0; column < model.columnCount(parent); ++column) {
+                asked = std::max(asked,
+                                 stock.sizeHint(option, model.index(row, column, parent)).height());
+            }
+            rows.push_back({index.data().toString(), asked, tree->visualRect(index).height()});
+            read(index);
+        }
+    };
+    read(QModelIndex());
+    QCOMPARE(rows.size(), by_item ? size_t{7} : size_t{8});
+
+    int tallest = 0;
+    for (const Row &row : rows) {
+        tallest = std::max(tallest, row.asked);
+    }
+    for (const Row &row : rows) {
+        QVERIFY2(row.drawn >= row.asked,
+                 qPrintable(QString("the row \"%1\" is drawn %2 pixels high and a cell of it "
+                                    "asks for %3")
+                                .arg(row.name)
+                                .arg(row.drawn)
+                                .arg(row.asked)));
+        // Nor taller than the tallest row asks, where rows of each kind are
+        // in the tree.
+        if (!by_item) {
+            QVERIFY2(row.drawn == tallest,
+                     qPrintable(QString("the row \"%1\" is drawn %2 pixels high and the tallest "
+                                        "row asks for %3")
+                                    .arg(row.name)
+                                    .arg(row.drawn)
+                                    .arg(tallest)));
+        }
+    }
 }
 
 // D3: refresh one tab; every other bucket's expansion, selection, and

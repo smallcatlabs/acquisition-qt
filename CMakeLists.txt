@@ -603,6 +603,8 @@ set(ACQ_UI
     src/ui/menuchoicebutton.h
     src/ui/modsfilterform.cpp
     src/ui/modsfilterform.h
+    src/ui/onerowheight.cpp
+    src/ui/onerowheight.h
     src/ui/searchcombobox.cpp
     src/ui/searchcombobox.h
     src/ui/searchform.cpp
