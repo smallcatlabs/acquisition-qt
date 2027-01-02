@@ -87,7 +87,7 @@ for the change in hand:
   build and test over SSH on the user's host alias, if they have set one up.
   Its address, user and key are local settings too.
 - **Linux.** Where the user has a davit host (`davit box ls` answers), a box
-  builds and tests the working tree as the required check does, without a push:
+  builds and tests the working tree as the required Linux check does, without a push:
   `.davit/run.sh` (`BUILD.md`, "Linux from another machine"). A plain
   `davit box run` also tests files the checkout no longer has.
 
@@ -126,10 +126,11 @@ for the change in hand:
   named `Rings` and `One Hand Swords`; requirements arrive as both `Int` and
   `Intelligence`. Tests built on invented formats have hidden real defects
   here.
-- **Pull requests** must pass the Linux Tests check, which builds the
-  `check` preset with GCC 14 (`BUILD.md`, "Tests"); no other check gates a
-  merge. The Windows and clang-tidy jobs beside it do not gate; a pull request
-  says so if one is red. A pull request that touches the refresh or network
+- **Pull requests** must pass two checks: the Linux Tests check, which builds
+  the `check` preset with GCC 14 (`BUILD.md`, "Tests"), and the clang-tidy
+  check, which holds the tree to `.clang-tidy` (`BUILD.md`, "Static
+  analysis"). No other check gates a merge. The Windows job beside them does
+  not gate; a pull request says so if it is red. A pull request that touches the refresh or network
   code also gets a sanitizer run, which does not gate; master gets one every night;
   what release tags run is in `RELEASE.md`. Split work into separate pull requests only where each can merge
   and be reverted without the others. Work that cannot be separated that way

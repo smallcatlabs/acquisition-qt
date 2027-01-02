@@ -5,11 +5,12 @@ name: Tests
 # release workflows, on a version tag, so a broken test on master was first
 # seen when a release was cut.
 #
-# One job gates a merge: Linux, with the AppImage's compiler (#631). It exists
-# to say soon whether a change builds and passes, so it builds the `check`
-# preset of CMakePresets.json: warnings are errors, and nothing is optimized.
-# The Windows job builds and tests an optimized build, and reports without
-# gating (#379). The clang-tidy job reads the sources and does not gate either.
+# Two jobs gate a merge. The Linux job, with the AppImage's compiler (#631),
+# exists to say soon whether a change builds and passes, so it builds the
+# `check` preset of CMakePresets.json: warnings are errors, and nothing is
+# optimized. The clang-tidy job holds the sources to the checks of
+# .clang-tidy. The Windows job builds and tests an optimized build, and
+# reports without gating (#379).
 # The three release workflows build and test each platform on a tag. BUILD.md,
 # "Tests", has the same recipe for local use.
 
@@ -17,7 +18,7 @@ on:
   push:
     branches: [master, "develop/**"]
   # Any base, so a stacked pull request has its checks before its base
-  # becomes master: retargeting it runs nothing, and the required check
+  # becomes master: retargeting it runs nothing, and a required check
   # is matched by head commit.
   pull_request:
   workflow_dispatch:
@@ -267,12 +268,17 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # The checks of .clang-tidy over the whole tree, advisory: the ruleset does
-  # not require this job (BUILD.md, "Static analysis"). It is also the one job
-  # where Clang reads the code, so it shows what Clang refuses and GCC accepts.
-  # It builds no object file and needs no compiler cache.
+  # The checks of .clang-tidy over the whole tree (BUILD.md, "Static
+  # analysis"). It is also the one job where Clang reads the code, so it fails
+  # on what Clang refuses and GCC accepts. It builds no object file and needs
+  # no compiler cache.
+  #
+  # The branch ruleset requires this job, and finds it by the name below. A
+  # new name here needs the ruleset changed in the same moment the rename
+  # reaches the protected branch: until both agree, every pull request waits
+  # for a check that no job reports (BUILD.md, "Protected Branch").
   clang-tidy:
-    name: Clang-tidy (advisory)
+    name: Clang-tidy
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
