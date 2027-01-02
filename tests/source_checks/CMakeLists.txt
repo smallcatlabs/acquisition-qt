@@ -149,6 +149,12 @@ add_test(NAME qt_pin
 # a small tree, once each, by its cases. mutate.py reads mutants.toml with
 # tomllib, which Python has from 3.11.
 #
+# A scenario file (tests/scenarios) is read by the compiled runner, which
+# stops at a file's first mistake. tests/scenario_lint.py reads every file
+# against the driver's own tables and the keys AppSettings names, and runs
+# nothing (#1025). It carries its control, as the checks above do: tables and
+# files it writes itself, which hold each mistake once.
+#
 # Where CMake finds no Python, or one older than 3.11, the tests that need it
 # are left out, and the configure says which. Under GitHub Actions it fails
 # instead: a job that left them out would pass, and nobody would see them
@@ -160,7 +166,8 @@ if(NOT Python3_Interpreter_FOUND)
     string(CONCAT left_out
         "No Python 3 interpreter found: the cut_replies, export_replies, "
         "stale_examples, watch_dependencies, legacy_dataset, legacy_retired_mods, "
-        "mutation_data and mutation_data_cases tests are not registered.")
+        "scenario_lint, mutation_data and mutation_data_cases tests are not "
+        "registered.")
 elseif(Python3_VERSION VERSION_LESS 3.11)
     string(CONCAT left_out
         "Python ${Python3_VERSION} is older than 3.11: the mutation_data and "
@@ -192,6 +199,9 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME legacy_retired_mods
         COMMAND "${Python3_EXECUTABLE}" -I
             "${repository}/tools/legacy_dataset/test_check_retired_mods.py")
+    add_test(NAME scenario_lint
+        COMMAND "${Python3_EXECUTABLE}" -I
+            "${repository}/tests/scenario_lint.py")
     if(NOT Python3_VERSION VERSION_LESS 3.11)
         add_test(NAME mutation_data
             COMMAND "${Python3_EXECUTABLE}" -I

@@ -179,12 +179,13 @@ jobs:
 
       # The checks that read the checkout and need nothing built
       # (tests/source_checks/CMakeLists.txt, which is the list of them): the
-      # boundaries, the decision citations, the tests of the scripts. That
-      # directory is a CMake project with no languages, configured here
-      # without Qt or a compiler, so a broken rule fails in seconds, and fails
-      # when the build below does too (#1023). The Test step runs the same
-      # entries again with the suites, from the same file. ctest ends with
-      # the names of the checks that failed, under what each printed.
+      # boundaries, the decision citations, the scenario files, the tests of
+      # the scripts. That directory is a CMake project with no languages,
+      # configured here without Qt or a compiler, so a broken rule fails in
+      # seconds, and fails when the build below does too (#1023). The Test
+      # step runs the same entries again with the suites, from the same file.
+      # ctest ends with the names of the checks that failed, under what each
+      # printed.
       - name: Run the source checks
         run: |
           cmake -S tests/source_checks -B "$RUNNER_TEMP/source-checks"
